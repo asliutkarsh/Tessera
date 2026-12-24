@@ -37,6 +37,7 @@ import org.robolectric.shadows.ShadowSystemClock
 import java.io.File
 import java.time.Duration
 import java.time.Instant
+import kotlin.math.abs
 
 /** What the launcher gets, drawn as it would. The pictures end up in `app/build/widgets`. */
 @RunWith(RobolectricTestRunner::class)
@@ -106,15 +107,13 @@ class HomeWidgetsTest {
         assertTrue("${book.childCount} pictures", book.childCount in 14..48)
         assertTrue(book.isAutoStart)
         assertTrue("The clock is there with its shadow", views.filterIsInstance<TextClock>().count { it.visibility == View.VISIBLE } == 2)
-        // One picture is hidden while the next is shown, so they have to differ for anything to move.
-        fun at(i: Int) = book.getChildAt(i).let { child ->
-            Bitmap.createBitmap(book.width, book.height, Bitmap.Config.ARGB_8888).also { child.visibility = View.VISIBLE; child.draw(Canvas(it)) }
-        }
-        val (first, later) = at(0) to at(book.childCount / 2)
-        assertTrue("It moves", !first.sameAs(later))
-        println("DEBUG $sdk ${book.childCount} pictures of ${(all(book)[1] as android.widget.ImageView).drawable.intrinsicWidth}")
-        if (sdk == 34) repeat(book.childCount) { i -> File(output, "book-%02d.png".format(i)).outputStream().use { at(i).compress(Bitmap.CompressFormat.PNG, 100, it) } }
-        val bytes = views.filterIsInstance<android.widget.ImageView>().sumOf { (it.drawable as android.graphics.drawable.BitmapDrawable).bitmap.allocationByteCount.toLong() }
+        val pictures = views.filterIsInstance<android.widget.ImageView>().map { (it.drawable as android.graphics.drawable.BitmapDrawable).bitmap }
+        assertEquals("Every picture differs from the one before, so it moves", pictures.size - 1, pictures.zipWithNext().count { (a, b) -> !a.sameAs(b) })
+        if (sdk == 34) pictures.forEachIndexed { i, picture -> File(output, "book-%02d.png".format(i)).outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        fun Bitmap.differsFrom(other: Bitmap) = (0 until width * height step 5).sumOf { abs(Color.green(getPixel(it % width, it / width)) - Color.green(other.getPixel(it % width, it / width))) }
+        val steps = pictures.zipWithNext { a, b -> a.differsFrom(b) }
+        assertTrue("The end flows into the beginning: $steps, ${pictures.last().differsFrom(pictures.first())}", pictures.last().differsFrom(pictures.first()) <= 1.5 * steps.max())
+        val bytes = pictures.sumOf { it.allocationByteCount.toLong() }
         assertTrue("$bytes bytes", bytes < 6L * app.resources.displayMetrics.run { widthPixels * heightPixels })
     }
 

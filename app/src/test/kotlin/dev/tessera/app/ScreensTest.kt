@@ -26,6 +26,8 @@ import androidx.lifecycle.ViewModelProvider
 import dev.tessera.app.ui.MainActivity
 import dev.tessera.app.ui.MakerModel
 import dev.tessera.app.ui.TesseraTheme
+import okhttp3.ResponseBody.Companion.asResponseBody
+import okio.buffer
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -105,5 +107,42 @@ class ScreensTest {
         // The sheet has a window of its own, which cannot be captured, so this shows what is in it.
         rule.runOnUiThread { rule.activity.setContent { TesseraTheme { Box(Modifier.fillMaxSize(), Alignment.BottomCenter) { dev.tessera.app.ui.AiChoices(model, onConnect = {}) } } } }
         capture("ai-sheet")
+    }
+
+    @Test fun `it can be watched while it is drawn`() {
+        val graph = org.robolectric.RuntimeEnvironment.getApplication().graph
+        val fish = dev.tessera.app.ui.ReadyMade.load(rule.activity).getValue("fish")
+        val answer = okio.Pipe(1_000_000)
+        val http = okhttp3.OkHttpClient.Builder().addInterceptor { chain ->
+            okhttp3.Response.Builder().request(chain.request()).protocol(okhttp3.Protocol.HTTP_1_1).code(200).message("")
+                .body(answer.source.buffer().asResponseBody()).build()
+        }.build()
+        val writer = dev.tessera.core.ai.MotionWriter(dev.tessera.core.ai.AiClient(http, graph.aiAccounts::saveCredential), { error("No network") }, graph.stages.ruler) { graph.stages.locale }
+        val maker = MakerModel(rule.activity.application, graph.store, writer, graph.aiAccounts, graph.home, androidx.lifecycle.SavedStateHandle())
+        kotlinx.coroutines.runBlocking {
+            graph.aiAccounts.save(dev.tessera.core.ai.AiConnection(dev.tessera.core.ai.AiProvider.GEMINI, "not-a-real-key", "gemini-flash-latest"))
+        }
+        rule.runOnUiThread { rule.activity.setContent { TesseraTheme { dev.tessera.app.ui.Screens(maker) } } }
+        waitForText("Drawn by Gemini", substring = true)
+        rule.onNodeWithContentDescription("Describe your widget").performTextInput("A goldfish that swims around the time")
+        rule.onNodeWithContentDescription("Create").performClick()
+        waitForText("Thinking up a design")
+        capture("drawing-1")
+
+        val sink = answer.sink.buffer()
+        fun say(text: String, end: String = "") {
+            sink.writeUtf8("""data: {"candidates":[{"content":{"parts":[{"text":${kotlinx.serialization.json.JsonPrimitive(text)}}]}$end}]}""" + "\n\n").flush()
+        }
+        say(fish.take(fish.length * 45 / 100))
+        waitForText("Drawing")
+        capture("drawing-2")
+        say(fish.drop(fish.length * 45 / 100), ""","finishReason":"STOP"""")
+        sink.close()
+        waitForText("Add to home screen")
+        capture("drawing-3")
+        back()
+        waitForText("Yours")
+        rule.onNodeWithText("Fish tank clock").performScrollTo()
+        capture("home-yours")
     }
 }

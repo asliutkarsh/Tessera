@@ -17,7 +17,8 @@ import kotlin.math.sin
 
 /** What a formula gives. All but [Live] are known when the widget is drawn. */
 sealed interface Value {
-    data class Num(val value: Double) : Value
+    /** Data that has not arrived counts as 0, and what was worked out with it is not [isKnown], so that text can say so. */
+    data class Num(val value: Double, val isKnown: Boolean = true) : Value
     data class Text(val value: String) : Value
 
     /** An object or a list from a data source. */
@@ -38,7 +39,7 @@ sealed interface Value {
             is JsonPrimitive -> when {
                 json.isString -> Text(json.content)
                 json.booleanOrNull != null -> Num(if (json.booleanOrNull == true) 1.0 else 0.0)
-                else -> json.doubleOrNull?.let(::Num) ?: Text(json.contentOrNull.orEmpty())
+                else -> json.doubleOrNull?.let { Num(if (it.isFinite()) it else 0.0) } ?: Text(json.contentOrNull.orEmpty())
             }
             is JsonArray, is JsonObject -> Data(json)
         }
@@ -47,7 +48,7 @@ sealed interface Value {
     }
 }
 
-class FormulaException(message: String) : Exception(message)
+open class FormulaException(message: String) : Exception(message)
 
 /**
  * Where names come from, and where numbers go that change on the home screen.
@@ -92,17 +93,17 @@ class Formula private constructor(private val root: Node) {
         override fun evaluate(scope: Scope): Value {
             val parent = of.evaluate(scope)
             val key = key.evaluate(scope)
-            if (parent !is Value.Data) return Value.Missing
-            val found = Value.of(
-                when (key) {
-                    is Value.Text -> (parent.json as? JsonObject)?.get(key.value)
-                    is Value.Num -> (parent.json as? JsonArray)?.let { it.getOrNull(if (key.value < 0) it.size + key.value.toInt() else key.value.toInt()) }
-                    is Value.Live, is Value.LiveText -> throw FormulaException("A number in [ ] cannot change with time")
-                    is Value.Data, Value.Missing -> null
-                },
-            )
-            if (found == Value.Missing) scope.missed(toString())
-            return found
+            if (parent == Value.Missing) return Value.Missing
+            val json = (parent as? Value.Data)?.json
+            val found = when (key) {
+                is Value.Text -> (json as? JsonObject)?.get(key.value)
+                is Value.Num -> (json as? JsonArray)?.let { it.getOrNull(if (key.value < 0) it.size + key.value.toInt() else key.value.toInt()) }
+                is Value.Live, is Value.LiveText -> throw FormulaException("A number in [ ] cannot change with time")
+                is Value.Data, Value.Missing -> null
+            }
+            // A null was sent on purpose, so the path to it is right.
+            if (found == null) scope.missed(toString())
+            return Value.of(found)
         }
 
         override fun toString() = when (val key = (key as? Literal)?.value) {
@@ -131,6 +132,8 @@ class Formula private constructor(private val root: Node) {
 
     private class Parser(private val text: String) {
         private var at = 0
+        private var parts = 0
+        private var depth = 0
 
         fun parse(): Node {
             val node = choice()
@@ -157,6 +160,11 @@ class Formula private constructor(private val root: Node) {
         }
 
         private fun choice(): Node {
+            if (++depth > MAX_DEPTH) fail("There are too many brackets")
+            return choose().also { depth-- }
+        }
+
+        private fun choose(): Node {
             val condition = binary(0)
             if (!take("?")) return condition
             val yes = choice()
@@ -173,11 +181,16 @@ class Formula private constructor(private val root: Node) {
             }
         }
 
-        private fun unary(): Node = when {
-            take("-") -> Call("-", listOf(Literal(Value.Num(0.0)), unary()))
+        private fun unary(): Node = if (++parts > MAX_PARTS) fail("There is too much") else when {
+            take("-") -> negative(unary())
             take("+") -> unary()
             take("!") -> Call("!", listOf(unary()))
             else -> member(primary())
+        }
+
+        private fun negative(node: Node): Node {
+            val number = (node as? Literal)?.value as? Value.Num ?: return Call("-", listOf(Literal(Value.Num(0.0)), node))
+            return Literal(Value.Num(0.0 - number.value))
         }
 
         private fun member(start: Node): Node {
@@ -206,7 +219,7 @@ class Formula private constructor(private val root: Node) {
             if (char.isDigit() || char == '.') {
                 val number = NUMBER.matchAt(text, at)?.value ?: fail("There is a mistake in a number")
                 at += number.length
-                return Literal(Value.Num(number.toDouble()))
+                return Literal(Value.Num(number.toDouble().coerceAtMost(Double.MAX_VALUE)))
             }
             val name = name() ?: fail("Did not expect \"$char\"")
             if (!take("(")) return CONSTANTS[name]?.let { Literal(Value.Num(it)) } ?: Name(name)
@@ -225,6 +238,10 @@ class Formula private constructor(private val root: Node) {
     }
 
     companion object {
+        /** Reading and working out a formula takes some stack for each of these, and a hostile one has thousands. */
+        private const val MAX_DEPTH = 100
+        private const val MAX_PARTS = 400
+
         /** The loosest binding comes first. The longer symbols come before the ones that they start with. */
         private val LEVELS = listOf(
             listOf("||"), listOf("&&"), listOf("==", "!="), listOf("<=", ">=", "<", ">"), listOf("+", "-"), listOf("*", "/", "%"),
@@ -250,6 +267,8 @@ val Value.isTrue: Boolean
 internal class Maths(private val scope: Scope) {
     fun call(name: String, arguments: List<Value>): Value? {
         if (name in listOf("==", "!=", "+") && arguments.any { it is Value.Text }) return texts(name, arguments)
+        // Without its list, neither the name of a part nor what is in it says anything.
+        if (name in LISTS && arguments.firstOrNull() == Value.Missing && arguments.drop(1).all { it is Value.Text }) return Value.Missing
         if (name == "has" && arguments.size == 1) return Value.of(arguments[0] != Value.Missing)
         if (name == "len" && arguments.size == 1) return Value.Num(size(arguments[0]).toDouble())
         (arguments.firstOrNull() as? Value.Data)?.let { list -> if (name in LISTS && arguments.size <= 2) return overList(name, list, arguments.getOrNull(1)) }
@@ -257,9 +276,8 @@ internal class Maths(private val scope: Scope) {
         if (composed != null) return composed
         val function = FUNCTIONS[name to arguments.size] ?: return null
         if (arguments.none { it is Value.Live }) {
-            if (arguments.any { it == Value.Missing }) return Value.Missing
             val result = function.now(arguments.map(::number).toDoubleArray())
-            return if (result.isFinite()) Value.Num(result) else Value.Num(0.0)
+            return Value.Num(if (result.isFinite()) result else 0.0, isKnown = arguments.all { if (it is Value.Num) it.isKnown else it != Value.Missing })
         }
         return live(function.live(arguments.map(::code)))
     }
@@ -271,16 +289,19 @@ internal class Maths(private val scope: Scope) {
 
     fun number(value: Value): Double = when (value) {
         is Value.Num -> value.value
-        is Value.Text -> value.value.trim().toDoubleOrNull() ?: throw FormulaException("\"${value.value.take(30)}\" is not a number")
+        is Value.Text -> value.value.trim().toDoubleOrNull()?.takeIf(Double::isFinite) ?: throw FormulaException("\"${value.value.take(30)}\" is not a number")
         is Value.Data -> throw FormulaException("This is a list or an object, not a number")
         is Value.Live, is Value.LiveText -> throw FormulaException("This number cannot change with time")
         Value.Missing -> 0.0
     }
 
     /** What the player reads for this number. */
-    fun float(value: Value): Float = if (value is Value.Live) value.code.singleOrNull() ?: scope.keep(value.code) else number(value).toFloat()
+    fun float(value: Value): Float = if (value is Value.Live) value.code.singleOrNull() ?: scope.keep(value.code) else still(value)
 
-    private fun code(value: Value): FloatArray = if (value is Value.Live) value.code else floatArrayOf(number(value).toFloat())
+    private fun code(value: Value): FloatArray = if (value is Value.Live) value.code else floatArrayOf(still(value))
+
+    /** What is not a number means something else to the player, and it cannot reckon with infinity. */
+    private fun still(value: Value): Float = number(value).coerceIn(-Float.MAX_VALUE.toDouble(), Float.MAX_VALUE.toDouble()).toFloat()
 
     private fun live(code: FloatArray): Value.Live = Value.Live(if (code.size > MAX_PART) floatArrayOf(scope.keep(code)) else code)
 
@@ -315,7 +336,8 @@ internal class Maths(private val scope: Scope) {
     }
 
     private fun texts(name: String, arguments: List<Value>): Value {
-        val (left, right) = arguments.map { (it as? Value.Text)?.value ?: if (it is Value.Num) plain(it.value) else "" }
+        if (arguments.any { it is Value.Live || it is Value.LiveText }) throw FormulaException("Text cannot be put together with or compared to something that changes with time")
+        val (left, right) = arguments.map { (it as? Value.Text)?.value ?: if (it is Value.Num && it.isKnown) plain(it.value) else if (name == "+") Texts.MISSING else "" }
         return when (name) {
             "==" -> Value.of(left == right)
             "!=" -> Value.of(left != right)
@@ -379,7 +401,7 @@ internal class Maths(private val scope: Scope) {
             "+" to 2 to direct(Op.ADD) { it[0] + it[1] },
             "-" to 2 to direct(Op.SUB) { it[0] - it[1] },
             "*" to 2 to direct(Op.MUL) { it[0] * it[1] },
-            "/" to 2 to direct(Op.DIV) { if (it[1] == 0.0) 0.0 else it[0] / it[1] },
+            "/" to 2 to Function({ if (it[1] == 0.0) 0.0 else it[0] / it[1] }) { if (it[1].size == 1 && it[1][0] == 0f) floatArrayOf(0f) else it[0] + it[1] + Op.DIV },
             "pow" to 2 to direct(Op.POW) { it[0].pow(it[1]) },
             "min" to 2 to direct(Op.MIN) { minOf(it[0], it[1]) },
             "max" to 2 to direct(Op.MAX) { maxOf(it[0], it[1]) },
@@ -410,8 +432,8 @@ internal class Maths(private val scope: Scope) {
             ">=" to 2 to Function({ truth(it[0] >= it[1]) }) { floatArrayOf(1f, 0f) + it[1] + it[0] + Op.SUB + Op.IFELSE },
             "==" to 2 to Function({ truth(it[0] == it[1]) }) { floatArrayOf(1f, 0f) + it[0] + it[1] + Op.SUB + Op.ABS + 1e-4f + Op.SUB + Op.IFELSE },
             "!=" to 2 to Function({ truth(it[0] != it[1]) }) { floatArrayOf(0f, 1f) + it[0] + it[1] + Op.SUB + Op.ABS + 1e-4f + Op.SUB + Op.IFELSE },
-            "&&" to 2 to Function({ truth(it[0] > 0 && it[1] > 0) }) { it[0] + it[1] + Op.MIN },
-            "||" to 2 to Function({ truth(it[0] > 0 || it[1] > 0) }) { it[0] + it[1] + Op.MAX },
+            "&&" to 2 to Function({ truth(it[0] > 0 && it[1] > 0) }) { floatArrayOf(0f, 1f) + it[0] + it[1] + Op.MIN + Op.IFELSE },
+            "||" to 2 to Function({ truth(it[0] > 0 || it[1] > 0) }) { floatArrayOf(0f, 1f) + it[0] + it[1] + Op.MAX + Op.IFELSE },
             "!" to 1 to Function({ truth(it[0] <= 0) }) { floatArrayOf(1f, 0f) + it[0] + Op.IFELSE },
         )
     }

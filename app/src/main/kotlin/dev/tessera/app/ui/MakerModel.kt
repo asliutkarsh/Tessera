@@ -163,7 +163,7 @@ class MakerModel(
 
     /** Has the described widget drawn, or the described change made. */
     fun draw() {
-        if (work != null || !hasRequest) return
+        if (job?.isActive == true || !hasRequest) return
         notice = null
         job = viewModelScope.launch {
             val connection = accounts.connection()

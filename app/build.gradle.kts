@@ -63,6 +63,8 @@ android {
             all {
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
                 it.timeout = Duration.ofMinutes(5)
+                it.maxHeapSize = "1536m"
+                it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3)
             }
         }
     }

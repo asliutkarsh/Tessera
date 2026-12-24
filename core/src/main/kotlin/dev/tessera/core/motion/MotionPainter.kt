@@ -13,6 +13,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import java.time.temporal.ChronoUnit
+import kotlin.math.abs
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.min
@@ -34,13 +35,19 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
     private val missing = mutableSetOf<String>()
     private val clocks = mutableListOf<ClockText>()
     private val paths = mutableMapOf<List<Int>, Int>()
+    private val kept = mutableMapOf<List<Int>, Float>()
+    private var parts = 0
+    private var isFull = false
     private var drawn = 0
 
     /** How far the shape that is drawn now was moved by the painter itself, which its gradient must not follow. */
     private var moved: Pair<Float, Float>? = null
 
-    /** How far the groups around the current shape are moved, or null when they are also turned, scaled or cut off. */
-    private var offset: Pair<Double, Double>? = 0.0 to 0.0
+    /** The current shape, after the groups around it. */
+    private val above = ArrayDeque<Fields>()
+
+    /** The moment to draw, for a picture that stands still. */
+    private var still = stage.still
 
     private val scale = min(stage.width / motion.width, stage.height / motion.height)
 
@@ -59,6 +66,9 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
 
         override fun find(name: String): Value? = values[name] ?: parent?.find(name) ?: if (parent == null) builtIn(name)?.also { set(name, it) } else null
 
+        /** The same names at the moment that everything stands [still] at. */
+        fun again(): Names = if (this === names) root() else Names(parent?.again()).also { it.values += values }
+
         override fun call(name: String, arguments: List<Value>): Value? = when (name to arguments.size) {
             "date" to 1 -> Value.Text(texts.format(stage.now, text(arguments[0])))
             "date" to 2, "time" to 2 -> Value.Text(texts.date(arguments[0], text(arguments[1])))
@@ -69,31 +79,42 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
             else -> null
         }
 
-        override fun keep(code: FloatArray): Float = writer.floatExpression(code, null)
+        override fun keep(code: FloatArray): Float = kept.getOrPut(code.map(Float::toRawBits)) {
+            if (parts > MAX_MOVING) throw TooMuch()
+            part { writer.floatExpression(code, null) }
+        }
 
         override fun missed(path: String) {
             missing += path
         }
     }
 
+    private class TooMuch : FormulaException("Too much in this drawing changes with time. Use fewer moving shapes, or smaller repeats")
+
+    /** Everything that the player has to remember goes through here, because it can only remember so much. */
+    private inline fun <T> part(make: () -> T): T {
+        if (++parts > MAX_PARTS) throw TooMuch()
+        return make()
+    }
+
     private fun live(vararg code: Float) = Value.Live(code)
 
     private fun builtIn(name: String): Value? = when (name) {
         // Follows the clock and not the moment of drawing, so that nothing jumps when a widget is drawn again.
-        "t" -> stage.still?.let(Value::Num) ?: live(Rc.Time.CONTINUOUS_SEC)
+        "t" -> still?.let(Value::Num) ?: live(Rc.Time.CONTINUOUS_SEC)
         "loop" -> Value.Num(motion.loop)
-        "p" -> if (stage.still != null) Value.Num(stage.still / motion.loop % 1) else formula("fract(t / loop)")
-        "enter" -> if (stage.still != null || !stage.entering) Value.Num(1.0) else formula("easeOut(age / 0.9)")
-        "age" -> if (stage.still != null) Value.Num(1000.0) else live(Rc.Time.ANIMATION_TIME)
-        "hour" -> if (stage.still != null) Value.Num(stage.now.hour.toDouble()) else live(Rc.Time.TIME_IN_HR)
-        "minute" -> if (stage.still != null) Value.Num(stage.now.minute.toDouble()) else formula("minutes % 60")
-        "minutes" -> if (stage.still != null) Value.Num(stage.now.hour * 60.0 + stage.now.minute) else live(Rc.Time.TIME_IN_MIN)
-        "second" -> if (stage.still != null) Value.Num(stage.now.second + stage.still % 1) else formula("t % 60")
+        "p" -> if (still != null) Value.Num(still!! / motion.loop % 1) else formula("fract(t / loop)")
+        "enter" -> if (still != null || !stage.entering) Value.Num(1.0) else formula("easeOut(age / 0.9)")
+        "age" -> if (still != null) Value.Num(1000.0) else live(Rc.Time.ANIMATION_TIME)
+        "hour" -> if (still != null) Value.Num(stage.now.hour.toDouble()) else live(Rc.Time.TIME_IN_HR)
+        "minute" -> if (still != null) Value.Num(stage.now.minute.toDouble()) else formula("minutes % 60")
+        "minutes" -> if (still != null) Value.Num(stage.now.hour * 60.0 + stage.now.minute) else live(Rc.Time.TIME_IN_MIN)
+        "second" -> if (still != null) Value.Num((stage.now.second + still!!) % 60) else formula("t % 60")
         "day" -> Value.Num(stage.now.dayOfMonth.toDouble())
         "month" -> Value.Num(stage.now.monthValue.toDouble())
         "year" -> Value.Num(stage.now.year.toDouble())
         "weekday" -> Value.Num(stage.now.dayOfWeek.value.toDouble())
-        "time" -> clock(if (stage.hours24) "HH:mm" else "h:mm")
+        "time" -> clock(texts.clock)
         "dark" -> Value.of(stage.dark)
         "width" -> Value.Num(motion.width.toDouble())
         "height" -> Value.Num(motion.height.toDouble())
@@ -101,38 +122,52 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         "top" -> Value.Num(-marginY.toDouble())
         "right" -> Value.Num((motion.width + marginX).toDouble())
         "bottom" -> Value.Num((motion.height + marginY).toDouble())
-        in motion.sources -> stage.data[name]?.let(Value::of) ?: Value.Data(JsonObject(emptyMap()))
         else -> name.removeSuffix("_shown").takeIf { it != name && it in motion.sources }?.let(::shown)
     }
 
     /** The value of a counter, on its way from what it was before the last tap, or from nothing when the widget appears. */
     private fun shown(counter: String): Value {
-        val now = Maths(names).number(formula("$counter.value"))
+        val now = Maths(names).number(Value.of((stage.data[counter] as? JsonObject)?.get("value")))
         val before = stage.before[counter] ?: if (stage.entering) 0.0 else now
-        if (stage.still != null || before == now) return Value.Num(now)
+        if (still != null || before == now) return Value.Num(now)
         return formula("mix($before, $now, easeOut(age / ${if (counter in stage.before) 0.7 else 1.4}))")
     }
 
-    private val names = Names(null)
+    /** What the painter itself reckons with. A drawing may have its own idea of what `hour` is. */
+    private val own = Names(null)
+    private val names = Names(own)
 
-    private fun formula(text: String, scope: Names = names) = Formula.parse(text).evaluate(scope)
+    /** The names that hold for the whole drawing, apart from the ones that cannot be worked out. */
+    private fun root(): Names = Names(Names(null)).also { root ->
+        motion.sources.keys.forEach { root[it] = stage.data[it]?.let(Value::of) ?: Value.Data(JsonObject(emptyMap())) }
+        val fields = Fields(motion.root, "", root)
+        (motion.root["let"] as? JsonObject)?.forEach { (name, value) ->
+            try {
+                root[name] = fields.value(value)
+            } catch (e: FormulaException) {
+                // It has been reported already.
+            }
+        }
+    }
+
+    private fun formula(text: String, scope: Names = own) = Formula.parse(text).evaluate(scope)
 
     /** Seconds until a date and time, and 0 once it has passed. */
     private fun until(value: Value): Value {
         val time = texts.time(value) ?: return Value.Missing
         val left = ChronoUnit.MILLIS.between(stage.now, time) / 1000.0
-        if (stage.still != null || left <= 0) return Value.Num(left.coerceAtLeast(0.0))
-        val moment = writer.addLong(time.toInstant().toEpochMilli())
-        val passed = writer.timeAttribute(moment, TimeAttribute.TIME_FROM_NOW_SEC)
+        if (still != null || left <= 0) return Value.Num(left.coerceAtLeast(0.0))
+        val moment = part { writer.addLong(time.toInstant().toEpochMilli()) }
+        val passed = part { writer.timeAttribute(moment, TimeAttribute.TIME_FROM_NOW_SEC) }
         return Maths(names).call("max", listOf(live(passed), Value.Num(0.0)))!!
     }
 
     /** A clock that the player keeps going. */
     private fun clock(pattern: String): Value {
-        if (stage.still != null) return Value.Text(texts.format(stage.now, pattern))
+        if (still != null) return Value.Text(texts.format(stage.now, pattern))
         var id: Int? = null
         fun append(part: Int) {
-            id = id?.let { writer.textMerge(it, part) } ?: part
+            id = id?.let { part { writer.textMerge(it, part) } } ?: part
         }
         CLOCK.findAll(pattern).forEach { match ->
             val part = match.value
@@ -144,8 +179,9 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
                     "h" -> digits(formula("(hour + 11) % 12 + 1"), 1)
                     "mm" -> digits(formula("minute"), 2)
                     "ss" -> digits(formula("floor(second)"), 2)
-                    "a" -> writer.textLookup(writer.addStringList("AM", "PM"), Maths(names).float(formula("hour >= 12 ? 1 : 0")))
-                    else -> writer.addText(part.trim('\''))
+                    "a" -> part { part { writer.textLookup(writer.addStringList("AM", "PM"), Maths(names).float(formula("hour >= 12 ? 1 : 0"))) } }
+                    // Anything else about the date only changes at midnight, when the widget is drawn again.
+                    else -> textId(if (part.startsWith("'")) part.trim('\'') else if (part.any(Char::isLetter)) texts.format(stage.now, part) else part)
                 },
             )
         }
@@ -153,10 +189,14 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
     }
 
     /** A whole number with at least so many digits. */
-    private fun digits(value: Value, atLeast: Int): Int = writer.createTextFromFloat(
-        Maths(names).float(value), (if (atLeast > 1) atLeast else 9).toShort(), 0,
-        (if (atLeast > 1) TextFromFloat.PAD_PRE_ZERO else TextFromFloat.PAD_PRE_NONE) or TextFromFloat.PAD_AFTER_NONE,
-    )
+    private fun digits(value: Value, atLeast: Int): Int = part {
+        writer.createTextFromFloat(
+            Maths(names).float(value), (if (atLeast > 1) atLeast else 9).toShort(), 0,
+            (if (atLeast > 1) TextFromFloat.PAD_PRE_ZERO else TextFromFloat.PAD_PRE_NONE) or TextFromFloat.PAD_AFTER_NONE,
+        )
+    }
+
+    private fun textId(text: String): Int = part { writer.addText(text.cut(MAX_TEXT)) }
 
     fun paint(): Drawing {
         // Fills the widget, even if the launcher makes it a little larger than it said.
@@ -166,10 +206,12 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         writer.scale(scale, scale)
         writer.translate(marginX, marginY)
 
+        motion.sources.keys.forEach { names[it] = stage.data[it]?.let(Value::of) ?: Value.Data(JsonObject(emptyMap())) }
         val root = Fields(motion.root, "", names)
         root.known("name", "size", "loop", "data", "let", "background", "draw", "taps", "description", "version", "author")
         attempt("let") {
-            (motion.root["let"] as? JsonObject)?.forEach { (name, value) -> attempt("let.$name") { names[name] = root.value(value) } }
+            val let = motion.root["let"] ?: return@attempt
+            (let as? JsonObject ?: throw FormulaException("Expected an object with a formula for each name")).forEach { (name, value) -> attempt("let.$name") { names[name] = root.value(value) } }
         }
         attempt("background") {
             motion.root["background"]?.let { fill ->
@@ -194,7 +236,9 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         try {
             block()
         } catch (e: FormulaException) {
-            problems += Problem(where, e.message.orEmpty())
+            // Everything that comes after it fails in the same way, so it is only said once.
+            if (e !is TooMuch || !isFull) problems += Problem(where, e.message.orEmpty())
+            if (e is TooMuch) isFull = true
         }
     }
 
@@ -245,7 +289,7 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         private inline fun <T> named(key: String, block: () -> T): T = try {
             block()
         } catch (e: FormulaException) {
-            throw if (e.message.orEmpty().startsWith("In \"")) e else FormulaException("In \"$key\": ${e.message}")
+            throw if (e is TooMuch || e.message.orEmpty().startsWith("In \"")) e else FormulaException("In \"$key\": ${e.message}")
         }
     }
 
@@ -263,25 +307,20 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
             // The player has conditions too, but in Android 16 everything inside one stands still.
             if (condition is Value.Live) visible = fields.maths.call("*", listOf(visible, fields.maths.choose(condition, Value.Num(1.0), Value.Num(0.0))))!!
             val moves = MOVES.any { it in fields }
-            val around = offset
             if (moves) writer.save()
+            above += fields
             try {
                 if (moves) move(fields)
                 shape(fields, visible)
             } finally {
+                above.removeLast()
                 if (moves) writer.restore()
-                offset = around
             }
         }
     }
 
     private fun move(fields: Fields) {
         val translate = fields.list("translate")
-        offset = offset?.takeIf { listOf("rotate", "scale", "clip").none { it in fields } }?.let { (x, y) ->
-            // Something that floats around is taken to be where it floats around.
-            fun by(i: Int) = (translate.getOrNull(i) as? Value.Num)?.value ?: 0.0
-            x + by(0) to y + by(1)
-        }
         if (translate.isNotEmpty()) writer.translate(fields.maths.float(translate[0]), fields.maths.float(translate.getOrElse(1) { Value.Num(0.0) }))
         val pivot = fields.list("pivot").takeIf { it.size == 2 } ?: middle(fields)
         val rotate = fields.list("rotate")
@@ -380,9 +419,11 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
             "path" -> {
                 fields.known(*COMMON, "d", "to", "by", "trim")
                 fields.need("d")
-                val from = path(SvgPath.parse(words(fields.text("d").orEmpty(), fields.names)))
+                val from = SvgPath.parse(words(fields.text("d").orEmpty(), fields.names))
                 val to = fields.text("to")?.let { SvgPath.parse(words(it, fields.names)) }
-                drawPath(fields, opacity, from, to?.let(::path))
+                // The player gives up on the whole drawing when it cannot match them.
+                if (to != null && commands(from) != commands(to)) throw FormulaException("\"to\" needs the same commands in the same order as \"d\"")
+                drawPath(fields, opacity, path(from), to?.let(::path))
             }
             "wave" -> wave(fields, opacity)
             "chart" -> chart(fields, opacity)
@@ -397,6 +438,9 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
             else -> throw FormulaException("There is no type \"$type\". Possible are $TYPES")
         }
     }
+
+    /** Commands are written as something that is no number. */
+    private fun commands(path: FloatArray): List<Int> = path.map { if (it.isNaN()) it.toRawBits() else 0 }
 
     private fun around(fields: Fields, rx: Value, ry: Value): List<Float> {
         val cx = fields.value("cx", 0.0)
@@ -439,7 +483,7 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         val builder = PathBuilder().apply {
             var at = x - length
             move(at, 0f)
-            while (at < x + width + length) {
+            repeat(ceil(width / length).toInt().coerceIn(0, MAX_WAVES) + 2) {
                 // The control points that come closest to a sine.
                 cubic(at + length * 0.182f, -rise, at + length * 0.318f, -rise, at + length / 2, 0f)
                 cubic(at + length * 0.682f, rise, at + length * 0.818f, rise, at + length, 0f)
@@ -453,10 +497,10 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         }
         val id = path(builder.build())
         val isNarrow = x > -marginX || x + width < motion.width + marginX
-        writer.save()
-        if (isNarrow) writer.clipRect(x, -FAR, x + width, FAR)
         val shift = fields.calculate("(speed * t + shift) % length", "speed" to fields.value("speed", 20.0), "shift" to fields.value("shift", 0.0), "length" to Value.Num(length.toDouble()))
         val y = fields.float("y", 0.0)
+        writer.save()
+        if (isNarrow) writer.clipRect(x, -FAR, x + width, FAR)
         writer.translate(shift, y)
         moved = shift to y
         try {
@@ -556,22 +600,23 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         var shownSize = size
         var static: List<String>? = null
         if (stage.clocksApart && content is Value.LiveText && content.clock != null) {
-            val clock = clockText(fields, content.clock, opacity, share, size, weight, font)
+            val clock = clockText(fields, content.clock, share, weight, font)
             if (clock != null) return run { clocks += clock }
         }
         val rows: List<Int> = when (content) {
             is Value.LiveText -> listOf(content.id)
             is Value.Text -> {
                 if (content.value.isBlank()) return
-                var rows = content.value.split('\n')
+                val text = content.value.cut(MAX_TEXT)
+                var rows = text.split('\n')
                 if (maxWidth != null && size is Value.Num) {
                     val fit = Fit(stage.ruler, weight, font, italic)
-                    val fitted = fit.into(content.value, size.value.toFloat(), maxWidth, lines)
+                    val fitted = fit.into(text, size.value.toFloat(), maxWidth, lines)
                     rows = fitted.lines
                     shownSize = Value.Num(fitted.size.toDouble())
                 }
                 static = rows
-                rows.map(writer::addText)
+                rows.map(::textId)
             }
             else -> return
         }
@@ -601,26 +646,66 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         }
     }
 
-    /** Null when this one moves in a way that only a drawing can. */
-    private fun clockText(fields: Fields, pattern: String, opacity: Value, share: Double, size: Value, weight: Int, font: Font): ClockText? {
-        val (dx, dy) = offset ?: return null
-        val x = fields.value("x", 0.0)
-        val y = fields.value("y", 0.0)
-        if (opacity !is Value.Num || size !is Value.Num || x !is Value.Num || y !is Value.Num) return null
+    /** How a clock looks at one moment, in the units of the drawing. */
+    private class Look(val x: Double, val y: Double, val size: Double, val opacity: Double, val mix: Double)
+
+    /** Null when it is turned, or stretched to one side. */
+    private fun look(): Look? {
+        val shapes = above.map { Fields(it.json, it.where, it.names.again()) }
+        fun Fields.numbers(key: String) = list(key).map(maths::number)
+        val clock = shapes.last()
+        var x = clock.number("x", 0.0)
+        var y = clock.number("y", 0.0)
+        var size = clock.number("size", 16.0)
+        y += size * drop(clock)
+        var opacity = 1.0
+        for (shape in shapes.asReversed()) {
+            opacity *= if ("if" in shape && !shape.value(shape.json["if"]).isTrue) 0.0 else shape.number("opacity", 1.0).coerceIn(0.0, 1.0)
+            val scale = shape.numbers("scale")
+            val by = scale.firstOrNull() ?: 1.0
+            if (shape.numbers("rotate").firstOrNull().let { it != null && abs(it) > 0.5 } || by <= 0 || abs(scale.getOrElse(1) { by } - by) > 0.05) return null
+            val (pivotX, pivotY) = shape.numbers("pivot").takeIf { it.size == 2 } ?: middle(shape).map(shape.maths::number)
+            val (right, down) = shape.numbers("translate").let { (it.getOrNull(0) ?: 0.0) to (it.getOrNull(1) ?: 0.0) }
+            x = right + pivotX + (x - pivotX) * by
+            y = down + pivotY + (y - pivotY) * by
+            size *= by
+        }
+        val fill = clock.json["fill"] as? JsonObject
+        return Look(x, y, size, opacity, if (fill != null && "mix" in fill) Fields(fill, "${clock.where}.fill", clock.names).number("by", 0.0) else 0.5)
+    }
+
+    /**
+     * A clock that something else than the drawing keeps going. It stands still, in the middle of where it would float.
+     * Null when it moves in a way that only a drawing can.
+     */
+    private fun clockText(fields: Fields, pattern: String, share: Double, weight: Int, font: Font): ClockText? {
+        if (above.any { "clip" in it }) return null
+        val looks = List(LOOKS) { i ->
+            still = motion.loop * i / LOOKS
+            try {
+                look() ?: return null
+            } finally {
+                still = stage.still
+            }
+        }
+        val opacity = looks.map(Look::opacity).average()
+        // It comes and goes, perhaps in turns with something else in the same place.
+        if (looks.minOf(Look::opacity) < opacity / 3 || opacity == 0.0) return null
         val color = when (val fill = fields.json["fill"]) {
             null, JsonNull -> 0xFFFFFFFF.toInt()
             is JsonObject -> Fields(fill, "${fields.where}.fill", fields.names).let { colors(it, if ("mix" in it) "mix" else "colors") }.let {
-                Colors.mix(it.first(), it.last(), 0.5)
+                if (it.isEmpty()) throw FormulaException("A gradient needs at least two \"colors\"")
+                Colors.mix(it.first(), it.last(), looks.map(Look::mix).average())
             }
             else -> Colors.parse(words((fill as? JsonPrimitive)?.contentOrNull.orEmpty(), fields.names), stage.palette)
         }
         return ClockText(
             pattern,
-            x = ((x.value + dx + marginX) * scale).toFloat(),
-            baseline = ((y.value + dy + size.value * drop(fields) + marginY) * scale).toFloat(),
+            x = ((looks.map(Look::x).average() + marginX) * scale).toFloat(),
+            baseline = ((looks.map(Look::y).average() + marginY) * scale).toFloat(),
             anchor = ClockText.Anchor.entries[(share * 2).toInt()],
-            size = (size.value * scale).toFloat(),
-            weight, font, Colors.fade(color, opacity.value.coerceIn(0.0, 1.0).toFloat()),
+            size = (looks.map(Look::size).average() * scale).toFloat(),
+            weight, font, Colors.fade(color, opacity.toFloat()),
         )
     }
 
@@ -645,8 +730,14 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
 
     private fun paint(fields: Fields, spec: JsonElement, opacity: Double, isStroke: Boolean) = paint(fields, spec, Value.Num(opacity), isStroke)
 
-    /** Sets the paint for one shape. False when there is nothing to see. */
+    /** Sets the paint for one shape. False when there is nothing to see. A mistake in the fill does not stop the stroke. */
     private fun paint(fields: Fields, spec: JsonElement, opacity: Value, isStroke: Boolean): Boolean {
+        val where = if (fields.where.isEmpty()) "background" else fields.where + if (spec === fields.json["fill"]) ".fill" else ".stroke"
+        attempt(where) { return prepare(fields, spec, opacity, isStroke, where) }
+        return false
+    }
+
+    private fun prepare(fields: Fields, spec: JsonElement, opacity: Value, isStroke: Boolean, where: String): Boolean {
         if (opacity is Value.Num && opacity.value <= 0) return false
         val paint = writer.rcPaint
         val alpha = if (opacity is Value.Num) opacity.value.coerceAtMost(1.0).toFloat() else fields.calculate("clamp(o, 0, 1)", "o" to opacity)
@@ -666,13 +757,13 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
                 }
             }
             is JsonObject -> {
-                val gradient = Fields(spec, "${fields.where}.fill", fields.names)
+                val gradient = Fields(spec, where, fields.names)
                 if ("mix" in gradient) {
                     gradient.known("mix", "by")
                     val (from, to) = colors(gradient, "mix").takeIf { it.size == 2 } ?: throw FormulaException("\"mix\" takes two colours")
                     val by = gradient.value("by", 0.0)
                     if (by is Value.Live) {
-                        val id = writer.addColorExpression(from, to, gradient.calculate("clamp(by, 0, 1)", "by" to by))
+                        val id = part { writer.addColorExpression(from, to, gradient.calculate("clamp(by, 0, 1)", "by" to by)) }
                         paint.setShader(0).setColorId(id.toInt()).setAlpha(alpha)
                     } else {
                         paint.setShader(0).setColor(Colors.fade(Colors.mix(from, to, gradient.maths.number(by)), if (alpha.isNaN()) 1f else alpha))
@@ -705,7 +796,7 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
     private fun gradient(gradient: Fields) {
         gradient.known("linear", "radial", "sweep", "colors", "stops")
         val colors = colors(gradient, "colors").toIntArray()
-        if (colors.size < 2) throw FormulaException("A gradient needs at least two \"colors\"")
+        if (colors.size !in 2..MAX_COLORS) throw FormulaException("A gradient needs 2 to $MAX_COLORS \"colors\"")
         val stops = gradient.list("stops").map { gradient.maths.number(it).toFloat() }.toFloatArray().takeIf { it.isNotEmpty() }
         if (stops != null && stops.size != colors.size) throw FormulaException("There are ${colors.size} colours and ${stops.size} stops")
         fun points(key: String, count: Int): List<Float>? {
@@ -727,7 +818,10 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         Colors.parse(words((it as? JsonPrimitive)?.contentOrNull ?: throw FormulaException("\"$key\" is a list of colours"), fields.names), stage.palette)
     }
 
-    private fun path(data: FloatArray): Int = paths.getOrPut(data.map(Float::toRawBits)) { writer.addPathData(data) }
+    private fun path(data: FloatArray): Int = paths.getOrPut(data.map(Float::toRawBits)) {
+        if (data.size > MAX_PATH) throw FormulaException("This path is too long. Draw it with fewer points")
+        part { writer.addPathData(data) }
+    }
 
     /** Text in which everything between { } is known now. */
     private fun words(text: String, scope: Names): String = when (val written = written(text, scope)) {
@@ -737,7 +831,7 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
 
     private fun text(value: Value): String = when (value) {
         is Value.Text -> value.value
-        is Value.Num -> texts.number(value.value, null)
+        is Value.Num -> if (value.isKnown) texts.number(value.value, null) else Texts.MISSING
         Value.Missing -> Texts.MISSING
         is Value.Data -> throw FormulaException("This is a list or an object, not text")
         is Value.Live, is Value.LiveText -> throw FormulaException("This cannot change with time")
@@ -754,9 +848,14 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         }
         if (at < text.length) parts += Value.Text(text.substring(at))
         if (parts.none { it is Value.LiveText }) return Value.Text(parts.joinToString("") { (it as Value.Text).value })
-        val clock = parts.map { if (it is Value.LiveText) it.clock else (it as Value.Text).value.let { text -> "'${text.replace("'", "''")}'" } }
+        // Two quotes in a row mean an apostrophe in a pattern, so pieces of text that follow each other become one first.
+        val pieces = parts.fold(emptyList<Value>()) { all, piece ->
+            val last = all.lastOrNull()
+            if (piece is Value.Text && last is Value.Text) all.dropLast(1) + Value.Text(last.value + piece.value) else all + piece
+        }.filter { it != Value.Text("") }
+        val clock = pieces.map { if (it is Value.LiveText) it.clock else (it as Value.Text).value.let { text -> "'${text.replace("'", "''")}'" } }
         return Value.LiveText(
-            parts.map { if (it is Value.LiveText) it.id else writer.addText((it as Value.Text).value) }.reduce(writer::textMerge),
+            pieces.map { if (it is Value.LiveText) it.id else textId((it as Value.Text).value) }.reduce { all, piece -> part { writer.textMerge(all, piece) } },
             if (null in clock) null else clock.joinToString(""),
         )
     }
@@ -768,14 +867,15 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         val value = formula(if (bar == null) hole else hole.substring(0, bar), scope)
         return when {
             value is Value.LiveText -> value
+            value == Value.Missing || value is Value.Num && !value.isKnown -> Value.Text(Texts.MISSING)
             value is Value.Live -> {
                 val decimals = pattern?.substringAfter('.', "")?.length ?: 0
                 val whole = pattern?.substringBefore('.')?.count { it == '0' } ?: 1
                 if (decimals == 0) return Value.LiveText(digits(Maths(scope).call("round", listOf(value))!!, whole))
-                Value.LiveText(writer.createTextFromFloat(Maths(scope).float(value), 9, decimals.toShort(), TextFromFloat.PAD_PRE_NONE or TextFromFloat.PAD_AFTER_ZERO))
+                Value.LiveText(part { writer.createTextFromFloat(Maths(scope).float(value), 9, decimals.toShort(), TextFromFloat.PAD_PRE_NONE or TextFromFloat.PAD_AFTER_ZERO) })
             }
             pattern != null && Texts.isDate(pattern) -> Value.Text(texts.date(value, pattern))
-            pattern != null && value != Value.Missing -> try {
+            pattern != null -> try {
                 Value.Text(texts.number(Maths(scope).number(value), pattern))
             } catch (e: IllegalArgumentException) {
                 throw FormulaException("\"$pattern\" is not a pattern for numbers. Use one such as 0, 0.0 or #,##0")
@@ -785,7 +885,8 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
     }
 
     private fun taps(root: Fields) {
-        val list = motion.root["taps"] as? JsonArray ?: return
+        val taps = motion.root["taps"] ?: return
+        val list = taps as? JsonArray ?: throw FormulaException("Expected a list of taps")
         list.forEachIndexed { i, json ->
             attempt("taps[$i]") {
                 val fields = Fields(json as? JsonObject ?: throw FormulaException("Expected an object with \"do\""), "taps[$i]", root.names)
@@ -800,9 +901,9 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
                     across(x), down(y),
                     across(x + area.getOrElse(2) { motion.width + 2 * marginX }), down(y + area.getOrElse(3) { motion.height + 2 * marginY }),
                     tap(words(fields.text("do") ?: throw FormulaException("\"do\" is missing"), fields.names)),
-                    fields.text("label")?.let { words(it, fields.names) } ?: motion.name,
+                    fields.text("label")?.let { words(it, fields.names).cut(MAX_LABEL) } ?: motion.name,
                 )
-                taps += found
+                this.taps += found
             }
         }
     }
@@ -838,6 +939,23 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         /** Widgets travel to the launcher in one message, which holds less than 1 MB. */
         const val MAX_BYTES = 300 * 1024
         const val MAX_SHAPES = 700
+
+        /**
+         * The player in Android 16 keeps numbers, texts and paths in lists of 1000, of which a few are its own, and shows nothing
+         * at all when there are more. What moves gets most of them, and the rest is left for the text and shapes that are drawn on top.
+         */
+        const val MAX_PARTS = 940
+        const val MAX_MOVING = 860
+
+        /** The player reads texts of up to 4000 bytes, and paths of up to 20000 numbers. */
+        const val MAX_TEXT = 1000
+        const val MAX_LABEL = 100
+        const val MAX_PATH = 20_000
+        const val MAX_COLORS = 30
+        const val MAX_WAVES = 200
+
+        /** How often a clock is looked at to find out where it is. */
+        const val LOOKS = 8
         const val MAX_REPEAT = 200
         const val MAX_POINTS = 120
 

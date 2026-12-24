@@ -75,7 +75,7 @@ class SourceFetcherTest {
         answerWeather(geo(place("Pune", "India", "IN", "Maharashtra", 18.51957)))
         val weather = fetch(WeatherSource("Pune"))
         assertEquals(
-            Json.parseToJsonElement("""{"temp":17.4,"feels":16.9,"humidity":61,"wind":5.4,"text":"Clear","icon":"🌙"}"""),
+            Json.parseToJsonElement("""{"temp":17.4,"feels":16.9,"humidity":61,"wind":5.4,"text":"Clear","icon":"🌙","sky":"clear","night":true}"""),
             weather["now"],
         )
         assertEquals(
@@ -83,12 +83,12 @@ class SourceFetcherTest {
             weather["today"],
         )
         assertEquals(
-            Json.parseToJsonElement("""[{"date":"2026-12-24","high":29.1,"low":14.2,"rain":0,"text":"Clear","icon":"☀️"},{"date":"2026-12-25","high":28.4,"low":13.9,"text":"Cloudy","icon":"☁️"}]"""),
+            Json.parseToJsonElement("""[{"date":"2026-12-24","high":29.1,"low":14.2,"rain":0,"text":"Clear","icon":"☀️","sky":"clear"},{"date":"2026-12-25","high":28.4,"low":13.9,"text":"Cloudy","icon":"☁️","sky":"cloudy"}]"""),
             weather["days"],
         )
         val hours = weather["hours"] as JsonArray
         assertEquals(24, hours.size)
-        assertEquals(Json.parseToJsonElement("""{"time":"2026-12-24T23:00:00+05:30","temp":2.3,"rain":23,"icon":"🌧️"}"""), hours.first())
+        assertEquals(Json.parseToJsonElement("""{"time":"2026-12-24T23:00:00+05:30","temp":2.3,"rain":23,"icon":"🌧️","sky":"rain"}"""), hours.first())
         val query = requests.last().url
         assertEquals("api.open-meteo.com 18.51957 1.5 auto null", listOf("latitude", "longitude", "timezone", "temperature_unit").joinToString(" ", query.host + " ") { "${query.queryParameter(it)}" })
     }
@@ -130,7 +130,7 @@ class SourceFetcherTest {
             .forEach { assertNull(it, Weather.toJson("P", Json.parseToJsonElement(it))) }
         val bare = """{"current":{"time":"2026-12-24T23:15","weather_code":42},"hourly":{"time":["2026-12-24T23:00"]},"daily":{"time":["2026-12-24"]}}"""
         assertEquals(
-            Json.parseToJsonElement("""{"place":"P","now":{},"today":{},"days":[{"date":"2026-12-24"}],"hours":[{"time":"2026-12-24T23:00:00Z"}]}"""),
+            Json.parseToJsonElement("""{"place":"P","now":{"night":false},"today":{},"days":[{"date":"2026-12-24"}],"hours":[{"time":"2026-12-24T23:00:00Z"}]}"""),
             Weather.toJson("P", Json.parseToJsonElement(bare)),
         )
         answer = { 429 to """{"error":true,"reason":"Daily API request limit exceeded. Please try again tomorrow."}""" }

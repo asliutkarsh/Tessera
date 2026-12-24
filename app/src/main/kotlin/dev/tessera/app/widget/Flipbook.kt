@@ -10,6 +10,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
+import androidx.compose.remote.core.SystemClock
 import androidx.compose.remote.core.operations.Theme
 import androidx.compose.remote.player.core.RemoteDocument
 import androidx.compose.remote.player.core.platform.AndroidRemoteContext
@@ -21,6 +22,8 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
+import kotlin.math.abs
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
@@ -61,35 +64,55 @@ class Flipbook(private val context: Context) {
 
     internal fun pictures(bytes: ByteArray, width: Int, height: Int, count: Int, loop: Double): List<Bitmap> {
         val time = Time(Instant.now())
-        val player = AndroidRemoteContext(time)
+        // Both of them look at the clock.
+        val clock = SystemClock(time)
+        val player = AndroidRemoteContext(clock)
         player.density = metrics.density
-        val document = RemoteDocument(bytes)
-        document.initializeContext(player, null)
-        fun canvas() = Bitmap.createBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        val document = RemoteDocument(bytes.inputStream(), clock)
+        document.initializeContext(player)
+        fun canvas(width: Int, height: Int) = Bitmap.createBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         fun Bitmap.paint(at: Double) = apply {
             time.passed = Duration.ofMillis((at * 1000).toLong())
             eraseColor(0)
             player.useCanvas(Canvas(this))
             document.paint(player, Theme.UNSPECIFIED)
         }
-        // What it needs to know about its size is only there from the second time on.
-        val picture = canvas().paint(0.0)
         // With all of the loop there, the last picture is followed by the first one anyway.
         val isWhole = count * pictureSeconds > loop - pictureSeconds
         val step = if (isWhole) loop / count else pictureSeconds
-        val blended = if (isWhole) 0 else count / 4
-        val earlier = if (blended > 0) canvas() else null
-        return List(count) { i ->
+        val part = if (isWhole) {
+            0 until count
+        } else {
+            val sketch = canvas(SKETCH, SKETCH * height / width).paint(0.0)
+            bestPart(count, (min(loop, LONGEST_SEARCH) / step).toInt()) { i ->
+                sketch.paint(step * i)
+                IntArray(sketch.width * sketch.height).also { sketch.getPixels(it, 0, sketch.width, 0, 0, sketch.width, sketch.height) }
+            }
+        }
+        val blended = if (isWhole) 0 else BLENDED
+        // What it needs to know about its size is only there from the second time on.
+        val picture = canvas(width, height).paint(0.0)
+        val earlier = if (blended > 0) canvas(width, height) else null
+        return part.map { i ->
             picture.paint(step * i)
-            val turn = i - (count - blended) + 1
+            val turn = i - (part.last - blended)
             if (earlier != null && turn > 0) {
                 // From here on it turns into what would have come before the first picture.
-                earlier.paint(step * (i - count))
+                earlier.paint(step * (i - part.count()))
                 Canvas(picture).drawBitmap(earlier, 0f, 0f, Paint().apply { alpha = 255 * turn / (blended + 1) })
             }
-            if (!CLIPS_ITSELF) return@List picture.copy(Bitmap.Config.ARGB_8888, false)
+            if (!CLIPS_ITSELF) return@map picture.copy(Bitmap.Config.ARGB_8888, false)
             // Half the bytes, and so twice as many pictures. Mixing neighbouring pixels keeps the gradients smooth.
             Bitmap.createBitmap(picture.width, picture.height, Bitmap.Config.RGB_565).also { Canvas(it).drawBitmap(picture, 0f, 0f, Paint(Paint.DITHER_FLAG)) }
+        }
+    }
+
+    /** The pictures out of the first [starts] and those after them that end most like they begin, so that the seam is hard to see. */
+    private fun bestPart(count: Int, starts: Int, sketch: (Int) -> IntArray): IntRange {
+        val sketches = List(starts + count + 1, sketch)
+        return (0..starts).flatMap { start -> (count * 2 / 3..count).map { start until start + it } }.minBy { part ->
+            val (from, to) = sketches[part.first] to sketches[part.last + 1]
+            from.indices.sumOf { i -> (0..16 step 8).sumOf { abs((from[i] shr it and 255) - (to[i] shr it and 255)) } }
         }
     }
 
@@ -139,6 +162,11 @@ class Flipbook(private val context: Context) {
         /** Enough pictures for about four seconds. */
         private const val WANTED = 28
         private const val SMALLEST = 0.48f
+
+        /** The width in pixels at which pictures are compared, and how many seconds of a long loop. */
+        private const val SKETCH = 64
+        private const val LONGEST_SEARCH = 8.0
+        private const val BLENDED = 3
         private const val LARGEST = 0.75f
     }
 }

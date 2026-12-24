@@ -1,6 +1,7 @@
 package dev.tessera.core.motion
 
 import dev.tessera.core.Source
+import dev.tessera.core.isNestedTooDeep
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -44,6 +45,7 @@ class Motion internal constructor(
         fun parse(text: String): Parsed {
             fun wrong(where: String, message: String) = Parsed.Wrong(listOf(Problem(where, message)))
             if (text.length > MAX_LENGTH) return wrong("", "This is too long for a widget")
+            if (isNestedTooDeep(text)) return wrong("", "There are too many groups inside groups")
             val root = try {
                 lenient.parseToJsonElement(text) as? JsonObject ?: return wrong("", "This is not a JSON object")
             } catch (e: SerializationException) {

@@ -110,7 +110,9 @@ class MotionWriter(
             val shape = if (motion.sources[source] is RestSource || motion.sources[source] is FeedSource) " It sends: ${shorten(data.getValue(source), 1500)}" else ""
             problems += Problem("", "There is no $path in the data.$shape")
         }
-        Checked(problems.distinct().take(MAX_PROBLEMS), drawing.problems.size < 1 + motion.root["draw"].items.size)
+        // A mistake inside a group leaves the rest of the group.
+        val lost = drawing.problems.mapTo(HashSet()) { it.where.removeSuffix(".fill").removeSuffix(".stroke") }
+        Checked(problems.distinct().take(MAX_PROBLEMS), motion.root["draw"].items.indices.any { "draw[$it]" !in lost })
     }
 
     private fun stage(motion: Motion, data: Map<String, JsonElement>) =

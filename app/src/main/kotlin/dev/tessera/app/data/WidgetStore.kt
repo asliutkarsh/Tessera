@@ -102,6 +102,9 @@ class WidgetStore(
     /** The sources of everything on the home screen. */
     suspend fun placedSources(): List<Source> = db.widgets().placed().flatMap { motionOf(it.json)?.sources?.values.orEmpty() }
 
+    /** Whether anything on the home screen draws hands of a clock, a countdown or the like. */
+    suspend fun showsTime(): Boolean = db.widgets().placed().any { TIME.containsMatchIn(it.json) }
+
     /**
      * What the widget with this [id] shows, as it is stored now. With [samples], whatever is not there yet is made up.
      * So are the counters when there is no [id], because empty ones say little about how a widget will look.
@@ -259,6 +262,7 @@ class WidgetStore(
     private companion object {
         /** Not the name of a counter, so no widget can add to the steps. */
         const val STEPS = "@steps"
+        val TIME = Regex("""\b(hour|minutes?|second|until|clock|time)\b""")
     }
 }
 

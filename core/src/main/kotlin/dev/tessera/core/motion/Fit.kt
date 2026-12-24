@@ -1,5 +1,8 @@
 package dev.tessera.core.motion
 
+/** The beginning of a text. An emoji takes two characters, and half of one cannot be shown. */
+internal fun String.cut(length: Int): String = take(if (length in 1 until this.length && this[length - 1].isHighSurrogate()) length - 1 else length)
+
 /** Text broken into lines, and the size at which they fit. */
 internal class Fitted(val lines: List<String>, val size: Float)
 
@@ -14,7 +17,7 @@ internal class Fit(private val ruler: TextRuler, private val weight: Int, privat
         }
         val rows = wrap(text, smaller, width)
         val kept = rows.take(lines).toMutableList()
-        if (rows.size > lines) kept[lines - 1] = kept[lines - 1] + " " + rows[lines]
+        if (rows.size > lines) kept[lines - 1] = rows.drop(lines - 1).joinToString(" ")
         return Fitted(kept.map { shorten(it, smaller, width) }, smaller)
     }
 
@@ -37,9 +40,15 @@ internal class Fit(private val ruler: TextRuler, private val weight: Int, privat
 
     private fun shorten(text: String, size: Float, width: Float): String {
         if (width(text, size) <= width) return text
-        var end = text.length
-        while (end > 1 && width(text.take(end).trimEnd() + "…", size) > width) end--
-        return text.take(end).trimEnd() + "…"
+        fun cut(end: Int) = text.cut(end).trimEnd() + "…"
+        // Measuring takes time, so the longest part that fits is not looked for letter by letter.
+        var fits = 1
+        var tooLong = text.length
+        while (tooLong - fits > 1) {
+            val middle = (fits + tooLong) / 2
+            if (width(cut(middle), size) <= width) fits = middle else tooLong = middle
+        }
+        return cut(fits)
     }
 
     private companion object {

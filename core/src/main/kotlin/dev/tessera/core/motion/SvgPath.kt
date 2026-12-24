@@ -4,7 +4,6 @@ import androidx.compose.remote.core.operations.PathData
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.acos
-import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.sign
 import kotlin.math.sin
@@ -213,7 +212,8 @@ internal class SvgPath private constructor(private val text: String) {
         skip()
         val found = NUMBER.matchAt(text, at)?.value ?: throw FormulaException("The path needs a number at \"${text.drop(at).take(12)}\"")
         at += found.length
-        return found.toFloat()
+        // Far outside of any widget. What is worked out with larger numbers can end up as no number at all, which means a command to the player.
+        return found.toFloat().coerceIn(-FAR, FAR)
     }
 
     /** The two flags of an arc may be written without anything between them. */
@@ -257,22 +257,25 @@ internal class SvgPath private constructor(private val text: String) {
         var delta = angle((px - centerX) / rx, (py - centerY) / ry, (-px - centerX) / rx, (-py - centerY) / ry)
         if (!sweep && delta > 0) delta -= 2 * PI
         if (sweep && delta < 0) delta += 2 * PI
-        val parts = ceil(abs(delta) / (PI / 2) - 1e-9).toInt().coerceAtLeast(1)
-        val step = delta / parts
+        val step = delta / ARC_PARTS
         val k = 4.0 / 3 * tan(step / 4)
         fun put(ux: Double, uy: Double) =
             (cx + cosTurn * rx * ux - sinTurn * ry * uy).toFloat() to (cy + sinTurn * rx * ux + cosTurn * ry * uy).toFloat()
-        for (i in 0 until parts) {
+        for (i in 0 until ARC_PARTS) {
             val a = start + i * step
             val b = a + step
             val (x1, y1) = put(cos(a) - k * sin(a), sin(a) + k * cos(a))
             val (x2, y2) = put(cos(b) + k * sin(b), sin(b) - k * cos(b))
-            val (toX, toY) = if (i == parts - 1) x to y else put(cos(b), sin(b))
+            val (toX, toY) = if (i == ARC_PARTS - 1) x to y else put(cos(b), sin(b))
             path.cubic(x1, y1, x2, y2, toX, toY)
         }
     }
 
     companion object {
+        private const val FAR = 1e6f
+
+        /** Always the same, however far an arc turns, so that one can morph into another. A whole turn needs four. */
+        private const val ARC_PARTS = 4
         private val NUMBER = Regex("""[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?""")
 
         fun parse(d: String): FloatArray = SvgPath(d).read()

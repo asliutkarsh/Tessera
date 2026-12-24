@@ -15,6 +15,8 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import dev.tessera.app.data.motionOf
 import dev.tessera.app.graph
+import dev.tessera.app.widget.HomeWidgets
+import dev.tessera.core.MIN_REFRESH_MINUTES
 import dev.tessera.core.RefreshPlanner
 import dev.tessera.core.StepsSource
 import java.time.ZonedDateTime
@@ -81,7 +83,9 @@ class RefreshWorker(context: Context, parameters: WorkerParameters) : CoroutineW
         suspend fun reschedule(context: Context) {
             scheduleMidnight(context)
             val manager = WorkManager.getInstance(context)
-            val minutes = RefreshPlanner.periodMinutes(context.graph.store.placedSources())
+            val needed = RefreshPlanner.periodMinutes(context.graph.store.placedSources())
+            // A flipbook stands still between two drawings, apart from the clocks on top of it.
+            val minutes = if (!HomeWidgets.canPlay && context.graph.store.showsTime()) MIN_REFRESH_MINUTES.toLong() else needed
             if (minutes == null) {
                 manager.cancelUniqueWork(PERIODIC)
                 return

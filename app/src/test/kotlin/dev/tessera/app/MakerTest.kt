@@ -1,0 +1,282 @@
+package dev.tessera.app
+
+import android.app.Application
+import android.os.Looper
+import androidx.lifecycle.SavedStateHandle
+import androidx.room.Room
+import dev.tessera.app.data.AiAccounts
+import dev.tessera.app.data.Sealer
+import dev.tessera.app.data.TesseraDatabase
+import dev.tessera.app.data.WidgetStore
+import dev.tessera.app.data.motionOf
+import dev.tessera.app.ui.MakerModel
+import dev.tessera.app.ui.Subject
+import dev.tessera.app.ui.WidgetSize
+import dev.tessera.app.widget.HomeWidgets
+import dev.tessera.app.widget.Stages
+import dev.tessera.core.WeatherSource
+import dev.tessera.core.ai.AiClient
+import dev.tessera.core.ai.AiConnection
+import dev.tessera.core.ai.AiProvider
+import dev.tessera.core.ai.MotionWriter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.asResponseBody
+import okio.Buffer
+import okio.Pipe
+import okio.buffer
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import java.util.concurrent.CopyOnWriteArrayList
+import javax.crypto.spec.SecretKeySpec
+
+/** From a description to a widget. The AI is made up here, so nothing reaches the network. */
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+class MakerTest {
+    @get:Rule val phone = PhoneRule()
+    private val app: Application = RuntimeEnvironment.getApplication()
+    private val db = Room.inMemoryDatabaseBuilder(app, TesseraDatabase::class.java).build()
+    private val accounts = AiAccounts(db.accounts(), Sealer { SecretKeySpec(ByteArray(32) { 1 }, "AES") }, app.getSharedPreferences("test", 0))
+    private val requests = CopyOnWriteArrayList<Request>()
+    private var status = 200
+
+    /** What the AI has said so far. Closing it ends the answer. */
+    private var answer = Pipe(1_000_000)
+    private val http = OkHttpClient.Builder().addInterceptor { chain ->
+        requests += chain.request()
+        Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(status).message("")
+            .body(answer.source.buffer().asResponseBody("text/event-stream".toMediaType())).build()
+    }.build()
+    private val stages = Stages(app)
+    private val store = WidgetStore(
+        db, fetch = { error("Nothing here needs the network") }, readDevice = { buildJsonObject {} }, readCalendar = { _, _ -> buildJsonObject {} },
+        readSteps = { null }, isOnline = { true },
+    )
+    private val state = SavedStateHandle()
+    private val model by lazy { model(state) }
+
+    private fun model(state: SavedStateHandle) = MakerModel(
+        app, store, MotionWriter(AiClient(http, accounts::saveCredential), { error("No network") }, stages.ruler) { stages.locale },
+        accounts, HomeWidgets(app, store, stages), state,
+    )
+
+    private val tea = """{ "name": "Tea", "size": [170, 170], "background": "#224466",
+        "draw": [{ "type": "circle", "cx": 85, "cy": 85, "r": 40, "fill": "#FFCC00" }, { "type": "text", "x": 20, "y": 150, "text": "Tea", "size": 20 }] }"""
+
+    @Before fun setMain() = Dispatchers.setMain(Dispatchers.Unconfined)
+
+    @After fun close() {
+        model.stop()
+        db.close()
+        Dispatchers.resetMain()
+    }
+
+    private suspend fun waitUntil(what: String, condition: suspend () -> Boolean) = try {
+        withTimeout(20_000) {
+            while (!condition()) {
+                shadowOf(Looper.getMainLooper()).idle()
+                delay(10)
+            }
+        }
+    } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+        throw AssertionError("Never happened: $what. The app says ${model.notice}")
+    }
+
+    private fun say(text: String) = answer.sink.buffer().run {
+        writeUtf8("""data: {"candidates":[{"content":{"parts":[{"text":${JsonPrimitive(text)}}]}}]}""" + "\n\n").flush()
+    }
+
+    private fun finish() {
+        answer.sink.buffer().run { writeUtf8("""data: {"candidates":[{"content":{"parts":[{"text":""}]},"finishReason":"STOP"}]}""" + "\n\n").flush() }
+        answer.sink.close()
+    }
+
+    private suspend fun connect() = accounts.save(AiConnection(AiProvider.GEMINI, "not-a-real-key", "flash"))
+
+    private fun Request.text() = Buffer().also { body?.writeTo(it) }.readUtf8()
+
+    private suspend fun drawTea() {
+        answer = Pipe(1_000_000)
+        say(tea)
+        finish()
+        val asked = requests.size
+        model.draw()
+        // Nobody wants to pay twice for an impatient finger.
+        model.draw()
+        waitUntil("the drawing is done") { requests.size > asked && model.work == null && model.step == null }
+        assertEquals(asked + 1, requests.size)
+    }
+
+    @Test fun `a widget appears piece by piece, and is one of the user's when it is done`() = runBlocking<Unit> {
+        connect()
+        model.pick(WidgetSize.SMALL)
+        model.describe("A cup of tea")
+        model.draw()
+        waitUntil("the AI is asked") { requests.isNotEmpty() }
+        assertTrue("A cup of tea" in requests[0].text() && "170 x 170" in requests[0].text())
+        assertTrue(model.subject!!.isNew && model.isWorkingHere)
+        assertNull("There is nothing to see yet", model.draft.value)
+
+        say(tea.substringBefore(", { \"type\": \"text\""))
+        waitUntil("there is a first shape") { model.draft.value != null }
+        assertEquals(MotionWriter.Step.DRAWING, model.step)
+        assertNotNull("What is there can be drawn", motionOf(model.draft.value!!))
+        assertEquals("Nothing is kept yet", emptyList<Any>(), store.widgets.first())
+
+        say(", { \"type\": \"text\"" + tea.substringAfter(", { \"type\": \"text\""))
+        finish()
+        waitUntil("it is done") { model.work == null }
+        val saved = store.widgets.first().single()
+        assertEquals("Tea", saved.name)
+        assertEquals(Subject(id = saved.id), model.subject)
+        assertEquals("The next one starts with an empty field", "", model.request)
+        assertNull(model.notice)
+        assertNull(model.draft.value)
+    }
+
+    @Test fun `a change replaces the drawing, and can be taken back`() = runBlocking<Unit> {
+        connect()
+        val id = store.add(tea)
+        model.open(Subject(id = id))
+        launch { model.drawing.collect {} }.also { collector ->
+            waitUntil("it is open") { model.drawing.value != null }
+            model.describeChange("Call it Chai")
+            answer = Pipe(1_000_000)
+            say(tea.replace("Tea", "Chai"))
+            finish()
+            model.draw()
+            waitUntil("the change is there") { model.drawing.value?.contains("Chai") == true && model.work == null }
+            assertTrue("The AI sees what to change", "current_widget" in requests[0].text() && "Call it Chai" in requests[0].text())
+            assertEquals("Chai", store.get(id)!!.name)
+            assertEquals("", model.change)
+            assertTrue(store.canUndo(id).first())
+            model.undo()
+            waitUntil("it is Tea again") { store.get(id)!!.name == "Tea" }
+            assertFalse(store.canUndo(id).first())
+            collector.cancel()
+        }
+    }
+
+    @Test fun `changing a ready-made widget makes a new one`() = runBlocking<Unit> {
+        connect()
+        launch { model.drawing.collect {} }.also { collector ->
+            model.open(Subject(readyMade = "water"))
+            model.describeChange("Tea instead of water")
+            drawTea()
+            assertEquals("Tea", store.widgets.first().single().name)
+            assertEquals(store.widgets.first().single().id, model.subject!!.id)
+            assertTrue(model.readyMade.getValue("water").contains("\"Water\""))
+            collector.cancel()
+        }
+    }
+
+    @Test fun `it goes on being drawn while something else is open`() = runBlocking<Unit> {
+        connect()
+        model.describe("A cup of tea")
+        model.draw()
+        waitUntil("the AI is asked") { requests.isNotEmpty() }
+        model.open(null)
+        assertNotNull(model.work)
+        say(tea)
+        finish()
+        waitUntil("it is done") { model.work == null }
+        assertNull("Nothing opens by itself", model.subject)
+        assertEquals("Tea", store.widgets.first().single().name)
+    }
+
+    @Test fun `stopping keeps the description, and so does a refusal`() = runBlocking<Unit> {
+        connect()
+        model.describe("A cup of tea")
+        model.draw()
+        waitUntil("the AI is asked") { requests.isNotEmpty() }
+        model.stop()
+        waitUntil("it has stopped") { model.work == null && model.step == null }
+        assertNull(model.subject)
+        assertNull(model.notice)
+        assertEquals("A cup of tea", model.request)
+
+        status = 401
+        answer = Pipe(1_000_000)
+        answer.sink.buffer().use { it.writeUtf8("""{ "error": { "message": "API key not valid", "status": "UNAUTHENTICATED" } }""") }
+        model.draw()
+        waitUntil("there is a message") { model.notice != null && model.work == null }
+        assertTrue(model.notice!!.isError)
+        assertEquals(AiClient.keyPage(AiProvider.GEMINI), model.notice!!.link)
+        assertEquals("A cup of tea", model.request)
+        assertEquals(emptyList<Any>(), store.widgets.first())
+
+        status = 200
+        drawTea()
+        assertEquals("Trying again from there works", "Tea", store.widgets.first().single().name)
+    }
+
+    @Test fun `without an AI the request goes to any other app, and the answer comes back`() = runBlocking<Unit> {
+        model.describe("A cup of tea")
+        model.draw()
+        waitUntil("it asks which AI to use") { model.isChoosingAi }
+        assertNull(model.subject)
+        val prompt = model.prompt()
+        assertTrue("A cup of tea" in prompt && "\"draw\"" in prompt)
+
+        model.paste("I cannot help with that.")
+        assertTrue(model.notice!!.isError && model.isChoosingAi)
+        model.paste("Here you go:\n```json\n$tea\n```\nEnjoy.")
+        waitUntil("it is saved") { store.widgets.first().size == 1 }
+        assertNull(model.notice)
+        assertFalse(model.isChoosingAi)
+        assertEquals(store.widgets.first().single().id, model.subject!!.id)
+        assertTrue(requests.isEmpty())
+    }
+
+    @Test fun `what was typed and open survives a restart of the app`() = runBlocking<Unit> {
+        val id = store.add(tea)
+        model.describe("Something new")
+        model.pick(WidgetSize.LARGE)
+        model.open(Subject(id = id))
+        model.describeChange("Greener")
+        model(state).run {
+            assertEquals("Something new", request)
+            assertEquals(WidgetSize.LARGE, size)
+            assertEquals(Subject(id = id), subject)
+            assertEquals("Greener", change)
+        }
+    }
+
+    @Test fun `the weather of another place, also in the words on it`() = runBlocking<Unit> {
+        launch { model.drawing.collect {} }.also { collector ->
+            val other = """{ "name": "Harbour", "size": [170, 170], "data": { "s": { "type": "steps" } }, "draw": [{ "type": "text", "text": "Mumbai", "size": 20 }] }"""
+            assertEquals("Only where there is weather", motionOf(other)!!.root.toString(), dev.tessera.app.data.withPlace(other, "Pune"))
+            val moved = dev.tessera.app.data.withPlace(model.readyMade.getValue("mumbai"), "Pune, India")
+            assertEquals("Pune, India", motionOf(moved)!!.sources.values.filterIsInstance<WeatherSource>().single().place)
+            assertFalse("\"Mumbai\"" in moved)
+            collector.cancel()
+        }
+    }
+}

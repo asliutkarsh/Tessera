@@ -1,0 +1,157 @@
+package dev.tessera.app
+
+import android.content.Context
+import androidx.room.Room
+import dev.tessera.app.data.TesseraDatabase
+import dev.tessera.app.data.UnavailableException
+import dev.tessera.app.data.WidgetStore
+import dev.tessera.app.data.motionOf
+import dev.tessera.core.FetchResult
+import dev.tessera.core.StepReading
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import java.time.ZonedDateTime
+
+@RunWith(RobolectricTestRunner::class)
+class StoreTest {
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val db = Room.inMemoryDatabaseBuilder(context, TesseraDatabase::class.java).build()
+    private var now = ZonedDateTime.parse("2026-06-10T12:00:00Z[UTC]")
+    private var calls = 0
+    private var respond: () -> FetchResult = { FetchResult.Success("""{"price":10}""".toByteArray()) }
+    private var online = true
+    private var steps: () -> StepReading? = { throw UnavailableException("No sensor") }
+    private val store = WidgetStore(
+        db, fetch = { calls++; respond() },
+        readDevice = { Json.parseToJsonElement("""{"battery":{"level":50}}""").jsonObject },
+        readCalendar = { _, _ -> throw UnavailableException("Allow calendar access in the app") },
+        readSteps = { steps() }, isOnline = { online }, now = { now },
+    )
+
+    private fun json(data: String, name: String = "W") = """{ "name": "$name", "size": [170, 170], "data": { "a": $data }, "draw": [{ "type": "circle", "r": 5, "fill": "#ffffff" }] }"""
+    private val price = json("""{ "type": "rest", "url": "https://a.example/price", "sample": { "price": 1 }, "refreshMinutes": 60 }""")
+    private val water = json("""{ "type": "counter", "goal": 8 }""")
+    private val walk = json("""{ "type": "steps", "goal": 8000 }""")
+
+    @After fun close() = db.close()
+
+    private suspend fun data(json: String, id: String? = null, samples: Boolean = false) = store.contents(id, motionOf(json)!!, samples).first()
+    private suspend fun value(json: String, field: String, id: String? = null, samples: Boolean = false) =
+        data(json, id, samples).data["a"]?.jsonObject?.get(field)?.jsonPrimitive?.content
+
+    private suspend fun refresh(json: String, force: Boolean = true) = store.refresh(motionOf(json)!!.sources.values, force)
+
+    @Test fun `examples stay out of widgets on the home screen`() = runBlocking {
+        assertNull(value(price, "price"))
+        assertEquals("1", value(price, "price", samples = true))
+        assertTrue(refresh(price))
+        assertEquals("10", value(price, "price"))
+    }
+
+    @Test fun `a failure keeps the last good data and says what is wrong`() = runBlocking {
+        refresh(price)
+        respond = { FetchResult.Failure("HTTP 500") }
+        assertFalse(refresh(price))
+        assertEquals("10", value(price, "price"))
+        assertEquals(mapOf("a" to "HTTP 500"), data(price).errors)
+        respond = { FetchResult.Success("""{"price":11}""".toByteArray()) }
+        refresh(price)
+        assertEquals("11", value(price, "price"))
+        assertTrue(data(price).errors.isEmpty())
+    }
+
+    @Test fun `only what is on the home screen and due is read in the background, once for all`() = runBlocking {
+        store.place(1, store.add(price))
+        store.place(2, store.add(price.replace("\"W\"", "\"V\"")))
+        store.add(json("""{ "type": "rest", "url": "https://unplaced.example" }"""))
+        assertTrue(store.refreshPlaced())
+        assertEquals(1, calls)
+        now = now.plusMinutes(30)
+        store.refreshPlaced()
+        assertEquals("Not due yet", 1, calls)
+        now = now.plusMinutes(31)
+        store.refreshPlaced()
+        assertEquals(2, calls)
+    }
+
+    @Test fun `quick taps all count, each widget has its own counters, and a new day starts at zero`() = runBlocking {
+        val (mine, other) = store.add(water) to store.add(water)
+        val before = List(20) { async(Dispatchers.Default) { store.count(mine, "a", 1.0) } }.awaitAll()
+        assertEquals((0 until 20).map { it.toDouble() }, before.map { it!! }.sorted())
+        assertEquals("20", value(water, "value", mine))
+        assertEquals("A new widget starts empty, whatever the example shows", "0", value(water, "value", other, samples = true))
+        assertTrue(value(water, "value", samples = true)!!.toDouble() > 0)
+        assertNull("There is no such counter", store.count(mine, "b", 1.0))
+        now = now.plusDays(1)
+        assertEquals("0", value(water, "value", mine))
+        assertEquals("1", value(water, "streak", mine))
+        store.count(mine, "a", 3.0)
+        store.count(mine, "a", null)
+        assertEquals("0", value(water, "value", mine))
+    }
+
+    @Test fun `changes can be taken back one by one, and what was counted stays`() = runBlocking {
+        val id = store.add(water)
+        store.count(id, "a", 2.0)
+        store.change(id, json("""{ "type": "counter", "goal": 4 }""", "Second"))
+        store.change(id, json("""{ "type": "counter", "goal": 2 }""", "Third"))
+        assertEquals("Third", store.get(id)!!.name)
+        store.undo(id)
+        assertEquals("Second", store.get(id)!!.name)
+        store.undo(id)
+        assertEquals("W", store.get(id)!!.name)
+        assertFalse(store.canUndo(id).first())
+        store.undo(id)
+        assertEquals("W", store.get(id)!!.name)
+        assertEquals("2", value(water, "value", id))
+    }
+
+    @Test fun `deleting takes everything with it, and leaves other widgets alone`() = runBlocking {
+        val (gone, kept) = store.add(water) to store.add(water)
+        listOf(gone, kept).forEachIndexed { i, id ->
+            store.change(id, water)
+            store.count(id, "a", 1.0)
+            store.place(i + 1, id)
+        }
+        store.delete(gone)
+        assertNull(store.placed(1))
+        assertEquals(listOf(2), store.places())
+        assertEquals(kept, store.placed(2)!!.id)
+        assertEquals("1", value(water, "value", kept))
+        assertNull(db.counts().get("$gone/a", "2026-06-10"))
+        assertFalse(store.canUndo(gone).first())
+    }
+
+    @Test fun `steps are counted from the first reading on, for all widgets together`() = runBlocking {
+        val booted = now.minusDays(2).toInstant().toEpochMilli()
+        refresh(walk)
+        assertEquals(mapOf("a" to "No sensor"), data(walk).errors)
+        steps = { StepReading(1000, booted) }
+        refresh(walk)
+        assertEquals("0", value(walk, "value"))
+        steps = { StepReading(1500, booted) }
+        now = now.plusHours(1)
+        refresh(walk)
+        assertEquals("500", value(walk, "value"))
+        assertEquals("7500", value(walk, "left"))
+        steps = { StepReading(40, now.toInstant().toEpochMilli()) }
+        now = now.plusMinutes(5)
+        refresh(walk)
+        assertEquals("After a restart the sensor starts again", "540", value(walk, "value"))
+    }
+}

@@ -85,7 +85,7 @@ internal fun explain(connection: AiConnection, rejection: Rejection): AiExceptio
                 AiException("$company has no model called \"${connection.model}\", or your account cannot use it. Pick another one.")
             }
 
-        status == 429 || has("rate_limit_exceeded") ->
+        status == 429 || has("rate_limit_exceeded", "rate_limit_error", "RESOURCE_EXHAUSTED") ->
             if (provider == AiProvider.OPENCODE_GO) {
                 AiException(
                     "You have reached a usage limit of OpenCode Go. Wait until it resets, or turn on Use balance in the console.",
@@ -94,7 +94,10 @@ internal fun explain(connection: AiConnection, rejection: Rejection): AiExceptio
             } else {
                 AiException("You have reached a limit at $company. Wait a little and try again, or pick another model.")
             }
-        status >= 500 || status == 408 || has("server_error", "subscription_sharing_usage_unavailable", "subscription_sharing_user_unavailable") ->
+        status >= 500 || status == 408 || has(
+            "server_error", "api_error", "overloaded_error", "timeout_error", "INTERNAL", "UNAVAILABLE",
+            "subscription_sharing_usage_unavailable", "subscription_sharing_user_unavailable",
+        ) ->
             AiException("$company is not available right now. Try again in a few minutes.")
         else -> AiException("$company could not answer${if (status > 0) " (HTTP $status)" else ""}. $reason".trim())
     }

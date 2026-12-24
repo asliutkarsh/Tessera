@@ -16,6 +16,8 @@ internal object Colors {
         "paper" to 0xFFFAF8FF.toInt(), "ink" to 0xFF1B1A22.toInt(),
     )
 
+    /** Much longer than any colour. */
+    private const val MAX_LENGTH = 100
     private val FUNCTION = Regex("""rgba?\(\s*([\d.]+)\s*[, ]\s*([\d.]+)\s*[, ]\s*([\d.]+)\s*(?:[,/]\s*([\d.]+%?)\s*)?\)""")
 
     fun parse(text: String, palette: Map<String, Int>): Int {
@@ -31,7 +33,7 @@ internal object Colors {
             val digits = value.drop(1)
             val full = if (digits.length in 3..4) digits.map { "$it$it" }.joinToString("") else digits
             val number = full.toLongOrNull(16)
-            if (number == null || '-' in full) fail(value)
+            if (number == null || full.first() in "+-") fail(value)
             return when (full.length) {
                 6 -> (number or 0xFF000000L).toInt()
                 // CSS writes the opacity last, and the player wants it first.
@@ -39,9 +41,10 @@ internal object Colors {
                 else -> fail(value)
             }
         }
-        FUNCTION.matchEntire(value)?.destructured?.let { (red, green, blue, opacity) ->
-            val alpha = if (opacity.isEmpty()) 1f else if (opacity.endsWith("%")) opacity.dropLast(1).toFloat() / 100 else opacity.toFloat()
-            fun part(text: String) = text.toFloat().toInt().coerceIn(0, 255)
+        FUNCTION.matchEntire(value.take(MAX_LENGTH))?.destructured?.let { (red, green, blue, opacity) ->
+            fun number(text: String) = text.toFloatOrNull() ?: fail(value)
+            val alpha = if (opacity.isEmpty()) 1f else if (opacity.endsWith("%")) number(opacity.dropLast(1)) / 100 else number(opacity)
+            fun part(text: String) = number(text).toInt().coerceIn(0, 255)
             return ((alpha * 255).toInt().coerceIn(0, 255) shl 24) or (part(red) shl 16) or (part(green) shl 8) or part(blue)
         }
         return NAMES[value.lowercase()] ?: fail(value)
