@@ -1,11 +1,18 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.time.Duration
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+}
+
+/** Where the release key is. It stays out of the source: see "Release" in the README. */
+val signing = Properties().apply {
+    val file = System.getenv("TESSERA_SIGNING")?.let(::File) ?: rootProject.file("keystore.properties")
+    if (file.exists()) file.reader().use(::load)
 }
 
 android {
@@ -16,12 +23,24 @@ android {
         applicationId = "dev.tessera.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
+    }
+
+    signingConfigs {
+        if (!signing.isEmpty) create("release") {
+            storeFile = rootProject.file(signing.getProperty("storeFile"))
+            storePassword = signing.getProperty("storePassword")
+            keyAlias = signing.getProperty("keyAlias")
+            keyPassword = signing.getProperty("keyPassword")
+            // Lets the key be replaced later without everyone having to install the app again.
+            enableV3Signing = true
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
