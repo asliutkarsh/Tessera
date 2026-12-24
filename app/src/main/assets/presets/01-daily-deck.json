@@ -1,43 +1,60 @@
 {
   "schema": 1,
   "name": "Daily deck",
-  "description": "Quote, streak, macros and battery in one card",
+  "description": "Quote, gym streak, calories and battery in one card",
   "theme": { "mode": "dark", "accent": "#A5B4FC", "font": "sans", "weight": "medium", "radius": 28, "padding": 18 },
   "sources": {
     "day": {
       "type": "static",
-      "data": {
-        "quote": "Simplicity is the ultimate sophistication.",
-        "streak": 42,
-        "meals": [
-          { "name": "Breakfast", "kcal": 420 },
-          { "name": "Lunch", "kcal": 680 },
-          { "name": "Snack", "kcal": 190 }
-        ],
-        "goal": 2200
-      }
+      "data": { "quote": "Simplicity is the ultimate sophistication." }
     },
+    "gym": { "type": "counter", "id": "gym", "goal": 1 },
+    "food": { "type": "counter", "id": "calories", "goal": 2200 },
     "phone": { "type": "device" }
   },
   "layout": {
     "type": "deck",
     "rotateMinutes": 60,
     "cards": [
-      { "type": "text", "title": "Today", "text": "{{ $day.quote }}" },
-      { "type": "metric", "label": "Gym streak", "value": "{{ $day.streak }} days", "delta": "+1", "caption": "Best so far" },
+      {
+        "type": "text",
+        "title": "Today",
+        "text": "{{ $day.quote }}"
+      },
+      {
+        "type": "metric",
+        "label": "Gym streak",
+        "value": "{{ $gym.streak }} {{ $gym.streak == 1 ? 'day' : 'days' }}",
+        "caption": "{{ $gym.value >= 1 ? 'Done today' : 'Tap when you have been' }}",
+        "chart": {
+          "values": "$gym.history[*]",
+          "kind": "bars"
+        },
+        "tap": "add:gym"
+      },
       {
         "type": "metric",
         "label": "Calories",
-        "value": "{{ $day.meals[*].kcal | sum | number }}",
-        "caption": "of {{ $day.goal | number }} kcal",
-        "progress": { "value": "{{ $day.meals[*].kcal | sum }}", "max": "{{ $day.goal }}" }
+        "value": "{{ $food.value | number }}",
+        "caption": "{{ $food.left | number }} left today",
+        "progress": {
+          "value": "{{ $food.value }}",
+          "max": "{{ $food.goal }}"
+        },
+        "buttons": [
+          { "label": "+100", "tap": "add:food:100" },
+          { "label": "+500", "tap": "add:food:500" }
+        ],
+        "tap": "none"
       },
       {
         "type": "metric",
         "label": "Battery",
         "value": "{{ $phone.battery.level | percent }}",
         "caption": "Alarm {{ $phone.alarm.next | date:EEE HH:mm | default:off }}",
-        "progress": { "value": "{{ $phone.battery.level }}" }
+        "progress": {
+          "value": "{{ $phone.battery.level }}"
+        }
       }
     ]
   }

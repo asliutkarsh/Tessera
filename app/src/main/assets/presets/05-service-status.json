@@ -1,16 +1,30 @@
 {
   "schema": 1,
   "name": "Service status",
-  "description": "Works with any Statuspage site: change the host in the URL",
+  "description": "Works with any Statuspage site, and tells you when it goes down",
   "theme": { "mode": "light", "accent": "#2563EB", "font": "sans", "weight": "bold", "radius": 20, "padding": 16 },
   "sources": {
     "status": {
       "type": "rest",
       "url": "https://www.githubstatus.com/api/v2/summary.json",
       "refreshMinutes": 15,
-      "sample": {"status": {"description": "All systems operational"}, "components": [{"name": "Git operations", "status": "operational"}, {"name": "API requests", "status": "operational"}, {"name": "Actions", "status": "operational"}]}
+      "sample": {
+        "status": { "indicator": "minor", "description": "Partially degraded service" },
+        "components": [
+          { "name": "Git operations", "status": "operational" },
+          { "name": "API requests", "status": "operational" },
+          { "name": "Actions", "status": "degraded_performance" }
+        ]
+      }
     }
   },
+  "alerts": [
+    {
+      "when": "$status@failed || $status.status.indicator != 'none'",
+      "title": "GitHub",
+      "message": "{{ $status.status.description | default:The status page does not answer }}"
+    }
+  ],
   "layout": {
     "type": "list",
     "title": "{{ $status.status.description }}",
@@ -18,7 +32,8 @@
     "limit": 6,
     "row": {
       "title": "{{ @.name }}",
-      "trailing": "{{ @.status }}"
+      "trailing": "{{ @.status == 'operational' ? 'Up' : 'Trouble' }}",
+      "color": "{{ @.status == 'operational' ? 'green' : 'red' }}"
     },
     "tap": "https://www.githubstatus.com"
   }

@@ -8,14 +8,22 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
+import java.io.InterruptedIOException
+import java.net.ProtocolException
+import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLHandshakeException
+import javax.net.ssl.SSLPeerUnverifiedException
 
 sealed interface FetchResult {
     class Success(val body: ByteArray) : FetchResult
-    data class Failure(val message: String) : FetchResult
+
+    /** [noAnswer] is set when no server replied at all, which may only mean that the phone is offline. */
+    data class Failure(val message: String, val noAnswer: Boolean = false) : FetchResult
 }
 
 class RestFetcher(client: OkHttpClient = OkHttpClient()) {
@@ -43,6 +51,7 @@ class RestFetcher(client: OkHttpClient = OkHttpClient()) {
 
     /** The parser accepts any bare word as a literal, so an HTML error page would otherwise pass. */
     private fun isJson(text: String): Boolean {
+        if (isNestedTooDeep(text)) return false
         val root = try {
             Json.parseToJsonElement(text)
         } catch (_: SerializationException) {
@@ -54,30 +63,44 @@ class RestFetcher(client: OkHttpClient = OkHttpClient()) {
 
     suspend fun fetch(url: String, headers: Map<String, String> = emptyMap(), maxBytes: Long): FetchResult =
         runInterruptible(Dispatchers.IO) {
-            try {
-                val builder = Request.Builder().url(url).header("Accept", "application/json, */*;q=0.5")
-                headers.forEach { (name, value) -> builder.header(name, value) }
-                val target = builder.build()
-                val request = target.newBuilder()
-                    .tag(OwnHeaders::class.java, OwnHeaders(target.url.host, headers.keys))
+            // The text of an exception can repeat a header or what the server said, and so a key. None of it is passed on.
+            val address = url.toHttpUrlOrNull() ?: return@runInterruptible FetchResult.Failure("Not a valid URL")
+            val request = try {
+                Request.Builder().url(address).header("Accept", "application/json, */*;q=0.5")
+                    .apply { headers.forEach { (name, value) -> header(name, value) } }
+                    .tag(OwnHeaders::class.java, OwnHeaders(address.host, headers.keys))
                     .build()
+            } catch (_: IllegalArgumentException) {
+                return@runInterruptible FetchResult.Failure("A header has characters that cannot be sent")
+            }
+            var answered = false
+            try {
                 client.newCall(request).execute().use { response ->
+                    answered = true
                     if (!response.isSuccessful) return@use FetchResult.Failure("HTTP ${response.code}")
                     val source = response.body.source()
                     // Asks for one byte too many: getting it means the body is over the limit.
                     if (source.request(maxBytes + 1)) FetchResult.Failure("The response is over ${maxBytes / 1024} KB")
                     else FetchResult.Success(source.readByteArray())
                 }
-            } catch (e: IllegalArgumentException) {
-                FetchResult.Failure("Not a valid request: ${e.message}")
             } catch (e: IOException) {
-                FetchResult.Failure(e.message ?: "The request failed")
+                val host = address.host
+                when {
+                    answered -> FetchResult.Failure("The connection to $host was lost")
+                    e is ProtocolException -> FetchResult.Failure("The answer from $host could not be read")
+                    e is SSLHandshakeException || e is SSLPeerUnverifiedException ->
+                        FetchResult.Failure("There is no secure connection to $host")
+                    e is UnknownHostException -> FetchResult.Failure("Could not find $host", noAnswer = true)
+                    e is InterruptedIOException -> FetchResult.Failure("$host took too long to answer", noAnswer = true)
+                    else -> FetchResult.Failure("Could not connect to $host", noAnswer = true)
+                }
             }
         }
 
     companion object {
         /** Responses are cached in SQLite, where a row has to stay well below 2 MB. */
         const val MAX_JSON_BYTES = 512 * 1024L
+        const val MAX_FEED_BYTES = 4 * 1024 * 1024L
         const val MAX_IMAGE_BYTES = 12 * 1024 * 1024L
     }
 }

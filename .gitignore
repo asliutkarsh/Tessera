@@ -5,3 +5,9 @@ local.properties
 .idea/
 *.iml
 .DS_Store
+
+# The release key must never be committed.
+keystore.properties
+*.p12
+*.jks
+*.keystore

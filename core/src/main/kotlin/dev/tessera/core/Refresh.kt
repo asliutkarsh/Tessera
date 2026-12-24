@@ -1,6 +1,9 @@
 package dev.tessera.core
 
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.security.MessageDigest
+import java.time.ZoneOffset
+import java.util.Locale
 
 /** Decides what a background run should do, so that the worker itself has nothing to work out. */
 object RefreshPlanner {
@@ -12,9 +15,9 @@ object RefreshPlanner {
         val intervals = templates.flatMap { template ->
             template.sources.values.mapNotNull { source ->
                 when (source) {
-                    is RestSource -> source.refreshMinutes
-                    DeviceSource -> MIN_REFRESH_MINUTES
-                    is StaticSource -> null
+                    is NetworkSource -> source.refreshMinutes
+                    is StaticSource, is CounterSource -> null
+                    else -> MIN_REFRESH_MINUTES
                 }
             } + listOfNotNull(template.rotateMinutes)
         }
@@ -30,21 +33,56 @@ object RefreshPlanner {
 val WidgetTemplate.rotateMinutes: Int?
     get() = (layout as? DeckLayout)?.rotateMinutes?.takeIf { it > 0 }
 
-/** Hosts this template will contact, to show before an import is saved. */
-val WidgetTemplate.hosts: Set<String>
-    get() = buildSet {
-        sources.values.filterIsInstance<RestSource>().forEach { source ->
-            runCatching { java.net.URI(source.url).host }.getOrNull()?.let(::add)
-        }
-        cards.filterIsInstance<PhotoCard>().filter { it.image.startsWith("https://") }.forEach { card ->
-            // The address may hold bindings, so it is not necessarily a valid URI.
-            add(card.image.removePrefix("https://").substringBefore('/').substringBefore('?'))
+/** Whether something on this widget is counted by the day, so that it has to be drawn again at midnight. */
+val WidgetTemplate.changesAtMidnight: Boolean
+    get() = sources.values.any { source ->
+        when (source) {
+            is CounterSource -> source.resets != CounterReset.NEVER
+            is StepsSource, is CalendarSource -> true
+            else -> false
         }
     }
 
+/**
+ * Hosts this template will contact, to show before an import is saved. The address of an image can also come
+ * from a response, and then it cannot be known up front.
+ */
+val WidgetTemplate.hosts: Set<String>
+    get() = buildSet {
+        sources.values.forEach { source ->
+            when (source) {
+                is RestSource -> add(hostOf(source.url))
+                is FeedSource -> add(hostOf(source.url))
+                is WeatherSource -> addAll(Weather.HOSTS)
+                else -> Unit
+            }
+        }
+        val photos = cards.filterIsInstance<PhotoCard>()
+        photos.forEach { add(hostOf(it.image)) }
+        // An address can also be put together from values in the template itself.
+        if (photos.any { "{{" in it.image }) {
+            Renderer.render(this@hosts, emptyMap(), FormatContext(Locale.ROOT, ZoneOffset.UTC, 0)).cards
+                .forEach { card -> add((card as? RenderedCard.Photo)?.image?.let(::hostOf)) }
+        }
+    }.filterNotNullTo(linkedSetOf())
+
+private val HOLE = Regex("""\{\{.*?\}\}""")
+
+/** Read by OkHttp, because that is what connects. Null when a binding decides on the host. */
+private fun hostOf(url: String): String? {
+    if (!url.startsWith("https://", ignoreCase = true)) return null
+    fun host(filler: String) = HOLE.replace(url, filler).toHttpUrlOrNull()?.host
+    return host("a").takeIf { it == host("b") }
+}
+
 /** Identifies a request, so widgets that ask for the same thing share one cached response. */
-val RestSource.cacheKey: String
-    get() = sha256(url + "\n" + headers.toSortedMap().entries.joinToString("\n") { "${it.key}:${it.value}" })
+val NetworkSource.cacheKey: String
+    get() = when (this) {
+        // Keys are still references here, so their values never become part of it.
+        is RestSource -> sha256(url + "\n" + headers.toSortedMap().entries.joinToString("\n") { "${it.key}:${it.value}" })
+        is FeedSource -> sha256("feed\n$url")
+        is WeatherSource -> sha256("weather\n${place.trim().lowercase()}\n$units")
+    }
 
 fun sha256(text: String): String =
     MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }

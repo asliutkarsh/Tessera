@@ -1,0 +1,142 @@
+package dev.tessera.core
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.roundToLong
+
+/** Downloads any [NetworkSource]. A success is always JSON, whatever the server sent. */
+class SourceFetcher(private val rest: RestFetcher, private val secret: suspend (String) -> Secret?) {
+    /** Towns do not move, so each is looked up once. */
+    private val places = ConcurrentHashMap<String, Weather.Place>()
+
+    suspend fun fetch(source: NetworkSource): FetchResult = when (source) {
+        is RestSource -> when (val request = Secrets.resolve(source, secret)) {
+            is Secrets.Resolved.Refused -> FetchResult.Failure(request.message)
+            is Secrets.Resolved.Ready -> rest.fetchJson(RestSource(request.url, request.headers))
+        }
+        is FeedSource -> feed(source)
+        is WeatherSource -> weather(source)
+    }
+
+    private suspend fun feed(source: FeedSource): FetchResult {
+        val result = rest.fetch(source.url, mapOf("Accept" to FEED_TYPES), RestFetcher.MAX_FEED_BYTES)
+        if (result !is FetchResult.Success) return result
+        val feed = Feed.toJson(result.body) ?: return FetchResult.Failure("There is no RSS or Atom feed at this address")
+        return success(feed)
+    }
+
+    private suspend fun weather(source: WeatherSource): FetchResult {
+        val key = source.place.trim().lowercase()
+        val place = places[key] ?: run {
+            val result = rest.fetchJson(RestSource(Weather.placeUrl(source.place)))
+            if (result !is FetchResult.Success) return result
+            Weather.place(source.place, parse(result))
+                ?: return FetchResult.Failure("There is no place called ${source.place.trim()}. Try a town and its country, such as Pune, India")
+        }
+        places[key] = place
+        val result = rest.fetchJson(RestSource(Weather.forecastUrl(place, source.units)))
+        if (result !is FetchResult.Success) return result
+        val weather = Weather.toJson(place.name, parse(result)) ?: return FetchResult.Failure("The weather service sent something unexpected")
+        return success(weather)
+    }
+
+    private fun parse(result: FetchResult.Success) = Json.parseToJsonElement(result.body.decodeToString())
+
+    /** A feed can have addresses of any length in it, and what is kept has the same limit as any other response. */
+    private fun success(data: JsonObject): FetchResult {
+        val body = data.toString().toByteArray()
+        return if (body.size > RestFetcher.MAX_JSON_BYTES) FetchResult.Failure("The response is over ${RestFetcher.MAX_JSON_BYTES / 1024} KB")
+        else FetchResult.Success(body)
+    }
+
+    private companion object {
+        const val FEED_TYPES = "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.5"
+    }
+}
+
+/** With seconds, which the `toString` of these classes leaves out when they are zero. */
+internal fun OffsetDateTime.toIso(): String = DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this)
+
+/**
+ * What a source looks like before it has any data, for previews. Made up, except for what the template itself holds.
+ * Null only for a `rest` source without a sample.
+ */
+val Source.sampleData: JsonElement?
+    get() {
+        val today = LocalDate.now()
+        fun at(day: LocalDate, hour: Int, minute: Int = 0) = day.atTime(hour, minute).atZone(ZoneId.systemDefault()).toOffsetDateTime()
+        return when (this) {
+            is StaticSource -> data
+            is RestSource -> sample
+            is CounterSource -> {
+                val target = goal ?: if (resets == CounterReset.NEVER) 20.0 else 3.0
+                fun share(of: Double) = (target * of).let { if (target >= 1) it.roundToLong().toDouble() else it }
+                // Newest first, one entry in each period up to now.
+                val counts = sequenceOf(0.6, 1.0, 1.0, 1.2, 1.0, 0.7, 1.0, 0.4).map(::share)
+                val periods = generateSequence(Counters.period(resets, today)) { period ->
+                    Counters.period(resets, period.minusDays(1)).takeIf { it < period }
+                }
+                Counters.data(goal, resets, periods.zip(counts).toMap(), today)
+            }
+            is StepsSource -> {
+                val counts = sequenceOf(5268.0, 8054.0, 10372.0, 7431.0, 9120.0, 8815.0, 6240.0)
+                Counters.data(goal, CounterReset.DAILY, generateSequence(today) { it.minusDays(1) }.zip(counts).toMap(), today)
+            }
+            is FeedSource -> buildJsonObject {
+                put("title", "Example news")
+                put("link", "https://example.com/")
+                putJsonArray("items") {
+                    listOf("A quiet week for the weather", "Library opens on Sundays", "New train line starts in spring", "How to grow tomatoes on a balcony")
+                        .forEachIndexed { i, title ->
+                            add(buildJsonObject {
+                                put("title", title)
+                                put("link", "https://example.com/${i + 1}")
+                                put("date", at(today.minusDays(i.toLong()), 8, 30).toIso())
+                                put("summary", "The first lines of the article, as plain text.")
+                                put("author", if (i % 2 == 0) "Ada Example" else "Sam Example")
+                            })
+                        }
+                }
+            }
+            is WeatherSource -> Weather.sample(place.substringBefore(',').trim(), units, today)
+            is CalendarSource -> {
+                fun event(title: String, start: OffsetDateTime, minutes: Long, location: String?, calendar: String) = buildJsonObject {
+                    put("title", title)
+                    put("start", start.toIso())
+                    put("end", start.plusMinutes(minutes).toIso())
+                    put("allDay", minutes >= 24 * 60)
+                    location?.let { put("location", it) }
+                    put("calendar", calendar)
+                }
+                val tomorrow = today.plusDays(1)
+                val events = listOf(
+                    event("Lunch with Sam", at(today, 13), 60, "Corner Cafe", "Personal"),
+                    event("Team call", at(today, 16, 30), 30, null, "Work"),
+                    event("Dentist", at(tomorrow, 9, 15), 45, "12 High Street", "Personal"),
+                )
+                buildJsonObject {
+                    put("next", events.first())
+                    put("events", buildJsonArray { events.forEach(::add) })
+                }
+            }
+            DeviceSource -> buildJsonObject {
+                putJsonObject("battery") {
+                    put("level", 81)
+                    put("charging", false)
+                }
+                putJsonObject("alarm") { put("next", at(today.plusDays(1), 7).toInstant().toEpochMilli()) }
+            }
+        }
+    }

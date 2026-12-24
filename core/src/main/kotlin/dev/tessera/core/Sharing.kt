@@ -19,8 +19,11 @@ object Sharing {
 
     /** Headers that never hold a credential. Anything else is assumed to. */
     private val PUBLIC_HEADERS = setOf("accept", "accept-language", "content-type", "user-agent", "x-github-api-version")
-    private val SECRET_PARAMETERS = setOf("auth", "code", "sig", "pwd", "appid")
-    private val SECRET_ENDINGS = listOf("key", "token", "secret", "password", "signature")
+    private val SECRET_PARAMETERS = setOf("auth", "code", "sig", "pwd", "pass", "jwt", "session", "appid")
+    private val SECRET_ENDINGS = listOf("key", "token", "secret", "password", "signature", "credential")
+
+    /** The name of a saved key, perhaps after the usual word before it. The key itself never leaves the vault. */
+    private val KEY_REFERENCE = Regex("(?:(?:Bearer|Basic|Token|Bot|Key|ApiKey|Api-Key)\\s+)?" + Secrets.REFERENCE.pattern, RegexOption.IGNORE_CASE)
 
     data class Export(val json: String, val removed: List<String>)
 
@@ -28,20 +31,40 @@ object Sharing {
     fun export(json: String): Export {
         val root = TemplateParser.json.parseToJsonElement(json).jsonObject
         val removed = mutableListOf<String>()
-        val sources = (root["sources"] as? JsonObject)?.mapValues { (name, source) ->
-            JsonObject((source as JsonObject).mapValues { (key, value) ->
-                when {
-                    key == "headers" && value is JsonObject -> JsonObject(value.mapValues { (header, content) ->
-                        if (header.lowercase() in PUBLIC_HEADERS) content
-                        else PLACEHOLDER_NODE.also { removed += "$name: $header header" }
-                    })
-                    key == "url" && value is JsonPrimitive -> JsonPrimitive(redactUrl(value.content) { removed += "$name: $it in the URL" })
-                    else -> value
-                }
-            })
+        var shared = root
+        (root["sources"] as? JsonObject)?.let { sources ->
+            shared = shared.with("sources", JsonObject(sources.mapValues { (name, source) -> redactSource(name, source as JsonObject, removed) }))
         }
-        val shared = if (sources == null) root else root.with("sources", JsonObject(sources))
+        root["layout"]?.let { shared = shared.with("layout", redactLinks(it, "", removed)) }
         return Export(TemplateParser.json.encodeToString(JsonElement.serializer(), shared), removed)
+    }
+
+    private fun redactSource(name: String, source: JsonObject, removed: MutableList<String>): JsonObject {
+        val before = removed.size
+        val redacted = source.mapValues { (key, value) ->
+            when {
+                key == "headers" && value is JsonObject -> JsonObject(value.mapValues { (header, content) ->
+                    val isSafe = header.lowercase() in PUBLIC_HEADERS || content is JsonPrimitive && KEY_REFERENCE.matches(content.content.trim())
+                    if (isSafe) content else PLACEHOLDER_NODE.also { removed += "$name: $header header" }
+                })
+                key == "url" && value is JsonPrimitive -> JsonPrimitive(redactUrl(redactPath(value.content) { removed += "$name: $it in the URL" }) { removed += "$name: $it in the URL" })
+                else -> value
+            }
+        }
+        // What only a key can get at is somebody's own data, and a sample is a copy of it.
+        val isPrivate = removed.size > before || Secrets.REFERENCE.containsMatchIn(source.toString())
+        if (!isPrivate || "sample" !in source) return JsonObject(redacted)
+        removed += "$name: sample"
+        return JsonObject(redacted - "sample")
+    }
+
+    /** Pictures and links can be addresses that only work with a key too. */
+    private fun redactLinks(node: JsonElement, key: String, removed: MutableList<String>): JsonElement = when {
+        node is JsonObject -> JsonObject(node.mapValues { redactLinks(it.value, it.key, removed) })
+        node is JsonArray -> JsonArray(node.map { redactLinks(it, key, removed) })
+        (key == "image" || key == "tap") && node is JsonPrimitive && node.content.startsWith("https://") ->
+            JsonPrimitive(redactUrl(node.content) { removed += "${if (key == "image") "photo" else "link"}: $it in the URL" })
+        else -> node
     }
 
     /** Replaces only the theme, leaving the rest of what the author wrote alone. */
@@ -50,6 +73,9 @@ object Sharing {
         val node = TemplateParser.json.encodeToJsonElement(Theme.serializer(), theme)
         return TemplateParser.json.encodeToString(JsonElement.serializer(), root.with("theme", node))
     }
+
+    /** Anything else is part of a binding that has an `=` in it. */
+    private val PARAMETER = Regex("[A-Za-z0-9_.%\\[\\]-]+")
 
     /** Matches `api_key` and `accessToken`, but not `keyword` or `zipcode`. */
     private fun isSecret(parameter: String): Boolean {
@@ -77,6 +103,19 @@ object Sharing {
 
     private fun JsonObject.with(key: String, value: JsonElement) = JsonObject(LinkedHashMap(this).apply { put(key, value) })
 
+    /** What a generated key looks like: long, with capitals, small letters and digits, and not the name of a file. */
+    private val KEY_IN_PATH = Regex("(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])[A-Za-z0-9_:=~.-]{20,}(?<!\\.[a-z]{2,5})")
+
+    /** Some services, such as Telegram, take the key as a part of the path. */
+    private fun redactPath(url: String, onRemoved: (String) -> Unit): String {
+        val end = url.indexOfAny(charArrayOf('?', '#')).let { if (it < 0) url.length else it }
+        val path = url.substring(0, end).split('/').mapIndexed { i, part ->
+            // The host comes third, after "https:" and nothing.
+            if (i > 2 && KEY_IN_PATH.matches(part)) PLACEHOLDER.also { onRemoved("key") } else part
+        }
+        return path.joinToString("/") + url.substring(end)
+    }
+
     private fun redactUrl(url: String, onRemoved: (String) -> Unit): String {
         val withoutUser = url.replace(Regex("^(https://)[^/?#@]+@")) {
             onRemoved("sign-in")
@@ -87,7 +126,8 @@ object Sharing {
         val fragment = withoutUser.indexOf('#', query).let { if (it < 0) withoutUser.length else it }
         val parameters = withoutUser.substring(query + 1, fragment).split('&').joinToString("&") { parameter ->
             val name = parameter.substringBefore('=')
-            if ('=' in parameter && isSecret(name)) {
+            val isBinding = parameter.substringAfter('=').let { it.startsWith("{{") && it.endsWith("}}") }
+            if ('=' in parameter && !isBinding && name.matches(PARAMETER) && isSecret(name)) {
                 onRemoved(name)
                 "$name=$PLACEHOLDER"
             } else parameter

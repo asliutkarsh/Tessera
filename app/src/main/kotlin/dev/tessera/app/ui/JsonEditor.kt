@@ -65,7 +65,7 @@ fun JsonEditor(json: String, onChange: (String) -> Unit, errorLine: Int?, modifi
 }
 
 /** Colours the text without changing it, so offsets map one to one. */
-private class JsonHighlight(
+internal class JsonHighlight(
     private val key: SpanStyle,
     private val string: SpanStyle,
     private val binding: SpanStyle,
@@ -76,15 +76,21 @@ private class JsonHighlight(
 
     override fun filter(text: AnnotatedString): TransformedText {
         val styled = AnnotatedString.Builder(text.text).apply {
+            var expressionAt = -1
             TOKEN.findAll(text.text).forEach { token ->
                 val start = token.range.first
                 val content = token.groups[1]
                 when {
                     content == null -> addStyle(literal, start, token.range.last + 1)
-                    token.groups[2] != null -> addStyle(key, start, start + content.value.length)
+                    token.groups[2] != null -> {
+                        addStyle(key, start, start + content.value.length)
+                        if (content.value in EXPRESSION_KEYS) expressionAt = text.text.nextNonBlank(token.range.last + 1)
+                    }
                     else -> {
-                        addStyle(string, start, start + content.value.length)
-                        BINDING.findAll(content.value).forEach {
+                        val end = start + content.value.length
+                        addStyle(string, start, end)
+                        if (start == expressionAt) addStyle(binding, start + 1, end - 1)
+                        else BINDING.findAll(content.value).forEach {
                             addStyle(binding, start + it.range.first, start + it.range.last + 1)
                         }
                     }
@@ -107,8 +113,19 @@ private class JsonHighlight(
         return (start until end).takeUnless { it.isEmpty() }
     }
 
+    private fun String.nextNonBlank(from: Int): Int {
+        var i = from
+        while (i < length && this[i].isWhitespace()) i++
+        return i
+    }
+
     private companion object {
         val TOKEN = Regex("""("(?:\\.|[^"\\\n])*")(\s*:)?|-?\d[\d.eE+-]*|true|false|null""")
-        val BINDING = Regex("""\{\{.*?\}\}|(?<=^")[$@][^"]*""")
+
+        /** Text in quotes can hold braces of its own. A double quote inside a JSON string has a backslash before it. */
+        val BINDING = Regex("""\{\{(?:'[^']*'|\\"(?:(?!\\").)*\\"|(?!\}\})[^'])*+\}\}""")
+
+        /** What stands after these is one expression, without braces around it. */
+        val EXPRESSION_KEYS = setOf("\"items\"", "\"when\"", "\"values\"", "\"track\"")
     }
 }

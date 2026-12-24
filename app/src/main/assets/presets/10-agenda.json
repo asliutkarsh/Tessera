@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "name": "Agenda",
+  "description": "What is next in your calendar",
+  "theme": { "mode": "light", "accent": "#0F766E", "font": "sans", "weight": "medium", "radius": 24, "padding": 16 },
+  "sources": {
+    "calendar": { "type": "calendar", "days": 3 }
+  },
+  "layout": {
+    "type": "list",
+    "title": "Next up",
+    "items": "$calendar.events",
+    "limit": 6,
+    "empty": "Nothing planned",
+    "row": {
+      "title": "{{ @.title }}",
+      "subtitle": "{{ @.location }}",
+      "trailing": "{{ @.allDay ? (@.start | date:EEE) : (@.start | date:EEE HH:mm) }}"
+    }
+  }
+}

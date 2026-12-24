@@ -6,9 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
+import dev.tessera.app.work.RefreshWorker
 import dev.tessera.core.ImportLink
 import dev.tessera.core.TemplateParser
 
@@ -19,15 +17,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) receive(intent)
-        setContent {
-            TesseraTheme {
-                val snackbar = remember { SnackbarHostState() }
-                LaunchedEffect(Unit) { model.messages.collect { snackbar.showSnackbar(it) } }
-                val draft = model.draft
-                if (draft == null) HomeScreen(model, snackbar) else EditorScreen(model, draft, snackbar)
-                model.importText?.let { ImportDialog(it, { text -> model.importText = text }, model::import) }
-            }
-        }
+        setContent { TesseraTheme { Screens(model) } }
+    }
+
+    /** Older versions of Android only count steps for an app that is open, so this is when those widgets catch up. */
+    override fun onStart() {
+        super.onStart()
+        RefreshWorker.refreshDue(this)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -42,11 +38,14 @@ class MainActivity : ComponentActivity() {
 }
 
 internal fun Intent.textToImport(): String? = when (action) {
-    Intent.ACTION_VIEW -> when (val link = dataString?.let(ImportLink::parse)) {
-        is ImportLink.Inline -> link.json
-        is ImportLink.Remote -> link.url
-        null -> null
-    }
+    Intent.ACTION_VIEW -> dataString?.let(::textToImport)
     Intent.ACTION_SEND -> getStringExtra(Intent.EXTRA_TEXT)?.take(TemplateParser.MAX_LENGTH)
     else -> null
+}
+
+/** What the import dialog should show for a link or a scanned code, or null when there is no widget in it. */
+internal fun textToImport(text: String): String? = when (val link = ImportLink.parse(text)) {
+    is ImportLink.Inline -> link.json
+    is ImportLink.Remote -> link.url
+    null -> text.take(TemplateParser.MAX_LENGTH).takeIf { it.trimStart().startsWith("{") }
 }

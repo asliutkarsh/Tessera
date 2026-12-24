@@ -38,6 +38,59 @@ class SharingTest {
         assertTrue(Sharing.export(plain).removed.isEmpty())
     }
 
+    private fun exportOf(sources: String, layout: String = """{ "type": "text", "text": "x" }"""): Pair<WidgetTemplate, List<String>> {
+        val export = Sharing.export("""{ "name": "T", "sources": { $sources }, "layout": $layout }""")
+        return (TemplateParser.parse(export.json) as ParseResult.Valid).template to export.removed
+    }
+
+    @Test fun referencesToKeysAreSafeToShare() {
+        val headers = mapOf("Authorization" to "Bearer {{ secret.github }}", "X-Api-Key" to "{{secret.other}}", "X-Mixed" to "abc{{ secret.github }}", "X-Word" to "hunter2 {{ secret.github }}")
+        val json = headers.entries.joinToString { (name, value) -> "\"$name\": \"$value\"" }
+        val (template, removed) = exportOf(""""a": { "type": "rest", "url": "https://a.example/?api_key={{ secret.k }}&token=abc", "headers": { $json } }""")
+        val source = template.sources["a"] as RestSource
+        assertEquals("https://a.example/?api_key={{ secret.k }}&token=YOUR_VALUE", source.url)
+        assertEquals(headers + mapOf("X-Mixed" to "YOUR_VALUE", "X-Word" to "YOUR_VALUE"), source.headers)
+        assertEquals(listOf("a: token in the URL", "a: X-Mixed header", "a: X-Word header"), removed)
+    }
+
+    @Test fun samplesFromPrivateSourcesStayBehind() {
+        val (template, removed) = exportOf(
+            """"open": { "type": "rest", "url": "https://a.example", "sample": { "x": 1 } },
+               "bank": { "type": "rest", "url": "https://b.example", "headers": { "Authorization": "Bearer {{ secret.bank }}" }, "sample": { "balance": 1234 } },
+               "news": { "type": "feed", "url": "https://me:pw@c.example/feed?token=abc" }""",
+        )
+        assertEquals(listOf(true, false), listOf("open", "bank").map { (template.sources[it] as RestSource).sample != null })
+        assertEquals("https://c.example/feed?token=YOUR_VALUE", (template.sources["news"] as FeedSource).url)
+        assertEquals(listOf("bank: sample", "news: sign-in in the URL", "news: token in the URL"), removed)
+    }
+
+    @Test fun picturesAndLinksCanHoldCredentialsToo() {
+        val (template, removed) = exportOf(
+            """"a": { "type": "static", "data": {} }""",
+            """{ "type": "deck", "cards": [
+                { "type": "photo", "image": "https://i.example/1.jpg?w=2&X-Amz-Signature=abc", "tap": "https://i.example/?id={{ $.a=='x' ? 1 : 2 }}&key={{ $.key }}" },
+                { "type": "metric", "label": "L", "value": "?token=abc", "buttons": [{ "label": "Go", "tap": "https://i.example/?auth=abc" }] } ] }""",
+        )
+        val (photo, metric) = template.cards
+        assertEquals("https://i.example/1.jpg?w=2&X-Amz-Signature=YOUR_VALUE", (photo as PhotoCard).image)
+        assertEquals("https://i.example/?id={{ $.a=='x' ? 1 : 2 }}&key={{ $.key }}", photo.tap)
+        assertEquals("https://i.example/?auth=YOUR_VALUE", (metric as MetricCard).buttons.single().tap)
+        assertEquals("?token=abc", metric.value)
+        assertEquals(listOf("photo: X-Amz-Signature in the URL", "link: auth in the URL"), removed)
+    }
+
+    @Test fun keysInThePathAreFoundToo() {
+        fun shared(url: String) = exportOf(""""a": { "type": "rest", "url": "$url" }""").let { (template, removed) ->
+            (template.sources["a"] as RestSource).url to removed
+        }
+        assertEquals("https://api.telegram.org/YOUR_VALUE/getMe?x=1" to listOf("a: key in the URL"), shared("https://api.telegram.org/bot123456789:AAF-example_Example0Example1/getMe?x=1"))
+        listOf(
+            "https://raw.githubusercontent.com/someone/widgets/main/MyFavouriteWidgets2026.json",
+            "https://api.example.com/v1/users/6b1b36cbb04b41490bfc0ab2bfa26f86/prices",
+            "https://api.telegram.org/bot{{ secret.telegram }}/getMe",
+        ).forEach { assertEquals(it to emptyList<String>(), shared(it)) }
+    }
+
     @Test fun themeEditsKeepTheRest() {
         val edited = Sharing.withTheme(json, Theme(mode = ThemeMode.OLED, radius = 8))
         val before = (TemplateParser.parse(json) as ParseResult.Valid).template

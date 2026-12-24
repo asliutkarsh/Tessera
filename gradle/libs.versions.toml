@@ -12,6 +12,7 @@ glance = "1.1.1"
 lifecycle = "2.9.4"
 room = "2.8.3"
 work = "2.10.5"
+zxing = "4.3.0"
 
 junit = "4.13.2"
 robolectric = "4.16.1"
@@ -37,6 +38,8 @@ androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 androidx-work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
 androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
+
+zxing-android-embedded = { module = "com.journeyapps:zxing-android-embedded", version.ref = "zxing" }
 
 junit = { module = "junit:junit", version.ref = "junit" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }

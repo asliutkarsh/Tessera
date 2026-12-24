@@ -2,10 +2,13 @@ package dev.tessera.core
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import java.math.BigDecimal
+import java.math.MathContext
 import java.math.RoundingMode
 import java.text.NumberFormat
+import java.time.DateTimeException
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -13,7 +16,6 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
 import java.util.Currency
 import java.util.Locale
 
@@ -40,12 +42,12 @@ internal class Filter(
             "currency" to Filter(::checkCurrency) { nodes, arg, format ->
                 nodes.mapNumbers { JsonPrimitive(format.currency(it, arg!!)) }
             },
-            "mul" to Filter({ if (it?.toBigDecimalOrNull() == null) "needs a number, such as mul:100" else null }) { nodes, arg, _ ->
-                nodes.mapNumbers { (it * arg!!.toBigDecimal()).toNode() }
+            "mul" to Filter({ if (it?.toNumber() == null) "needs a number, such as mul:100" else null }) { nodes, arg, _ ->
+                nodes.mapNumbers { it.multiply(arg!!.toNumber(), PRECISION).toNode() }
             },
             "sum" to Filter(::noArgument) { nodes, _, _ ->
                 val numbers = nodes.flattenArrays().mapNotNull { it.toNumber() }
-                if (numbers.isEmpty()) emptyList() else listOf(numbers.fold(BigDecimal.ZERO, BigDecimal::add).toNode())
+                if (numbers.isEmpty()) emptyList() else listOf(numbers.reduce { a, b -> a.add(b, PRECISION) }.toNode())
             },
             "count" to Filter(::noArgument) { nodes, _, _ ->
                 listOf(JsonPrimitive(nodes.flattenArrays().size))
@@ -106,11 +108,30 @@ private fun List<JsonElement>.flattenArrays() = flatMap { if (it is JsonArray) i
 private fun List<JsonElement>.mapNumbers(transform: (BigDecimal) -> JsonElement) =
     mapNotNull { node -> node.toNumber()?.let(transform) }
 
-/** Plain digits: BigDecimal would otherwise print some values as 1E+3. */
-private fun BigDecimal.toNode() = JsonPrimitive(stripTrailingZeros().toPlainString())
+/** Without a limit, multiplying a value by itself a few times would give it millions of digits. */
+internal val PRECISION: MathContext = MathContext.DECIMAL128
+
+/** More than any real quantity needs. Writing out a value such as 1e999999999 would take a gigabyte. */
+private const val MAX_EXPONENT = 100
+private const val MAX_NUMBER_LENGTH = 1_000
+
+/** Plain digits: BigDecimal would otherwise print some values as 1E+3. A result that is out of range is missing. */
+internal fun BigDecimal.toNode(): JsonPrimitive = inRange()?.let { JsonPrimitive(it.stripTrailingZeros().toPlainString()) } ?: JsonNull
 
 /** Many APIs send numbers as strings, so both are accepted. */
-internal fun JsonElement.toNumber(): BigDecimal? = (this as? JsonPrimitive)?.content?.trim()?.toBigDecimalOrNull()
+internal fun JsonElement.toNumber(): BigDecimal? = (this as? JsonPrimitive)?.content?.toNumber()
+
+internal fun String.toNumber(): BigDecimal? =
+    trim().takeIf { it.length <= MAX_NUMBER_LENGTH }?.toBigDecimalOrNull()?.inRange()
+
+private fun BigDecimal.inRange(): BigDecimal? {
+    val exponent = precision().toLong() - scale()
+    return when {
+        signum() == 0 || exponent < -MAX_EXPONENT -> BigDecimal.ZERO
+        exponent > MAX_EXPONENT -> null
+        else -> this
+    }
+}
 
 private fun FormatContext.decimal(value: BigDecimal, decimals: Int?): String =
     NumberFormat.getNumberInstance(locale).apply {
@@ -151,15 +172,19 @@ private fun ago(millis: Long): String {
     }
 }
 
+/** Tens of thousands of years, which every kind of date can still hold. */
+private val MAX_EPOCH = BigDecimal(1_000_000_000_000_000L)
+
 /** Accepts epoch seconds or milliseconds, and the ISO 8601 shapes APIs commonly send. */
 private fun JsonElement.toTime(zone: ZoneId): ZonedDateTime? {
     val text = (this as? JsonPrimitive)?.content?.trim() ?: return null
-    text.toBigDecimalOrNull()?.let { number ->
+    text.toNumber()?.let { number ->
+        if (number.abs() > MAX_EPOCH) return null
         val value = number.toLong()
         val instant = if (value >= 100_000_000_000L) Instant.ofEpochMilli(value) else Instant.ofEpochSecond(value)
         return instant.atZone(zone)
     }
-    fun <T> attempt(parse: () -> T): T? = try { parse() } catch (_: DateTimeParseException) { null }
+    fun <T> attempt(parse: () -> T): T? = try { parse() } catch (_: DateTimeException) { null }
     return attempt { OffsetDateTime.parse(text).atZoneSameInstant(zone) }
         ?: attempt { LocalDateTime.parse(text).atZone(zone) }
         ?: attempt { LocalDate.parse(text).atStartOfDay(zone) }

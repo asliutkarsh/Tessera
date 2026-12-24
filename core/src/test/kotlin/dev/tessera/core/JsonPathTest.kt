@@ -1,6 +1,7 @@
 package dev.tessera.core
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -11,7 +12,7 @@ class JsonPathTest {
         """{"data":{"price":12.5,"pax-gold":{"inr":1},"a b":2,"x]y":3,"none":null},"list":[{"id":1},{"id":2},{"id":3}]}""",
     )
 
-    private fun select(path: String) = JsonPath.parse(path).select(root).map { it.toDisplayText() }
+    private fun select(path: String) = JsonPath.parse(path).select(root).filterNot { it is JsonNull }.map { it.toDisplayText() }
 
     @Test fun names() {
         assertEquals(listOf("12.5"), select(".data.price"))
@@ -33,6 +34,17 @@ class JsonPathTest {
         listOf(".nope", ".data.nope.deeper", ".list[9]", ".list[-9]", ".data[0]", ".list.id", ".data.none", ".list[2:1]").forEach {
             assertTrue(it, select(it).isEmpty())
         }
+    }
+
+    @Test fun `stops at the first thing that is not part of the path`() {
+        listOf(" - 1", "*2", "?1:2", ")", " | sum", "/4", " .data").forEach { rest ->
+            assertEquals(rest, 7, JsonPath.read("\$.a-[0]$rest", 1).end)
+        }
+        assertEquals(8, JsonPath.read("\$.list.* * 2", 1).end)
+    }
+
+    @Test fun `keeps the place of a missing value among the others`() {
+        assertEquals(listOf("null", "null", "3"), JsonPath.parse(".list[*][2]").select(Json.parseToJsonElement("""{"list":[[],[1],[1,2,3]]}""")).map { it.toDisplayText() })
     }
 
     @Test fun rejectsWhatItCannotDo() {

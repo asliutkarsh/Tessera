@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -23,7 +24,9 @@ import dev.tessera.app.widget.TesseraWidget
 import dev.tessera.app.widget.TesseraWidgetReceiver
 import dev.tessera.app.work.RefreshWorker
 import dev.tessera.core.ImportLink
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -57,7 +60,7 @@ class PlacingTest {
 
     private fun List<View>.hasText(text: String) = any { it is TextView && it.text.toString() == text }
 
-    private fun newWidget(): Int = 7.also { id ->
+    private fun newWidget(id: Int = 7): Int = id.also {
         val provider = AppWidgetProviderInfo().apply { provider = ComponentName(app, TesseraWidgetReceiver::class.java) }
         shadowOf(AppWidgetManager.getInstance(app)).addBoundWidget(id, provider)
     }
@@ -76,6 +79,31 @@ class PlacingTest {
         repository.turnPage(appWidgetId, 1)
         assertTrue(widgetViews(appWidgetId).hasText("two"))
         assertEquals("One row has only the card", 1, widgetViews(appWidgetId, DpSize(340.dp, 60.dp)).count { it.hasOnClickListeners() })
+    }
+
+    @Test fun `quick taps on a button all count, in every widget that shows the counter`() = runBlocking {
+        val template = repository.save(null, """{ "name": "Water", "sources": { "w": { "type": "counter", "id": "water", "goal": 8 } },
+            "layout": { "type": "metric", "label": "Water", "value": "{{ $.value }}", "buttons": [{ "label": "+1", "tap": "add:w" }, { "label": "Reset", "tap": "reset:w" }] } }""")
+        listOf(newWidget(7), newWidget(8)).forEach { repository.place(it, template) }
+        suspend fun awaitValue(expected: String) = withTimeout(20_000) {
+            listOf(7, 8).forEach { id ->
+                while (!widgetViews(id).hasText(expected)) {
+                    shadowOf(Looper.getMainLooper()).idle()
+                    delay(50)
+                }
+            }
+        }
+        awaitValue("0")
+        val views = widgetViews(7)
+        repeat(9) { views.tap("+1") }
+        awaitValue("9")
+        views.tap("Reset")
+        awaitValue("0")
+    }
+
+    private fun List<View>.tap(label: String) {
+        val text = first { it is TextView && it.text.toString() == label }
+        generateSequence(text) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()
     }
 
     @Test fun refreshingIsScheduledOnlyWhileSomethingNeedsIt() = runBlocking {

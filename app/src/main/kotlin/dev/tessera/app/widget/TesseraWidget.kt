@@ -5,14 +5,18 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
+import androidx.glance.action.mutableActionParametersOf
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.updateAll
 import dev.tessera.app.graph
 import dev.tessera.app.work.RefreshWorker
+import dev.tessera.core.CounterReset
+import dev.tessera.core.TapAction
 import kotlinx.coroutines.flow.first
 
 class TesseraWidget : GlanceAppWidget() {
@@ -56,5 +60,26 @@ class TurnPageAction : ActionCallback {
 
     companion object {
         val BY = ActionParameters.Key<Int>("by")
+    }
+}
+
+class CountAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val counterId = parameters[COUNTER] ?: return
+        val resets = CounterReset.valueOf(parameters[RESETS] ?: return)
+        context.graph.repository.count(counterId, resets, parameters[AMOUNT])
+        // Any other widget may show the same counter.
+        TesseraWidget().updateAll(context)
+    }
+
+    companion object {
+        private val COUNTER = ActionParameters.Key<String>("counter")
+        private val RESETS = ActionParameters.Key<String>("resets")
+        private val AMOUNT = ActionParameters.Key<Double>("amount")
+
+        fun parameters(action: TapAction.Count): ActionParameters = mutableActionParametersOf(
+            COUNTER to action.counterId,
+            RESETS to action.resets.name,
+        ).apply { action.amount?.let { this[AMOUNT] = it } }
     }
 }

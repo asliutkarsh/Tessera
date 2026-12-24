@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -44,6 +45,9 @@ data class Draft(val savedId: String?, val original: String, val json: String) {
     val changed: Boolean get() = savedId == null || json != original
 }
 
+/** What made a change. Typing or dragging a slider is one step to undo, however many changes it makes. */
+enum class ChangeKind { TYPING, STYLE, OTHER }
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppViewModel(app: Application, private val saved: SavedStateHandle) : AndroidViewModel(app) {
     private val repository = app.graph.repository
@@ -66,6 +70,13 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     var isFetching by mutableStateOf(false)
         private set
+
+    /** Earlier versions of the draft. They stay in memory only: saved state is far too small for them. */
+    private val past = mutableStateListOf<String>()
+    private var lastChange: ChangeKind? = null
+    val canUndo: Boolean get() = past.isNotEmpty()
+
+    val access = AccessAsker(app, ::onAllowed)
 
     /** The import dialog's text, or null while it is closed. */
     var importText by mutableStateOf<String?>(null)
@@ -93,24 +104,47 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         if (template == null) flowOf(null) else repository.observe(template, page, useSamples = true)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    val data = DataEditor(this, app, viewModelScope)
+
     fun open(item: GalleryItem) = open(Draft(item.id, item.json, item.json))
 
     fun openNew() = open(Draft(null, STARTER, STARTER))
 
     private fun open(draft: Draft?) {
         deckPage = 0
+        past.clear()
+        lastChange = null
+        access.reset()
+        data.reset()
         update(draft)
     }
 
     fun close() = open(null)
 
-    fun edit(json: String) = update(draft?.copy(json = json))
+    fun edit(json: String, kind: ChangeKind = ChangeKind.TYPING) {
+        val current = draft ?: return
+        if (json == current.json) return
+        if (kind == ChangeKind.OTHER || kind != lastChange) {
+            past += current.json
+            if (past.size > MAX_UNDO) past.removeAt(0)
+        }
+        lastChange = kind
+        update(current.copy(json = json))
+    }
+
+    fun undo() {
+        val json = past.lastOrNull() ?: return
+        past.removeAt(past.lastIndex)
+        lastChange = null
+        update(draft?.copy(json = json))
+        data.onUndo()
+    }
 
     fun turnPage() {
         deckPage++
     }
 
-    fun setTheme(theme: Theme) = editValid { Sharing.withTheme(it, theme) }
+    fun setTheme(theme: Theme) = editValid(ChangeKind.STYLE) { Sharing.withTheme(it, theme) }
 
     fun pickPhoto(uri: Uri) {
         viewModelScope.launch {
@@ -145,6 +179,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             RefreshWorker.reschedule(getApplication())
             then(id)
         }
+    }
+
+    /** Without this, a widget on the home screen would go on asking for access until the next background run. */
+    private fun onAllowed() {
+        draft?.savedId?.let { RefreshWorker.refreshNow(getApplication(), it) }
+        data.readPhone()
     }
 
     fun delete() {
@@ -187,11 +227,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         _messages.trySend(text)
     }
 
-    private fun validTemplate(): WidgetTemplate? =
+    /** The draft as it is this instant. [parsed] lags a little behind it. */
+    fun validTemplate(): WidgetTemplate? =
         draft?.let { (TemplateParser.parse(it.json) as? ParseResult.Valid)?.template }
 
-    private fun editValid(change: (String) -> String) {
-        if (validTemplate() != null) draft?.let { edit(change(it.json)) }
+    fun editValid(kind: ChangeKind = ChangeKind.OTHER, change: (String) -> String) {
+        if (validTemplate() != null) draft?.let { edit(change(it.json), kind) }
     }
 
     private fun update(value: Draft?) {
@@ -209,6 +250,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     private companion object {
+        const val MAX_UNDO = 30
+
         val STARTER = """
             {
               "schema": 1,

@@ -1,0 +1,24 @@
+{
+  "author": "Tessera",
+  "template": {
+    "schema": 1,
+    "name": "npm release",
+    "description": "The latest version of a package. Change the name in the address",
+    "theme": { "mode": "dark", "accent": "#F87171", "font": "mono", "weight": "medium", "radius": 20, "padding": 16 },
+    "sources": {
+      "package": {
+        "type": "rest",
+        "url": "https://registry.npmjs.org/react/latest",
+        "refreshMinutes": 180,
+        "sample": { "name": "react", "version": "19.3.1", "license": "MIT" }
+      }
+    },
+    "layout": {
+      "type": "metric",
+      "label": "{{ $package.name }}",
+      "value": "{{ $package.version }}",
+      "caption": "{{ $package.license }} licence",
+      "tap": "https://www.npmjs.com/package/{{ $package.name }}"
+    }
+  }
+}

@@ -9,6 +9,9 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+/** The one place to change for a new version. The version code follows from it: 1.4.2 becomes 10402. */
+val appVersion = "0.2.0"
+
 /** Where the release key is. It stays out of the source: see "Release" in the README. */
 val signing = Properties().apply {
     val file = System.getenv("TESSERA_SIGNING")?.let(::File) ?: rootProject.file("keystore.properties")
@@ -23,8 +26,8 @@ android {
         applicationId = "dev.tessera.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = appVersion.split('.').fold(0) { code, part -> code * 100 + part.toInt() }
+        versionName = appVersion
     }
 
     signingConfigs {
@@ -91,10 +94,13 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
+    implementation(libs.zxing.android.embedded)
+
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test)
     testImplementation(libs.androidx.work.testing)
+    testImplementation(libs.mockwebserver)
 }

@@ -12,24 +12,27 @@ class BindingSyntaxException(message: String) : IllegalArgumentException(message
  * The part of JSONPath a widget needs: names, indexes, wildcards and slices.
  * Filters and recursive descent are rejected with a message rather than silently ignored.
  */
-class JsonPath private constructor(private val segments: List<Segment>) {
-
+class JsonPath private constructor(
+    private val segments: List<Segment>,
+    /** Where the path stops in the text it was read from. */
+    internal val end: Int,
+) {
+    /** Holds a null where an item lacks the value, so that two lists taken from the same rows still line up. */
     fun select(root: JsonElement): List<JsonElement> =
         segments.fold(listOf(root)) { nodes, segment -> nodes.flatMap(segment::select) }
-            .filterNot { it is JsonNull }
 
     private sealed interface Segment {
         fun select(node: JsonElement): List<JsonElement>
     }
 
     private data class Name(val name: String) : Segment {
-        override fun select(node: JsonElement) = listOfNotNull((node as? JsonObject)?.get(name))
+        override fun select(node: JsonElement) = listOf((node as? JsonObject)?.get(name) ?: JsonNull)
     }
 
     private data class Index(val index: Int) : Segment {
         override fun select(node: JsonElement): List<JsonElement> {
-            val array = node as? JsonArray ?: return emptyList()
-            return listOfNotNull(array.getOrNull(if (index < 0) array.size + index else index))
+            val array = node as? JsonArray ?: return listOf(JsonNull)
+            return listOf(array.getOrNull(if (index < 0) array.size + index else index) ?: JsonNull)
         }
     }
 
@@ -53,33 +56,38 @@ class JsonPath private constructor(private val segments: List<Segment>) {
 
     companion object {
         /** Parses the part after the root, such as `.data.prices[0]`. An empty string selects the root. */
-        fun parse(path: String): JsonPath {
+        fun parse(path: String): JsonPath = read(path, 0).also {
+            if (it.end < path.length) fail("Unexpected '${path[it.end]}' in \"$path\"")
+        }
+
+        /** Reads as far as the path goes. What follows, such as a space or `*`, belongs to the expression around it. */
+        internal fun read(text: String, from: Int): JsonPath {
             val segments = mutableListOf<Segment>()
-            var i = 0
-            while (i < path.length) {
-                when (path[i]) {
+            var i = from
+            while (i < text.length) {
+                when (text[i]) {
                     '.' -> {
                         i++
-                        if (path.getOrNull(i) == '.') fail("'..' is not supported in \"$path\"")
-                        if (path.getOrNull(i) == '*') {
+                        if (text.getOrNull(i) == '.') fail("'..' is not supported in \"$text\"")
+                        if (text.getOrNull(i) == '*') {
                             segments += Wildcard
                             i++
                         } else {
                             val start = i
-                            while (i < path.length && path[i].isNameChar()) i++
-                            if (i == start) fail("Expected a name after '.' in \"$path\"")
-                            segments += Name(path.substring(start, i))
+                            while (i < text.length && text[i].isNameChar()) i++
+                            if (i == start) fail("Expected a name after '.' in \"$text\"")
+                            segments += Name(text.substring(start, i))
                         }
                     }
                     '[' -> {
-                        val end = closingBracket(path, i)
-                        segments += bracket(path.substring(i + 1, end).trim(), path)
+                        val end = closingBracket(text, i)
+                        segments += bracket(text.substring(i + 1, end).trim(), text)
                         i = end + 1
                     }
-                    else -> fail("Unexpected '${path[i]}' in \"$path\"")
+                    else -> break
                 }
             }
-            return JsonPath(segments)
+            return JsonPath(segments, i)
         }
 
         private fun closingBracket(path: String, open: Int): Int {

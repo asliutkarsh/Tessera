@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "name": "Water",
+  "description": "Tap for each glass. Starts again every morning",
+  "theme": { "mode": "dark", "accent": "#67E8F9", "font": "sans", "weight": "medium", "radius": 28, "padding": 18 },
+  "sources": {
+    "water": { "type": "counter", "id": "water", "goal": 8 }
+  },
+  "layout": {
+    "type": "metric",
+    "label": "Water",
+    "value": "{{ $water.value }} / {{ $water.goal }}",
+    "caption": "{{ $water.left > 0 ? $water.left + ' to go' : 'Done for today' }}",
+    "progress": {
+      "value": "{{ $water.value }}",
+      "max": "{{ $water.goal }}"
+    },
+    "buttons": [
+      { "label": "+1", "tap": "add:water" },
+      { "label": "Undo", "tap": "add:water:-1" }
+    ],
+    "tap": "add:water",
+    "colors": {
+      "accent": "{{ $water.left > 0 ? '' : 'green' }}"
+    }
+  }
+}
