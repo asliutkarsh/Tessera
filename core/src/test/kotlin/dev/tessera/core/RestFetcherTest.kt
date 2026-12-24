@@ -39,7 +39,7 @@ class RestFetcherTest {
 
     @Test fun explainsFailures() = runTest {
         server.enqueue(respond(code = 503))
-        assertEquals(FetchResult.Failure("HTTP 503"), fetcher.fetchJson(RestSource(server.url("/").toString())))
+        assertEquals(FetchResult.Failure("HTTP 503", mayPass = true), fetcher.fetchJson(RestSource(server.url("/").toString())))
         server.enqueue(respond(body = "<html>"))
         assertEquals(FetchResult.Failure("The response is not JSON"), fetcher.fetchJson(RestSource(server.url("/").toString())))
         server.enqueue(respond(body = "[".repeat(100_000) + "]".repeat(100_000)))
@@ -76,11 +76,11 @@ class RestFetcherTest {
         val gone = MockWebServer().apply { start() }
         val address = gone.url("/")
         gone.close()
-        assertEquals(FetchResult.Failure("Could not connect to ${address.host}", noAnswer = true), failure(address.toString()))
+        assertEquals(FetchResult.Failure("Could not connect to ${address.host}", mayPass = true), failure(address.toString()))
 
         fun failingWith(error: () -> IOException) = RestFetcher(OkHttpClient.Builder().proxy(Proxy.NO_PROXY).dns { throw error() }.build())
-        assertEquals(FetchResult.Failure("Could not find a.example", noAnswer = true), failure("https://a.example", failingWith { UnknownHostException("a.example") }))
-        assertEquals(FetchResult.Failure("a.example took too long to answer", noAnswer = true), failure("https://a.example", failingWith { SocketTimeoutException("s3cret") }))
+        assertEquals(FetchResult.Failure("Could not find a.example", mayPass = true), failure("https://a.example", failingWith { UnknownHostException("a.example") }))
+        assertEquals(FetchResult.Failure("a.example took too long to answer", mayPass = true), failure("https://a.example", failingWith { SocketTimeoutException("s3cret") }))
         assertEquals(FetchResult.Failure("There is no secure connection to a.example"), failure("https://a.example", failingWith { SSLHandshakeException("s3cret") }))
 
         server.enqueue(MockResponse.Builder().body("x".repeat(100_000)).onResponseBody(SocketEffect.ShutdownConnection).build())

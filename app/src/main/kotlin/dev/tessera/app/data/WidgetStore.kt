@@ -187,7 +187,7 @@ class WidgetStore(
                 Outcome.DONE
             }
             is FetchResult.Failure -> {
-                val failed = !result.noAnswer || isOnline()
+                val failed = !result.mayPass || isOnline()
                 db.responses().upsert(CachedResponse(key, cached?.body, cached?.fetchedAt, result.message, failed))
                 Outcome.FAILED
             }

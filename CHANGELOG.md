@@ -4,6 +4,27 @@ All notable changes to Tessera, newest first. Versions follow [Semantic Versioni
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
+Tessera starts over: you describe a widget, and an AI draws it.
+
+### Added
+
+- **Widgets that move**, on the home screen as well. Android 16 plays them itself. Older versions show pictures that fade into each other.
+- **Watch it being drawn.** The widget appears piece by piece while the AI is working.
+- **Say what should be different**, as often as you like, and take back what you do not like.
+- **Fourteen widgets to start with**, such as a cat that gets sleepier with the battery and a harbour with today's weather.
+- **Three sizes**, also in the widget list of the launcher.
+
+### Changed
+
+- The AI draws freely, where it could only fill in fixed layouts before.
+- **Use another AI app** takes two taps: copy the request, paste the answer.
+
+### Removed
+
+- JSON templates and their editor, the data tab, alerts, saved keys for other services, QR codes and the community gallery. Widgets made with 0.2.0 or earlier do not carry over, so remove them from the home screen. Your AI accounts stay.
+
 ## [0.2.0] - 2026-12-24
 
 ### Added
@@ -37,7 +58,8 @@ All notable changes to Tessera, newest first. Versions follow [Semantic Versioni
 - Widgets from JSON templates: `metric`, `list`, `photo`, `text` and `deck`, with bindings to `rest`, `device` and `static` sources.
 - An editor with a live preview, themes, import and sharing.
 
-[Unreleased]: https://github.com/utkarsh-exelegent/Tessera/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/utkarsh-exelegent/Tessera/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/utkarsh-exelegent/Tessera/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/utkarsh-exelegent/Tessera/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/utkarsh-exelegent/Tessera/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/utkarsh-exelegent/Tessera/tree/v0.1.0

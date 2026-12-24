@@ -134,7 +134,7 @@ class SourceFetcherTest {
             Weather.toJson("P", Json.parseToJsonElement(bare)),
         )
         answer = { 429 to """{"error":true,"reason":"Daily API request limit exceeded. Please try again tomorrow."}""" }
-        assertEquals(FetchResult.Failure("HTTP 429"), fetcher.fetch(WeatherSource("Pune")))
+        assertEquals(FetchResult.Failure("HTTP 429", mayPass = true), fetcher.fetch(WeatherSource("Pune")))
     }
 
     @Test fun `samples have the shape of the real thing`() = runTest {

@@ -2,24 +2,14 @@
 
 Bug reports, ideas, widgets and code are all welcome.
 
-## Share a widget
+## Add a ready-made widget
 
-The community gallery in the app shows what is in [`gallery/widgets`](gallery/widgets). To add yours:
+The widgets under **Ready to use** are in [`app/src/main/assets/motions`](app/src/main/assets/motions).
+[The guide for AI models](core/src/main/resources/dev/tessera/core/motion/guide.md) describes the format. To add yours:
 
-1. In the editor, choose **More > Share JSON**. That leaves your keys out.
-2. Add a file to `gallery/widgets` with your name and the template:
-
-   ```json
-   {
-     "author": "Your name",
-     "template": { "schema": 1, "name": "…" }
-   }
-   ```
-
-   Give the template a `description`, and each `rest` source a small `sample` with made-up data, so that the gallery can
-   show the widget without contacting anyone.
-3. Run `./gradlew galleryIndex :core:test`. The first puts your widget into `gallery/index.json`, which the app downloads.
-4. Open a pull request. Once it is merged, everyone sees the widget.
+1. Put it there as `your-widget.json`, and its name into the list in `ReadyMade.kt`.
+2. Give each `rest` source a small `sample` with made-up data, so that the widget looks right before anything is read.
+3. Run `./gradlew :app:testDebugUnitTest --tests '*ReadyMadeTest'`, which draws it in several shapes, and look at it on a phone.
 
 Do not include keys, personal data, or addresses that only work for you.
 
@@ -33,14 +23,13 @@ You need Android Studio, or JDK 21 and the Android SDK (platform 36).
 ./gradlew :app:installDebug     # build and install on a connected phone
 ```
 
-`core` has everything that does not need Android, and most changes to the template language belong there. A new field or
-source needs a line in the [README](README.md) and, if an AI model should use it, in the prompt in
-`core/src/main/kotlin/dev/tessera/core/ai/Prompt.kt`.
+`core` has everything that does not need Android. A new kind of shape, formula or data source belongs there, and needs a line
+in the guide, or no AI will ever use it.
 
 ### Branches
 
 - `main` always works and can be released at any time. Changes get there through a pull request, never directly.
-- Branch off `main`, and name the branch after what it does: `feature/lock-screen`, `fix/empty-list`, `docs/filters`.
+- Branch off `main`, and name the branch after what it does: `feature/lock-screen`, `fix/empty-list`, `docs/colours`.
 - Keep a pull request to one subject. It is squashed into one commit, so its title becomes the history: write it as an
   instruction, such as "Show an empty list as empty".
 - If users will notice the change, add a line under **Unreleased** in [`CHANGELOG.md`](CHANGELOG.md).
@@ -50,8 +39,8 @@ source needs a line in the [README](README.md) and, if an AI model should use it
 Versions are `major.minor.patch`:
 
 - **patch** fixes something,
-- **minor** adds something, and every existing template keeps working,
-- **major** changes what an existing template means. Until 1.0, a minor version may do that too, and the changelog says so.
+- **minor** adds something, and every existing widget keeps working,
+- **major** changes what an existing widget means. Until 1.0, a minor version may do that too, and the changelog says so.
 
 ## Make a release
 

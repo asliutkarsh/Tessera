@@ -23,6 +23,7 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 /** What the user wants. [current] is the drawing to change, or null for a new one. */
 data class Order(val request: String, val width: Int, val height: Int, val current: String? = null)
@@ -48,6 +49,7 @@ class MotionWriter(
         val conversation = UUID.randomUUID().toString()
         var message = task
         var best: String? = null
+        val answers = ConcurrentHashMap<NetworkSource, FetchResult>()
         repeat(1 + MAX_REPAIRS) { attempt ->
             onStep(if (attempt == 0) Step.THINKING else Step.FIXING)
             var shown = 0
@@ -67,7 +69,7 @@ class MotionWriter(
             }
             onStep(Step.CHECKING)
             val json = find(answer)
-            val checked = if (json == null) Checked(listOf(Problem("", "There was no JSON object in the answer")), false) else check(json)
+            val checked = if (json == null) Checked(listOf(Problem("", "There was no JSON object in the answer")), false) else check(json, answers)
             if (json != null && checked.problems.isEmpty()) return Written.Ready(json)
             if (json != null && checked.isDrawable) best = json
             if (attempt == MAX_REPAIRS) return@repeat
@@ -79,8 +81,8 @@ class MotionWriter(
 
     private class Checked(val problems: List<Problem>, val isDrawable: Boolean)
 
-    /** Draws it with real data where that can be had now, and with examples of everything else. */
-    private suspend fun check(json: String): Checked = withContext(Dispatchers.Default) {
+    /** Draws it with real data where that can be had now, and with examples of everything else. What was read stays in [answers]. */
+    private suspend fun check(json: String, answers: MutableMap<NetworkSource, FetchResult>): Checked = withContext(Dispatchers.Default) {
         val motion = when (val parsed = Motion.parse(json)) {
             is Parsed.Wrong -> return@withContext Checked(parsed.problems, false)
             is Parsed.Right -> parsed.motion
@@ -90,14 +92,14 @@ class MotionWriter(
         coroutineScope {
             motion.sources.map { (name, source) ->
                 async {
-                    val result = if (source is NetworkSource) fetch(source) else null
+                    val result = if (source is NetworkSource) answers[source] ?: fetch(source).also { answers[source] = it } else null
                     Triple(name, source, result)
                 }
             }.awaitAll()
         }.forEach { (name, source, result) ->
             val answer = (result as? FetchResult.Success)?.let { parseOrNull(it.body.decodeToString()) }
             (if (source is WeatherSource) source.sampleData else answer ?: source.sampleData)?.let { data[name] = it }
-            if (result is FetchResult.Failure && !result.noAnswer) {
+            if (result is FetchResult.Failure && !result.mayPass) {
                 val advice = if (source is WeatherSource) "" else " Use an address that you are sure of, or draw the widget without it."
                 problems += Problem("data.$name", result.message + "." + advice)
             }

@@ -10,12 +10,12 @@
   "background": { "linear": [0, 0, 0, 170], "colors": ["#EAF6FF", "#D3ECFF"] },
   "draw": [
     { "type": "wave", "y": "surface - 3", "height": 6, "length": 150, "speed": -25, "fill": "#9AD4FF" },
-    { "type": "wave", "y": "surface", "height": 5, "length": 120, "speed": 40, "fill": { "linear": [0, "surface", 0, "surface + 140"], "colors": ["#4BB1FF", "#1F6FEB"] } },
+    { "type": "wave", "y": "surface", "height": 5, "length": 120, "speed": 40, "fill": { "linear": [0, "surface", 0, "surface + 140"], "colors": ["#6CC3FF", "#1F6FEB"] } },
     { "type": "repeat", "count": 9, "draw": [
       { "type": "circle", "cx": "rnd(i) * 150 + 10 + sin(t * 2 + i) * 3", "cy": "175 - fract(t / 6 + rnd(i + 20)) * (170 - surface)", "r": "1.5 + rnd(i + 40) * 2.5", "fill": "#FFFFFF", "opacity": "0.55 * (1 - fract(t / 6 + rnd(i + 20)))" }
     ] },
-    { "type": "text", "x": 85, "y": 92, "anchor": "middle", "text": "{cups.value}", "size": 66, "weight": 700, "fill": { "mix": ["#174A8C", "#FFFFFF"], "by": "(level - 0.42) * 12" }, "scale": "1 + 0.12 * pulse(min(age / 0.5, 1))" },
-    { "type": "text", "x": 85, "y": 114, "anchor": "middle", "text": "of 8 glasses", "size": 13, "weight": 500, "fill": { "mix": ["#4A78AE", "#E6F4FF"], "by": "(level - 0.3) * 12" } },
+    { "type": "text", "x": 85, "y": 92, "anchor": "middle", "text": "{cups.value}", "size": 66, "weight": 700, "fill": "#0B2F66", "scale": "1 + 0.12 * pulse(min(age / 0.5, 1))" },
+    { "type": "text", "x": 85, "y": 114, "anchor": "middle", "text": "of 8 glasses", "size": 13, "weight": 600, "fill": "#0B2F66", "opacity": 0.8 },
     { "type": "text", "x": 85, "y": 150, "anchor": "middle", "text": "{cups.value >= 8 ? 'Well done!' : 'Tap to drink'}", "size": 11, "weight": 600, "fill": { "mix": ["#7AA2CF", "#CBE6FF"], "by": "(level - 0.08) * 12" } }
   ],
   "taps": [ { "do": "add:cups", "label": "Add a glass" } ]

@@ -22,8 +22,8 @@ import javax.net.ssl.SSLPeerUnverifiedException
 sealed interface FetchResult {
     class Success(val body: ByteArray) : FetchResult
 
-    /** [noAnswer] is set when no server replied at all, which may only mean that the phone is offline. */
-    data class Failure(val message: String, val noAnswer: Boolean = false) : FetchResult
+    /** [mayPass] is set when it says nothing about the address, because the phone is offline or the server is busy. */
+    data class Failure(val message: String, val mayPass: Boolean = false) : FetchResult
 }
 
 class RestFetcher(client: OkHttpClient = OkHttpClient()) {
@@ -77,7 +77,7 @@ class RestFetcher(client: OkHttpClient = OkHttpClient()) {
             try {
                 client.newCall(request).execute().use { response ->
                     answered = true
-                    if (!response.isSuccessful) return@use FetchResult.Failure("HTTP ${response.code}")
+                    if (!response.isSuccessful) return@use FetchResult.Failure("HTTP ${response.code}", mayPass = response.code == 429 || response.code >= 500)
                     val source = response.body.source()
                     // Asks for one byte too many: getting it means the body is over the limit.
                     if (source.request(maxBytes + 1)) FetchResult.Failure("The response is over ${maxBytes / 1024} KB")
@@ -90,9 +90,9 @@ class RestFetcher(client: OkHttpClient = OkHttpClient()) {
                     e is ProtocolException -> FetchResult.Failure("The answer from $host could not be read")
                     e is SSLHandshakeException || e is SSLPeerUnverifiedException ->
                         FetchResult.Failure("There is no secure connection to $host")
-                    e is UnknownHostException -> FetchResult.Failure("Could not find $host", noAnswer = true)
-                    e is InterruptedIOException -> FetchResult.Failure("$host took too long to answer", noAnswer = true)
-                    else -> FetchResult.Failure("Could not connect to $host", noAnswer = true)
+                    e is UnknownHostException -> FetchResult.Failure("Could not find $host", mayPass = true)
+                    e is InterruptedIOException -> FetchResult.Failure("$host took too long to answer", mayPass = true)
+                    else -> FetchResult.Failure("Could not connect to $host", mayPass = true)
                 }
             }
         }

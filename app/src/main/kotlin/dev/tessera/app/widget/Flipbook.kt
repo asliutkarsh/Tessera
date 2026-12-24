@@ -1,5 +1,6 @@
 package dev.tessera.app.widget
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -62,6 +63,8 @@ class Flipbook(private val context: Context) {
         override fun withZone(zone: ZoneId?) = this
     }
 
+    // Google keeps the player for its own libraries for now, so another version may need changes here.
+    @SuppressLint("RestrictedApi")
     internal fun pictures(bytes: ByteArray, width: Int, height: Int, count: Int, loop: Double): List<Bitmap> {
         val time = Time(Instant.now())
         // Both of them look at the clock.

@@ -176,7 +176,7 @@ class MotionWriterTest {
         message()
         assertTrue("- data.c: HTTP 404. Use an address that you are sure of" in section(message(), "problems"))
 
-        sent = { FetchResult.Failure("There is no connection", noAnswer = true) }
+        sent = { FetchResult.Failure("There is no connection", mayPass = true) }
         answer(json)
         assertEquals(Written.Ready(json), write())
     }

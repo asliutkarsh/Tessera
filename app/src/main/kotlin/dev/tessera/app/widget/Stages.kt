@@ -76,7 +76,15 @@ class Stages(private val context: Context) {
                 Font.MONO -> Typeface.MONOSPACE
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) return Typeface.create(family, weight, italic)
-            return Typeface.create(family, (if (weight >= 600) Typeface.BOLD else 0) or (if (italic) Typeface.ITALIC else 0))
+            return Typeface.create(
+                family,
+                when {
+                    weight >= 600 && italic -> Typeface.BOLD_ITALIC
+                    weight >= 600 -> Typeface.BOLD
+                    italic -> Typeface.ITALIC
+                    else -> Typeface.NORMAL
+                },
+            )
         }
     }
 }

@@ -49,7 +49,7 @@ What every shape can have:
 
 Colours are `#RRGGBB`, `#RRGGBBAA` (opacity last) or `rgba()`. A paint can also be one of these, and their numbers may be formulas too:
 
-- `{ "linear": [x1, y1, x2, y2], "colors": [...], "stops": [...] }`
+- `{ "linear": [x1, y1, x2, y2], "colors": [...], "stops": [...] }`, with 2 to 30 colours
 - `{ "radial": [x, y, radius], "colors": [...], "stops": [...] }`. End on the same colour with opacity 00 for a glow, and give the circle that carries it the same radius, or its edge shows.
 - `{ "sweep": [x, y], "colors": [...] }`
 - `{ "mix": ["#colour", "#colour"], "by": formula from 0 to 1 }`, the only way to change a colour with time. It cannot be used inside a gradient: draw a second gradient on top and change its opacity.
@@ -101,7 +101,7 @@ Leave `data` out unless the widget needs it. Never invent facts: if someone asks
 5. Move like nature. Everything breathes, drifts, sways or twinkles at its own pace, mostly slowly (one swing in 3 to 8 seconds) and by a few units. One or two things move, and the rest barely does. Shift the phase of repeated things with `i`, so that nothing moves in step. Nothing blinks hard or jumps: when something starts again, it does so out of sight or while its opacity is 0.
 6. Draw well. Use paths with smooth curves (C, S, Q) for characters, leaves, clouds and hills. Give round things a highlight and a darker edge. Animals and characters have simple, friendly shapes and small signs of life, such as a blink now and then: `"scale": [1, "1 - 0.9 * pulse(clamp((fract(t / 5) - 0.94) / 0.06, 0, 1))"]`.
 7. Check the arithmetic of every position. Shapes that belong together have to touch, text must not overlap other text, and nothing important may be cut off. Text is about 0.55 of its size wide per letter.
-8. Keep it below 60 shapes, not counting what repeats add, and each repeat below 60.
+8. Keep it below 60 shapes, not counting what repeats add, and each repeat below 60. Phones can only follow so much movement: of everything that repeats add, let at most 150 shapes move by themselves.
 
 # Example
 
@@ -117,12 +117,12 @@ A request for "a water tracker, 8 glasses a day" at 170 x 170:
   "background": { "linear": [0, 0, 0, 170], "colors": ["#EAF6FF", "#D3ECFF"] },
   "draw": [
     { "type": "wave", "y": "surface - 3", "height": 6, "length": 150, "speed": -25, "fill": "#9AD4FF" },
-    { "type": "wave", "y": "surface", "height": 5, "length": 120, "speed": 40, "fill": { "linear": [0, "surface", 0, "surface + 140"], "colors": ["#4BB1FF", "#1F6FEB"] } },
+    { "type": "wave", "y": "surface", "height": 5, "length": 120, "speed": 40, "fill": { "linear": [0, "surface", 0, "surface + 140"], "colors": ["#6CC3FF", "#1F6FEB"] } },
     { "type": "repeat", "count": 9, "draw": [
       { "type": "circle", "cx": "rnd(i) * 150 + 10 + sin(t * 2 + i) * 3", "cy": "175 - fract(t / 6 + rnd(i + 20)) * (170 - surface)", "r": "1.5 + rnd(i + 40) * 2.5", "fill": "#FFFFFF", "opacity": "0.55 * (1 - fract(t / 6 + rnd(i + 20)))" }
     ] },
-    { "type": "text", "x": 85, "y": 92, "anchor": "middle", "text": "{cups.value}", "size": 66, "weight": 700, "fill": { "mix": ["#174A8C", "#FFFFFF"], "by": "(level - 0.42) * 12" } },
-    { "type": "text", "x": 85, "y": 114, "anchor": "middle", "text": "of 8 glasses", "size": 13, "weight": 500, "fill": { "mix": ["#4A78AE", "#E6F4FF"], "by": "(level - 0.3) * 12" } },
+    { "type": "text", "x": 85, "y": 92, "anchor": "middle", "text": "{cups.value}", "size": 66, "weight": 700, "fill": "#0B2F66" },
+    { "type": "text", "x": 85, "y": 114, "anchor": "middle", "text": "of 8 glasses", "size": 13, "weight": 600, "fill": "#0B2F66", "opacity": 0.8 },
     { "type": "text", "x": 85, "y": 150, "anchor": "middle", "text": "{cups.value >= 8 ? 'Well done!' : 'Tap to drink'}", "size": 11, "weight": 600, "fill": { "mix": ["#7AA2CF", "#CBE6FF"], "by": "(level - 0.08) * 12" } }
   ],
   "taps": [ { "do": "add:cups", "label": "Add a glass" } ]

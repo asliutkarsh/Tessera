@@ -1,5 +1,6 @@
 package dev.tessera.app.ui
 
+import android.net.Uri
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -65,6 +66,8 @@ import dev.tessera.app.data.Access
 import dev.tessera.app.data.motionOf
 import dev.tessera.app.graph
 import dev.tessera.app.ui.settings.ConfirmDialog
+import dev.tessera.core.RestSource
+import dev.tessera.core.FeedSource
 import dev.tessera.core.WeatherSource
 import dev.tessera.core.ai.MotionWriter
 import dev.tessera.core.motion.Motion
@@ -164,6 +167,9 @@ private fun Ready(model: MakerModel, motion: Motion, asker: AccessAsker) {
         Errors(model, motion)
     }
     sources.filterIsInstance<WeatherSource>().firstOrNull()?.let { Place(it.place, model::setPlace) }
+    // The AI may have chosen the address, so it should be plain to see.
+    val hosts = sources.mapNotNull { source -> ((source as? RestSource)?.url ?: (source as? FeedSource)?.url)?.let { Uri.parse(it).host } }.distinct()
+    if (hosts.isNotEmpty()) Hint("Reads its numbers from ${hosts.joinToString(" and ")}")
 
     val focus = LocalFocusManager.current
     Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 2.dp) {

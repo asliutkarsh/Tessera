@@ -342,7 +342,7 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         fun plus(a: String, b: String) = fields.maths.call("+", listOf(fields.value(a, 0.0), fields.maths.call("/", listOf(fields.value(b, 0.0), Value.Num(2.0)))!!))!!
         return when (fields.text("type")) {
             "circle", "ellipse", "arc" -> listOf(fields.value("cx", 0.0), fields.value("cy", 0.0))
-            "rect", "line_chart" -> listOf(plus("x", "width"), plus("y", "height"))
+            "rect", "chart" -> listOf(plus("x", "width"), plus("y", "height"))
             "text" -> listOf(fields.value("x", 0.0), fields.value("y", 0.0))
             else -> listOf(Value.Num(0.0), Value.Num(0.0))
         }

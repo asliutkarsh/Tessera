@@ -9,11 +9,10 @@ body:
     validations:
       required: true
   - type: textarea
-    id: template
+    id: widget
     attributes:
-      label: The template
-      description: Use **More > Share JSON** in the editor, which leaves your keys out. Check it before you post it.
-      render: json
+      label: The widget, if it is about one
+      description: What did you ask for, and which AI and model drew it? A screenshot helps.
   - type: input
     id: version
     attributes:

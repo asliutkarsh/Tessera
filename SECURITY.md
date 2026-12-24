@@ -7,13 +7,11 @@ issue. Only the latest release gets fixes.
 ## What Tessera protects
 
 - **Your keys.** They are encrypted with a key from the Android Keystore, are never shown again, and are left out of
-  backups and of everything you share. A saved key goes only to the host it was saved for, over HTTPS, whatever a template
-  says.
-- **You, from templates by other people.** A template is data, not code. Importing one contacts nobody until you press
-  **Fetch**, save it or add it to the home screen, and the editor shows which hosts it uses.
-- **Your calendar and steps.** They are read on the phone. A template cannot put them into the address of a picture.
+  backups. A key goes only to the AI provider it was entered for, over HTTPS.
+- **You, from what an AI writes.** A widget is a drawing, not code. It can show data and open links, and nothing else.
+- **Your calendar, steps and counts.** They are read on the phone and never sent anywhere.
 
-A way around any of these is a security problem, and so is a template or a response that makes the app crash again and
+A way around any of these is a security problem, and so is a widget or a response that makes the app crash again and
 again.
 
 ## Checking a download
@@ -22,7 +20,7 @@ Every release is built by [a workflow in this repository](.github/workflows/rele
 there:
 
 ```
-gh attestation verify tessera-0.2.0.apk --repo utkarsh-exelegent/Tessera
+gh attestation verify tessera-0.3.0.apk --repo utkarsh-exelegent/Tessera
 ```
 
 Releases are signed with a certificate that has this SHA-256 fingerprint, which `apksigner verify --print-certs` shows:

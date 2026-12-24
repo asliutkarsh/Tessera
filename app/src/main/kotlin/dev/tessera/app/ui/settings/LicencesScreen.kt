@@ -12,10 +12,8 @@ private class Library(val name: String, val owner: String, val url: String)
 
 private val LIBRARIES = listOf(
     Library("Kotlin, coroutines and serialization", "JetBrains", "https://github.com/JetBrains/kotlin"),
-    Library("Jetpack Compose, Glance, Room, WorkManager, Activity and Lifecycle", "The Android Open Source Project", "https://github.com/androidx/androidx"),
+    Library("Jetpack Compose, Remote Compose, Room, WorkManager, Activity and Lifecycle", "The Android Open Source Project", "https://github.com/androidx/androidx"),
     Library("OkHttp and Okio", "Square", "https://github.com/square/okhttp"),
-    Library("ZXing", "The ZXing authors", "https://github.com/zxing/zxing"),
-    Library("ZXing Android Embedded", "JourneyApps", "https://github.com/journeyapps/zxing-android-embedded"),
 )
 
 @Composable

@@ -1,0 +1,24 @@
+{
+  "name": "Breathe",
+  "size": [170, 170],
+  "loop": 10,
+  "let": {
+    "breath": "0.5 - 0.5 * cos(t * pi / 5)",
+    "rising": "sin(t * pi / 5)"
+  },
+  "background": { "linear": [0, 0, 60, 170], "colors": ["#0C1B33", "#123A52", "#1B5F6B"] },
+  "draw": [
+    { "type": "repeat", "count": 16, "draw": [
+      { "type": "circle", "cx": "left + rnd(i) * (right - left)", "cy": "top + rnd(i + 40) * (bottom - top)", "r": "0.6 + rnd(i + 80) * 0.8", "fill": "#CFF7EE", "opacity": "0.15 + 0.4 * pulse(t / (4 + rnd(i + 9) * 4) + rnd(i + 60))" }
+    ] },
+    { "type": "circle", "cx": 85, "cy": 76, "r": "40 + breath * 45", "fill": { "radial": [85, 76, "40 + breath * 45"], "colors": ["#7FFFD466", "#7FFFD400"] }, "opacity": "0.5 + breath * 0.5" },
+    { "type": "group", "rotate": ["t * 6", 85, 76], "draw": [
+      { "type": "repeat", "count": 6, "draw": [
+        { "type": "circle", "cx": "85 + (6 + breath * 22) * cos(i * pi / 3)", "cy": "76 + (6 + breath * 22) * sin(i * pi / 3)", "r": "13 + breath * 15", "fill": { "mix": ["#4FD1C5", "#9AF2C0"], "by": "breath" }, "opacity": "0.5 - breath * 0.12" }
+      ] }
+    ] },
+    { "type": "circle", "cx": 85, "cy": 76, "r": "5 + breath * 4", "fill": "#F2FFF9", "opacity": "0.55 + breath * 0.4" },
+    { "type": "text", "x": 85, "y": 154, "anchor": "middle", "text": "Breathe in", "size": 14, "weight": 500, "fill": "#E6FFF6", "opacity": "clamp(rising * 4, 0, 1)" },
+    { "type": "text", "x": 85, "y": 154, "anchor": "middle", "text": "and out", "size": 14, "weight": 500, "fill": "#E6FFF6", "opacity": "clamp(-rising * 4, 0, 1)" }
+  ]
+}

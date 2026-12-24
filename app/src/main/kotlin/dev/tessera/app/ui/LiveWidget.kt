@@ -1,5 +1,6 @@
 package dev.tessera.app.ui
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -78,6 +79,7 @@ class Trial {
  * being written. Without [onTap] it is only something to look at.
  */
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+@SuppressLint("RestrictedApi")
 @Composable
 fun LiveWidget(json: String, id: String?, modifier: Modifier = Modifier, enters: Boolean = false, trial: Trial? = null, onTap: ((Tap) -> Unit)? = null) {
     val graph = LocalContext.current.graph
