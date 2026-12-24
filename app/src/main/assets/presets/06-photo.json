@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "name": "Photo card",
+  "description": "A picture with a caption. Pick your own in the editor",
+  "theme": { "mode": "oled", "accent": "#F9A8D4", "font": "serif", "weight": "medium", "radius": 28, "padding": 18 },
+  "layout": {
+    "type": "photo",
+    "image": "https://picsum.photos/id/1018/1000/700",
+    "title": "Weekend plans",
+    "text": "Out of signal",
+    "tap": "none"
+  }
+}

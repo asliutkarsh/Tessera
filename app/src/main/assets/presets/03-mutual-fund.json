@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "name": "Mutual fund NAV",
+  "description": "Any Indian scheme: change the number in the URL",
+  "theme": { "mode": "dark", "accent": "#7CFFB2", "font": "mono", "weight": "medium", "radius": 24, "padding": 18 },
+  "sources": {
+    "fund": {
+      "type": "rest",
+      "url": "https://api.mfapi.in/mf/122639/latest",
+      "refreshMinutes": 360,
+      "sample": {"meta": {"scheme_name": "Example Flexi Cap Fund - Direct"}, "data": [{"date": "22-12-2026", "nav": "91.4820"}]}
+    }
+  },
+  "layout": {
+    "type": "metric",
+    "label": "{{ $fund.meta.scheme_name | truncate:28 }}",
+    "value": "{{ $fund.data[0].nav | currency:INR }}",
+    "caption": "NAV {{ $fund.data[0].date }}"
+  }
+}

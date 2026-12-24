@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "name": "Daily deck",
+  "description": "Quote, streak, macros and battery in one card",
+  "theme": { "mode": "dark", "accent": "#A5B4FC", "font": "sans", "weight": "medium", "radius": 28, "padding": 18 },
+  "sources": {
+    "day": {
+      "type": "static",
+      "data": {
+        "quote": "Simplicity is the ultimate sophistication.",
+        "streak": 42,
+        "meals": [
+          { "name": "Breakfast", "kcal": 420 },
+          { "name": "Lunch", "kcal": 680 },
+          { "name": "Snack", "kcal": 190 }
+        ],
+        "goal": 2200
+      }
+    },
+    "phone": { "type": "device" }
+  },
+  "layout": {
+    "type": "deck",
+    "rotateMinutes": 60,
+    "cards": [
+      { "type": "text", "title": "Today", "text": "{{ $day.quote }}" },
+      { "type": "metric", "label": "Gym streak", "value": "{{ $day.streak }} days", "delta": "+1", "caption": "Best so far" },
+      {
+        "type": "metric",
+        "label": "Calories",
+        "value": "{{ $day.meals[*].kcal | sum | number }}",
+        "caption": "of {{ $day.goal | number }} kcal",
+        "progress": { "value": "{{ $day.meals[*].kcal | sum }}", "max": "{{ $day.goal }}" }
+      },
+      {
+        "type": "metric",
+        "label": "Battery",
+        "value": "{{ $phone.battery.level | percent }}",
+        "caption": "Alarm {{ $phone.alarm.next | date:EEE HH:mm | default:off }}",
+        "progress": { "value": "{{ $phone.battery.level }}" }
+      }
+    ]
+  }
+}
