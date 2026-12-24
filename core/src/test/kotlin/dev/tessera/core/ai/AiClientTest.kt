@@ -45,22 +45,32 @@ class AiClientTest {
     }
 
     @Test fun `OpenCode gets a chat completion from an app that says who it is`() {
-        internet.answer("""{"choices":[{"message":{"role":"assistant","content":"Hi"},"finish_reason":"stop"}]}""")
-        assertEquals("Hi", ask(connection(AiProvider.OPENCODE, "glm-5.3")))
+        internet.answer(
+            events(
+                """{"choices":[{"delta":{"role":"assistant","reasoning_content":"Hmm"}}]}""",
+                """{"choices":[{"delta":{"content":"Hi "}}]}""",
+                """{"choices":[{"delta":{"content":"there"},"finish_reason":null}]}""",
+                """{"choices":[{"delta":{},"finish_reason":"stop"}]}""",
+                "[DONE]",
+            ),
+        )
+        val seen = mutableListOf<String>()
+        assertEquals("Hi there", runBlocking { client.ask(connection(AiProvider.OPENCODE, "glm-5.3"), "Be brief", "Hello") { seen += it } })
+        assertEquals("the user can watch it being written", listOf("Hi ", "Hi there"), seen)
 
         val request = internet.request()
         assertEquals("https://opencode.ai/inference/openai/v1/chat/completions", internet.addresses.single())
         assertEquals("Bearer $KEY", request.headers["Authorization"])
-        assertEquals("tessera/0.2", request.headers["User-Agent"])
+        assertEquals("tessera/0.3", request.headers["User-Agent"])
         assertTrue(request.headers["x-opencode-session"]!!.isNotBlank())
         assertEquals(
-            """{"model":"glm-5.3","messages":[{"role":"system","content":"Be brief"},{"role":"user","content":"Hello"}]}""",
+            """{"model":"glm-5.3","messages":[{"role":"system","content":"Be brief"},{"role":"user","content":"Hello"}],"stream":true}""",
             request.text,
         )
     }
 
     @Test fun `OpenCode Go has its own address`() {
-        internet.answer("""{"choices":[{"message":{"content":"Hi"},"finish_reason":"stop"}]}""")
+        internet.answer(events(CHAT))
         ask(connection(AiProvider.OPENCODE_GO))
         assertEquals("https://opencode.ai/inference/go/openai/v1/chat/completions", internet.addresses.single())
     }
@@ -68,7 +78,7 @@ class AiClientTest {
     @Test fun `a free OpenCode model is refused with a way to go on`() {
         internet.answer("""{"type":"error","error":{"type":"ModelError","message":"Free models are only available in OpenCode"}}""", 403)
         val message = failure(connection(AiProvider.OPENCODE)).message!!
-        assertTrue(message, "free models only work inside OpenCode" in message && "copy the prompt" in message)
+        assertTrue(message, "free models only work inside OpenCode" in message && "copy the request" in message)
     }
 
     @Test fun `OpenCode lists leave out what does not write text, is free, or trains on prompts`() = runBlocking {
@@ -99,10 +109,13 @@ class AiClientTest {
 
     @Test fun `Gemini gets the key in a header, and its thoughts are skipped`() {
         internet.answer(
-            """{"candidates":[{"content":{"parts":[{"text":"Hmm","thought":true},{"text":"Hi "},{"text":"there"}]},"finishReason":"STOP"}]}""",
+            events(
+                """{"candidates":[{"content":{"parts":[{"text":"Hmm","thought":true},{"text":"Hi "}]}}]}""",
+                """{"candidates":[{"content":{"parts":[{"text":"there"}]},"finishReason":"STOP"}]}""",
+            ),
         )
         assertEquals("Hi there", ask(connection(AiProvider.GEMINI, "models/gemini-flash-latest")))
-        assertEquals("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent", internet.addresses.single())
+        assertEquals("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:streamGenerateContent?alt=sse", internet.addresses.single())
         val request = internet.request()
         assertEquals(KEY, request.headers["x-goog-api-key"])
         assertEquals(
@@ -112,7 +125,7 @@ class AiClientTest {
     }
 
     @Test fun `Gemini can block a prompt, or say that a key is wrong with status 400`() {
-        internet.answer("""{"promptFeedback":{"blockReason":"SAFETY"}}""")
+        internet.answer(events("""{"promptFeedback":{"blockReason":"SAFETY"}}"""))
         assertTrue("declined" in failure(connection(AiProvider.GEMINI)).message!!)
         internet.answer(
             """{"error":{"code":400,"message":"API key not valid.","status":"INVALID_ARGUMENT","details":[{"reason":"API_KEY_INVALID"}]}}""", 400,
@@ -135,7 +148,7 @@ class AiClientTest {
     }
 
     @Test fun `Claude may hand over to another model where that is supported`() {
-        val answer = """{"content":[{"type":"thinking","thinking":"Hmm"},{"type":"text","text":"Hi"}],"stop_reason":"end_turn"}"""
+        val answer = claude("Hi")
         internet.answer(answer)
         assertEquals("Hi", ask(connection(AiProvider.ANTHROPIC, "claude-opus-5-6")))
         val opus = internet.request()
@@ -144,7 +157,7 @@ class AiClientTest {
         assertEquals("2026-10-21", opus.headers["anthropic-version"])
         assertEquals("server-side-fallback-2026-07-01", opus.headers["anthropic-beta"])
         assertEquals(
-            """{"model":"claude-opus-5-6","max_tokens":16000,"system":"Be brief","messages":[{"role":"user","content":"Hello"}],"fallbacks":"default"}""",
+            """{"model":"claude-opus-5-6","max_tokens":48000,"system":"Be brief","messages":[{"role":"user","content":"Hello"}],"fallbacks":"default","stream":true}""",
             opus.text,
         )
         internet.answer(answer)
@@ -155,14 +168,17 @@ class AiClientTest {
     }
 
     @Test fun `half a text from Claude is not an answer`() {
-        internet.answer("""{"content":[{"type":"text","text":"{ \"schema\""}],"stop_reason":"refusal"}""")
+        internet.answer(claude("{ ", stop = "refusal"))
         assertTrue("declined" in failure(connection(AiProvider.ANTHROPIC)).message!!)
-        internet.answer("""{"content":[{"type":"text","text":"{ \"schema\""}],"stop_reason":"max_tokens"}""")
+        internet.answer(claude("{ ", stop = "max_tokens"))
         assertTrue("too long" in failure(connection(AiProvider.ANTHROPIC)).message!!)
+        internet.answer(claude("{ ").substringBefore("event: x\ndata: {\"type\":\"message_delta\""))
+        assertTrue("before the answer was complete" in failure(connection(AiProvider.ANTHROPIC)).message!!)
+        internet.answer(events("""{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}"""))
+        assertTrue("not available right now" in failure(connection(AiProvider.ANTHROPIC)).message!!)
     }
 
     @Test fun `Azure works with any address from the portal`() {
-        val chat = """{"choices":[{"message":{"content":"Hi"},"finish_reason":"stop"}]}"""
         val pasted = listOf(
             "https://acme.openai.azure.com/openai/deployments/x/chat/completions?api-version=2025-01-01",
             " acme.openai.azure.com ",
@@ -170,12 +186,12 @@ class AiClientTest {
             "https://acme.cognitiveservices.azure.com/",
         )
         for (endpoint in pasted) {
-            internet.answer(chat)
+            internet.answer(events(CHAT))
             assertEquals("Hi", ask(connection(AiProvider.AZURE, "my-deployment", endpoint = endpoint)))
             assertEquals("https://acme.openai.azure.com/openai/v1/chat/completions", internet.addresses.last())
             assertEquals(KEY, internet.request().headers["api-key"])
         }
-        internet.answer("""{"content":[{"type":"text","text":"Hi"}],"stop_reason":"end_turn"}""")
+        internet.answer(claude("Hi"))
         ask(connection(AiProvider.AZURE, "claude-opus-5-6", endpoint = "https://acme.services.ai.azure.com/anthropic/v1/messages"))
         assertEquals("https://acme.services.ai.azure.com/anthropic/v1/messages", internet.addresses.last())
         val claude = internet.request()
@@ -364,7 +380,18 @@ class AiClientTest {
 
     private fun events(vararg data: String) = data.joinToString("") { "event: x\ndata: $it\n\n" }
 
+    private fun claude(text: String, stop: String = "end_turn") = events(
+        """{"type":"message_start","message":{"content":[]}}""",
+        """{"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":""}}""",
+        """{"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"Hmm"}}""",
+        """{"type":"content_block_start","index":1,"content_block":{"type":"text","text":""}}""",
+        """{"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"$text"}}""",
+        """{"type":"message_delta","delta":{"stop_reason":"$stop"}}""",
+        """{"type":"message_stop"}""",
+    )
+
     private companion object {
         const val KEY = "sk-very-secret"
+        const val CHAT = """{"choices":[{"delta":{"content":"Hi"},"finish_reason":"stop"}]}"""
     }
 }

@@ -1,0 +1,21 @@
+{
+  "name": "Night clock",
+  "size": [360, 170],
+  "loop": 8,
+  "background": { "linear": [0, 0, 120, 190], "colors": ["#0B1030", "#27235F", "#7A3F86"], "stops": [0, 0.55, 1] },
+  "draw": [
+    { "type": "repeat", "count": 42, "draw": [
+      { "type": "circle", "cx": "rnd(i, left, right)", "cy": "rnd(i + 90) * 120 - 4", "r": "0.6 + rnd(i + 50) * 1.1", "fill": "#FFFFFF", "opacity": "0.25 + 0.75 * pulse(t / (3 + rnd(i + 9) * 4) + rnd(i))" }
+    ] },
+    { "type": "group", "translate": ["-60 + fract(t / 8) * 560", "10 + fract(t / 8) * 130"], "opacity": "smoothstep(0.02, 0.08, fract(t / 8)) * (1 - smoothstep(0.12, 0.2, fract(t / 8)))", "draw": [
+      { "type": "path", "d": "M0 0 L-46 -11", "stroke": { "linear": [0, 0, -46, -11], "colors": ["#FFFFFF", "#FFFFFF00"] }, "strokeWidth": 2 }
+    ] },
+    { "type": "circle", "cx": 298, "cy": 52, "r": 52, "fill": { "radial": [298, 52, 52], "colors": ["#FFE9C255", "#FFE9C200"] }, "scale": "1 + 0.06 * sin(t * 0.785)" },
+    { "type": "path", "d": "M306 27 A26 26 0 1 0 322 66 A21 21 0 0 1 306 27 Z", "fill": { "linear": [280, 30, 318, 78], "colors": ["#FFF6DC", "#FFD9A0"] }, "rotate": ["sin(t * 0.785) * 2", 300, 52] },
+    { "type": "wave", "y": 128, "height": 12, "length": 230, "speed": 3, "fill": "#3B2A66" },
+    { "type": "wave", "y": 142, "height": 9, "length": 170, "speed": -5, "fill": "#271B4D" },
+    { "type": "wave", "y": 156, "height": 6, "length": 120, "speed": 8, "fill": "#160F33" },
+    { "type": "text", "x": 24, "y": 88, "text": "{time}", "size": 68, "weight": 200, "font": "sans", "fill": "#FFFFFF" },
+    { "type": "text", "x": 28, "y": 114, "text": "{date('EEEE, d MMMM')}", "size": 14, "weight": 500, "fill": "#D9CFFF", "maxWidth": 230 }
+  ]
+}

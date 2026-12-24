@@ -1,0 +1,114 @@
+{
+  "name": "Calm Plant",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "med": { "type": "counter", "goal": 1, "resets": "daily" } },
+  "let": {
+    "done": "min(med_shown, 1)",
+    "days": "max(med.streak - min(med.value, 1), 0) + done",
+    "tip": "0.2 + 0.08 * min(days, 10)",
+    "tipx": "tip * (-24 + tip * (78 - 52 * tip))",
+    "tipy": "-96 * tip",
+    "bloom": "clamp((days - 9) / 4, 0, 1)",
+    "breath": "sin(p * 4 * pi)",
+    "sway": "sin(p * 4 * pi + 0.8) * 1.5 + sin(p * 6 * pi) * 0.5",
+    "suny": "mix(104, 72, done)"
+  },
+  "background": { "linear": [0, -10, 0, 130], "colors": ["#A5D2CA", "#D9E6D3", "#FCDDBB"] },
+  "draw": [
+    { "type": "group", "translate": [130, "suny"], "scale": "1 + 0.025 * breath", "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 92, "fill": { "radial": [0, 0, 92], "colors": ["#FFF0CC", "#FFE9C477", "#FFE9C400"] }, "opacity": "0.6 + 0.25 * done + 0.12 * breath" },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 42, "fill": { "linear": [0, -42, 0, 42], "colors": ["#FFFBEE", "#FFE3B4"] } }
+    ] },
+
+    { "type": "path", "d": "M-80,118 C-40,100 0,96 40,108 C80,119 110,112 150,104 C190,97 220,104 250,110 L250,250 L-80,250 Z", "fill": { "linear": [0, 98, 0, 130], "colors": ["#B4D5BD", "#8FC0A2"] } },
+    { "type": "wave", "y": 111, "height": 4, "length": 132, "speed": 11, "depth": 18, "fill": { "linear": [0, 107, 0, 128], "colors": ["#FFF3DF99", "#FFF3DF00"] } },
+    { "type": "path", "d": "M-80,122 C-20,126 20,112 70,116 C120,120 160,112 250,116 L250,250 L-80,250 Z", "fill": { "linear": [0, 112, 0, 136], "colors": ["#86BC98", "#64A182"] } },
+
+    { "type": "path", "d": "M-80,128 C-30,118 20,122 70,130 C110,136 150,132 250,120 L250,250 L-80,250 Z", "fill": { "linear": [0, 120, 0, 172], "colors": ["#4C8A6C", "#1F4B42"] } },
+    { "type": "path", "d": "M-80,128 C-30,118 20,122 70,130 C110,136 150,132 250,120", "stroke": "#CBE8B480", "strokeWidth": 1.2 },
+
+    { "type": "ellipse", "cx": 132, "cy": 143, "rx": "18 + 8 * tip", "ry": 3.6, "fill": "#17403866" },
+
+    { "type": "group", "translate": [130, 138], "rotate": "sway", "draw": [
+      { "type": "path", "d": "M0,0 C-8,-32 10,-64 2,-96", "trim": [0, "tip"], "stroke": { "linear": [0, 0, 0, -96], "colors": ["#2A6B53", "#69B27B"] }, "strokeWidth": "2.2 + 1.2 * tip", "cap": "round" },
+
+      { "type": "group", "translate": ["tipx", "tipy"], "scale": "0.6 - 0.25 * bloom", "draw": [
+        { "type": "path", "d": "M0,0 C-8,-5 -8,-18 3,-27 C9,-19 8,-7 0,0 Z", "rotate": "50 - 3 * min(days, 10) + breath * 3", "fill": { "linear": [0, 0, 3, -27], "colors": ["#4FA374", "#A9DB97"] } },
+        { "type": "path", "d": "M0,0 C8,-5 8,-18 -3,-27 C-9,-19 -8,-7 0,0 Z", "rotate": "-50 + 3 * min(days, 10) - breath * 3", "fill": { "linear": [0, 0, -3, -27], "colors": ["#439669", "#93CE8C"] } }
+      ] },
+
+      { "type": "repeat", "count": 10, "draw": [
+        { "type": "group",
+          "translate": ["(0.17 + 0.08 * i) * (-24 + (0.17 + 0.08 * i) * (78 - 52 * (0.17 + 0.08 * i)))", "-96 * (0.17 + 0.08 * i)"],
+          "rotate": "(1 - 2 * (i % 2)) * (80 - 4.5 * i) + sin(p * 4 * pi + i * 1.3) * 3",
+          "scale": ["(1 - 2 * (i % 2)) * (1 - 0.045 * i) * easeOut(clamp((days - i) / 3, 0, 1))", "(1 - 0.045 * i) * easeOut(clamp((days - i) / 3, 0, 1))"],
+          "draw": [
+            { "type": "path", "d": "M0,0 C-8,-5 -8,-18 3,-27 C9,-19 8,-7 0,0 Z", "fill": { "linear": [0, 0, 3, -27], "colors": ["#2B7859", "#7FC78B"] } },
+            { "type": "path", "d": "M0,0 C-0.5,-9 0,-18 3,-27 C9,-19 8,-7 0,0 Z", "fill": "#1B574740" },
+            { "type": "path", "d": "M0,0 C-0.5,-9 0,-17 2.4,-23", "stroke": "#CDEBB599", "strokeWidth": 0.8, "cap": "round" }
+          ] }
+      ] },
+
+      { "type": "group", "translate": ["tipx", "tipy"], "rotate": "breath * 4", "scale": "bloom * (1 + 0.03 * breath)", "if": "bloom", "draw": [
+        { "type": "repeat", "count": 8, "draw": [
+          { "type": "path", "d": "M0,0 C-5.5,-4 -5.5,-13 0,-14 C5.5,-13 5.5,-4 0,0 Z", "rotate": "i * 45", "fill": { "linear": [0, 0, 0, -14], "colors": ["#D9584F", "#F28C76"] } }
+        ] },
+        { "type": "repeat", "count": 8, "draw": [
+          { "type": "path", "d": "M0,0 C-4,-3 -4,-9 0,-10 C4,-9 4,-3 0,0 Z", "rotate": "i * 45 + 22.5", "fill": { "linear": [0, 0, 0, -10], "colors": ["#EE7F6C", "#FFC7AC"] } }
+        ] },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 3.8, "fill": { "radial": [-1, -1.2, 5], "colors": ["#FFF0B8", "#F0AE4A"] } }
+      ] }
+    ] },
+
+    { "type": "path", "d": "M110,142 C115,134.5 123,132.5 130,132.5 C138,132.5 145,134.5 151,142 Q130,146 110,142 Z", "fill": { "linear": [0, 132, 0, 145], "colors": ["#94684F", "#5A3C34"] } },
+    { "type": "path", "d": "M116,137.2 C121,134.4 126,133.7 130,133.7 C134,133.7 138,134.3 142,136", "stroke": "#E3B48C80", "strokeWidth": 1, "cap": "round" },
+
+    { "type": "repeat", "count": 8, "draw": [
+      { "type": "path", "d": "M-1.2,0 Q-1,-6 2,-10 Q1.6,-4 1.2,0 Z",
+        "translate": ["i < 4 ? 111 + i * 4 : 138 + (i - 4) * 4.2", "142.5 + rnd(i) * 1.5"],
+        "rotate": "(i < 4 ? -20 : 4) + rnd(i + 10) * 12 + sin(p * 4 * pi + i * 0.9) * 4",
+        "scale": "0.65 + rnd(i + 30) * 0.4", "fill": "#6DB284" }
+    ] },
+
+    { "type": "repeat", "count": 18, "draw": [
+      { "type": "group",
+        "translate": ["10 + fract(i * 0.618 + 0.35) * 108 + (fract(i * 0.618 + 0.35) > 0.83 ? 44 : 0)", "fract(i * 0.618 + 0.35) > 0.83 ? 144 + rnd(i) * 10 : 131 + fract(i * 0.618 + 0.35) * 6 + rnd(i) * 2"],
+        "rotate": "sin(p * 4 * pi + i * 1.7) * 5",
+        "scale": "clamp(days - 13 - 2 * i, 0, 1) * (0.85 + rnd(i + 60) * 0.35)",
+        "if": "days > 13 + 2 * i",
+        "draw": [
+          { "type": "line", "x1": 0, "y1": 0, "x2": 0, "y2": -6, "stroke": "#8CC892", "strokeWidth": 0.9, "cap": "round" },
+          { "type": "path", "translate": [0, -6], "d": "M-1.1,-1.9 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 M0.71,-0.59 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 M0.02,1.54 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 M-2.22,1.54 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 M-2.91,-0.59 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 Z", "fill": { "mix": ["#FFF4E0", "#F9A58E"], "by": "i % 2" } },
+          { "type": "circle", "cx": 0, "cy": -6, "r": 1.2, "fill": "#F5BC5C" }
+        ] }
+    ] },
+
+    { "type": "repeat", "count": 18, "draw": [
+      { "type": "group",
+        "translate": ["8 + fract(i * 0.618 + 0.6) * 154", "166 + rnd(i + 5) * 3"],
+        "rotate": "sin(p * 4 * pi + i * 1.7 + 2) * 5",
+        "scale": "clamp(days - 14 - 2 * i, 0, 1) * (0.85 + rnd(i + 80) * 0.35)",
+        "if": "days > 14 + 2 * i",
+        "draw": [
+          { "type": "line", "x1": 0, "y1": 0, "x2": 0, "y2": -6, "stroke": "#6DB284", "strokeWidth": 0.9, "cap": "round" },
+          { "type": "path", "translate": [0, -6], "d": "M-1.1,-1.9 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 M0.71,-0.59 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 M0.02,1.54 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 M-2.22,1.54 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 M-2.91,-0.59 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 Z", "fill": { "mix": ["#F9A58E", "#FFF4E0"], "by": "i % 2" } },
+          { "type": "circle", "cx": 0, "cy": -6, "r": 1.2, "fill": "#F5BC5C" }
+        ] }
+    ] },
+
+    { "type": "repeat", "count": 10, "draw": [
+      { "type": "circle",
+        "cx": "98 + rnd(i + 20) * 66 + sin(p * 4 * pi + i * 2) * 4",
+        "cy": "134 - fract(p + rnd(i)) * 108",
+        "r": "0.8 + rnd(i + 40) * 0.9",
+        "fill": "#FFF6D8",
+        "opacity": "0.85 * sin(pi * fract(p + rnd(i)))" }
+    ] },
+
+    { "type": "text", "x": 20, "y": 68, "text": "{max(med.streak, min(med.value, 1))}", "size": "med.streak > 99 ? 38 : 58", "weight": 400, "fill": "#1E4A41" },
+    { "type": "text", "x": 20, "y": 86, "text": "{max(med.streak, min(med.value, 1)) == 1 ? 'calm day' : 'calm days'}", "size": 13, "weight": 600, "fill": "#2C5F54" },
+    { "type": "text", "x": 20, "y": 150, "text": "{med.value >= 1 ? 'Done for today' : 'Meditated? Tap'}", "size": 11, "weight": 600, "fill": "#F1F8E6" }
+  ],
+  "taps": [ { "do": "add:med", "label": "I meditated today" } ]
+}

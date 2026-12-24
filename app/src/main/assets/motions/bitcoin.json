@@ -1,0 +1,92 @@
+{
+  "name": "Bitcoin",
+  "size": [360, 170],
+  "loop": 12,
+  "data": {
+    "btc": {
+      "type": "rest",
+      "url": "https://api.coingecko.com/api/v3/coins/bitcoin?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false&sparkline=true",
+      "refreshMinutes": 30,
+      "sample": {
+        "name": "Bitcoin",
+        "market_data": {
+          "current_price": { "usd": 88420 },
+          "price_change_percentage_7d": 5.07,
+          "sparkline_7d": {
+            "price": [84150, 83620, 84480, 85210, 84890, 85740, 86930, 86410, 85880, 86650, 87820, 88940, 88310, 87460, 86720, 85930, 85410, 86180, 87050, 86560, 87390, 88280, 89160, 89720, 89050, 87980, 87420, 88010, 88420]
+          }
+        }
+      }
+    }
+  },
+  "let": {
+    "price": "btc.market_data.current_price.usd",
+    "up": "btc.market_data.price_change_percentage_7d >= 0 ? 1 : 0",
+    "coinY": "62 + sin(t * pi / 3) * 2",
+    "shine": "ease(clamp((fract(t / 6) - 0.5) / 0.4, 0, 1))",
+    "glint": "fract(t / 6) * 1.2 - 0.05"
+  },
+  "background": { "linear": [0, 0, 0, 170], "colors": ["#1E1238", "#4B1F55", "#B04A55", "#F09A5E"], "stops": [0, 0.4, 0.72, 1] },
+  "draw": [
+    { "type": "repeat", "count": 18, "draw": [
+      { "type": "circle", "cx": "left + rnd(i) * (right - left)", "cy": "top + 4 + rnd(i + 30) * (14 - top)", "r": "0.5 + rnd(i + 90) * 0.7", "fill": "#FFE9C9", "opacity": "0.2 + 0.45 * pulse(t / 6 + rnd(i + 60))" }
+    ] },
+
+    { "type": "group", "translate": [298, "coinY"], "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 120, "fill": { "radial": [0, 0, 120], "colors": ["#FFB65CCC", "#FF8F4A55", "#FF8F4A00"] }, "opacity": "0.65 + 0.12 * sin(t * pi / 2)" },
+      { "type": "circle", "cx": 1.5, "cy": 3, "r": 44, "fill": "#A84A16" },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 44, "fill": { "linear": [-28, -36, 28, 38], "colors": ["#FFE5A6", "#FFBE52", "#F08E2A"] } },
+      { "type": "repeat", "count": 36, "draw": [
+        { "type": "line", "x1": 0, "y1": -41.5, "x2": 0, "y2": -38.5, "rotate": ["i * 10 + t * 5", 0, 0], "stroke": "#B8601C", "strokeWidth": 1.2, "cap": "round", "opacity": 0.55 }
+      ] },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 35.5, "fill": { "linear": [24, 30, -24, -30], "colors": ["#FFCB66", "#F6A238"] } },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 35.5, "stroke": "#FFEDC0", "strokeWidth": 1.4, "opacity": 0.8 },
+      { "type": "group", "rotate": "12 + sin(t * pi / 6) * 4", "draw": [
+        { "type": "group", "translate": [-0.6, 1.5], "draw": [
+          { "type": "path", "d": "M -12 -16 H 3 C 14 -16 14 -1 3 -1 H -6 M 3 -1 C 18 -1 18 16 3 16 H -12 M -6 -16 V 16", "stroke": "#FFEDC0", "strokeWidth": 6.5, "cap": "round", "join": "round" },
+          { "type": "path", "d": "M -3 -16 V -23 M 5 -16 V -23 M -3 16 V 23 M 5 16 V 23", "stroke": "#FFEDC0", "strokeWidth": 4.5, "cap": "round" }
+        ] },
+        { "type": "group", "translate": [-1.6, 0], "draw": [
+          { "type": "path", "d": "M -12 -16 H 3 C 14 -16 14 -1 3 -1 H -6 M 3 -1 C 18 -1 18 16 3 16 H -12 M -6 -16 V 16", "stroke": "#93400F", "strokeWidth": 6.5, "cap": "round", "join": "round" },
+          { "type": "path", "d": "M -3 -16 V -23 M 5 -16 V -23 M -3 16 V 23 M 5 16 V 23", "stroke": "#93400F", "strokeWidth": 4.5, "cap": "round" }
+        ] }
+      ] },
+      { "type": "arc", "cx": 0, "cy": 0, "r": 42.8, "from": 285, "sweep": 75, "stroke": "#FFFBEA", "strokeWidth": 1.6, "cap": "round", "opacity": 0.85 },
+      { "type": "group", "clip": { "type": "circle", "cx": 0, "cy": 0, "r": 44 }, "draw": [
+        { "type": "rect", "x": -10, "y": -60, "width": 20, "height": 120, "translate": ["-84 + shine * 168", 0], "rotate": 25, "fill": { "linear": [-10, 0, 10, 0], "colors": ["#FFFFFF00", "#FFFFFF99", "#FFFFFF00"] } }
+      ] }
+    ] },
+
+    { "type": "wave", "x": "left - 100", "width": "right - left + 200", "y": 102, "height": 9, "length": 240, "speed": 0, "translate": ["sin(t * pi / 6) * 12", 0], "fill": "#FFB88A2E" },
+    { "type": "wave", "x": "left - 100", "width": "right - left + 200", "y": 119, "height": 7, "length": 180, "speed": 15, "fill": "#FFCF9638" },
+
+    { "type": "chart", "x": "left - 2", "y": 94, "width": "right - left + 4", "height": 52, "over": "btc.market_data.sparkline_7d.price", "value": "item", "fill": { "linear": [0, 0, 360, 0], "colors": ["#4E1D4A", "#7E3152"] } },
+    { "type": "rect", "x": "left - 80", "y": 145.5, "width": "right - left + 160", "height": 20, "fill": { "linear": [0, 0, 360, 0], "colors": ["#4E1D4A", "#7E3152"] } },
+
+    { "type": "group", "translate": [0, "12 + sin(t * pi / 6) * 1.2"], "draw": [
+      { "type": "chart", "x": "left - 2", "y": 94, "width": "right - left + 4", "height": 52, "over": "btc.market_data.sparkline_7d.price", "value": "item", "fill": { "linear": [0, 0, 360, 0], "colors": ["#38153F", "#5E2449"] } },
+      { "type": "rect", "x": "left - 80", "y": 145.5, "width": "right - left + 160", "height": 24, "fill": { "linear": [0, 0, 360, 0], "colors": ["#38153F", "#5E2449"] } }
+    ] },
+    { "type": "group", "translate": [0, "27 + sin(t * pi / 6 + 1.3) * 1.8"], "draw": [
+      { "type": "chart", "x": "left - 2", "y": 94, "width": "right - left + 4", "height": 52, "over": "btc.market_data.sparkline_7d.price", "value": "item", "fill": { "linear": [0, 0, 360, 0], "colors": ["#260E33", "#41193F"] } },
+      { "type": "rect", "x": "left - 80", "y": 145.5, "width": "right - left + 160", "height": "bottom + 80", "fill": { "linear": [0, 0, 360, 0], "colors": ["#260E33", "#41193F"] } }
+    ] },
+
+    { "type": "chart", "x": "left - 2", "y": 94, "width": "right - left + 4", "height": 52, "over": "btc.market_data.sparkline_7d.price", "value": "item", "trim": [0, "enter"], "stroke": "#FFB65C", "strokeWidth": 8, "cap": "round", "join": "round", "opacity": "0.2 + 0.05 * sin(t * pi / 2)" },
+    { "type": "chart", "x": "left - 2", "y": 94, "width": "right - left + 4", "height": 52, "over": "btc.market_data.sparkline_7d.price", "value": "item", "trim": [0, "enter"], "stroke": { "linear": [0, 0, 360, 0], "colors": ["#F08A62", "#FFC56B", "#FFF0C4"] }, "strokeWidth": 2.6, "cap": "round", "join": "round" },
+    { "type": "chart", "x": "left - 2", "y": 94, "width": "right - left + 4", "height": 52, "over": "btc.market_data.sparkline_7d.price", "value": "item", "trim": ["clamp(glint - 0.09, 0, 1)", "clamp(glint, 0, 1)"], "stroke": "#FFF8E2", "strokeWidth": 4, "cap": "round", "join": "round", "opacity": "0.9 * pulse(fract(t / 6))" },
+
+    { "type": "repeat", "count": 12, "draw": [
+      { "type": "circle", "cx": "244 + rnd(i) * (right - 244) + sin(t * pi / 3 + i) * 3", "cy": "142 - fract(t / 12 * (1 + i % 2) + rnd(i + 20)) * 112", "r": "0.8 + rnd(i + 40) * 1.1", "fill": "#FFE7A8", "opacity": "0.8 * pulse(fract(t / 12 * (1 + i % 2) + rnd(i + 20)))" }
+    ] },
+
+    { "type": "text", "x": 22, "y": 34, "text": "Bitcoin", "size": 13, "weight": 600, "fill": "#FFE3BF" },
+    { "type": "group", "if": "has(btc.market_data.current_price.usd)", "opacity": "enter", "draw": [
+      { "type": "path", "d": "M 0 -4.5 L 4.6 3.5 L -4.6 3.5 Z", "translate": [86, "29.5 - (up * 2 - 1) * sin(t * pi / 3) * 0.8"], "rotate": "up > 0 ? 0 : 180", "fill": { "mix": ["#FFB5A8", "#A9F0C6"], "by": "up" }, "stroke": { "mix": ["#FFB5A8", "#A9F0C6"], "by": "up" }, "strokeWidth": 1.4, "join": "round" },
+      { "type": "text", "x": 96, "y": 34, "text": "{abs(btc.market_data.price_change_percentage_7d)|0.0}% in 7 days", "size": 13, "weight": 600, "maxWidth": 140, "fill": { "mix": ["#FFB5A8", "#A9F0C6"], "by": "up" } },
+      { "type": "text", "x": 20, "y": 79, "text": "${btc.market_data.current_price.usd|#,##0}", "size": "price >= 1000000 ? 38 : (price >= 100000 ? 48 : 52)", "weight": 700, "maxWidth": 226, "fill": "#FFF6E6" }
+    ] },
+    { "type": "text", "if": "!has(btc.market_data.current_price.usd)", "x": 22, "y": 66, "text": "Waiting for the price", "size": 13, "weight": 500, "fill": "#FFE3BF" }
+  ],
+  "taps": [ { "do": "refresh", "label": "Refresh the price" } ]
+}

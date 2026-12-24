@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- How long a picture of a flipbook takes to fade into the next one. -->
+    <integer name="picture_millis">150</integer>
+</resources>

@@ -4,6 +4,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.doubleOrNull
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.DayOfWeek
@@ -62,6 +63,12 @@ object Counters {
             put("best", JsonPrimitive(best))
             put("history", JsonArray(history))
         }
+    }
+
+    /** The other way round: counts that give this [data]. */
+    fun entries(data: JsonObject, resets: CounterReset, today: LocalDate): Map<LocalDate, Double> {
+        val history = (data["history"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.doubleOrNull }.asReversed()
+        return generateSequence(period(resets, today)) { before(resets, it) }.zip(history.asSequence()).toMap()
     }
 
     /** The new count after a tap. A null [amount] starts again from zero. */

@@ -1,0 +1,164 @@
+{
+  "name": "Mumbai harbour",
+  "size": [360, 360],
+  "loop": 12,
+  "data": { "w": { "type": "weather", "place": "Mumbai, India" } },
+  "let": {
+    "q": "t * pi / 6",
+    "night": "w.now.night ? 1 : 0",
+    "wet": "(w.now.sky == 'drizzle' || w.now.sky == 'rain' || w.now.sky == 'storm') ? 1 : 0",
+    "dull": "(w.now.sky == 'cloudy' || w.now.sky == 'fog' || w.now.sky == 'snow') ? 1 : 0",
+    "partly": "w.now.sky == 'partly' ? 1 : 0",
+    "veil": "wet + dull * 0.75 + partly * 0.2",
+    "shine": "wet > 0 ? 0 : (dull > 0 ? 0.3 : 1)",
+    "flash": "w.now.sky == 'storm' ? pulse(clamp((fract(t / 6) - 0.8) / 0.14, 0, 1)) : 0",
+    "n": "min(5, len(w.days))"
+  },
+  "background": { "linear": [0, 0, 0, 210], "colors": ["#174F80", "#2F7FA3", "#8FC0B4", "#F6CF9C", "#FFB27A"], "stops": [0, 0.7, 0.84, 0.93, 1] },
+  "draw": [
+    { "type": "rect", "x": -90, "y": -90, "width": 540, "height": 540, "opacity": "night", "fill": { "linear": [0, 0, 0, 210], "colors": ["#0A1238", "#1B2560", "#4B3C86", "#A8607F", "#E59A7A"], "stops": [0, 0.5, 0.8, 0.93, 1] } },
+    { "type": "rect", "x": -90, "y": -90, "width": 540, "height": 540, "opacity": "veil * (night > 0 ? 0.45 : 0.88)", "fill": { "linear": [0, 0, 0, 210], "colors": ["#34495E", "#4E6B7C", "#8FA3A6", "#C9B9A8"], "stops": [0, 0.65, 0.9, 1] } },
+
+    { "type": "repeat", "count": 18, "draw": [
+      { "type": "group", "if": "night > 0 && veil < 0.7", "translate": ["i < 9 ? rnd(i, -80, 440) : rnd(i, 190, 430)", "i < 9 ? rnd(i + 30, -56, 14) : rnd(i + 30, 18, 82)"], "scale": "0.6 + rnd(i + 60) * 0.7", "opacity": "(1 - veil) * (0.35 + 0.65 * pulse(t / 4 + rnd(i + 90)))", "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": 9, "fill": { "radial": [0, 0, 9], "colors": ["#FFE9A888", "#FFE9A800"] } },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 1.9, "fill": "#FFF6D8" }
+      ] }
+    ] },
+
+    { "type": "circle", "cx": 222, "cy": 84, "r": 95, "opacity": "shine * (night > 0 ? 0.55 : 0.95) * (0.92 + 0.08 * sin(q * 2))", "fill": { "radial": [222, 84, 95], "colors": ["#FFE0A0BB", "#FFE0A044", "#FFE0A000"] } },
+    { "type": "repeat", "count": 30, "draw": [
+      { "type": "arc", "cx": 222, "cy": 84, "r": "42 + floor(i / 10) * 12", "from": "(i % 10) * 36 + floor(i / 10) * 13 + (floor(i / 10) == 1 ? -36 : 36) * p", "sweep": 24, "stroke": { "mix": ["#FFE09A", "#EFE0A6"], "by": "night" }, "strokeWidth": 5, "cap": "round", "opacity": "shine * (0.52 - floor(i / 10) * 0.16) * (0.85 + 0.15 * sin(q * 2 + floor(i / 10) * 2))" }
+    ] },
+    { "type": "circle", "cx": 222, "cy": 84, "r": 28, "opacity": "(1 - night) * shine", "scale": "1 + 0.015 * sin(q * 2)", "fill": { "radial": [214, 76, 38], "colors": ["#FFF8DA", "#FFD977", "#FF9F55"] } },
+    { "type": "group", "translate": [222, 84], "opacity": "night * shine", "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 26, "fill": { "radial": [-8, -8, 38], "colors": ["#FFFCEB", "#F5E6B4", "#CDAABF"] } },
+      { "type": "ellipse", "cx": -8, "cy": -6, "rx": 6, "ry": 4.5, "fill": "#D9BE9A66" },
+      { "type": "ellipse", "cx": 7, "cy": 5, "rx": 8, "ry": 5.5, "fill": "#D9BE9A55" },
+      { "type": "ellipse", "cx": -6, "cy": 12, "rx": 4, "ry": 2.8, "fill": "#D9BE9A55" }
+    ] },
+
+    { "type": "repeat", "count": 2, "draw": [
+      { "type": "group", "if": "partly", "translate": ["(i > 0 ? 336 : 270) + sin(q + i * 2) * 6", "(i > 0 ? 98 : 50) + sin(q * 2 + i) * 1"], "scale": "i > 0 ? 0.55 : 0.85", "draw": [
+        { "type": "path", "d": "M-58 14 C-74 14 -76 -6 -58 -8 C-58 -26 -34 -32 -24 -20 C-16 -40 16 -42 22 -20 C34 -30 54 -22 52 -6 C70 -6 72 14 56 14 Z", "fill": { "mix": ["#FFF1DA", "#6F74A8"], "by": "night" } },
+        { "type": "path", "d": "M-58 14 C-74 14 -76 -6 -58 -8 C-58 -26 -34 -32 -24 -20 C-16 -40 16 -42 22 -20 C34 -30 54 -22 52 -6 C70 -6 72 14 56 14 Z", "fill": { "linear": [0, -32, 0, 14], "colors": ["#C9788000", "#9C5F8877"] } },
+        { "type": "path", "d": "M-52 1 C-46 -9 -32 -11 -24 -5 M-14 -15 C-8 -29 12 -29 18 -14 M28 -6 C32 -15 44 -14 47 -5", "stroke": "#FFFFFF77", "strokeWidth": 5, "cap": "round" }
+      ] }
+    ] },
+    { "type": "path", "if": "veil > 0.7", "d": "M-180 -90 H460 V58 C440 76 408 70 398 54 C384 74 344 78 328 56 C308 72 276 66 268 46 C250 56 222 48 216 32 C198 42 168 34 162 20 C144 30 112 28 104 14 C84 26 50 24 40 10 C20 20 -14 18 -24 4 C-44 16 -80 12 -100 0 C-120 8 -160 8 -180 -4 Z", "translate": ["58 + sin(q) * 7", 4], "fill": { "mix": ["#7E96A2", "#3D447C"], "by": "max(night, wet * 0.35)" } },
+    { "type": "path", "if": "veil > 0.7", "d": "M-180 -90 H460 V58 C440 76 408 70 398 54 C384 74 344 78 328 56 C308 72 276 66 268 46 C250 56 222 48 216 32 C198 42 168 34 162 20 C144 30 112 28 104 14 C84 26 50 24 40 10 C20 20 -14 18 -24 4 C-44 16 -80 12 -100 0 C-120 8 -160 8 -180 -4 Z", "translate": ["sin(q + 2) * -6", -8], "fill": { "mix": ["#637D8D", "#2B3160"], "by": "max(night, wet * 0.5)" } },
+    { "type": "circle", "if": "flash", "cx": 322, "cy": 66, "r": 100, "opacity": "flash * 0.8", "fill": { "radial": [322, 66, 100], "colors": ["#F0EAFFAA", "#F0EAFF00"] } },
+    { "type": "path", "if": "flash", "d": "M328 62 L316 84 L325 86 L310 116", "stroke": "#FFF3C9", "strokeWidth": 3, "cap": "round", "join": "round", "opacity": "flash" },
+
+    { "type": "repeat", "count": 48, "draw": [
+      { "type": "path", "d": "M-26 2 C-12 -5 10 5 26 -3", "translate": ["rnd(i) * 540 - 90 + sin(q + i) * 5", "rnd(i + 100) * 262 - 62"], "rotate": "sin(rnd(i) * 9) * 14 + sin(q + i) * 2", "scale": "0.7 + rnd(i + 200) * 0.9", "stroke": { "mix": ["#FFF2D0", "#1A2F6E"], "by": "rnd(i + 400) > 0.5 ? 1 : 0" }, "strokeWidth": 8, "cap": "round", "blend": "softlight", "opacity": "0.16 + rnd(i + 300) * 0.2" }
+    ] },
+    { "type": "circle", "cx": 84, "cy": 92, "r": 130, "fill": { "radial": [84, 92, 130], "colors": ["#0B2E5566", "#0B2E5500"] } },
+
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "path", "if": "night < 1 && wet < 1", "d": "M-9 -3 C-6 -7 -2 -5 0 0 C2 -5 6 -7 9 -3", "to": "M-9 3 C-6 0 -2 -1 0 0 C2 -1 6 0 9 3", "by": "pulse(t / 1.2 + i * 0.3)", "translate": ["300 + cos(q + i * 0.9) * 42", "48 + sin(q + i * 0.9) * 13 + i * 5"], "scale": "0.7 + i * 0.12", "stroke": "#3B2B57", "strokeWidth": 2, "cap": "round", "join": "round" }
+    ] },
+
+    { "type": "path", "d": "M-90 210 V188 H-72 V178 H-58 V192 H-44 V172 H-32 V186 H-18 V180 H-4 V168 H8 V190 H20 V176 H32 V184 H44 V194 H58 V188 H72 V210 Z M318 210 V192 H334 V180 H346 V194 H360 V172 H374 V186 H392 V176 H408 V190 H450 V210 Z", "fill": { "mix": ["#86AEB2", "#2C2C66"], "by": "night" } },
+    { "type": "repeat", "count": 4, "draw": [
+      { "type": "group", "translate": ["76 + i * 38", 0], "draw": [
+        { "type": "rect", "x": -4, "y": 175, "width": 8, "height": 32, "fill": { "mix": ["#DDB79A", "#54396E"], "by": "night" } },
+        { "type": "path", "d": "M-5 176 C-5 171 -2 168 0 163 C2 168 5 171 5 176 Z", "fill": { "mix": ["#C7705C", "#74406A"], "by": "night" } }
+      ] }
+    ] },
+    { "type": "path", "d": "M120 185 C118 176 125 168 133 161 C141 168 148 176 146 185 Z", "fill": { "mix": ["#CC7560", "#7A436C"], "by": "night" } },
+    { "type": "rect", "x": 70, "y": 184, "width": 126, "height": 24, "fill": { "mix": ["#D4AC92", "#4A3568"], "by": "night" } },
+    { "type": "repeat", "count": 34, "draw": [
+      { "type": "rect", "if": "night", "x": "i < 18 ? rnd(i, 76, 190) : rnd(i, -70, 66)", "y": "rnd(i + 9, 188, 197)", "width": 2, "height": 3, "rx": 0.6, "fill": "#FFD27F", "opacity": "0.45 + 0.5 * pulse(t / 6 + rnd(i + 70))" }
+    ] },
+    { "type": "repeat", "count": 28, "draw": [
+      { "type": "circle", "cx": "i * 19.5 - 84 + rnd(i) * 8 + sin(q * 2 + i) * 0.6", "cy": 205, "r": "4 + rnd(i + 20) * 4", "fill": { "mix": ["#5B8A6C", "#23305E"], "by": "night" }, "opacity": "0.75 + rnd(i + 40) * 0.25" }
+    ] },
+    { "type": "rect", "x": -90, "y": 205, "width": 540, "height": 16, "fill": { "mix": ["#8F6B62", "#241F4D"], "by": "night" } },
+
+    { "type": "group", "translate": [272, 208], "draw": [
+      { "type": "path", "d": "M-66 2 V-4 H-62 V-58 H-65 V-62 H-61 C-61 -66 -58 -68 -56 -72 C-54 -68 -51 -66 -51 -62 H-37 V-84 H-39 V-89 H-36 V-102 H-37.5 V-104 C-37.5 -109 -33 -111 -31 -117 C-29 -111 -24.5 -109 -24.5 -104 V-102 H-26 V-89 H-16 V-97 H-17 V-99 C-17 -103 -13.5 -105 -12 -110 C-10.5 -105 -7 -103 -7 -99 V-97 H-8 V-89 H8 V-97 H7 V-99 C7 -103 10.5 -105 12 -110 C13.5 -105 17 -103 17 -99 V-97 H16 V-89 H26 V-102 H24.5 V-104 C24.5 -109 29 -111 31 -117 C33 -111 37.5 -109 37.5 -104 V-102 H36 V-89 H39 V-84 H37 V-62 H51 C51 -66 54 -68 56 -72 C58 -68 61 -66 61 -62 H65 V-58 H62 V-4 H66 V2 Z", "fill": { "linear": [-66, -60, 66, -20], "colors": ["#F9D797", "#E3A56A", "#A8665A"] } },
+      { "type": "path", "d": "M-37 -4 V-84 M37 -4 V-84 M-23 -3 V-73 H23 V-3 M-65 -59 H-37 M37 -59 H65 M-39 -85 H39 M-24.5 -102.5 H-37.5 M24.5 -102.5 H37.5", "stroke": "#7E4450", "strokeWidth": 1.6, "opacity": 0.5, "cap": "round", "join": "round" },
+      { "type": "path", "d": "M-59 -8 V-52 M-33 -10 V-78 M-29 -79 H18 M41 -12 V-52", "stroke": "#FFF0C6", "strokeWidth": 2.4, "opacity": 0.4, "cap": "round" },
+      { "type": "path", "d": "M-66 2 V-4 H-62 V-58 H-65 V-62 H-61 C-61 -66 -58 -68 -56 -72 C-54 -68 -51 -66 -51 -62 H-37 V-84 H-39 V-89 H-36 V-102 H-37.5 V-104 C-37.5 -109 -33 -111 -31 -117 C-29 -111 -24.5 -109 -24.5 -104 V-102 H-26 V-89 H-16 V-97 H-17 V-99 C-17 -103 -13.5 -105 -12 -110 C-10.5 -105 -7 -103 -7 -99 V-97 H-8 V-89 H8 V-97 H7 V-99 C7 -103 10.5 -105 12 -110 C13.5 -105 17 -103 17 -99 V-97 H16 V-89 H26 V-102 H24.5 V-104 C24.5 -109 29 -111 31 -117 C33 -111 37.5 -109 37.5 -104 V-102 H36 V-89 H39 V-84 H37 V-62 H51 C51 -66 54 -68 56 -72 C58 -68 61 -66 61 -62 H65 V-58 H62 V-4 H66 V2 Z", "opacity": "max(night, veil * 0.35)", "fill": { "linear": [0, 0, 0, -117], "colors": ["#3A1F5A44", "#1E1B57CC"] } },
+      { "type": "path", "d": "M-17 0 V-38 C-17 -50 -8 -57 0 -63 C8 -57 17 -50 17 -38 V0 Z M-56 0 V-24 C-56 -31 -52 -35 -48 -38 C-44 -35 -40 -31 -40 -24 V0 Z M40 0 V-24 C40 -31 44 -35 48 -38 C52 -35 56 -31 56 -24 V0 Z", "fill": { "linear": [0, -63, 0, 0], "colors": ["#6A3C55", "#A9636A", "#F2B487"] } },
+      { "type": "path", "d": "M-17 0 V-38 C-17 -50 -8 -57 0 -63 C8 -57 17 -50 17 -38 V0 Z M-56 0 V-24 C-56 -31 -52 -35 -48 -38 C-44 -35 -40 -31 -40 -24 V0 Z M40 0 V-24 C40 -31 44 -35 48 -38 C52 -35 56 -31 56 -24 V0 Z", "opacity": "night * (0.88 + 0.1 * sin(q * 2))", "fill": { "linear": [0, -63, 0, 0], "colors": ["#C2603F", "#FFB554", "#FFE3A0"] } }
+    ] },
+    { "type": "repeat", "count": 14, "draw": [
+      { "type": "line", "x1": "rnd(i, 212, 334) + sin(q + i) * 3", "y1": "203 + rnd(i + 30) * 2", "x2": "rnd(i, 212, 334) + sin(q + i) * 3", "y2": 209, "stroke": { "mix": ["#D9502F", "#F6D266"], "by": "rnd(i + 60)" }, "strokeWidth": 2.2, "cap": "round", "opacity": "1 - night * 0.45" }
+    ] },
+
+    { "type": "wave", "y": 213, "height": 2, "length": 120, "speed": 10, "fill": { "mix": ["#86BDB6", "#6F5290"], "by": "night" } },
+    { "type": "wave", "y": 223, "height": 3, "length": 90, "speed": -7.5, "fill": { "mix": ["#4FA0AC", "#453F80"], "by": "night" } },
+    { "type": "wave", "y": 239, "height": 4, "length": 144, "speed": 12, "fill": { "mix": ["#2F86A0", "#2C3272"], "by": "night" } },
+    { "type": "wave", "y": 264, "height": 5, "length": 180, "speed": -15, "fill": { "mix": ["#1F6E90", "#1E2661"], "by": "night" } },
+    { "type": "rect", "x": -90, "y": 216, "width": 540, "height": 230, "fill": "#4F6673", "opacity": "veil * 0.45 * (1 - night * 0.6)" },
+
+    { "type": "repeat", "count": 44, "draw": [
+      { "type": "path", "d": "M-10 0 C-4 -2.5 4 -2.5 10 0", "translate": ["rnd(i) * 540 - 90 + sin(q + i) * 6", "217 + pow(rnd(i + 60), 1.3) * 74"], "scale": "0.6 + pow(rnd(i + 60), 1.3) * 0.9", "stroke": { "mix": ["#D4F2E4", "#0E416A"], "by": "rnd(i + 120) > 0.45 ? 1 : 0" }, "strokeWidth": 3, "cap": "round", "opacity": "0.12 + 0.2 * pulse(t / 6 + rnd(i + 180))" }
+    ] },
+    { "type": "repeat", "count": 8, "draw": [
+      { "type": "line", "x1": "222 + rnd(i + 20, -8, 8) + sin(q * 2 + i * 1.7) * 3 - 7 - rnd(i) * 13", "y1": "217 + i * 4", "x2": "222 + rnd(i + 20, -8, 8) + sin(q * 2 + i * 1.7) * 3 + 7 + rnd(i) * 13", "y2": "217 + i * 4", "stroke": { "mix": ["#FFDF9C", "#F1E3C4"], "by": "night" }, "strokeWidth": 2.8, "cap": "round", "opacity": "shine * (1 - i * 0.09) * (0.45 + 0.4 * pulse(t / 4 + rnd(i + 40)))" }
+    ] },
+    { "type": "repeat", "count": 8, "draw": [
+      { "type": "line", "x1": "290 + sin(q * 2 + i * 2.1) * 3 - 20 - rnd(i + 5) * 22", "y1": "216 + i * 3.8", "x2": "290 + sin(q * 2 + i * 2.1) * 3 + 20 + rnd(i + 5) * 22", "y2": "216 + i * 3.8", "stroke": { "mix": ["#E3A873", "#FFAE58"], "by": "night" }, "strokeWidth": 2.4, "cap": "round", "opacity": "0.42 * (1 - i * 0.11)" }
+    ] },
+    { "type": "repeat", "count": 30, "draw": [
+      { "type": "group", "if": "night", "translate": ["i * 18 - 80", 0], "opacity": "0.75 + 0.25 * pulse(t / 6 + rnd(i))", "draw": [
+        { "type": "circle", "cx": 0, "cy": 209, "r": 7, "fill": { "radial": [0, 209, 7], "colors": ["#FFCF7A88", "#FFCF7A00"] } },
+        { "type": "circle", "cx": 0, "cy": 209, "r": 1.5, "fill": "#FFEBB8" },
+        { "type": "line", "x1": 0, "y1": 216, "x2": 0, "y2": 225, "stroke": "#FFCF7A", "strokeWidth": 2, "cap": "round", "opacity": 0.3 }
+      ] }
+    ] },
+
+    { "type": "group", "if": "w.now.sky == 'fog'", "opacity": "night > 0 ? 0.45 : 0.9", "draw": [
+      { "type": "rect", "x": -90, "y": 152, "width": 540, "height": 84, "fill": { "linear": [0, 152, 0, 236], "colors": ["#E9DCD000", "#E9DCD0B3", "#E9DCD000"] } },
+      { "type": "repeat", "count": 6, "draw": [
+        { "type": "ellipse", "cx": "i * 100 - 60 + sin(q + i * 1.4) * 22", "cy": "174 + (i % 3) * 15", "rx": 104, "ry": 13, "fill": "#F3E8DC", "opacity": 0.2 }
+      ] }
+    ] },
+
+    { "type": "repeat", "count": 54, "draw": [
+      { "type": "line", "if": "wet > 0 && (w.now.sky != 'drizzle' || i < 26)", "x1": 0, "y1": 0, "x2": -2.9, "y2": "12 + rnd(i + 10) * 10", "translate": ["left - 10 + rnd(i) * (right - left + 80) - fract(t / 12 * floor(9 + rnd(i + 30) * 6) + rnd(i + 50)) * 60", "top - 30 + fract(t / 12 * floor(9 + rnd(i + 30) * 6) + rnd(i + 50)) * (bottom - top + 60)"], "stroke": "#DCEBF5", "strokeWidth": "1.2 + rnd(i + 70) * 0.9", "cap": "round", "opacity": "rnd(i) < 0.48 ? 0.17 : 0.38" }
+    ] },
+    { "type": "repeat", "count": 16, "draw": [
+      { "type": "ellipse", "if": "wet", "cx": "rnd(i) * 460 - 50", "cy": "rnd(i + 70, 219, 290)", "rx": "1 + fract(t / 2 + rnd(i + 90)) * 9", "ry": "0.4 + fract(t / 2 + rnd(i + 90)) * 2.6", "stroke": "#DCEBF5", "strokeWidth": 1.2, "opacity": "(1 - fract(t / 2 + rnd(i + 90))) * 0.5" }
+    ] },
+
+    { "type": "repeat", "over": "w.days", "as": "f", "count": 5, "draw": [
+      { "type": "group", "translate": ["180 + (i - (n - 1) / 2) * 66 - (1 - enter) * 40", "298 + sin(q * 2 + i * 1.3) * 1.8"], "rotate": "sin(q * 2 + i * 1.3 + 1) * 2.4", "opacity": "enter", "draw": [
+        { "type": "group", "translate": [-17, -45], "draw": [
+          { "type": "circle", "if": "f.sky == 'clear' || f.sky == 'partly'", "cx": "f.sky == 'partly' ? 4 : 0", "cy": "f.sky == 'partly' ? -4 : 0", "r": 14, "fill": { "radial": ["f.sky == 'partly' ? 4 : 0", "f.sky == 'partly' ? -4 : 0", 14], "colors": ["#FFD36EAA", "#FFD36E00"] } },
+          { "type": "circle", "if": "f.sky == 'clear' || f.sky == 'partly'", "cx": "f.sky == 'partly' ? 4 : 0", "cy": "f.sky == 'partly' ? -4 : 0", "r": 6.5, "fill": "#FFD467" },
+          { "type": "path", "if": "f.sky != 'clear'", "d": "M-9 5 C-13 5 -13 -1 -9 -1.5 C-9 -6.5 -2.5 -8 0 -4 C4 -7 9 -4 8.5 -0.5 C12.5 0 12 5 8.5 5 Z", "fill": { "mix": ["#FFF4E0", "#C4D6EA"], "by": "(f.sky == 'rain' || f.sky == 'drizzle' || f.sky == 'storm') ? 1 : 0" } },
+          { "type": "path", "if": "f.sky == 'rain' || f.sky == 'drizzle'", "d": "M-5 8 L-6.5 12 M0 8 L-1.5 12 M5 8 L3.5 12", "translate": [0, "pulse(t / 2 + i * 0.3) * 1.5"], "stroke": "#B5E8FF", "strokeWidth": 1.8, "cap": "round" },
+          { "type": "path", "if": "f.sky == 'storm'", "d": "M1 6 L-3 11 L0.5 11.5 L-2 16", "stroke": "#FFD467", "strokeWidth": 2, "cap": "round", "join": "round" },
+          { "type": "path", "if": "f.sky == 'fog'", "d": "M-9 8.5 H6 M-5 12 H8", "stroke": "#FFF4E0", "strokeWidth": 1.8, "cap": "round" }
+        ] },
+        { "type": "line", "x1": 3, "y1": -4, "x2": 5, "y2": -46, "stroke": "#5A2E34", "strokeWidth": 2, "cap": "round" },
+        { "type": "path", "d": "M-21 -11 C-12 -24 0 -42 13 -55 C22 -42 26 -26 23 -11 C10 -6 -8 -7 -21 -11 Z", "to": "M-21 -11 C-12 -24 0 -42 13 -55 C25 -43 30 -26 23 -11 C10 -4 -8 -5 -21 -11 Z", "by": "pulse(t / 6 + i * 0.21)", "fill": { "mix": ["#FFF0CC", "#F58A54"], "by": "clamp((f.high - 26) / 11, 0, 1)" } },
+        { "type": "path", "d": "M21 -14 C23 -28 20 -40 14 -49", "stroke": "#B6503F55", "strokeWidth": 3, "cap": "round" },
+        { "type": "path", "d": "M-22 -10 C-12 -24 0 -42 14 -57", "stroke": "#5A2E34", "strokeWidth": 1.8, "cap": "round" },
+        { "type": "path", "d": "M-24 -8 C-14 -3 10 -3 25 -11 C23 0 17 8 8 9 L-10 9 C-17 8 -22 0 -24 -8 Z", "fill": { "mix": ["#7C3A30", "#4A2848"], "by": "night" } },
+        { "type": "path", "d": "M-21 -4 C-12 1 10 1 22 -6", "stroke": "#F4C57C", "strokeWidth": 1.8, "cap": "round" },
+        { "type": "circle", "cx": 23, "cy": -12, "r": 11, "opacity": "night", "fill": { "radial": [23, -12, 11], "colors": ["#FFDA8FEE", "#FFC86A66", "#FFC86A00"] } },
+        { "type": "text", "x": 7, "y": -15, "anchor": "middle", "text": "{f.high|0}°", "size": 15, "weight": 700, "fill": "#55203C" }
+      ] }
+    ] },
+
+    { "type": "wave", "y": 303, "height": 4, "length": 150, "speed": 12.5, "fill": { "mix": ["#12547A", "#131A4B"], "by": "night" } },
+    { "type": "wave", "y": 350, "height": 5, "length": 180, "speed": -15, "fill": { "mix": ["#0C4468", "#0C1238"], "by": "night" } },
+    { "type": "repeat", "count": 20, "draw": [
+      { "type": "path", "d": "M-14 0 C-6 -3 6 -3 14 0", "translate": ["rnd(i) * 540 - 90 + sin(q + i) * 8", "rnd(i + 60, 311, 430)"], "stroke": { "mix": ["#0A3F63", "#0A1038"], "by": "night" }, "strokeWidth": 4, "cap": "round", "opacity": 0.45 }
+    ] },
+    { "type": "repeat", "over": "w.days", "as": "f", "count": 5, "draw": [
+      { "type": "text", "x": "181 + (i - (n - 1) / 2) * 66", "y": 323, "anchor": "middle", "text": "{f.date|EEE}", "size": 12, "weight": 700, "fill": "#FFF6E3" },
+      { "type": "text", "x": "182 + (i - (n - 1) / 2) * 66", "y": 339, "anchor": "middle", "text": "{f.low|0}°", "size": 12, "weight": 500, "fill": "#BFE3EA" }
+    ] },
+
+    { "type": "text", "x": 24, "y": 39, "text": "{w.place}", "size": 15, "weight": 600, "font": "serif", "italic": true, "maxWidth": 140, "fill": "#FFF6E3" },
+    { "type": "text", "x": 21, "y": 104, "text": "{w.now.temp|0}°", "size": 80, "weight": 500, "font": "serif", "fill": "#FFF6E3" },
+    { "type": "text", "x": 24, "y": 127, "text": "{w.now.text}", "size": 15, "weight": 600, "maxWidth": 150, "fill": "#FFF6E3" },
+    { "type": "text", "x": 24, "y": 145, "text": "{w.today.high|0}° / {w.today.low|0}° · Rain {w.today.rain|0}%", "size": 12, "weight": 600, "maxWidth": 160, "fill": "#FFF6E3" }
+  ]
+}

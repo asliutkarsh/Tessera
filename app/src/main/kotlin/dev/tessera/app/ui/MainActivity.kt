@@ -1,17 +1,26 @@
 package dev.tessera.app.ui
 
+import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import dev.tessera.app.graph
 import dev.tessera.app.work.RefreshWorker
-import dev.tessera.core.ImportLink
-import dev.tessera.core.TemplateParser
 
 class MainActivity : ComponentActivity() {
-    private val model: AppViewModel by viewModels()
+    private val model: MakerModel by viewModels {
+        viewModelFactory {
+            initializer { app.graph.run { MakerModel(app, store, writer, aiAccounts, home, createSavedStateHandle()) } }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,21 +40,19 @@ class MainActivity : ComponentActivity() {
         receive(intent)
     }
 
-    /** Anything from outside goes through the import dialog, so it never replaces open work or downloads by itself. */
     private fun receive(intent: Intent) {
-        intent.textToImport()?.let { model.importText = it }
+        val address = intent.data?.takeIf { it.scheme == WIDGET } ?: return
+        model.open(Subject(id = address.schemeSpecificPart))
     }
-}
 
-internal fun Intent.textToImport(): String? = when (action) {
-    Intent.ACTION_VIEW -> dataString?.let(::textToImport)
-    Intent.ACTION_SEND -> getStringExtra(Intent.EXTRA_TEXT)?.take(TemplateParser.MAX_LENGTH)
-    else -> null
-}
+    companion object {
+        private const val WIDGET = "widget"
 
-/** What the import dialog should show for a link or a scanned code, or null when there is no widget in it. */
-internal fun textToImport(text: String): String? = when (val link = ImportLink.parse(text)) {
-    is ImportLink.Inline -> link.json
-    is ImportLink.Remote -> link.url
-    null -> text.take(TemplateParser.MAX_LENGTH).takeIf { it.trimStart().startsWith("{") }
+        /** Opens the app with one widget. */
+        fun open(context: Context, widgetId: String): PendingIntent = PendingIntent.getActivity(
+            context, 0,
+            Intent(context, MainActivity::class.java).setData(Uri.fromParts(WIDGET, widgetId, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
 }

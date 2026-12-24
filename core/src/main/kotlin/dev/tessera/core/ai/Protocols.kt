@@ -2,6 +2,7 @@ package dev.tessera.core.ai
 
 import kotlinx.serialization.json.JsonArrayBuilder
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -9,6 +10,38 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import okio.BufferedSource
+
+/** Gets the whole text so far, every time some more has arrived. */
+internal typealias OnText = (String) -> Unit
+
+/** Server-sent events: the `data` lines up to an empty line are one event. */
+private fun events(stream: BufferedSource): Sequence<JsonElement> = sequence {
+    val data = StringBuilder()
+    while (true) {
+        val line = stream.readUtf8Line()
+        if (line != null && line.startsWith("data:")) data.append(line, 5, line.length).append('\n')
+        if (line.isNullOrEmpty()) {
+            parseOrNull(data.toString())?.let { yield(it) }
+            data.clear()
+        }
+        if (line == null) break
+    }
+}
+
+/** The text of an answer while it comes in. */
+private class Answer(private val onText: OnText) {
+    private val text = StringBuilder()
+
+    fun add(more: String?) {
+        if (more.isNullOrEmpty()) return
+        text.append(more)
+        onText(text.toString())
+    }
+
+    fun finish(company: String): String = if (text.isBlank()) throw noAnswer(company) else text.toString()
+}
+
+private fun lost(company: String) = AiException("The connection to $company was lost before the answer was complete. Try again.")
 
 /** OpenAI's older protocol, which OpenCode and Azure offer for every model. */
 internal object ChatCompletions {
@@ -18,17 +51,25 @@ internal object ChatCompletions {
             message("system", system)
             message("user", user)
         }
+        put("stream", true)
     }
 
-    fun read(company: String, answer: JsonElement?): String {
-        val choice = answer.at("choices").items.firstOrNull()
-        val message = choice.at("message")
-        when (choice.at("finish_reason").string) {
-            "length" -> throw cutOff()
-            "content_filter" -> throw refused(company)
+    fun read(connection: AiConnection, stream: BufferedSource, onText: OnText): String {
+        val company = connection.provider.company
+        val answer = Answer(onText)
+        for (event in events(stream)) {
+            if (event.at("error") is JsonObject) throw explain(connection, Rejection.read(0, event))
+            val choice = event.at("choices").items.firstOrNull()
+            if (choice.at("delta").at("refusal").string != null) throw refused(company)
+            answer.add(choice.at("delta").at("content").string)
+            when (choice.at("finish_reason").string) {
+                null -> Unit
+                "length" -> throw cutOff()
+                "content_filter" -> throw refused(company)
+                else -> return answer.finish(company)
+            }
         }
-        if (message.at("refusal").string != null) throw refused(company)
-        return message.at("content").string.orBlame(company)
+        throw lost(company)
     }
 }
 
@@ -43,15 +84,15 @@ internal object Responses {
     }
 
     /** Text only counts once `response.completed` has arrived. */
-    fun read(connection: AiConnection, stream: BufferedSource): String {
+    fun read(connection: AiConnection, stream: BufferedSource, onText: OnText): String {
         val company = connection.provider.company
-        val text = StringBuilder()
+        val answer = Answer(onText)
         var refusal = false
         for (event in events(stream)) {
             when (event.at("type").string) {
-                "response.output_text.delta" -> text.append(event.at("delta").string.orEmpty())
+                "response.output_text.delta" -> answer.add(event.at("delta").string)
                 "response.refusal.done" -> refusal = true
-                "response.completed" -> return if (refusal) throw refused(company) else text.toString().orBlame(company)
+                "response.completed" -> return if (refusal) throw refused(company) else answer.finish(company)
                 "response.failed" -> throw explain(connection, Rejection.read(0, event.at("response")))
                 "response.incomplete" -> throw when (event.at("response").at("incomplete_details").at("reason").string) {
                     "content_filter" -> refused(company)
@@ -60,27 +101,16 @@ internal object Responses {
                 "error" -> throw explain(connection, Rejection.read(event.at("status").string?.toIntOrNull() ?: 0, event))
             }
         }
-        throw AiException("The connection to $company was lost before the answer was complete. Try again.")
-    }
-
-    /** Server-sent events: the `data` lines up to an empty line are one event. */
-    private fun events(stream: BufferedSource): Sequence<JsonElement> = sequence {
-        val data = StringBuilder()
-        while (true) {
-            val line = stream.readUtf8Line()
-            if (line != null && line.startsWith("data:")) data.append(line, 5, line.length).append('\n')
-            if (line.isNullOrEmpty()) {
-                parseOrNull(data.toString())?.let { yield(it) }
-                data.clear()
-            }
-            if (line == null) break
-        }
+        throw lost(company)
     }
 }
 
 /** Anthropic's protocol, also for Claude on Azure. */
 internal object Messages {
     const val FALLBACK_BETA = "server-side-fallback-2026-07-01"
+
+    /** Thinking counts too. */
+    private const val MAX_TOKENS = 48_000
 
     /** The models that can hand a request they decline to another model. Haiku and older ones cannot. */
     private val WITH_FALLBACK = listOf("claude-fable-5", "claude-opus-5", "claude-sonnet-5-5", "claude-sonnet-5-6")
@@ -89,26 +119,34 @@ internal object Messages {
 
     fun body(model: String, system: String, user: String, fallback: Boolean) = buildJsonObject {
         put("model", model)
-        put("max_tokens", 16_000)
+        put("max_tokens", MAX_TOKENS)
         put("system", system)
         putJsonArray("messages") { message("user", user) }
         if (fallback) put("fallbacks", "default")
+        put("stream", true)
     }
 
-    /** A refusal is a successful answer that may hold half a text, so the reason for stopping comes first. */
-    fun read(company: String, answer: JsonElement?): String {
-        when (answer.at("stop_reason").string) {
-            "refusal" -> throw refused(company)
-            "max_tokens", "model_context_window_exceeded" -> throw cutOff()
+    /** A refusal can come after half a text. When another model takes over, it goes on where the text stopped. */
+    fun read(connection: AiConnection, stream: BufferedSource, onText: OnText): String {
+        val company = connection.provider.company
+        val answer = Answer(onText)
+        for (event in events(stream)) {
+            when (event.at("type").string) {
+                "content_block_start" -> answer.add(event.at("content_block").at("text").string)
+                "content_block_delta" -> answer.add(event.at("delta").at("text").string)
+                "message_delta" -> when (event.at("delta").at("stop_reason").string) {
+                    "refusal" -> throw refused(company)
+                    "max_tokens", "model_context_window_exceeded" -> throw cutOff()
+                }
+                "message_stop" -> return answer.finish(company)
+                "error" -> throw explain(connection, Rejection.read(0, event))
+            }
         }
-        return answer.at("content").items
-            .filter { it.at("type").string == "text" }
-            .joinToString("") { it.at("text").string.orEmpty() }
-            .orBlame(company)
+        throw lost(company)
     }
 }
 
-/** Gemini's `generateContent`. */
+/** Gemini's `streamGenerateContent`. */
 internal object GenerateContent {
     fun body(system: String, user: String) = buildJsonObject {
         putJsonObject("systemInstruction") { parts(system) }
@@ -120,19 +158,25 @@ internal object GenerateContent {
         }
     }
 
-    fun read(company: String, answer: JsonElement?): String {
-        if (answer.at("promptFeedback").at("blockReason").string != null) throw refused(company)
-        val candidate = answer.at("candidates").items.firstOrNull()
-        when (candidate.at("finishReason").string) {
-            null, "STOP" -> Unit
-            "MAX_TOKENS", "CONTINUATION" -> throw cutOff()
-            "OTHER", "MALFORMED_RESPONSE" -> throw noAnswer(company)
-            else -> throw refused(company)
+    fun read(connection: AiConnection, stream: BufferedSource, onText: OnText): String {
+        val company = connection.provider.company
+        val answer = Answer(onText)
+        for (event in events(stream)) {
+            if (event.at("error") is JsonObject) throw explain(connection, Rejection.read(0, event))
+            if (event.at("promptFeedback").at("blockReason").string != null) throw refused(company)
+            val candidate = event.at("candidates").items.firstOrNull()
+            candidate.at("content").at("parts").items
+                .filterNot { it.at("thought").string == "true" }
+                .forEach { answer.add(it.at("text").string) }
+            when (candidate.at("finishReason").string) {
+                null -> Unit
+                "STOP" -> return answer.finish(company)
+                "MAX_TOKENS", "CONTINUATION" -> throw cutOff()
+                "OTHER", "MALFORMED_RESPONSE" -> throw noAnswer(company)
+                else -> throw refused(company)
+            }
         }
-        return candidate.at("content").at("parts").items
-            .filterNot { it.at("thought").string == "true" }
-            .joinToString("") { it.at("text").string.orEmpty() }
-            .orBlame(company)
+        throw lost(company)
     }
 
     private fun JsonObjectBuilder.parts(text: String) = putJsonArray("parts") { addJsonObject { put("text", text) } }
@@ -142,5 +186,3 @@ private fun JsonArrayBuilder.message(role: String, content: String) = addJsonObj
     put("role", role)
     put("content", content)
 }
-
-private fun String?.orBlame(company: String): String = if (isNullOrBlank()) throw noAnswer(company) else this

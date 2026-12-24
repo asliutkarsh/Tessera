@@ -1,0 +1,285 @@
+package dev.tessera.app.ui
+
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dev.tessera.app.data.AiAccounts
+import dev.tessera.app.data.AiSettings
+import dev.tessera.app.data.SavedWidget
+import dev.tessera.app.data.WidgetStore
+import dev.tessera.app.data.motionOf
+import dev.tessera.app.data.withPlace
+import dev.tessera.app.widget.HomeWidgets
+import dev.tessera.app.widget.requestPin
+import dev.tessera.app.work.RefreshWorker
+import dev.tessera.core.ai.AiProvider
+import dev.tessera.core.ai.MotionWriter
+import dev.tessera.core.ai.Order
+import dev.tessera.core.ai.Written
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/** The sizes that a launcher usually offers, with roughly what they are in dp. */
+enum class WidgetSize(val title: String, val width: Int, val height: Int) {
+    SMALL("Small", 170, 170), WIDE("Wide", 360, 170), LARGE("Large", 360, 360)
+}
+
+/** What the studio is open for: a widget of the user, one that comes with the app, or one that is being made. */
+data class Subject(val id: String? = null, val readyMade: String? = null) {
+    val isNew get() = id == null && readyMade == null
+}
+
+/** Describing a widget, watching it being drawn, and changing it. */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+class MakerModel(
+    private val context: Context,
+    private val store: WidgetStore,
+    private val writer: MotionWriter,
+    private val accounts: AiAccounts,
+    private val home: HomeWidgets,
+    private val saved: SavedStateHandle,
+) : ViewModel() {
+    /** What is being drawn now. [width] and [height] are known before there is anything to see. */
+    class Work(val subject: Subject, val width: Int, val height: Int, val order: Order)
+
+    val readyMade: Map<String, String> by lazy { ReadyMade.load(context) }
+    val widgets: StateFlow<List<SavedWidget>?> = store.widgets.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Null until it has been read. */
+    val ai: StateFlow<AiSettings?> = accounts.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    var request by mutableStateOf(saved["request"] ?: "")
+        private set
+    var size by mutableStateOf(saved.get<String>("size")?.let(WidgetSize::valueOf) ?: WidgetSize.WIDE)
+        private set
+
+    /** What should be different about the open widget. */
+    var change by mutableStateOf(saved["change"] ?: "")
+        private set
+
+    var subject by mutableStateOf(savedSubject())
+        private set
+    var work by mutableStateOf<Work?>(null)
+        private set
+    var step by mutableStateOf<MotionWriter.Step?>(null)
+        private set
+    var notice by mutableStateOf<Notice?>(null)
+
+    /** Whether the user is asked which AI should draw. */
+    var isChoosingAi by mutableStateOf(saved["choosing"] ?: false)
+        private set
+
+    /** What there is of the drawing so far. */
+    val draft = MutableStateFlow<String?>(null)
+    private var job: Job? = null
+
+    /** The drawing that is open, or null while there is none yet. */
+    val drawing: StateFlow<String?> = snapshotFlow { subject }.flatMapLatest { subject ->
+        when {
+            subject?.id != null -> store.observe(subject.id).map { it?.json }
+            else -> flowOf(subject?.readyMade?.let(readyMade::get))
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val canUndo: StateFlow<Boolean> = snapshotFlow { subject?.id }.flatMapLatest { id -> if (id == null) flowOf(false) else store.canUndo(id) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    val isWorkingHere get() = work != null && work?.subject == subject
+
+    fun describe(text: String) {
+        request = text.take(MAX_REQUEST)
+        saved["request"] = request
+    }
+
+    fun pick(size: WidgetSize) {
+        this.size = size
+        saved["size"] = size.name
+    }
+
+    fun describeChange(text: String) {
+        change = text.take(MAX_REQUEST)
+        saved["change"] = change
+    }
+
+    private fun savedSubject(): Subject? {
+        val id: String? = saved["id"]
+        val readyMade: String? = saved["readyMade"]
+        // A new one is gone when Android has stopped the app, and its description is still there.
+        return if (id == null && readyMade == null) null else Subject(id, readyMade)
+    }
+
+    fun open(subject: Subject?) {
+        if (subject == this.subject) return
+        this.subject = subject
+        saved["id"] = subject?.id
+        saved["readyMade"] = subject?.readyMade
+        notice = null
+        describeChange("")
+        refresh(force = false)
+    }
+
+    /** Reads what the open widget shows. */
+    fun refresh(force: Boolean) {
+        val subject = subject ?: return
+        viewModelScope.launch {
+            val json = if (subject.id != null) store.get(subject.id)?.json else subject.readyMade?.let(readyMade::get)
+            json?.let(::motionOf)?.let { store.refresh(it.sources.values, force) }
+        }
+    }
+
+    fun chooseAi(isChoosing: Boolean) {
+        isChoosingAi = isChoosing
+        saved["choosing"] = isChoosing
+    }
+
+    fun use(provider: AiProvider) {
+        notice = null
+        viewModelScope.launch { accounts.select(provider) }
+    }
+
+    private fun newOrder() = Order(request.trim(), size.width, size.height)
+
+    /** What is asked for now: a change to the open widget, or a new one. */
+    private suspend fun order(): Order {
+        val json = subject?.takeIf { !it.isNew }?.let { drawing.first { json -> json != null } } ?: return newOrder()
+        val motion = motionOf(json)!!
+        return Order(change.trim(), motion.width.toInt(), motion.height.toInt(), json)
+    }
+
+    val hasRequest get() = (if (subject?.isNew != false) request else change).isNotBlank()
+
+    /** Has the described widget drawn, or the described change made. */
+    fun draw() {
+        if (work != null || !hasRequest) return
+        notice = null
+        job = viewModelScope.launch {
+            val connection = accounts.connection()
+            if (connection == null) {
+                // With an account there would be a connection, unless the key has become unreadable.
+                if (accounts.settings.first().selected != null) notice = Notice("The saved key could not be read. Add it again.", isError = true)
+                chooseAi(true)
+                return@launch
+            }
+            val order = order()
+            if (subject == null) open(Subject())
+            val work = Work(subject!!, order.width, order.height, order)
+            this@MakerModel.work = work
+            step = MotionWriter.Step.READING
+            try {
+                when (val written = writer.write(connection, order, onStep = { step = it }, onDraft = { draft.value = it })) {
+                    is Written.Ready -> finish(work.subject, written.json)
+                    is Written.Failed -> notice = Notice(written.message, written.link, isError = true)
+                }
+            } finally {
+                this@MakerModel.work = null
+                step = null
+                draft.value = null
+            }
+        }
+    }
+
+    fun stop() {
+        job?.cancel()
+        if (subject?.isNew == true) open(null)
+    }
+
+    private suspend fun finish(subject: Subject, json: String) {
+        val id = if (subject.id != null) subject.id.also { store.change(it, json) } else store.add(json)
+        if (subject.isNew) describe("")
+        val isOpen = this.subject == subject
+        if (isOpen) describeChange("")
+        // Opening it reads its data.
+        if (isOpen && subject.id == null) open(Subject(id)) else show(id, json)
+    }
+
+    /** Brings a changed drawing to the home screen, with its data. */
+    private suspend fun show(id: String, json: String) {
+        motionOf(json)?.let { store.refresh(it.sources.values, force = false) }
+        if (store.places(id).isEmpty()) return
+        home.updateAll(id)
+        RefreshWorker.reschedule(context)
+    }
+
+    /** The whole job, for an AI app that Tessera has no connection with. */
+    suspend fun prompt(): String = writer.prompt(order())
+
+    /** Takes the answer of another AI app. */
+    fun paste(text: String) {
+        val json = MotionWriter.find(text)?.takeIf { motionOf(it) != null }
+        if (json == null) {
+            notice = Notice("There is no widget in what you copied. Copy the whole answer and try again.", isError = true)
+            return
+        }
+        notice = null
+        chooseAi(false)
+        viewModelScope.launch {
+            if (subject == null) open(Subject())
+            finish(subject!!, json)
+        }
+    }
+
+    fun undo() {
+        val id = subject?.id ?: return
+        viewModelScope.launch {
+            store.undo(id)
+            store.get(id)?.let { show(id, it.json) }
+        }
+    }
+
+    fun setPlace(place: String) {
+        val subject = subject ?: return
+        viewModelScope.launch {
+            val json = drawing.value ?: return@launch
+            finish(subject, withPlace(json, place.trim()))
+        }
+    }
+
+    fun delete() {
+        val id = subject?.id ?: return
+        open(null)
+        viewModelScope.launch {
+            val places = store.places(id)
+            store.delete(id)
+            // They ask for another widget now.
+            places.forEach { home.update(it) }
+            RefreshWorker.reschedule(context)
+        }
+    }
+
+    fun count(name: String, amount: Double?) {
+        val id = subject?.id ?: return
+        viewModelScope.launch {
+            val before = store.count(id, name, amount) ?: return@launch
+            home.updateAll(id, mapOf(name to before))
+        }
+    }
+
+    /** Asks the launcher to add the open widget. One that comes with the app becomes one of the user's first. */
+    fun addToHome() {
+        val subject = subject ?: return
+        viewModelScope.launch {
+            val id = subject.id ?: store.add(drawing.value ?: return@launch).also { open(Subject(it)) }
+            if (!requestPin(context, id)) {
+                notice = Notice("This launcher does not let apps add widgets. Hold an empty spot on your home screen, tap Widgets, and find Tessera.")
+            }
+        }
+    }
+
+    private companion object {
+        /** Plenty for a description, and small enough to keep while the app is away. */
+        const val MAX_REQUEST = 8_000
+    }
+}

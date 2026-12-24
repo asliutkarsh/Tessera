@@ -201,11 +201,11 @@ private val AiProvider.notes: List<String>
     get() = when (this) {
         AiProvider.OPENCODE_GO -> listOf(
             "Requests count towards your OpenCode Go allowance.",
-            "OpenCode's free models only work inside OpenCode. To use one, choose \"Use another AI app\" when you describe a widget.",
+            "OpenCode's free models only work inside OpenCode. To use one, copy the request into OpenCode: tap the line about the AI under your description.",
         )
         AiProvider.OPENCODE -> listOf(
             "Requests are paid from your OpenCode balance. $OPUS_RETENTION",
-            "OpenCode's free models only work inside OpenCode. To use one, choose \"Use another AI app\" when you describe a widget.",
+            "OpenCode's free models only work inside OpenCode. To use one, copy the request into OpenCode: tap the line about the AI under your description.",
         )
         AiProvider.GEMINI -> listOf(
             "On the free tier, Google may use what you send to improve its products. On the paid tier, requests cost money on your Google account.",

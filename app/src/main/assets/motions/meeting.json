@@ -1,0 +1,93 @@
+{
+  "name": "Next Meeting",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "cal": { "type": "calendar", "days": 7 } },
+  "let": {
+    "planned": "has(cal.next) ? 1 : 0",
+    "secs": "planned > 0 ? max(until(cal.next.start), 0) : 28800",
+    "mins": "ceil(secs / 60)",
+    "rest": "1440 - floor(minutes)",
+    "lift": "sqrt(clamp(secs / 28800, 0, 1))",
+    "sunY": "100 - 54 * lift + (1 - enter) * 16",
+    "turn": "p * 2 * pi"
+  },
+  "background": { "linear": [0, 0, 360, 110], "colors": ["#26295A", "#4B3F78", "#A8638A", "#F0A08A", "#FFD2A0"], "stops": [0, 0.4, 0.68, 0.86, 1] },
+  "draw": [
+    { "type": "repeat", "count": 16, "draw": [
+      { "type": "circle", "cx": "left + rnd(i) * (205 - left)", "cy": "top + 3 + rnd(i + 20) * (17 - top)", "r": "0.6 + rnd(i + 40) * 0.6", "fill": "#FFF3E2", "opacity": "0.2 + 0.55 * pulse(p * (2 + i % 3) + rnd(i + 60))" }
+    ] },
+
+    { "type": "group", "translate": [286, "sunY"], "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 115, "fill": { "radial": [0, 0, 115], "colors": ["#FFD9A8A0", "#FFB98A48", "#FFB08800"] }, "scale": "1 + 0.03 * sin(turn * 2)" },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 55, "fill": "#FFE6C2", "opacity": 0.12, "scale": "1 + 0.04 * sin(turn * 2 + 2)" },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 42, "fill": "#FFE6C2", "opacity": 0.18, "scale": "1 + 0.03 * sin(turn * 2 + 1)" },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 30, "fill": { "radial": [-8, -10, 44], "colors": ["#FFF8E3", "#FFE0A8", "#FFB27C"] } },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 30, "fill": "#F47A66", "opacity": "0.42 * (1 - lift)" }
+    ] },
+
+    { "type": "group", "translate": ["256 + sin(turn) * 7", 24], "draw": [
+      { "type": "rect", "x": -48, "y": -1.5, "width": 96, "height": 3, "rx": 1.5, "fill": { "linear": [-48, 0, 48, 0], "colors": ["#FFD9C400", "#FFD9C4A0", "#FFD9C400"] } }
+    ] },
+    { "type": "group", "translate": ["318 + sin(turn + 2) * 9", 62], "draw": [
+      { "type": "rect", "x": -62, "y": -2, "width": 124, "height": 4, "rx": 2, "fill": { "linear": [-62, 0, 62, 0], "colors": ["#F79E8A00", "#F79E8AC0", "#F79E8A00"] } },
+      { "type": "rect", "x": -24, "y": 4, "width": 78, "height": 2.4, "rx": 1.2, "fill": { "linear": [-24, 0, 54, 0], "colors": ["#FFE2C400", "#FFE2C4B0", "#FFE2C400"] } }
+    ] },
+    { "type": "group", "translate": ["232 + sin(turn + 4) * 6", 72], "draw": [
+      { "type": "rect", "x": -42, "y": -1.2, "width": 84, "height": 2.4, "rx": 1.2, "fill": { "linear": [-42, 0, 42, 0], "colors": ["#FFC9B400", "#FFC9B488", "#FFC9B400"] } }
+    ] },
+
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "group", "translate": ["200 + i * 13 + sin(turn + i * 0.5) * 6", "50 - i * 6 + (i % 2) * 11 + sin(turn * 2 + i * 1.3) * 2"], "scale": "0.95 - i * 0.12", "draw": [
+        { "type": "path", "d": "M-6 -2 C-4 -4.5 -1.5 -3.5 0 0 C1.5 -3.5 4 -4.5 6 -2", "to": "M-6 2 C-4 -1.5 -1.5 -1.5 0 0 C1.5 -1.5 4 -1.5 6 2", "by": "pulse(p * 5 + i * 0.31)", "stroke": "#FFE4D0", "strokeWidth": 1.3, "cap": "round", "join": "round", "opacity": 0.85 }
+      ] }
+    ] },
+
+    { "type": "path", "d": "M-90 102 L-90 89 C-55 84 -25 91 15 92 C55 93 80 87 118 90 C160 93 200 98 244 100 L244 102 Z", "fill": { "linear": [-20, 0, 244, 0], "colors": ["#20234F", "#3A3268", "#7A5180"] } },
+
+    { "type": "rect", "x": -90, "y": 100, "width": 540, "height": 170, "fill": { "linear": [0, 0, 360, 0], "colors": ["#23264F", "#38346A", "#96597F", "#DE8B7E"], "stops": [0, 0.4, 0.74, 1] } },
+    { "type": "rect", "x": -90, "y": 100, "width": 540, "height": 170, "fill": { "linear": [0, 104, 0, 190], "colors": ["#1C1E4A00", "#1C1E4AB0"] } },
+    { "type": "rect", "x": 186, "y": 100, "width": 200, "height": 104, "fill": { "radial": [286, 101, 90], "colors": ["#FFD0A070", "#FFB98A00"] }, "opacity": "1 - 0.35 * lift" },
+    { "type": "rect", "x": -90, "y": 99.6, "width": 540, "height": 0.9, "fill": { "linear": [120, 0, 360, 0], "colors": ["#FFE0C000", "#FFE0C0B0", "#FFE0C040"] } },
+    { "type": "wave", "y": 106, "height": 1.2, "length": 90, "speed": 7.5, "fill": "#1E1F4E1E" },
+
+    { "type": "path", "d": "M312 102 C340 109 385 118 450 121 L450 101 Z", "fill": "#3A2A5850" },
+    { "type": "path", "d": "M312 102 C322 100 328 93 339 89 C351 85 360 79 376 75 C400 69 430 67 450 65 L450 104 C400 105 350 104 312 102 Z", "fill": { "linear": [330, 66, 350, 104], "colors": ["#8A527F", "#4A3163"] } },
+
+    { "type": "repeat", "count": 9, "draw": [
+      { "type": "ellipse", "cx": "286 + sin(turn * 2 + i * 2.1) * 2.5", "cy": "105 + i * 5", "rx": "(21 - i * 1.3) * (0.72 + 0.28 * sin(turn * 3 + i * 1.7))", "ry": "0.9 + i * 0.08", "fill": "#FFE7BD", "opacity": "(0.85 - i * 0.075) * (1 - 0.3 * lift)" }
+    ] },
+    { "type": "repeat", "count": 14, "draw": [
+      { "type": "ellipse", "cx": "250 + rnd(i + 3) * 96", "cy": "110 + rnd(i + 30) * 36", "rx": "1.5 + rnd(i + 50) * 3", "ry": 0.6, "fill": "#FFEBD0", "opacity": "0.6 * pulse(p * (2 + i % 3) + rnd(i + 70))" }
+    ] },
+
+    { "type": "group", "translate": ["242 + sin(turn) * 3.5", "102 + sin(turn * 2) * 0.7"], "draw": [
+      { "type": "ellipse", "cx": 0, "cy": 4, "rx": 11, "ry": 1.5, "fill": "#1E1D4870" },
+      { "type": "group", "rotate": "sin(turn * 2 + 1) * 2.5", "draw": [
+        { "type": "line", "x1": 0, "y1": -2, "x2": 0, "y2": -27, "stroke": "#3A2850", "strokeWidth": 1.1, "cap": "round" },
+        { "type": "path", "d": "M1.2 -26 C7 -20 10.5 -13 11 -6 C7 -5 4 -5 1.2 -5.2 Z", "fill": { "linear": [1, -20, 11, -6], "colors": ["#FFF7EA", "#FFD5B4"] } },
+        { "type": "path", "d": "M-1.2 -23 C-3 -16 -6 -10 -9 -6 C-6 -5 -3.5 -5 -1.2 -5.2 Z", "fill": "#F3B9A2" },
+        { "type": "path", "d": "M-11 -3 C-6 -2 5 -2 12 -4 C10.5 1 6 3.2 0 3.2 C-5.5 3.2 -9.5 1 -11 -3 Z", "fill": { "linear": [0, -4, 0, 3], "colors": ["#5A3A66", "#2A2148"] } }
+      ] }
+    ] },
+
+    { "type": "wave", "y": 156, "height": 4, "length": 180, "speed": 15, "fill": { "linear": [0, 0, 360, 0], "colors": ["#1F2150", "#30295F", "#7A4B78"] }, "opacity": 0.75 },
+    { "type": "wave", "y": 164, "height": 4, "length": 240, "speed": -20, "fill": { "linear": [0, 0, 360, 0], "colors": ["#191B45", "#262253", "#5A3A69"] } },
+
+    { "type": "text", "if": "planned > 0 && secs <= 0", "x": 24, "y": 34, "text": "Happening now", "size": 12, "weight": 600, "fill": "#FFD9BC" },
+    { "type": "text", "if": "planned > 0 && secs > 0 && mins < 60", "x": 24, "y": 34, "text": "Starts in {mins|0} min", "size": 12, "weight": 600, "fill": "#FFD9BC" },
+    { "type": "text", "if": "planned > 0 && mins >= 60 && mins < rest", "x": 24, "y": 34, "text": "Starts in {floor(mins / 60)|0} h {mins % 60|00} min", "size": 12, "weight": 600, "fill": "#FFD9BC" },
+    { "type": "text", "if": "planned > 0 && mins >= 60 && mins >= rest && mins < rest + 1440", "x": 24, "y": 34, "text": "Tomorrow", "size": 12, "weight": 600, "fill": "#FFD9BC" },
+    { "type": "text", "if": "planned > 0 && mins >= 60 && mins >= rest + 1440", "x": 24, "y": 34, "text": "{cal.next.start|EEEE}", "size": 12, "weight": 600, "fill": "#FFD9BC" },
+
+    { "type": "text", "if": "planned > 0", "x": 22, "y": 82, "text": "{cal.next.start|HH:mm}", "size": 54, "weight": 300, "maxWidth": 160, "fill": "#FFFFFF" },
+    { "type": "text", "if": "planned > 0", "x": 24, "y": 125, "text": "{cal.next.title}", "size": 15, "weight": 600, "maxWidth": 204, "lines": 1, "fill": "#FFFFFF" },
+    { "type": "text", "if": "planned > 0 && has(cal.next.location)", "x": 24, "y": 143, "text": "Until {cal.next.end|HH:mm} · {cal.next.location}", "size": 12, "weight": 400, "maxWidth": 204, "lines": 1, "fill": "#EADFF2" },
+    { "type": "text", "if": "planned > 0 && !has(cal.next.location)", "x": 24, "y": 143, "text": "Until {cal.next.end|HH:mm}", "size": 12, "weight": 400, "maxWidth": 204, "lines": 1, "fill": "#EADFF2" },
+
+    { "type": "text", "if": "planned < 1", "x": 24, "y": 34, "text": "Nothing planned", "size": 12, "weight": 600, "fill": "#FFD9BC" },
+    { "type": "text", "if": "planned < 1", "x": 22, "y": 82, "text": "Free", "size": 54, "weight": 300, "fill": "#FFFFFF" },
+    { "type": "text", "if": "planned < 1", "x": 24, "y": 125, "text": "Enjoy the quiet", "size": 15, "weight": 600, "fill": "#FFFFFF" },
+    { "type": "text", "if": "planned < 1", "x": 24, "y": 143, "text": "No meetings in the next 7 days", "size": 12, "weight": 400, "fill": "#EADFF2" }
+  ]
+}

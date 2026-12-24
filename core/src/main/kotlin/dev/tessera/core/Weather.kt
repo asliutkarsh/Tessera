@@ -25,8 +25,8 @@ import kotlin.math.round
 
 /**
  * Turns Open-Meteo's arrays into names that are easy to bind to:
- * `{ place, now: { temp, feels, humidity, wind, text, icon }, today: { high, low, rain, sunrise, sunset },
- * days: [{ date, high, low, rain, text, icon }], hours: [{ time, temp, rain, icon }] }`.
+ * `{ place, now: { temp, feels, humidity, wind, text, icon, sky, night }, today: { high, low, rain, sunrise, sunset },
+ * days: [{ date, high, low, rain, text, icon, sky }], hours: [{ time, temp, rain, icon, sky }] }`.
  */
 object Weather {
     private const val PLACES = "geocoding-api.open-meteo.com"
@@ -104,6 +104,8 @@ object Weather {
                 value("wind", current["wind_speed_10m"])
                 value("text", sky.text)
                 value("icon", sky.icon)
+                value("sky", sky.kind)
+                put("night", sky.isNight)
             }
             putJsonObject("today") {
                 val today = days.first()
@@ -123,6 +125,7 @@ object Weather {
                         value("rain", day["precipitation_probability_max"])
                         value("text", sky.text)
                         value("icon", sky.icon)
+                        value("sky", sky.kind)
                     })
                 }
             }
@@ -133,6 +136,7 @@ object Weather {
                         value("temp", hour["temperature_2m"])
                         value("rain", hour["precipitation_probability"])
                         value("icon", Sky.of(hour).icon)
+                        value("sky", Sky.of(hour).kind)
                     })
                 }
             }
@@ -177,13 +181,26 @@ object Weather {
         return toJson(place, forecast)
     }
 
-    private class Sky(val text: JsonPrimitive, val icon: JsonPrimitive) {
+    private class Sky(val text: JsonPrimitive, val icon: JsonPrimitive, val kind: JsonPrimitive, val isNight: Boolean) {
         companion object {
             /** A day has no `is_day`, and is described as it is by daylight. */
             fun of(row: Map<String, JsonElement>): Sky {
                 val isNight = row["is_day"].number == 0.0
                 val (text, icon) = describe((row["weather_code"] as? JsonPrimitive)?.intOrNull, isNight) ?: (null to null)
-                return Sky(JsonPrimitive(text), JsonPrimitive(icon))
+                return Sky(JsonPrimitive(text), JsonPrimitive(icon), JsonPrimitive(kind((row["weather_code"] as? JsonPrimitive)?.intOrNull)), isNight)
+            }
+
+            /** One word for what to draw. */
+            private fun kind(code: Int?): String? = when (code) {
+                0, 1 -> "clear"
+                2 -> "partly"
+                3 -> "cloudy"
+                45, 48 -> "fog"
+                51, 53, 55, 56, 57 -> "drizzle"
+                61, 63, 65, 66, 67, 80, 81, 82 -> "rain"
+                71, 73, 75, 77, 85, 86 -> "snow"
+                95, 96, 99 -> "storm"
+                else -> null
             }
 
             /** The WMO codes that Open-Meteo uses. */

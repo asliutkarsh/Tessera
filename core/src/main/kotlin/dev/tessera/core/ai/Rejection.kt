@@ -74,7 +74,7 @@ internal fun explain(connection: AiConnection, rejection: Rejection): AiExceptio
             AiException("This key has no OpenCode Go subscription. Subscribe, or choose OpenCode pay as you go.", AiClient.keyPage(provider))
         status == 403 && provider == AiProvider.OPENCODE -> AiException(
             "OpenCode does not allow this model here. Its free models only work inside OpenCode itself, and a workspace can " +
-                "block others. Pick a paid model, or copy the prompt and paste it into OpenCode.",
+                "block others. Pick a paid model, or copy the request and paste it into OpenCode.",
         )
         status == 403 -> AiException("$company does not allow this for your account. $reason".trim(), AiClient.keyPage(provider))
 

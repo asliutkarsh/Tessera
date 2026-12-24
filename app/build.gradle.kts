@@ -10,7 +10,7 @@ plugins {
 }
 
 /** The one place to change for a new version. The version code follows from it: 1.4.2 becomes 10402. */
-val appVersion = "0.2.0"
+val appVersion = "0.3.0"
 
 /** Where the release key is. It stays out of the source: see "Release" in the README. */
 val signing = Properties().apply {
@@ -88,13 +88,13 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
-    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.remote.creation)
+    implementation(libs.androidx.remote.player)
+    implementation(libs.androidx.remote.player.core)
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
-
-    implementation(libs.zxing.android.embedded)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

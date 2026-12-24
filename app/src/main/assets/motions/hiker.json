@@ -1,0 +1,128 @@
+{
+  "name": "Summit steps",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "steps": { "type": "steps", "goal": 8000 } },
+  "let": {
+    "walked": "has(steps.value) ? steps.value : 0",
+    "goal": "max(steps.goal, 1)",
+    "climb": "min(walked / goal, 1) * enter",
+    "done": "walked >= goal ? 1 : 0",
+    "trailX": "34 + 272 * climb - 18 * climb * climb",
+    "trailY": "152 - 4 * climb - 86 * climb * climb",
+    "slope": "(0 - 4 - 172 * climb) / (272 - 36 * climb)",
+    "cheer": "done * smoothstep(0.8, 1, enter)",
+    "go": "walked == 0 ? 0 : 1 - cheer",
+    "turn": "t * pi / 6",
+    "gait": "turn * 8",
+    "stride": "(6 - climb * 1.8) * go",
+    "tilt": "slope * (0.35 + 0.65 * go)",
+    "hip": "0 - 14 - abs(sin(gait)) * go - (1 - go) * 0.4 * sin(turn * 3)",
+    "liftA": "max(0, 0 - sin(gait)) * 3.5 * go",
+    "liftB": "max(0, sin(gait)) * 3.5 * go",
+    "footAx": "cos(gait) * stride + 3 * (1 - go)",
+    "footBx": "0 - cos(gait) * stride - 3 * (1 - go)",
+    "footAy": "footAx * tilt - liftA",
+    "footBy": "footBx * tilt - liftB",
+    "kneeAx": "footAx / 2 + 1.4 * go + liftA * 0.7",
+    "kneeAy": "(hip + footAy) / 2 - liftA * 0.4",
+    "kneeBx": "footBx / 2 + 1.4 * go + liftB * 0.7",
+    "kneeBy": "(hip + footBy) / 2 - liftB * 0.4",
+    "gripX": "8 + cos(gait) * 2 * go",
+    "gripY": "hip - 3 + 4 * tilt",
+    "tipX": "10.5 + cos(gait) * 4 * go",
+    "tipY": "tipX * tilt - liftA * 0.8",
+    "handX": "mix(1 - cos(gait) * 4 * go, sin(turn * 6) * 2 - 8, cheer)",
+    "handY": "mix(hip - 0.5, hip - 20, cheer)"
+  },
+  "background": { "linear": [0, 0, 0, 170], "colors": ["#103E55", "#1E6375", "#5E9F98", "#F7CF95", "#FFE0B0"], "stops": [0, 0.44, 0.66, 0.85, 1] },
+  "draw": [
+    { "type": "repeat", "count": 22, "draw": [
+      { "type": "circle", "cx": "left + rnd(i) * (right - left)", "cy": "top + 5 + rnd(i + 30) * (14 - top)", "r": "0.6 + rnd(i + 60) * 0.7", "fill": "#FFF6E0", "opacity": "(0.5 + 0.3 * sin(turn * (2 + i % 3) + i * 1.7)) * (1 - 0.7 * climb)" }
+    ] },
+
+    { "type": "group", "translate": [240, "108 - 34 * climb"], "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 95, "fill": { "radial": [0, 0, 95], "colors": ["#FFE2A8B0", "#FFD08A48", "#FFD08A00"] }, "scale": "1 + 0.04 * sin(turn * 2)" },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 20, "fill": { "radial": [-4, -6, 28], "colors": ["#FFF8E2", "#FFDD98"] } }
+    ] },
+
+    { "type": "group", "translate": ["232 + sin(turn) * 9", "24 + sin(turn * 2) * 3"], "opacity": 0.8, "draw": [
+      { "type": "repeat", "count": 3, "draw": [
+        { "type": "path", "translate": ["i * 13", "abs(i - 1) * 5"], "scale": "0.85 - i * 0.12", "d": "M-7 -4 Q-3 -5 0 0 Q3 -5 7 -4", "to": "M-7 2 Q-4 -3 0 0 Q4 -3 7 2", "by": "pulse(t / 1.5 + i * 0.3)", "stroke": "#FFF3DC", "strokeWidth": 1.6, "cap": "round", "join": "round" }
+      ] }
+    ] },
+
+    { "type": "path", "d": "M-90 126 C-60 118 -46 106 -24 108 S18 132 46 124 S84 106 106 108 S152 128 180 118 S232 96 262 102 S340 104 372 84 S424 74 450 84 L450 260 L-90 260 Z", "fill": { "linear": [0, 90, 0, 150], "colors": ["#43898C", "#B4CCAE"] } },
+    { "type": "wave", "y": 134, "height": 4, "length": 216, "speed": -18, "depth": 60, "fill": { "linear": [0, 129, 0, 160], "colors": ["#FFE9C966", "#FFE9C900"] } },
+    { "type": "path", "translate": ["sin(turn) * 2", 0], "d": "M-94 140 C-50 130 -30 120 0 126 S50 144 84 136 S130 120 160 126 S230 128 260 120 S400 90 454 98 L454 260 L-94 260 Z", "fill": { "linear": [0, 100, 0, 152], "colors": ["#2C7078", "#6FAA9F"] } },
+    { "type": "wave", "y": 143, "height": 4, "length": 144, "speed": 12, "depth": 60, "fill": { "linear": [0, 138, 0, 162], "colors": ["#FFE9C970", "#FFE9C900"] } },
+
+    { "type": "path", "d": "M-90 154 Q-28 148.9 34 148 Q170 146 288 58 C294 53.5 302 55 312 56 C330 58 338 80 356 92 S396 118 450 138 L450 260 L-90 260 Z", "fill": { "linear": [200, 50, 236, 200], "colors": ["#4FA38F", "#1F6068", "#0E3D4C"] } },
+    { "type": "path", "d": "M288 68 C280 90 262 104 258 130 C254 150 236 160 220 180 L304 180 C286 150 300 120 290 96 C286 84 290 76 288 68 Z", "fill": "#FFE9C41A" },
+    { "type": "path", "d": "M305 55.3 L312 56 C330 58 338 80 356 92 S396 118 450 138 L450 260 L300 260 C318 220 292 180 306 150 C316 126 296 96 305 55.3 Z", "fill": "#0A2F3F66" },
+    { "type": "path", "d": "M-90 154 Q-28 148.9 34 148 Q170 146 288 58 C294 53.5 302 55 312 56", "stroke": "#FFE9C4", "strokeWidth": 1.2, "opacity": 0.4 },
+
+    { "type": "repeat", "count": 7, "draw": [
+      { "type": "path", "translate": ["178 + i * 25 + rnd(i, -4, 4)", "152 - i * 5 + rnd(i + 9, -3, 3)"], "rotate": "sin(turn * 2 + i * 1.7)", "scale": "0.42 + rnd(i + 20) * 0.16", "d": "M0 -32 Q2 -24 7 -20 L4 -20.5 Q6 -14 10 -10.5 L6 -11 Q8 -4 13 0 L-13 0 Q-8 -4 -6 -11 L-10 -10.5 Q-6 -14 -4 -20.5 L-7 -20 Q-2 -24 0 -32 Z", "fill": "#17505A" }
+    ] },
+
+    { "type": "repeat", "count": 23, "draw": [
+      { "type": "circle", "cx": "34 + 272 * (i / 22) - 18 * pow(i / 22, 2)", "cy": "152 - 4 * (i / 22) - 86 * pow(i / 22, 2)", "r": 1.3, "fill": "#FFF1D2", "opacity": "0.8 * clamp((i / 22 - climb) * 22, 0, 1)" }
+    ] },
+    { "type": "path", "d": "M-90 158 Q-28 152.9 34 152", "stroke": "#FFD58C", "strokeWidth": 3, "cap": "round" },
+    { "type": "path", "d": "M34 152 Q170 150 288 62", "trim": [0, "climb"], "stroke": { "linear": [34, 152, 288, 62], "colors": ["#FFD58C", "#FFF1D2"] }, "strokeWidth": 3, "cap": "round" },
+
+    { "type": "line", "x1": 312, "y1": 58, "x2": 312, "y2": 24, "stroke": "#FFF1D2", "strokeWidth": 2, "cap": "round" },
+    { "type": "path", "translate": [313, 25], "d": "M0 0 C6 -3 13 3 20 0 L20 12 C13 15 6 9 0 12 Z", "to": "M0 0 C6 3 13 -3 20 0 L20 12 C13 9 6 15 0 12 Z", "by": "pulse(t / 2)", "fill": { "linear": [0, 0, 20, 12], "colors": ["#FF8F62", "#E9552F"] } },
+
+    { "type": "group", "translate": ["332 + sin(turn) * 7", "106 + sin(turn * 2) * 1.5"], "opacity": 0.6, "draw": [
+      { "type": "path", "d": "M-34 8 C-41 8 -42 0 -34 -2 C-34 -10 -22 -13 -17 -7 C-12 -17 6 -17 9 -6 C16 -11 27 -7 26 0 C36 -1 38 8 30 8 Z", "fill": { "linear": [0, -15, 0, 9], "colors": ["#FFF6E4", "#FFE3B840"] } }
+    ] },
+
+    { "type": "repeat", "count": 12, "draw": [
+      { "type": "path", "translate": ["212 + i * 20 + rnd(i, -6, 6)", "163 - (12 + i * 20 + rnd(i, -6, 6)) * 0.122"], "rotate": "sin(turn * 3 + i * 1.3) * 1.3", "scale": "0.65 + rnd(i + 70) * 0.45", "d": "M0 -32 Q2 -24 7 -20 L4 -20.5 Q6 -14 10 -10.5 L6 -11 Q8 -4 13 0 L-13 0 Q-8 -4 -6 -11 L-10 -10.5 Q-6 -14 -4 -20.5 L-7 -20 Q-2 -24 0 -32 Z", "fill": "#0A2C3A" }
+    ] },
+    { "type": "path", "d": "M-90 170 C20 162 120 166 200 160 S340 138 450 134 L450 260 L-90 260 Z", "fill": { "linear": [0, 136, 0, 200], "colors": ["#0A2C3A", "#082430"] } },
+
+    { "type": "group", "translate": ["trailX", "trailY"], "draw": [
+      { "type": "ellipse", "cx": 0, "cy": 1, "rx": 9, "ry": 1.8, "rotate": "deg(atan(tilt))", "fill": "#0A2F3F70" },
+
+      { "type": "line", "x1": 0, "y1": "hip", "x2": "kneeBx", "y2": "kneeBy", "stroke": "#C27F4F", "strokeWidth": 3.8, "cap": "round" },
+      { "type": "line", "x1": "kneeBx", "y1": "kneeBy", "x2": "footBx", "y2": "footBy - 1.5", "stroke": "#C27F4F", "strokeWidth": 3.2, "cap": "round" },
+      { "type": "ellipse", "cx": "footBx + 1", "cy": "footBy - 0.9", "rx": 2.9, "ry": 1.7, "rotate": "deg(atan(tilt))", "fill": "#4A2430" },
+
+      { "type": "line", "x1": "gripX - 0.4", "y1": "gripY - 2", "x2": "tipX", "y2": "tipY", "stroke": "#FFF1D2", "strokeWidth": 1.2, "cap": "round" },
+      { "type": "line", "x1": 2, "y1": "hip - 9", "x2": "gripX", "y2": "gripY", "stroke": "#C9431F", "strokeWidth": 3.2, "cap": "round" },
+      { "type": "circle", "cx": "gripX", "cy": "gripY", "r": 1.6, "fill": "#F6C79E" },
+
+      { "type": "line", "x1": 0, "y1": "hip", "x2": "kneeAx", "y2": "kneeAy", "stroke": "#EDAE6E", "strokeWidth": 4, "cap": "round" },
+      { "type": "line", "x1": "kneeAx", "y1": "kneeAy", "x2": "footAx", "y2": "footAy - 1.5", "stroke": "#EDAE6E", "strokeWidth": 3.4, "cap": "round" },
+      { "type": "ellipse", "cx": "footAx + 1", "cy": "footAy - 0.9", "rx": 3, "ry": 1.8, "rotate": "deg(atan(tilt))", "fill": "#5E2D35" },
+
+      { "type": "group", "translate": [0, "hip + 14"], "rotate": ["3 + climb * 7 * go", 0, -14], "draw": [
+        { "type": "path", "d": "M-3 -26 C-10 -27.5 -12.5 -23 -12 -17 C-11.8 -13.6 -9 -13 -3 -13.6 Z", "fill": { "linear": [-12, -26, -3, -13], "colors": ["#FFD071", "#E3932F"] } },
+        { "type": "rect", "x": -12.5, "y": -30, "width": 9, "height": 4, "rx": 2, "fill": "#FFF1D2" },
+        { "type": "path", "d": "M-4.6 -14 C-5.6 -20 -4.6 -26.6 0 -27 C4.8 -26.8 5.8 -21 4.6 -13.4 C2 -12 -2 -12 -4.6 -14 Z", "fill": { "linear": [-5, -27, 5, -13], "colors": ["#FF8F62", "#E4512F"] } },
+        { "type": "circle", "cx": 1.5, "cy": -30.4, "r": 4.2, "fill": { "radial": [2.6, -31.4, 6], "colors": ["#FFDDBB", "#EFB689"] } },
+        { "type": "ellipse", "cx": 3.9, "cy": -30, "rx": 0.6, "ry": 0.8, "fill": "#4A2430", "scale": [1, "1 - 0.9 * pulse(clamp((fract(t / 4) - 0.94) / 0.06, 0, 1))"] },
+        { "type": "path", "d": "M-3 -30.6 C-3.2 -37 6 -37.4 5.9 -31.8 C3 -32.8 0 -32.4 -3 -30.6 Z", "fill": { "linear": [-3, -36, 6, -31], "colors": ["#FF8F62", "#D9482A"] } },
+        { "type": "circle", "cx": 1, "cy": -36, "r": 1.5, "fill": "#FFF1D2" }
+      ] },
+
+      { "type": "line", "x1": 0.5, "y1": "hip - 9", "x2": "handX", "y2": "handY", "stroke": "#F0683F", "strokeWidth": 3.4, "cap": "round" },
+      { "type": "circle", "cx": "handX", "cy": "handY", "r": 1.8, "fill": "#F9CDA6" }
+    ] },
+
+    { "type": "repeat", "count": 14, "if": "done", "draw": [
+      { "type": "circle", "cx": "264 + rnd(i) * 72 + sin(turn * 4 + i) * 3", "cy": "62 - fract(t / 4 + rnd(i + 20)) * 46", "r": "0.9 + rnd(i + 40) * 1.1", "fill": "#FFE3A0", "opacity": "0.85 * sin(pi * fract(t / 4 + rnd(i + 20)))" }
+    ] },
+
+    { "type": "repeat", "count": 12, "draw": [
+      { "type": "circle", "cx": "200 + rnd(i + 11) * (right - 200) + sin(turn * 2 + i) * 6", "cy": "172 - fract(t / 12 + rnd(i + 40)) * 56", "r": "0.7 + rnd(i + 80) * 0.8", "fill": "#FFE3A0", "opacity": "0.7 * sin(pi * fract(t / 12 + rnd(i + 40)))" }
+    ] },
+
+    { "type": "text", "x": 22, "y": 66, "text": "{steps.value|#,##0}", "size": 56, "weight": 700, "maxWidth": 176, "fill": "#FFF8EA" },
+    { "type": "text", "x": 24, "y": 86, "text": "of {steps.goal|#,##0} steps", "size": 13, "weight": 500, "maxWidth": 120, "fill": "#E6F5EE", "if": "1 - done" },
+    { "type": "text", "x": 24, "y": 86, "text": "Summit reached!", "size": 13, "weight": 600, "maxWidth": 120, "fill": "#FFE3A0", "if": "done" }
+  ]
+}

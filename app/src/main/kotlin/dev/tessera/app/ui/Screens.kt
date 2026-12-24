@@ -17,7 +17,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -29,59 +28,34 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import dev.tessera.app.ui.settings.KeysScreen
+import androidx.compose.ui.platform.LocalContext
 import dev.tessera.app.ui.settings.LicencesScreen
 import dev.tessera.app.ui.settings.ProviderScreen
 import dev.tessera.app.ui.settings.SettingsScreen
-import dev.tessera.app.ui.share.rememberQrScanner
 import dev.tessera.core.ai.AiProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** In order of depth. A [secure] screen takes keys, so it stays out of screenshots and the list of recent apps. */
-private enum class Screen(val secure: Boolean = false) {
-    HOME, COMMUNITY, EDITOR, SETTINGS, PROVIDER(secure = true), KEYS(secure = true), LICENCES
-}
+private enum class Screen(val secure: Boolean = false) { HOME, STUDIO, SETTINGS, PROVIDER(secure = true), LICENCES }
 
-/**
- * The editor is open whenever there is a draft, so only what lies below and above it is kept here.
- * Settings go above, which lets the user add a key and come back to unsaved work.
- */
+/** The studio is open whenever a widget is, so only what lies above it is kept here. */
 @Composable
-fun Screens(model: AppViewModel) {
-    val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(Unit) { model.messages.collect { snackbar.showSnackbar(it) } }
-
-    val draft = model.draft
-    var inCommunity by rememberSaveable { mutableStateOf(false) }
+fun Screens(model: MakerModel) {
     var above by rememberSaveable { mutableStateOf(listOf<Screen>()) }
-    var provider by rememberSaveable { mutableStateOf(AiProvider.OPENCODE_GO) }
-    val stack = listOfNotNull(
-        Screen.HOME,
-        Screen.COMMUNITY.takeIf { inCommunity },
-        Screen.EDITOR.takeIf { draft != null },
-    ) + above
+    var provider by rememberSaveable { mutableStateOf(AiProvider.CHATGPT) }
+    val stack = listOfNotNull(Screen.HOME, Screen.STUDIO.takeIf { model.subject != null }) + above
     val screen = stack.last()
-    val onBack = { if (above.isEmpty()) inCommunity = false else above = above.dropLast(1) }
+    val onBack = { if (above.isEmpty()) model.open(null) else above = above.dropLast(1) }
     val open = { next: Screen -> if (next != screen) above = above + next }
 
-    var importNote by remember { mutableStateOf<String?>(null) }
-    val openImport = { text: String, note: String? ->
-        importNote = note
-        model.importText = text
-    }
-    val scan = rememberQrScanner(
-        onResult = { text ->
-            val found = textToImport(text)
-            openImport(found.orEmpty(), if (found == null) "There is no widget in that code." else null)
-        },
-        onRefused = { openImport("", "Scanning needs the camera. You can allow it in Android's settings, or paste the link here.") },
-    )
+    val context = LocalContext.current
+    val asker = remember { AccessAsker(context.applicationContext) { model.refresh(force = false) } }
+    AccessPrompt(asker)
 
     val activity = LocalActivity.current
-    val takesKey = screen.secure || screen == Screen.EDITOR && model.data.page is DataPage.Key
-    DisposableEffect(takesKey) {
-        if (takesKey) activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    DisposableEffect(screen.secure) {
+        if (screen.secure) activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         onDispose { activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
     }
 
@@ -104,33 +78,18 @@ fun Screens(model: AppViewModel) {
     ) { shown ->
         kept.SaveableStateProvider(shown.name) {
             when (shown) {
-                Screen.HOME -> HomeScreen(
-                    model, snackbar,
-                    onImport = { openImport("", null) },
-                    onScan = scan,
-                    onCommunity = { inCommunity = true },
-                    onSettings = { open(Screen.SETTINGS) },
-                )
-                Screen.COMMUNITY -> CommunityScreen(
-                    onBack = onBack,
-                    onPick = model::open,
-                    onSettings = { open(Screen.SETTINGS) },
-                )
-                Screen.EDITOR -> if (draft != null) EditorScreen(model, draft, snackbar, onOpenSettings = { open(Screen.SETTINGS) })
+                Screen.HOME -> HomeScreen(model, onSettings = { open(Screen.SETTINGS) })
+                Screen.STUDIO -> StudioScreen(model, asker, onBack)
                 Screen.SETTINGS -> SettingsScreen(
-                    snackbar,
                     onBack = onBack,
                     onProvider = { provider = it; open(Screen.PROVIDER) },
-                    onKeys = { open(Screen.KEYS) },
                     onLicences = { open(Screen.LICENCES) },
                 )
                 Screen.PROVIDER -> ProviderScreen(provider, onBack)
-                Screen.KEYS -> KeysScreen(onBack)
                 Screen.LICENCES -> LicencesScreen(onBack)
             }
         }
-        // The editor asks before it closes, so it handles Back itself. This has to come after it to win while both are shown.
-        if (shown == screen && shown != Screen.EDITOR && shown != Screen.HOME) {
+        if (shown == screen && shown != Screen.HOME) {
             PredictiveBackHandler { gesture ->
                 try {
                     gesture.collect { state.seekTo(it.progress, stack[stack.lastIndex - 1]) }
@@ -143,16 +102,6 @@ fun Screens(model: AppViewModel) {
         }
     }
 
-    model.importText?.let { text ->
-        ImportDialog(
-            text = text,
-            note = importNote ?: "This takes the place of your unsaved changes.".takeIf { draft != null && draft.json != draft.original },
-            onChange = { model.importText = it },
-            onScan = scan,
-            onImport = {
-                above = emptyList()
-                model.import(it)
-            },
-        )
-    }
+    // It stays open behind the settings, so that the user comes back to it with the new account.
+    if (model.isChoosingAi && above.isEmpty()) AiSheet(model, onConnect = { open(Screen.SETTINGS) })
 }

@@ -13,19 +13,17 @@ import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToLong
 
 /** Downloads any [NetworkSource]. A success is always JSON, whatever the server sent. */
-class SourceFetcher(private val rest: RestFetcher, private val secret: suspend (String) -> Secret?) {
+class SourceFetcher(private val rest: RestFetcher) {
     /** Towns do not move, so each is looked up once. */
     private val places = ConcurrentHashMap<String, Weather.Place>()
 
     suspend fun fetch(source: NetworkSource): FetchResult = when (source) {
-        is RestSource -> when (val request = Secrets.resolve(source, secret)) {
-            is Secrets.Resolved.Refused -> FetchResult.Failure(request.message)
-            is Secrets.Resolved.Ready -> rest.fetchJson(RestSource(request.url, request.headers))
-        }
+        is RestSource -> rest.fetchJson(source)
         is FeedSource -> feed(source)
         is WeatherSource -> weather(source)
     }
@@ -70,7 +68,7 @@ class SourceFetcher(private val rest: RestFetcher, private val secret: suspend (
 internal fun OffsetDateTime.toIso(): String = DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this)
 
 /**
- * What a source looks like before it has any data, for previews. Made up, except for what the template itself holds.
+ * What a source looks like before it has any data, for previews. Made up.
  * Null only for a `rest` source without a sample.
  */
 val Source.sampleData: JsonElement?
@@ -78,7 +76,6 @@ val Source.sampleData: JsonElement?
         val today = LocalDate.now()
         fun at(day: LocalDate, hour: Int, minute: Int = 0) = day.atTime(hour, minute).atZone(ZoneId.systemDefault()).toOffsetDateTime()
         return when (this) {
-            is StaticSource -> data
             is RestSource -> sample
             is CounterSource -> {
                 val target = goal ?: if (resets == CounterReset.NEVER) 20.0 else 3.0
@@ -120,11 +117,12 @@ val Source.sampleData: JsonElement?
                     location?.let { put("location", it) }
                     put("calendar", calendar)
                 }
-                val tomorrow = today.plusDays(1)
+                // Always still to come, whatever the time is.
+                val soon = OffsetDateTime.now().truncatedTo(ChronoUnit.HOURS).plusMinutes(if (OffsetDateTime.now().minute < 25) 60 else 90)
                 val events = listOf(
-                    event("Lunch with Sam", at(today, 13), 60, "Corner Cafe", "Personal"),
-                    event("Team call", at(today, 16, 30), 30, null, "Work"),
-                    event("Dentist", at(tomorrow, 9, 15), 45, "12 High Street", "Personal"),
+                    event("Lunch with Sam", soon, 60, "Corner Cafe", "Personal"),
+                    event("Team call", soon.plusMinutes(150), 30, null, "Work"),
+                    event("Dentist", at(today.plusDays(1), 15, 15), 45, "12 High Street", "Personal"),
                 )
                 buildJsonObject {
                     put("next", events.first())

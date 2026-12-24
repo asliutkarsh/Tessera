@@ -2,7 +2,6 @@ package dev.tessera.app.widget
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -15,25 +14,27 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import dev.tessera.app.R
 import dev.tessera.app.graph
-import dev.tessera.app.ui.Gallery
-import dev.tessera.app.ui.GalleryItem
+import dev.tessera.app.ui.AccessAsker
+import dev.tessera.app.ui.AccessPrompt
+import dev.tessera.app.ui.GridItem
+import dev.tessera.app.ui.ReadyMade
 import dev.tessera.app.ui.TesseraTheme
-import dev.tessera.app.ui.loadPresets
-import dev.tessera.app.ui.toGalleryItem
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
+import dev.tessera.app.ui.WidgetGrid
+import dev.tessera.app.ui.readyMadeItems
+import dev.tessera.app.ui.toGridItem
+import dev.tessera.app.ui.widgets
+import dev.tessera.app.data.motionOf
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
-/** Opened by the launcher, or by tapping a widget that has no template yet. */
+/** Opened by the launcher, or by tapping a place on the home screen that has no widget yet. */
 @OptIn(ExperimentalMaterial3Api::class)
 class ConfigureActivity : ComponentActivity() {
 
@@ -48,25 +49,22 @@ class ConfigureActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             TesseraTheme {
-                val items = remember {
-                    graph.repository.templates.map { list -> list.mapNotNull { it.toGalleryItem() } }.flowOn(Dispatchers.Default)
+                val saved by graph.store.widgets.collectAsStateWithLifecycle(null)
+                val mine = remember(saved) { saved.orEmpty().map { it.toGridItem() } }
+                val readyMade = remember { readyMadeItems(ReadyMade.load(this)) }
+                val asker = remember { AccessAsker(applicationContext) {} }
+                AccessPrompt(asker)
+                val onPick = { item: GridItem ->
+                    asker.ask(motionOf(item.json)?.sources?.values.orEmpty(), explain = true) { choose(item, appWidgetId, result) }
                 }
-                val saved by items.collectAsStateWithLifecycle(emptyList())
-                val presets by produceState(emptyList<GalleryItem>()) {
-                    value = withContext(Dispatchers.IO) { loadPresets(this@ConfigureActivity) }
-                }
-                Scaffold(topBar = { TopAppBar(title = { Text(getString(dev.tessera.app.R.string.configure_label)) }) }) { padding ->
-                    Gallery(
-                        saved = saved,
-                        presets = presets,
-                        onPick = { item -> choose(item, appWidgetId, result) },
-                        contentPadding = PaddingValues(
-                            start = 16.dp, end = 16.dp,
-                            top = padding.calculateTopPadding() + 8.dp,
-                            bottom = padding.calculateBottomPadding() + 16.dp,
-                        ),
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.configure_label)) }) }) { padding ->
+                    if (saved != null) WidgetGrid(
+                        Modifier.fillMaxSize(),
+                        PaddingValues(start = 20.dp, end = 20.dp, top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 16.dp),
+                    ) {
+                        widgets("Yours", mine, onPick)
+                        widgets("Ready to use", readyMade, onPick)
+                    }
                 }
             }
         }
@@ -74,20 +72,13 @@ class ConfigureActivity : ComponentActivity() {
 
     private var hasChosen = false
 
-    private fun choose(item: GalleryItem, appWidgetId: Int, result: Intent) {
+    private fun choose(item: GridItem, appWidgetId: Int, result: Intent) {
         if (hasChosen) return
         hasChosen = true
         lifecycleScope.launch {
-            val templateId = item.id ?: graph.repository.save(null, item.json)
-            placeWidget(applicationContext, appWidgetId, templateId)
+            placeWidget(applicationContext, appWidgetId, item.id ?: graph.store.add(item.json))
             setResult(Activity.RESULT_OK, result)
             finish()
         }
-    }
-
-    companion object {
-        fun intent(context: Context, appWidgetId: Int): Intent = Intent(context, ConfigureActivity::class.java)
-            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 }

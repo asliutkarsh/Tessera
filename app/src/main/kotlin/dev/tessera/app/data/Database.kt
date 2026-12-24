@@ -5,30 +5,27 @@ import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
-@Entity(tableName = "templates")
-data class SavedTemplate(
-    @PrimaryKey val id: String,
-    val name: String,
-    /** Exactly what the author wrote, so the editor can show it back. */
-    val json: String,
-    val updatedAt: Long,
-)
+/** A widget the user has made or picked. [json] is the drawing. */
+@Entity(tableName = "widgets")
+data class SavedWidget(@PrimaryKey val id: String, val name: String, val json: String, val updatedAt: Long)
 
-/** Which template a widget on the home screen shows, and which page of it. */
-@Entity(tableName = "placements")
-data class Placement(
-    @PrimaryKey val appWidgetId: Int,
-    val templateId: String,
-    val page: Int = 0,
-    val turnedAt: Long,
-)
+/** What a widget looked like before a change, to go back to. */
+@Entity(tableName = "versions", indices = [Index("widgetId")])
+data class SavedVersion(@PrimaryKey(autoGenerate = true) val id: Long = 0, val widgetId: String, val json: String)
+
+/** Which widget is shown at a place on the home screen. */
+@Entity(tableName = "placed")
+data class Placed(@PrimaryKey val appWidgetId: Int, val widgetId: String)
 
 /** The last good response for a request, and the error if a later attempt failed. */
 @Entity(tableName = "responses")
@@ -45,17 +42,6 @@ data class CachedResponse(
 @Entity(tableName = "counts", primaryKeys = ["id", "period"])
 data class StoredCount(val id: String, val period: String, val count: Double)
 
-/** One recorded point of a `chart.track`. */
-@Entity(tableName = "points", primaryKeys = ["key", "at"])
-data class StoredPoint(val key: String, val at: Long, val value: Double)
-
-@Entity(tableName = "alerts")
-data class StoredAlert(@PrimaryKey val key: String, val active: Boolean, val notifiedAt: Long?)
-
-/** A key of the [Vault]. [sealed] can only be opened together with this name and host. */
-@Entity(tableName = "secrets")
-class StoredSecret(@PrimaryKey val name: String, val host: String, val sealed: ByteArray)
-
 /** A provider of [AiAccounts]. The one with the highest [chosen] is the one in use. */
 @Entity(tableName = "ai_accounts")
 class StoredAccount(
@@ -67,52 +53,94 @@ class StoredAccount(
 )
 
 @Dao
-interface TemplateDao {
-    @Query("SELECT * FROM templates ORDER BY updatedAt DESC")
-    fun observeAll(): Flow<List<SavedTemplate>>
+abstract class WidgetDao {
+    @Query("SELECT * FROM widgets ORDER BY updatedAt DESC")
+    abstract fun observeAll(): Flow<List<SavedWidget>>
 
-    @Query("SELECT * FROM templates")
-    suspend fun all(): List<SavedTemplate>
+    @Query("SELECT * FROM widgets")
+    abstract suspend fun all(): List<SavedWidget>
 
-    @Query("SELECT * FROM templates WHERE id = :id")
-    fun observe(id: String): Flow<SavedTemplate?>
+    @Query("SELECT * FROM widgets WHERE id = :id")
+    abstract fun observe(id: String): Flow<SavedWidget?>
 
-    @Query("SELECT * FROM templates WHERE id = :id")
-    suspend fun get(id: String): SavedTemplate?
+    @Query("SELECT * FROM widgets WHERE id = :id")
+    abstract suspend fun get(id: String): SavedWidget?
 
-    @Query("SELECT DISTINCT t.* FROM templates t JOIN placements p ON p.templateId = t.id")
-    suspend fun placed(): List<SavedTemplate>
+    @Query("SELECT DISTINCT w.* FROM widgets w JOIN placed p ON p.widgetId = w.id")
+    abstract suspend fun placed(): List<SavedWidget>
 
     @Upsert
-    suspend fun upsert(template: SavedTemplate)
+    abstract suspend fun upsert(widget: SavedWidget)
 
-    @Query("DELETE FROM templates WHERE id = :id")
-    suspend fun delete(id: String)
+    @Upsert
+    protected abstract suspend fun keep(version: SavedVersion)
+
+    @Query("SELECT * FROM versions WHERE widgetId = :widgetId ORDER BY id DESC LIMIT 1")
+    protected abstract suspend fun lastVersion(widgetId: String): SavedVersion?
+
+    @Query("SELECT COUNT(*) FROM versions WHERE widgetId = :widgetId")
+    abstract fun countVersions(widgetId: String): Flow<Int>
+
+    @Query("DELETE FROM versions WHERE id = :id")
+    protected abstract suspend fun deleteVersion(id: Long)
+
+    @Query("DELETE FROM versions WHERE widgetId = :widgetId AND id NOT IN (SELECT id FROM versions WHERE widgetId = :widgetId ORDER BY id DESC LIMIT :count)")
+    protected abstract suspend fun keepVersions(widgetId: String, count: Int)
+
+    /** Saves a change, and keeps what was there. */
+    @Transaction
+    open suspend fun change(widget: SavedWidget) {
+        get(widget.id)?.let { keep(SavedVersion(widgetId = widget.id, json = it.json)) }
+        keepVersions(widget.id, MAX_VERSIONS)
+        upsert(widget)
+    }
+
+    /** Takes the last change back. [restore] makes a widget of an earlier drawing. */
+    @Transaction
+    open suspend fun undo(id: String, restore: (json: String) -> SavedWidget) {
+        val last = lastVersion(id) ?: return
+        upsert(restore(last.json))
+        deleteVersion(last.id)
+    }
+
+    @Query("DELETE FROM widgets WHERE id = :id")
+    protected abstract suspend fun deleteWidget(id: String)
+
+    @Query("DELETE FROM versions WHERE widgetId = :id")
+    protected abstract suspend fun deleteVersions(id: String)
+
+    @Query("DELETE FROM placed WHERE widgetId = :id")
+    protected abstract suspend fun deletePlaces(id: String)
+
+    @Query("DELETE FROM counts WHERE id LIKE :id || '/%'")
+    protected abstract suspend fun deleteCounts(id: String)
+
+    @Transaction
+    open suspend fun delete(id: String) {
+        deleteWidget(id)
+        deleteVersions(id)
+        deletePlaces(id)
+        deleteCounts(id)
+    }
+
+    private companion object {
+        const val MAX_VERSIONS = 30
+    }
 }
 
 @Dao
-interface PlacementDao {
-    @Query("SELECT * FROM placements WHERE appWidgetId = :appWidgetId")
-    fun observe(appWidgetId: Int): Flow<Placement?>
+interface PlacedDao {
+    @Query("SELECT * FROM placed WHERE appWidgetId = :appWidgetId")
+    suspend fun get(appWidgetId: Int): Placed?
 
-    @Query("SELECT * FROM placements WHERE appWidgetId = :appWidgetId")
-    suspend fun get(appWidgetId: Int): Placement?
-
-    @Query("SELECT * FROM placements")
-    suspend fun all(): List<Placement>
+    @Query("SELECT * FROM placed")
+    suspend fun all(): List<Placed>
 
     @Upsert
-    suspend fun upsert(placement: Placement)
+    suspend fun upsert(placed: Placed)
 
-    /** Adds in SQL so that quick taps on an arrow are all counted. */
-    @Query("UPDATE placements SET page = page + :by, turnedAt = :now WHERE appWidgetId = :appWidgetId")
-    suspend fun turn(appWidgetId: Int, by: Int, now: Long)
-
-    @Query("DELETE FROM placements WHERE appWidgetId = :appWidgetId")
-    suspend fun delete(appWidgetId: Int)
-
-    @Query("DELETE FROM placements WHERE templateId = :templateId")
-    suspend fun deleteFor(templateId: String)
+    @Query("DELETE FROM placed WHERE appWidgetId IN (:appWidgetIds)")
+    suspend fun delete(appWidgetIds: List<Int>)
 }
 
 @Dao
@@ -140,49 +168,6 @@ interface CountDao {
 
     @Upsert
     suspend fun upsert(count: StoredCount)
-}
-
-@Dao
-interface PointDao {
-    @Query("SELECT * FROM points WHERE `key` IN (:keys) AND at >= :since ORDER BY at")
-    fun observe(keys: List<String>, since: Long): Flow<List<StoredPoint>>
-
-    /** Skipped when there is already a point less than [gap] before this one. */
-    @Query(
-        "INSERT OR REPLACE INTO points (`key`, at, value) SELECT :key, :at, :value " +
-            "WHERE NOT EXISTS (SELECT 1 FROM points WHERE `key` = :key AND at > :at - :gap AND at <= :at)",
-    )
-    suspend fun add(key: String, at: Long, value: Double, gap: Long)
-
-    @Query("DELETE FROM points WHERE at < :before OR `key` NOT IN (:keys)")
-    suspend fun deleteExcept(keys: List<String>, before: Long)
-}
-
-@Dao
-interface AlertDao {
-    @Query("SELECT * FROM alerts WHERE `key` = :key")
-    suspend fun get(key: String): StoredAlert?
-
-    @Upsert
-    suspend fun upsert(alert: StoredAlert)
-
-    @Query("DELETE FROM alerts WHERE `key` NOT IN (:keys)")
-    suspend fun deleteExcept(keys: List<String>)
-}
-
-@Dao
-interface SecretDao {
-    @Query("SELECT * FROM secrets ORDER BY name")
-    fun observeAll(): Flow<List<StoredSecret>>
-
-    @Query("SELECT * FROM secrets WHERE name = :name")
-    suspend fun get(name: String): StoredSecret?
-
-    @Upsert
-    suspend fun upsert(secret: StoredSecret)
-
-    @Query("DELETE FROM secrets WHERE name = :name")
-    suspend fun delete(name: String)
 }
 
 @Dao
@@ -220,19 +205,28 @@ abstract class AccountDao {
 
 @Database(
     entities = [
-        SavedTemplate::class, Placement::class, CachedResponse::class, StoredCount::class,
-        StoredPoint::class, StoredAlert::class, StoredSecret::class, StoredAccount::class,
+        SavedWidget::class, SavedVersion::class, Placed::class,
+        CachedResponse::class, StoredCount::class, StoredAccount::class,
     ],
-    version = 2,
+    version = 3,
     autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 abstract class TesseraDatabase : RoomDatabase() {
-    abstract fun templates(): TemplateDao
-    abstract fun placements(): PlacementDao
+    abstract fun widgets(): WidgetDao
+    abstract fun placed(): PlacedDao
     abstract fun responses(): ResponseDao
     abstract fun counts(): CountDao
-    abstract fun points(): PointDao
-    abstract fun alerts(): AlertDao
-    abstract fun secrets(): SecretDao
     abstract fun accounts(): AccountDao
+
+    companion object {
+        /** Widgets became drawings, so they have new tables. The templates from before stay where they are, but nothing shows them. */
+        val TO_DRAWINGS = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `widgets` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `json` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `versions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `widgetId` TEXT NOT NULL, `json` TEXT NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_versions_widgetId` ON `versions` (`widgetId`)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `placed` (`appWidgetId` INTEGER NOT NULL, `widgetId` TEXT NOT NULL, PRIMARY KEY(`appWidgetId`))")
+            }
+        }
+    }
 }

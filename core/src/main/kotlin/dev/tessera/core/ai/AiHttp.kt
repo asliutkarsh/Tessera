@@ -66,7 +66,7 @@ internal class AiHttp(client: OkHttpClient) {
 
     companion object {
         /** OpenCode asks every app to say who it is. */
-        const val USER_AGENT = "tessera/0.2"
+        const val USER_AGENT = "tessera/0.3"
     }
 }
 

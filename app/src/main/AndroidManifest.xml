@@ -1,20 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Asked for only when a template uses alerts, the calendar or steps. -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Asked for only when a widget shows the calendar or steps. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
-    <!-- Asked for only when the user scans a QR code. -->
-    <uses-permission android:name="android.permission.CAMERA" />
 
     <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
-    <!-- Templates can hold API keys, so they are kept out of cloud backups. -->
+    <!-- The keys of AI accounts are kept out of cloud backups. -->
     <application
         android:name=".TesseraApp"
         android:allowBackup="false"
@@ -33,23 +28,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="tessera" android:host="import" />
-            </intent-filter>
             <!-- Brings the app back to the front after signing in with the browser. Any page can open it, so nothing in it is read. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="tessera" android:host="signed-in" />
-            </intent-filter>
-            <intent-filter android:label="@string/import_label">
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
 
@@ -62,26 +46,48 @@
             </intent-filter>
         </activity>
 
-        <!-- The QR scanner. The library would turn it on its side. -->
-        <activity
-            android:name="com.journeyapps.barcodescanner.CaptureActivity"
-            android:label="@string/scan_label"
-            android:screenOrientation="portrait"
-            tools:replace="android:screenOrientation" />
-
         <receiver
-            android:name=".widget.TesseraWidgetReceiver"
-            android:exported="true">
+            android:name=".widget.SmallWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_small">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/tessera_widget" />
+                android:resource="@xml/widget_small" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.TesseraWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_wide">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_wide" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.LargeWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_large">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_large" />
         </receiver>
 
         <receiver
             android:name=".widget.PinnedReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".widget.TapReceiver"
             android:exported="false" />
 
         <receiver

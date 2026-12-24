@@ -4,7 +4,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.OkHttpClient
@@ -30,7 +29,6 @@ class SourceFetcherTest {
                 Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message(body.take(20)).body(body.toResponseBody()).build()
             }.build(),
         ),
-        secret = { name -> Secret(name, "api.example", "s3cret").takeIf { name == "mine" } },
     )
 
     private suspend fun fetch(source: NetworkSource) = fetcher.fetch(source).let { result ->
@@ -58,15 +56,10 @@ class SourceFetcherTest {
         answer = { request -> 200 to if (request.url.host.startsWith("geocoding")) places else forecast }
     }
 
-    @Test fun `keys are added on the way out and never come back in a message`() = runTest {
-        fetch(RestSource("https://api.example/x?k={{ secret.mine }}", mapOf("X-Api-Key" to "{{ secret.mine }}")))
-        assertEquals("https://api.example/x?k=s3cret", requests.single().url.toString())
-        assertEquals("s3cret", requests.single().header("X-Api-Key"))
-
+    @Test fun `what the server says about a refusal is not repeated`() = runTest {
         answer = { 401 to "s3cret is not valid" }
-        assertEquals(FetchResult.Failure("HTTP 401"), fetcher.fetch(RestSource("https://api.example/{{ secret.mine }}")))
-        assertEquals(FetchResult.Failure("The key mine is for api.example, not other.example"), fetcher.fetch(RestSource("https://other.example/{{ secret.mine }}")))
-        assertEquals("nothing was sent to the other host", 2, requests.size)
+        assertEquals(FetchResult.Failure("HTTP 401"), fetcher.fetch(RestSource("https://api.example/x", mapOf("X-Api-Key" to "s3cret"))))
+        assertEquals("s3cret", requests.single().header("X-Api-Key"))
     }
 
     @Test fun `feeds become JSON`() = runTest {
@@ -158,14 +151,13 @@ class SourceFetcherTest {
         assertEquals(24, (sample["hours"] as JsonArray).size)
 
         val entries = mapOf(LocalDate.now() to 1.0)
-        assertEquals(shape(Counters.data(8.0, CounterReset.DAILY, entries, LocalDate.now())), shape(CounterSource("w", 8.0).sampleData!!))
+        assertEquals(shape(Counters.data(8.0, CounterReset.DAILY, entries, LocalDate.now())), shape(CounterSource(8.0).sampleData!!))
         assertEquals(shape(Counters.data(8.0, CounterReset.DAILY, entries, LocalDate.now())), shape(StepsSource().sampleData!!))
-        assertNull((CounterSource("w").sampleData as JsonObject)["goal"])
-        assertEquals(1, ((CounterSource("w", resets = CounterReset.NEVER).sampleData as JsonObject)["history"] as JsonArray).size)
+        assertNull((CounterSource().sampleData as JsonObject)["goal"])
+        assertEquals(1, ((CounterSource(resets = CounterReset.NEVER).sampleData as JsonObject)["history"] as JsonArray).size)
 
         assertNull(RestSource("https://a.example").sampleData)
         assertEquals(JsonPrimitive(1), RestSource("https://a.example", sample = JsonPrimitive(1)).sampleData)
-        assertEquals(JsonNull, StaticSource(JsonNull).sampleData)
         listOf(FeedSource("https://a.example"), CalendarSource(), DeviceSource).forEach { assertNotNull(it.sampleData) }
     }
 }

@@ -1,0 +1,27 @@
+{
+  "name": "Countdown",
+  "size": [360, 170],
+  "loop": 6,
+  "let": { "left_s": "until('2027-01-14T09:00')", "days": "floor(left_s / 86400)", "hours": "floor(left_s / 3600) % 24", "mins": "floor(left_s / 60) % 60", "secs": "floor(left_s) % 60", "shake": "sin(t * 21) * 0.7" },
+  "background": { "linear": [0, 170, 300, 0], "colors": ["#1A1147", "#3A1D73", "#FF6B6B"], "stops": [0, 0.55, 1] },
+  "draw": [
+    { "type": "repeat", "count": 26, "draw": [
+      { "type": "rect", "x": "rnd(i, left, right)", "y": "fract(t / (1.5 + rnd(i + 70) * 3) + rnd(i + 30)) * 230 - 30", "width": 1.6, "height": "6 + rnd(i + 11) * 16", "rx": 0.8, "fill": "#FFFFFF", "opacity": "0.15 + rnd(i + 44) * 0.4" }
+    ] },
+    { "type": "circle", "cx": 380, "cy": 176, "r": 74, "fill": { "linear": [330, 110, 400, 200], "colors": ["#FFC3A0", "#FF7E8A"] }, "opacity": 0.35 },
+    { "type": "group", "translate": ["292 + shake", "84 + sin(t * 2.094) * 5"], "rotate": ["12 + sin(t * 1.047) * 2", 0, 0], "scale": 1.15, "draw": [
+      { "type": "circle", "cx": 0, "cy": 46, "r": 34, "fill": { "radial": [0, 46, 34], "colors": ["#FFB34788", "#FFB34700"] }, "scale": "1 + 0.15 * sin(t * 12.566)" },
+      { "type": "path", "d": "M-9 30 C-14 46 -4 54 0 68 C4 54 14 46 9 30 Z", "fill": { "linear": [0, 30, 0, 68], "colors": ["#FFE27A", "#FF8A3D", "#FF4D4D00"] }, "scale": [1, "1 + 0.25 * sin(t * 18.85)"], "pivot": [0, 30] },
+      { "type": "path", "d": "M-5 30 C-7 40 -2 44 0 52 C2 44 7 40 5 30 Z", "fill": "#FFF7D6", "scale": [1, "1 + 0.3 * sin(t * 25.13)"], "pivot": [0, 30] },
+      { "type": "path", "d": "M-14 10 C-28 18 -28 32 -24 38 L-10 28 Z M14 10 C28 18 28 32 24 38 L10 28 Z", "fill": { "linear": [0, 10, 0, 38], "colors": ["#FF6B8B", "#C93A6B"] } },
+      { "type": "path", "d": "M0 -46 C20 -26 20 8 12 30 H-12 C-20 8 -20 -26 0 -46 Z", "fill": { "linear": [-16, 0, 16, 0], "colors": ["#FFFFFF", "#F4F1FF", "#C9C1EA"] } },
+      { "type": "path", "d": "M0 -46 C8 -38 13 -29 15 -20 H-15 C-13 -29 -8 -38 0 -46 Z", "fill": "#FF5D7A" },
+      { "type": "circle", "cx": 0, "cy": -4, "r": 8, "fill": "#3A1D73" },
+      { "type": "circle", "cx": 0, "cy": -4, "r": 5.5, "fill": { "linear": [-5, -10, 5, 2], "colors": ["#BFE9FF", "#4FA8FF"] } }
+    ] },
+    { "type": "text", "x": 24, "y": 36, "text": "LAUNCH DAY", "size": 12, "weight": 700, "fill": "#FFC9D6" },
+    { "type": "text", "x": 21, "y": 98, "text": "{days}", "size": 64, "weight": 800, "fill": "#FFFFFF", "opacity": "enter", "translate": [0, "(1 - enter) * 16"] },
+    { "type": "text", "x": 24, "y": 118, "text": "days to go", "size": 14, "weight": 500, "fill": "#E7DBFF" },
+    { "type": "text", "x": 24, "y": 148, "text": "{hours|00} : {mins|00} : {secs|00}", "size": 15, "weight": 600, "font": "mono", "fill": "#FFFFFF" }
+  ]
+}

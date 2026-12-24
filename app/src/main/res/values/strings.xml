@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Tessera</string>
-    <string name="import_label">Import widget</string>
     <string name="configure_label">Choose a widget</string>
-    <string name="widget_description">A widget you define in JSON</string>
+    <string name="widget_small">Small</string>
+    <string name="widget_wide">Wide</string>
+    <string name="widget_large">Large</string>
+    <string name="widget_description">A moving widget that you describe in words</string>
     <string name="widget_choose">Tap to choose a widget</string>
-    <string name="widget_previous">Previous card</string>
-    <string name="widget_next">Next card</string>
-    <string name="widget_failed">The last refresh failed</string>
-    <string name="widget_chart">Chart. Lowest %1$s, highest %2$s, last %3$s</string>
-    <string name="widget_photo">Photo</string>
 </resources>

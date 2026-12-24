@@ -1,0 +1,144 @@
+package dev.tessera.app.widget
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.os.Build
+import android.util.SizeF
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.widget.RemoteViews
+import androidx.compose.remote.core.operations.Theme
+import androidx.compose.remote.player.core.RemoteDocument
+import androidx.compose.remote.player.core.platform.AndroidRemoteContext
+import dev.tessera.app.R
+import dev.tessera.core.motion.ClockText
+import dev.tessera.core.motion.Drawing
+import dev.tessera.core.motion.Font
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
+
+/**
+ * A moving widget for phones without the player of Android 16: pictures that the launcher fades into each other. All of
+ * them together may only take up so much memory. That is enough for a few seconds, of which the end flows into the beginning.
+ */
+class Flipbook(private val context: Context) {
+    private val metrics = context.resources.displayMetrics
+    private val pictureSeconds = context.resources.getInteger(R.integer.picture_millis) / 1000.0
+
+    /** Without a [loop], in seconds, it is a single picture. */
+    fun views(drawing: Drawing, size: SizeF, loop: Double?): RemoteViews {
+        val (width, height) = size.width * metrics.density to size.height * metrics.density
+        val budget = 6f * metrics.widthPixels * metrics.heightPixels * BUDGET
+        val pictures = budget / (width * height * if (CLIPS_ITSELF) 2 else 4)
+        // Sharp if there is only one, and otherwise as small as still looks good.
+        val scale = if (loop == null) 1f else sqrt(pictures / WANTED).coerceIn(SMALLEST, LARGEST)
+        val count = if (loop == null) 1 else (loop / pictureSeconds).roundToInt().coerceIn(1, (pictures / (scale * scale)).toInt().coerceIn(1, WANTED))
+
+        val views = RemoteViews(context.packageName, R.layout.widget_flipbook)
+        views.removeAllViews(R.id.stage)
+        pictures(drawing.bytes, (width * scale).roundToInt(), (height * scale).roundToInt(), count, loop ?: 0.0).forEach { picture ->
+            views.addView(R.id.stage, RemoteViews(context.packageName, R.layout.widget_picture).apply { setImageViewBitmap(R.id.picture, picture) })
+        }
+        views.removeAllViews(R.id.clocks)
+        drawing.clocks.forEach { views.addView(R.id.clocks, clock(it, size)) }
+        return views
+    }
+
+    /** Lets time pass between the pictures, as far as the drawing can tell. */
+    private class Time(private val start: Instant) : Clock() {
+        var passed: Duration = Duration.ZERO
+        override fun instant(): Instant = start + passed
+        override fun getZone(): ZoneId = ZoneId.systemDefault()
+        override fun withZone(zone: ZoneId?) = this
+    }
+
+    internal fun pictures(bytes: ByteArray, width: Int, height: Int, count: Int, loop: Double): List<Bitmap> {
+        val time = Time(Instant.now())
+        val player = AndroidRemoteContext(time)
+        player.density = metrics.density
+        val document = RemoteDocument(bytes)
+        document.initializeContext(player, null)
+        fun canvas() = Bitmap.createBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        fun Bitmap.paint(at: Double) = apply {
+            time.passed = Duration.ofMillis((at * 1000).toLong())
+            eraseColor(0)
+            player.useCanvas(Canvas(this))
+            document.paint(player, Theme.UNSPECIFIED)
+        }
+        // What it needs to know about its size is only there from the second time on.
+        val picture = canvas().paint(0.0)
+        // With all of the loop there, the last picture is followed by the first one anyway.
+        val isWhole = count * pictureSeconds > loop - pictureSeconds
+        val step = if (isWhole) loop / count else pictureSeconds
+        val blended = if (isWhole) 0 else count / 4
+        val earlier = if (blended > 0) canvas() else null
+        return List(count) { i ->
+            picture.paint(step * i)
+            val turn = i - (count - blended) + 1
+            if (earlier != null && turn > 0) {
+                // From here on it turns into what would have come before the first picture.
+                earlier.paint(step * (i - count))
+                Canvas(picture).drawBitmap(earlier, 0f, 0f, Paint().apply { alpha = 255 * turn / (blended + 1) })
+            }
+            if (!CLIPS_ITSELF) return@List picture.copy(Bitmap.Config.ARGB_8888, false)
+            // Half the bytes, and so twice as many pictures. Mixing neighbouring pixels keeps the gradients smooth.
+            Bitmap.createBitmap(picture.width, picture.height, Bitmap.Config.RGB_565).also { Canvas(it).drawBitmap(picture, 0f, 0f, Paint(Paint.DITHER_FLAG)) }
+        }
+    }
+
+    /** A clock cannot be part of the pictures, because it has to be right all the time. */
+    private fun clock(clock: ClockText, size: SizeF): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.widget_clock)
+        val id = when {
+            clock.font == Font.SERIF -> R.id.clock_serif
+            clock.font == Font.MONO -> R.id.clock_mono
+            clock.weight < 250 -> R.id.clock_thin
+            clock.weight < 350 -> R.id.clock_light
+            clock.weight < 450 -> R.id.clock_regular
+            clock.weight < 600 -> R.id.clock_medium
+            clock.weight < 800 -> R.id.clock_bold
+            else -> R.id.clock_black
+        }
+        val textSize = clock.size * metrics.density
+        val ascent = Paint().apply {
+            this.textSize = textSize
+            typeface = Stages.typeface(clock.font, clock.weight, false)
+        }.fontMetrics.ascent
+        val width = size.width * metrics.density
+        val x = clock.x * metrics.density
+        val top = (clock.baseline * metrics.density + ascent).roundToInt()
+        views.setViewVisibility(id, View.VISIBLE)
+        views.setCharSequence(id, "setFormat12Hour", clock.pattern)
+        views.setCharSequence(id, "setFormat24Hour", clock.pattern)
+        views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_PX, textSize)
+        views.setTextColor(id, clock.color)
+        val (gravity, left, right) = when (clock.anchor) {
+            ClockText.Anchor.START -> Triple(Gravity.START, x, 0f)
+            ClockText.Anchor.MIDDLE -> Triple(Gravity.CENTER_HORIZONTAL, (2 * x - width).coerceAtLeast(0f), (width - 2 * x).coerceAtLeast(0f))
+            ClockText.Anchor.END -> Triple(Gravity.END, 0f, width - x)
+        }
+        views.setInt(R.id.clock_place, "setGravity", gravity or Gravity.TOP)
+        views.setViewPadding(R.id.clock_place, left.roundToInt(), top, right.roundToInt(), 0)
+        return views
+    }
+
+    companion object {
+        /** Since Android 12 a layout can round its own corners. Before that the pictures need transparent ones. */
+        val CLIPS_ITSELF = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+        /** The share of what Android allows for one widget. */
+        private const val BUDGET = 0.85f
+
+        /** Enough pictures for about four seconds. */
+        private const val WANTED = 28
+        private const val SMALLEST = 0.48f
+        private const val LARGEST = 0.75f
+    }
+}

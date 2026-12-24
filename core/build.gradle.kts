@@ -18,6 +18,7 @@ dependencies {
     api(libs.kotlinx.serialization.json)
     api(libs.kotlinx.coroutines.core)
     implementation(libs.okhttp)
+    implementation(libs.androidx.remote.creation)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

@@ -23,10 +23,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.tessera.app.data.Access
 import dev.tessera.app.data.isAllowed
-import dev.tessera.core.WidgetTemplate
+import dev.tessera.core.Source
 
 /**
- * Asks Android for the permissions a template needs. Whatever the answer is, the app carries on. [onAllowed] runs when
+ * Asks Android for the permissions a widget needs. Whatever the answer is, the app carries on. [onAllowed] runs when
  * something that was asked for has been given.
  */
 class AccessAsker(private val context: Context, private val onAllowed: () -> Unit) {
@@ -49,11 +49,11 @@ class AccessAsker(private val context: Context, private val onAllowed: () -> Uni
 
     private var asked = emptySet<String>()
 
-    fun missing(template: WidgetTemplate): List<String> = Access.missing(context, template)
+    fun missing(sources: Collection<Source>): List<String> = Access.missing(context, sources)
 
     /** Runs [then] after the answer, or right away when there is nothing left to ask for this widget. */
-    fun ask(template: WidgetTemplate, explain: Boolean, insist: Boolean = false, then: () -> Unit = {}) {
-        val missing = missing(template).filter { insist || it !in asked }
+    fun ask(sources: Collection<Source>, explain: Boolean, insist: Boolean = false, then: () -> Unit = {}) {
+        val missing = missing(sources).filter { insist || it !in asked }
         if (missing.isEmpty()) return then()
         asked = asked + missing
         request = Request(missing, explain, insist, then)
@@ -126,6 +126,5 @@ fun AccessPrompt(asker: AccessAsker) {
 private fun reason(permission: String) = when (permission) {
     Manifest.permission.READ_CALENDAR -> "Calendar, to show your next events"
     Manifest.permission.ACTIVITY_RECOGNITION -> "Physical activity, to count your steps"
-    Manifest.permission.POST_NOTIFICATIONS -> "Notifications, to alert you"
     else -> permission.substringAfterLast('.').lowercase().replace('_', ' ')
 }

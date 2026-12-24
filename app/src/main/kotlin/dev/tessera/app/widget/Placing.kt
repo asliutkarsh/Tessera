@@ -9,34 +9,42 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.widget.RemoteViews
-import androidx.glance.appwidget.GlanceAppWidgetManager
+import dev.tessera.app.data.motionOf
 import dev.tessera.app.graph
 import dev.tessera.app.work.RefreshWorker
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import dev.tessera.core.NetworkSource
 
-/** Connects a widget on the home screen to a template, and shows it. */
-suspend fun placeWidget(context: Context, appWidgetId: Int, templateId: String) {
-    context.graph.repository.place(appWidgetId, templateId)
-    TesseraWidget().update(context, GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId))
-    RefreshWorker.refreshNow(context, templateId)
+/** Shows a saved widget at a place on the home screen. */
+suspend fun placeWidget(context: Context, appWidgetId: Int, widgetId: String) {
+    val store = context.graph.store
+    store.place(appWidgetId, widgetId)
+    // What the phone knows itself is there at once. The rest comes when it has been downloaded.
+    val sources = store.get(widgetId)?.let { motionOf(it.json) }?.sources?.values.orEmpty()
+    store.refresh(sources.filter { it !is NetworkSource }, force = true)
+    context.graph.home.update(appWidgetId, entering = true)
+    RefreshWorker.refreshNow(context, widgetId)
     RefreshWorker.reschedule(context)
 }
 
 /** Asks the launcher to add a widget. Returns false when the launcher does not support that. */
-fun requestPin(context: Context, templateId: String, preview: RemoteViews?): Boolean {
+suspend fun requestPin(context: Context, widgetId: String): Boolean {
     val manager = AppWidgetManager.getInstance(context)
     if (!manager.isRequestPinAppWidgetSupported) return false
+    val saved = context.graph.store.get(widgetId) ?: return false
+    val motion = motionOf(saved.json) ?: return false
+    val provider = when {
+        motion.width / motion.height > 1.5f -> TesseraWidgetReceiver::class.java
+        motion.width < 250 -> SmallWidgetReceiver::class.java
+        else -> LargeWidgetReceiver::class.java
+    }
     val onPinned = Intent(context, PinnedReceiver::class.java)
         // PendingIntents that differ only in their extras are the same one, so the id goes in the address.
-        .setData(Uri.fromParts("template", templateId, null))
+        .setData(Uri.fromParts("widget", widgetId, null))
     // The launcher adds the new widget's id to this, so it has to be mutable.
     val mutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
     return manager.requestPinAppWidget(
-        ComponentName(context, TesseraWidgetReceiver::class.java),
-        Bundle().apply { preview?.let { putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, it) } },
+        ComponentName(context, provider),
+        Bundle().apply { context.graph.home.preview(saved.json)?.let { putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, it) } },
         PendingIntent.getBroadcast(context, 0, onPinned, PendingIntent.FLAG_UPDATE_CURRENT or mutable),
     )
 }
@@ -45,15 +53,7 @@ fun requestPin(context: Context, templateId: String, preview: RemoteViews?): Boo
 class PinnedReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
-        val templateId = intent.data?.schemeSpecificPart ?: return
-        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
-        val pending = goAsync()
-        CoroutineScope(Dispatchers.Default).launch {
-            try {
-                placeWidget(context.applicationContext, appWidgetId, templateId)
-            } finally {
-                pending.finish()
-            }
-        }
+        val widgetId = intent.data?.schemeSpecificPart ?: return
+        if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) work { placeWidget(context.applicationContext, appWidgetId, widgetId) }
     }
 }
