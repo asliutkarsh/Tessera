@@ -1,0 +1,50 @@
+{
+  "name": "Honey week",
+  "size": [170, 170],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "n": "weekday - 1",
+    "tx": "85 + 45.5 * (n < 2 ? n - 0.5 : (n < 5 ? n - 3 : n - 5.5))",
+    "ty": "39 + 39.4 * (n < 2 ? 0 : (n < 5 ? 1 : 2))",
+    "gone": "minutes / 1440",
+    "beex": "tx + 18 + 3 * sin(a * 2)",
+    "beey": "ty - 14 + 2.5 * sin(a * 4 + 1)"
+  },
+  "background": { "linear": [0, 0, 170, 170], "colors": ["#FFF6D8", "#FFDF9A"] },
+  "draw": [
+    { "type": "repeat", "count": 30, "draw": [
+      { "type": "path", "d": "M0 -25 L21.65 -12.5 L21.65 12.5 L0 25 L-21.65 12.5 L-21.65 -12.5 Z", "translate": ["85 + 45.5 * (i % 6 - 2.5 - floor(i / 6) % 2 * 0.5)", "-0.4 + 39.4 * floor(i / 6)"], "stroke": "#F5B84A", "strokeWidth": 1.6, "join": "round", "opacity": "0.34 + 0.16 * sin(a * 2 + i % 6 * 0.9 + floor(i / 6))" }
+    ] },
+    { "type": "ellipse", "cx": 87, "cy": 88, "rx": 76, "ry": 68, "fill": { "radial": [87, 88, 76], "colors": ["#C9731655", "#C9731600"] } },
+
+    { "type": "repeat", "count": 7, "draw": [
+      { "type": "group", "translate": ["85 + 45.5 * (i < 2 ? i - 0.5 : (i < 5 ? i - 3 : i - 5.5))", "39 + 39.4 * (i < 2 ? 0 : (i < 5 ? 1 : 2))"], "draw": [
+        { "type": "path", "d": "M0 -25 L21.65 -12.5 L21.65 12.5 L0 25 L-21.65 12.5 L-21.65 -12.5 Z", "fill": "#FFE9AE", "stroke": "#E8952B", "strokeWidth": 5, "join": "round" },
+        { "type": "path", "if": "i > n", "d": "M0 -20.5 L17.8 -10.2 L17.8 10.2 L0 20.5 L-17.8 10.2 L-17.8 -10.2 Z", "fill": { "linear": [0, -20, 0, 20], "colors": ["#E9B55B", "#FFE3A0"] } },
+        { "type": "path", "if": "i > n", "d": "M0 -20.5 L17.8 -10.2 L17.8 -4 L0 -14 L-17.8 -4 L-17.8 -10.2 Z", "fill": "#C67A24", "opacity": 0.35 },
+        { "type": "path", "if": "i < n", "d": "M0 -20.5 L17.8 -10.2 L17.8 10.2 L0 20.5 L-17.8 10.2 L-17.8 -10.2 Z", "fill": { "linear": [0, -20, 0, 20], "colors": ["#FFC02E", "#F08A12"] } },
+        { "type": "path", "if": "i < n", "d": "M-14.5 5 L-14.5 -8.4 L-2 -15.6", "stroke": "#FFF3C2", "strokeWidth": 2.6, "cap": "round", "join": "round", "opacity": "0.75 + 0.25 * sin(a * 2 - i)" },
+        { "type": "group", "if": "i == n", "clip": "M0 -21.5 L18.6 -10.7 L18.6 10.7 L0 21.5 L-18.6 10.7 L-18.6 -10.7 Z", "draw": [
+          { "type": "rect", "x": -20, "y": -24, "width": 40, "height": 48, "fill": "#FFF9E4" },
+          { "type": "wave", "x": -22, "width": 44, "y": "18 - gone * 36", "height": 2, "length": 30, "speed": -10, "depth": 60, "fill": "#FFCF5A" },
+          { "type": "wave", "x": -22, "width": 44, "y": "20 - gone * 36", "height": 1.6, "length": 24, "speed": 8, "depth": 60, "fill": { "linear": [0, -20, 0, 22], "colors": ["#FFB81F", "#EE8410"] } }
+        ] },
+        { "type": "text", "x": 0, "y": 0, "anchor": "middle", "valign": "middle", "text": "{i == 0 ? 'M' : (i == 1 || i == 3 ? 'T' : (i == 2 ? 'W' : (i == 4 ? 'F' : 'S')))}", "size": "i == n ? 22 : 16", "weight": 800, "fill": "{i > n ? '#A8661C' : '#5A2A06'}" }
+      ] }
+    ] },
+
+    { "type": "group", "translate": ["beex", "beey"], "rotate": "-8 + 6 * sin(a * 2 + 1)", "scale": 0.82, "draw": [
+      { "type": "ellipse", "cx": -1, "cy": 13, "rx": 10, "ry": 2.4, "fill": "#8A4A10", "opacity": 0.22 },
+      { "type": "path", "d": "M-9 -1 L-13.5 0.5 L-9 2.5 Z", "fill": "#4A2410" },
+      { "type": "ellipse", "cx": 0, "cy": 0, "rx": 11, "ry": 7.6, "fill": { "linear": [0, -8, 0, 8], "colors": ["#FFD84A", "#F5A81C"] } },
+      { "type": "path", "d": "M-5.5 -6.6 C-7 -2 -7 2 -5.5 6.6 L-2.2 7.5 C-3.6 2.4 -3.6 -2.4 -2.2 -7.5 Z M1.2 -7.6 C-0.4 -2.4 -0.4 2.4 1.2 7.6 L4.4 7 C3 2.4 3 -2.4 4.4 -7 Z", "fill": "#4A2410" },
+      { "type": "circle", "cx": 7.6, "cy": -1.4, "r": 1.5, "fill": "#3A1A08" },
+      { "type": "path", "d": "M6.5 2.4 Q8 3.8 9.3 2.2 M7 -6 Q8 -11 12 -11.5 M4.6 -6.8 Q5 -11.5 8 -13.4", "stroke": "#4A2410", "strokeWidth": 1.2, "cap": "round" },
+      { "type": "group", "translate": [-0.5, -6.5], "scale": [1, "0.62 + 0.38 * sin(t * 7.5 * pi)"], "draw": [
+        { "type": "path", "d": "M0 0 C-14 -4 -16 -16 -8 -17 C-1 -17 2 -8 0 0 Z M1 0 C-2 -10 4 -17 9 -14 C14 -10 8 -2 1 0 Z", "fill": "#FFFFFFD9", "stroke": "#D7B77A", "strokeWidth": 0.8 }
+      ] }
+    ] },
+    { "type": "text", "x": 85, "y": 160, "anchor": "middle", "text": "{date('EEEE d MMMM')}", "size": 12, "weight": 700, "maxWidth": 140, "fill": "#7A430C" }
+  ]
+}

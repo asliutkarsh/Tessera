@@ -1,0 +1,66 @@
+{
+  "name": "Octopus and water",
+  "size": [360, 360],
+  "loop": 12,
+  "data": { "cups": { "type": "counter", "goal": 8, "resets": "daily" } },
+  "let": {
+    "n": "cups_shown",
+    "bob": "4 * sin(t * pi / 3)",
+    "happy": "clamp(n - 7, 0, 1)",
+    "blink": "1 - 0.9 * pulse(clamp((fract(t / 6) - 0.95) / 0.05, 0, 1))"
+  },
+  "background": { "linear": [0, 0, 0, 360], "colors": ["#E4FBF3", "#9BE3DD", "#4DBBC9"] },
+  "draw": [
+    { "type": "repeat", "count": 4, "draw": [
+      { "type": "path", "d": "M 0 0 L 36 0 L -40 420 L -130 420 Z", "translate": ["80 + i * 90", "top - 10"], "fill": { "linear": [0, 0, 0, 300], "colors": ["#FFFFFF70", "#FFFFFF00"] }, "opacity": "0.55 + 0.35 * sin(t * pi / 3 + i * 1.9)" }
+    ] },
+    { "type": "path", "d": "M -90 300 C 0 262 90 276 180 280 C 270 284 340 262 450 296 L 450 520 L -90 520 Z", "fill": "#7FD0C4" },
+    { "type": "repeat", "count": 6, "draw": [
+      { "type": "path", "d": "M 0 0 C -6 -20 -20 -22 -22 -42 M 0 0 C -2 -24 4 -34 0 -58 M -1 -16 C 8 -24 18 -24 20 -44", "translate": ["i < 3 ? left + 6 + i * 24 : right - 6 - (i - 3) * 24", "298 + (i % 3) * 7"], "rotate": "4 * sin(t * pi / 3 + i)", "scale": "1.1 - (i % 3) * 0.2", "stroke": "{i % 2 ? '#F59E5B' : '#F2C14E'}", "strokeWidth": 7, "cap": "round" }
+    ] },
+    { "type": "repeat", "count": 16, "draw": [
+      { "type": "circle", "cx": "rnd(i, 10, 350) + 5 * sin(t * pi / 3 + i)", "cy": "bottom - fract(t / 12 + rnd(i + 20)) * (bottom - top + 20)", "r": "2 + rnd(i + 40) * 4", "stroke": "#FFFFFF", "strokeWidth": 1.4, "fill": "#FFFFFF30", "opacity": 0.6 }
+    ] },
+    { "type": "path", "d": "M -90 312 C 10 286 110 292 180 294 C 260 296 350 288 450 310 L 450 520 L -90 520 Z", "fill": { "linear": [0, 290, 0, 370], "colors": ["#FFF0C9", "#F4CF92"] } },
+    { "type": "ellipse", "cx": 180, "cy": 284, "rx": "74 + bob", "ry": 6, "fill": "#C08F55", "opacity": 0.3 },
+    { "type": "group", "translate": [180, "bob"], "draw": [
+      { "type": "repeat", "count": 2, "index": "s", "draw": [
+        { "type": "group", "scale": ["1 - s * 2", 1], "draw": [
+          { "type": "repeat", "count": 4, "index": "a", "draw": [
+            { "type": "group", "rotate": ["2.6 * sin(t * pi / 3 + a * 1.4 + s)", 10, 170], "draw": [
+              { "type": "repeat", "count": 3, "index": "q", "draw": [
+                { "type": "path", "d": "{a == 0 ? 'M 20 160 C 40 200 64 236 104 238' : (a == 1 ? 'M 24 166 C 40 210 40 252 76 262' : (a == 2 ? 'M 14 172 C 28 220 12 250 40 272' : 'M 8 174 C 14 210 -4 240 12 270'))}", "to": "{a == 0 ? 'M 20 160 C 74 170 112 110 84 66' : (a == 1 ? 'M 24 166 C 84 190 150 160 138 112' : (a == 2 ? 'M 14 172 C 70 226 152 220 148 182' : 'M 8 174 C 30 240 100 268 122 242'))}", "by": "ease(n - a * 2 - s)", "stroke": "{a % 2 ? '#E8475F' : '#F45B62'}", "strokeWidth": "15 + q * 2.5", "trim": [0, "1 - q * 0.32"], "cap": "round" }
+              ] },
+              { "type": "group", "translate": ["a == 0 ? 82 : (a == 1 ? 138 : (a == 2 ? 148 : 124))", "a == 0 ? 60 : (a == 1 ? 106 : (a == 2 ? 176 : 236))"], "scale": "spring(n - a * 2 - s - 0.3)", "opacity": "clamp((n - a * 2 - s) * 3, 0, 1)", "rotate": "-4 * sin(t * pi / 3 + a * 1.4 + s)", "draw": [
+                { "type": "path", "d": "M 4 -14 L 12 -40", "stroke": "#FF8A4C", "strokeWidth": 3.5, "cap": "round" },
+                { "type": "path", "d": "M -13 -26 L 13 -26 L 10 9 C 10 12 -10 12 -10 9 Z", "fill": "#FFFFFF", "opacity": 0.6 },
+                { "type": "path", "d": "M -12 -17 L 12 -17 L 10 9 C 10 12 -10 12 -10 9 Z", "fill": { "linear": [0, -18, 0, 10], "colors": ["#5CC8F5", "#2379D8"] } },
+                { "type": "path", "d": "M -8.5 -21 L -7 4", "stroke": "#FFFFFF", "strokeWidth": 2.2, "cap": "round", "opacity": 0.8 }
+              ] },
+              { "type": "path", "d": "{a == 0 ? 'M -13 62' : (a == 1 ? 'M -13 108' : (a == 2 ? 'M -13 178' : 'M -13 238'))} m {a == 0 ? 82 : (a == 1 ? 138 : (a == 2 ? 148 : 124))} 0 q 13 11 26 0", "opacity": "clamp((n - a * 2 - s) * 4 - 3, 0, 1)", "stroke": "{a % 2 ? '#E8475F' : '#F45B62'}", "strokeWidth": 8, "cap": "round" }
+            ] }
+          ] }
+        ] }
+      ] },
+      { "type": "path", "d": "M 0 38 C 40 38 62 68 58 104 C 56 124 44 132 44 150 C 44 176 24 190 0 190 C -24 190 -44 176 -44 150 C -44 132 -56 124 -58 104 C -62 68 -40 38 0 38 Z", "fill": { "radial": [-16, 74, 120], "colors": ["#FF9A82", "#F8606A", "#D93A62"] } },
+      { "type": "path", "d": "M -40 80 C -36 62 -24 52 -8 50", "stroke": "#FFFFFF", "strokeWidth": 7, "cap": "round", "opacity": 0.45 },
+      { "type": "circle", "cx": 32, "cy": 72, "r": 6, "fill": "#FFB59E", "opacity": 0.6 }, { "type": "circle", "cx": 20, "cy": 58, "r": 3.6, "fill": "#FFB59E", "opacity": 0.6 }, { "type": "circle", "cx": 42, "cy": 88, "r": 3, "fill": "#FFB59E", "opacity": 0.6 },
+      { "type": "ellipse", "cx": -36, "cy": 140, "rx": 9, "ry": 6, "fill": "#FFC2A8", "opacity": 0.6 }, { "type": "ellipse", "cx": 36, "cy": 140, "rx": 9, "ry": 6, "fill": "#FFC2A8", "opacity": 0.6 },
+      { "type": "repeat", "count": 2, "draw": [
+        { "type": "group", "translate": ["-22 + i * 44", 122], "draw": [
+          { "type": "group", "opacity": "1 - happy", "scale": [1, "blink"], "draw": [
+            { "type": "circle", "cx": 0, "cy": 0, "r": 14, "fill": "#FFFDF5" },
+            { "type": "circle", "cx": "3 * sin(t * pi / 6)", "cy": 1, "r": 9, "fill": "#43163A" },
+            { "type": "circle", "cx": "-3 + 3 * sin(t * pi / 6)", "cy": -3, "r": 3.2, "fill": "#FFFFFF" }
+          ] },
+          { "type": "path", "opacity": "happy", "d": "M -11 5 Q 0 -13 11 5", "stroke": "#43163A", "strokeWidth": 5, "cap": "round" }
+        ] }
+      ] },
+      { "type": "path", "d": "M -10 146 Q 0 158 10 146", "stroke": "#43163A", "strokeWidth": 4, "cap": "round" }
+    ] },
+    { "type": "text", "x": 172, "y": 340, "anchor": "end", "text": "{cups.value}", "size": 58, "weight": 800, "maxWidth": 130, "fill": "#5A2A35" },
+    { "type": "text", "x": 184, "y": 319, "text": "of 8 glasses", "size": 17, "weight": 800, "fill": "#5A2A35" },
+    { "type": "text", "x": 184, "y": 338, "text": "{cups.value >= 8 ? 'Every arm is full!' : 'Tap after each glass'}", "size": 13, "weight": 600, "fill": "#5A2A35" }
+  ],
+  "taps": [ { "do": "add:cups", "label": "Add a glass" } ]
+}

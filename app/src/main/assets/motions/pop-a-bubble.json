@@ -1,0 +1,42 @@
+{
+  "name": "Pop a bubble",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "pops": { "type": "counter", "resets": "daily" } },
+  "let": {
+    "a": "t * pi / 6",
+    "d": "clamp(pops.value - pops_shown, 0, 1)",
+    "x": "84 + sin(a) * 5",
+    "y": "74 + sin(a * 2 + 1) * 4",
+    "w": "sin(a * 3) * 0.022"
+  },
+  "background": { "linear": [0, 0, 170, 170], "colors": ["#D5E6FF", "#E9DDFB", "#FFDCE3"] },
+  "draw": [
+    { "type": "repeat", "count": 7, "draw": [
+      { "type": "group", "translate": ["8 + i * 26 + sin(a * 2 + i * 2) * 5", "134 - fract(t / 12 + rnd(i + 3)) * (152 - top)"], "scale": "0.35 + rnd(i + 8) * 0.8", "opacity": "smoothstep(0, 0.12, fract(t / 12 + rnd(i + 3))) * (1 - smoothstep(0.92, 1, fract(t / 12 + rnd(i + 3))))", "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": 10, "fill": { "radial": [0, 0, 10], "colors": ["#FFFFFF10", "#FFFFFF33", "#C78BFF80"], "stops": [0, 0.7, 1] }, "stroke": "#FFFFFFB0", "strokeWidth": 1 },
+        { "type": "ellipse", "cx": -4, "cy": -4.5, "rx": 3, "ry": 1.8, "rotate": -40, "fill": "#FFFFFF" }
+      ] }
+    ] },
+    { "type": "ellipse", "cx": "x + 4", "cy": 143, "rx": "(1 - d) * 40", "ry": "(1 - d) * 4", "fill": "#8E7BC4", "opacity": 0.2 },
+
+    { "type": "group", "translate": ["x", "y"], "scale": ["(1 - d) * (1 + w)", "(1 - d) * (1 - w)"], "draw": [
+      { "type": "group", "clip": { "type": "circle", "cx": 0, "cy": 0, "r": 58 }, "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": 58, "fill": { "radial": [0, 0, 58], "colors": ["#FFFFFF1A", "#F3E6FF40", "#A8D8FF99", "#C9A2FFCC"], "stops": [0, 0.55, 0.85, 1] } },
+        { "type": "path", "d": "M-70 20C-40 -10 -20 40 10 26C40 12 40 60 74 40L70 80L-70 80Z", "to": "M-70 34C-44 20 -20 14 8 34C36 54 46 30 74 24L70 80L-70 80Z", "by": "pulse(t / 6)", "rotate": "sin(a) * 18", "fill": { "linear": [-60, 20, 60, 60], "colors": ["#5FE3E8", "#FF9BD2", "#FFD98A"] }, "opacity": 0.5 },
+        { "type": "path", "d": "M-70 40C-34 24 -14 58 14 44C42 30 46 66 74 56L70 90L-70 90Z", "to": "M-70 48C-40 44 -14 34 14 50C42 66 46 46 74 44L70 90L-70 90Z", "by": "pulse(t / 4)", "rotate": "sin(a + 1) * 22", "fill": { "linear": [-60, 40, 60, 60], "colors": ["#9C7BFF", "#6FD0FF", "#A6F5D0"] }, "opacity": 0.5 },
+        { "type": "path", "d": "M-70 -34C-30 -60 0 -24 30 -44C50 -56 60 -40 74 -44L70 -90L-70 -90Z", "to": "M-70 -44C-34 -30 4 -50 30 -34C48 -24 60 -46 74 -38L70 -90L-70 -90Z", "by": "pulse(t / 6 + 0.3)", "rotate": "sin(a + 2) * 16", "fill": { "linear": [-60, -40, 60, -50], "colors": ["#FFB3DA", "#B9A2FF", "#7FE0F5"] }, "opacity": 0.42 }
+      ] },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 56.5, "rotate": "t * 30", "stroke": { "sweep": [0, 0], "colors": ["#FF7DC0", "#FFD37A", "#7DF0D2", "#6FB4FF", "#B57BFF", "#FF7DC0"] }, "strokeWidth": 3, "opacity": 0.85 },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 53.5, "rotate": "0 - t * 30", "stroke": { "sweep": [0, 0], "colors": ["#FFFFFF00", "#FFFFFFCC", "#FFFFFF00", "#FFFFFF80", "#FFFFFF00"] }, "strokeWidth": 2.4 },
+      { "type": "path", "d": "M-42 -14C-39 -30 -28 -41 -13 -44C-16 -36 -18 -32 -19 -28C-27 -24 -31 -18 -33 -10C-37 -11 -40 -12 -42 -14Z", "fill": { "linear": [-40, -40, -18, -14], "colors": ["#FFFFFF", "#FFFFFFA0"] } },
+      { "type": "path", "d": "M42 16C40 26 34 34 26 39", "stroke": "#FFFFFF", "strokeWidth": 5, "opacity": 0.75 },
+      { "type": "circle", "cx": 18, "cy": 43, "r": 2.6, "fill": "#FFFFFF", "opacity": 0.75 }
+    ] },
+    { "type": "repeat", "count": 16, "draw": [
+      { "type": "circle", "cx": "x + cos(i * 0.3927) * (50 + (1 - d) * (24 + rnd(i) * 26))", "cy": "y + sin(i * 0.3927) * (50 + (1 - d) * (24 + rnd(i) * 26))", "r": "1.6 + rnd(i + 5) * 2", "fill": "{i % 3 == 0 ? '#FF7DC0' : (i % 3 == 1 ? '#7F9BFF' : '#35C9C9')}", "opacity": "d > 0.02 ? min(d * 1.4, 1) : 0" }
+    ] },
+    { "type": "text", "x": 85, "y": 156, "anchor": "middle", "text": "{pops.value == 0 ? 'Tap to pop' : pops.value + ' popped today'}", "size": 13, "weight": 700, "fill": "#4B3B86" }
+  ],
+  "taps": [ { "do": "add:pops", "label": "Pop the bubble" } ]
+}

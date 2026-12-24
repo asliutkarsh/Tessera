@@ -1,0 +1,44 @@
+{
+  "name": "Laps of the last days",
+  "size": [360, 170],
+  "loop": 6,
+  "data": { "steps": { "type": "steps", "goal": 8000 } },
+  "let": {
+    "goal": "has(steps.goal) ? max(steps.goal, 1) : 8000",
+    "days": "len(steps.history)"
+  },
+  "background": "#3F9A5F",
+  "draw": [
+    { "type": "repeat", "count": 10, "draw": [
+      { "type": "rect", "x": "-84 + i * 56", "y": -70, "width": 28, "height": 310, "fill": "#59AE72", "opacity": 0.6 }
+    ] },
+    { "type": "repeat", "count": 12, "draw": [
+      { "type": "group", "translate": ["(i % 2 == 0 ? left + 2 : right - 2) + rnd(i, -10, 10)", "i % 4 < 2 ? top + rnd(i + 5) * 26 : bottom - rnd(i + 5) * 26"], "scale": "0.7 + rnd(i + 9) * 0.4 + 0.02 * sin(t * pi / 3 + i)", "draw": [
+        { "type": "circle", "cx": 5, "cy": 6, "r": 14, "fill": "#123F2C", "opacity": 0.35 },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 13, "fill": "#1F6B47" },
+        { "type": "circle", "cx": -2.5, "cy": -3, "r": 8.5, "fill": "#2F8A58" },
+        { "type": "circle", "cx": -4.5, "cy": -5, "r": 4, "fill": "#57B073" }
+      ] }
+    ] },
+    { "type": "path", "d": "M183 141 L268 141 A52 52 0 0 0 268 37 L98 37 A52 52 0 0 0 98 141 Z", "stroke": "#123F2C", "strokeWidth": 56, "opacity": 0.35 },
+    { "type": "path", "d": "M180 137 L265 137 A52 52 0 0 0 265 33 L95 33 A52 52 0 0 0 95 137 Z", "stroke": { "linear": [60, 0, 300, 170], "colors": ["#EF7F55", "#C94B37"] }, "strokeWidth": 54 },
+    { "type": "repeat", "count": 4, "draw": [
+      { "type": "path", "d": "M180 {164 - i * 18} L265 {164 - i * 18} A{79 - i * 18} {79 - i * 18} 0 0 0 265 {6 + i * 18} L95 {6 + i * 18} A{79 - i * 18} {79 - i * 18} 0 0 0 95 {164 - i * 18} Z", "stroke": "#FFEADB", "strokeWidth": 1.6 }
+    ] },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "group", "if": "has(steps.value) && days > i", "draw": [
+        { "type": "path", "d": "M180 {155 - i * 18} L265 {155 - i * 18} A{70 - i * 18} {70 - i * 18} 0 0 0 265 {15 + i * 18} L95 {15 + i * 18} A{70 - i * 18} {70 - i * 18} 0 0 0 95 {155 - i * 18} Z", "trim": [0, "clamp((i == 0 ? steps_shown : steps.history[-1 - i]) / goal, 0, 1)"], "stroke": "{i == 0 ? '#FFDF5E' : '#8E2C30'}", "strokeWidth": "i == 0 ? 9 : 4", "cap": "round", "opacity": "i == 0 ? 1 : 0.55" },
+        { "type": "path", "d": "M180 {155 - i * 18} L265 {155 - i * 18} A{70 - i * 18} {70 - i * 18} 0 0 0 265 {15 + i * 18} L95 {15 + i * 18} A{70 - i * 18} {70 - i * 18} 0 0 0 95 {155 - i * 18} Z", "trim": ["fract(t / 6 - i * 0.17) * clamp((i == 0 ? steps_shown : steps.history[-1 - i]) / goal, 0, 1)", "fract(t / 6 - i * 0.17) * clamp((i == 0 ? steps_shown : steps.history[-1 - i]) / goal, 0, 1) + 0.001"], "stroke": "#FFFFFF", "strokeWidth": "i == 0 ? 15 : 12", "cap": "round", "opacity": "min(1, 14 * pingpong(t / 6 - i * 0.17))" },
+        { "type": "path", "d": "M180 {155 - i * 18} L265 {155 - i * 18} A{70 - i * 18} {70 - i * 18} 0 0 0 265 {15 + i * 18} L95 {15 + i * 18} A{70 - i * 18} {70 - i * 18} 0 0 0 95 {155 - i * 18} Z", "trim": ["fract(t / 6 - i * 0.17) * clamp((i == 0 ? steps_shown : steps.history[-1 - i]) / goal, 0, 1)", "fract(t / 6 - i * 0.17) * clamp((i == 0 ? steps_shown : steps.history[-1 - i]) / goal, 0, 1) + 0.001"], "stroke": "{i == 0 ? '#F0A21C' : (i == 1 ? '#2D6CC0' : '#7A3C9E')}", "strokeWidth": "i == 0 ? 8.5 : 6.5", "cap": "round", "opacity": "min(1, 14 * pingpong(t / 6 - i * 0.17))" }
+      ] }
+    ] },
+    { "type": "repeat", "count": 18, "draw": [
+      { "type": "rect", "x": "173 + i % 2 * 4", "y": "110 + floor(i / 2) * 6", "width": 4, "height": 6, "fill": "{(i % 2 + floor(i / 2)) % 2 == 0 ? '#FFFFFF' : '#2A2030'}" }
+    ] },
+    { "type": "repeat", "count": 3, "if": "has(steps.value)", "draw": [
+      { "type": "text", "x": 160, "y": "159.4 - i * 18", "anchor": "middle", "text": "{(weekday + 6 - i) % 7 == 0 ? 'M' : ((weekday + 6 - i) % 7 == 2 ? 'W' : ((weekday + 6 - i) % 7 == 4 ? 'F' : ((weekday + 6 - i) % 7 < 4 ? 'T' : 'S')))}", "size": 12, "weight": 800, "fill": "#5A1420" }
+    ] },
+    { "type": "text", "x": 180, "y": 87, "anchor": "middle", "text": "{steps.value|#,##0}", "size": 32, "weight": 800, "maxWidth": 160, "fill": "#FFFFFF" },
+    { "type": "text", "x": 180, "y": 102, "anchor": "middle", "text": "{steps.value >= goal ? 'steps, a full lap' : 'steps today'}", "size": 11, "weight": 600, "fill": "#EFFFF0" }
+  ]
+}

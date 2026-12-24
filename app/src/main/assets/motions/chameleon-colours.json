@@ -1,0 +1,48 @@
+{
+  "name": "Wallpaper chameleon",
+  "size": [360, 170],
+  "loop": 12,
+  "let": {
+    "c": "fract(t / 12)",
+    "lick": "smoothstep(0.7, 0.715, c) * (1 - smoothstep(0.73, 0.75, c))",
+    "gone": "smoothstep(0.72, 0.725, c) * (1 - smoothstep(0.92, 0.97, c))",
+    "lookx": "2.8 * sin(t * pi / 3)",
+    "looky": "2.8 * cos(t * pi / 2)"
+  },
+  "background": { "linear": [0, 0, 360, 170], "colors": ["@primary", "@primaryDeep"] },
+  "draw": [
+    { "type": "circle", "cx": 290, "cy": 74, "r": 130, "fill": { "radial": [290, 74, 130], "colors": ["@primarySoft/50", "@primarySoft/0"] } },
+    { "type": "repeat", "count": 8, "draw": [
+      { "type": "path", "d": "M 0 0 C -24 -26 -24 -66 0 -100 C 24 -66 24 -26 0 0 Z M 0 0 L 0 -84", "translate": ["right + 22 - (i % 4) * 16", "i < 4 ? bottom + 16 : top - 16"], "rotate": "(i < 4 ? -72 + i * 24 : 252 - (i - 4) * 24) + 1.8 * sin(t * pi / 3 + i)", "scale": "0.85 + rnd(i + 3) * 0.3", "fill": "{i % 2 ? '@primaryDeep/80' : '@primary/80'}", "stroke": "@primarySoft/30", "strokeWidth": 1.5 }
+    ] },
+    { "type": "path", "d": "M 190 162 C 250 134 310 142 450 112", "stroke": "@ink/30", "strokeWidth": 10, "cap": "round" },
+    { "type": "path", "d": "M 190 158 C 250 130 310 138 450 108", "stroke": "@second", "strokeWidth": 9, "cap": "round" },
+    { "type": "path", "d": "M 190 155.5 C 250 127.5 310 135.5 450 105.5", "stroke": "@secondSoft/60", "strokeWidth": 2, "cap": "round" },
+    { "type": "path", "d": "M 0 0 C 6 -8 16 -8 21 0 C 16 7 6 7 0 0 Z", "translate": [212, 146], "rotate": "228 + 6 * sin(t * pi / 3)", "fill": "@thirdSoft" },
+    { "type": "group", "translate": [280, 86], "scale": "1 + 0.012 * sin(t * pi / 2)", "draw": [
+      { "type": "path", "d": "M 14 14 C 18 26 26 30 20 44 M -16 14 C -28 24 -22 34 -26 49", "stroke": "@primarySoft/60", "strokeWidth": 9, "cap": "round" },
+      { "type": "path", "d": "M 38 4 C 70 6 88 24 82 44 C 77 60 55 60 52 46 C 50 35 63 31 67 39 C 69 44 65 48 61 46", "stroke": { "linear": [40, 0, 70, 60], "colors": ["@primarySoft", "@thirdSoft"] }, "strokeWidth": 10, "cap": "round" },
+      { "type": "path", "if": "lick > 0.01", "d": "M -50 2 C -60 6 -70 4 -84 -4", "trim": [0, "lick"], "stroke": "@thirdSoft", "strokeWidth": 4, "cap": "round" },
+      { "type": "group", "clip": "M -54 -3 C -48 -18 -38 -26 -26 -36 C -16 -44 -4 -42 0 -30 C 14 -42 40 -38 50 -14 C 58 6 48 24 30 26 C 10 30 -8 28 -18 17 C -26 13 -42 12 -52 6 C -56 4 -56 0 -54 -3 Z", "draw": [
+        { "type": "rect", "x": -60, "y": -50, "width": 120, "height": 84, "fill": { "linear": [-40, -40, 40, 30], "colors": ["@thirdSoft", "@primarySoft"] } },
+        { "type": "repeat", "count": 6, "draw": [
+          { "type": "path", "d": "M 0 -44 C 9 -20 9 4 -3 34", "translate": ["-8 + i * 11", 0], "stroke": "{i % 2 ? '@third' : '@primary'}", "strokeWidth": 5, "opacity": "0.5 + 0.4 * sin(t * pi / 3 - i * 0.9)" }
+        ] },
+        { "type": "path", "d": "M -20 26 C 10 34 40 30 56 0 L 60 40 L -20 40 Z", "fill": "@primaryDeep/30" },
+        { "type": "path", "d": "M -24 -33 C -14 -38 -6 -36 -2 -26", "stroke": "@third", "strokeWidth": 4, "cap": "round", "opacity": 0.6 }
+      ] },
+      { "type": "path", "d": "M -52 1 C -42 5 -30 6 -20 2", "stroke": "@primaryDeep", "strokeWidth": 2.2, "cap": "round" },
+      { "type": "path", "d": "M -8 18 C -18 26 -6 36 -12 50 M 30 20 C 44 28 34 36 36 45", "stroke": { "linear": [0, 10, 0, 48], "colors": ["@primarySoft", "@thirdSoft"] }, "strokeWidth": 9.5, "cap": "round" },
+      { "type": "circle", "cx": -28, "cy": -12, "r": 13, "fill": "@primary" },
+      { "type": "circle", "cx": -28, "cy": -12, "r": 9.5, "fill": "@paper" },
+      { "type": "circle", "cx": "-28 + lookx", "cy": "-12 + looky", "r": 4.8, "fill": "@ink" },
+      { "type": "circle", "cx": "-29.6 + lookx", "cy": "-13.6 + looky", "r": 1.6, "fill": "@paper" }
+    ] },
+    { "type": "group", "translate": ["194 + 3 * sin(t * pi)", "80 + 3 * sin(t * pi * 1.5)"], "opacity": "1 - gone", "draw": [
+      { "type": "ellipse", "cx": -2, "cy": -4, "rx": 2.8, "ry": 5.4, "rotate": "-30 + 24 * sin(t * pi * 8)", "fill": "@paper/70" }, { "type": "ellipse", "cx": 2, "cy": -4, "rx": 2.8, "ry": 5.4, "rotate": "30 - 24 * sin(t * pi * 8)", "fill": "@paper/70" },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 3, "fill": "@ink" }
+    ] },
+    { "type": "text", "x": 23, "y": 92, "text": "{time}", "size": 58, "weight": 800, "maxWidth": 154, "fill": "@paper" },
+    { "type": "text", "x": 26, "y": 114, "text": "{date('EEEE d MMMM')}", "size": 13, "weight": 600, "maxWidth": 154, "fill": "@paper" }
+  ]
+}

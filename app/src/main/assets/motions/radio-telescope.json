@@ -1,0 +1,54 @@
+{
+  "name": "Radio telescope",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "cal": { "type": "calendar", "days": 2 } },
+  "let": {
+    "a": "t * pi / 6",
+    "busy": "has(cal.next) ? 1 : 0",
+    "u": "until(cal.next.start)",
+    "mins": "ceil(u / 60)",
+    "turn": "-40 + 5 * sin(a)"
+  },
+  "background": { "linear": [0, -20, 0, 130], "colors": ["#7CCBCB", "#C2E8DA", "#FFF1D4"] },
+  "draw": [
+    { "type": "path", "d": "M -90 124 L -34 122 L -24 112 L 6 112 L 20 124 L 150 126 L 170 110 L 212 110 L 226 122 L 300 116 L 316 96 L 372 96 L 384 114 L 450 116 L 450 260 L -90 260 Z", "fill": "#F3B79A" },
+    { "type": "path", "d": "M -90 132 C -20 122 50 130 120 130 C 190 130 250 120 330 124 C 380 126 420 122 450 122 L 450 260 L -90 260 Z", "fill": "#E48A72" },
+    { "type": "group", "translate": [278, 76], "rotate": "turn", "draw": [
+      { "type": "repeat", "if": "busy", "count": 4, "draw": [
+        { "type": "arc", "cx": 0, "cy": 0, "r": "136 - fract(t / 4 + i / 4) * 70", "from": "-13 - fract(t / 4 + i / 4) * 5", "sweep": "26 + fract(t / 4 + i / 4) * 10", "stroke": "#E4573D", "strokeWidth": 3.4, "cap": "round", "opacity": "0.9 * pulse(fract(t / 4 + i / 4))" }
+      ] }
+    ] },
+    { "type": "path", "d": "M 266 88 L 290 88 L 304 142 L 252 142 Z", "fill": { "linear": [252, 0, 304, 0], "colors": ["#F9F4EA", "#B9C4C9"] } },
+    { "type": "path", "d": "M 262 104 L 298 122 M 294 104 L 257 122 M 257 122 L 300 122 M 262 104 L 294 104", "stroke": "#7E959E", "strokeWidth": 1.6 },
+    { "type": "rect", "x": 246, "y": 138, "width": 64, "height": 9, "rx": 2, "fill": "#7E959E" },
+    { "type": "group", "translate": [278, 82], "rotate": "turn", "draw": [
+      { "type": "path", "d": "M -13 14 L 13 14 L 9 28 L -9 28 Z", "fill": "#7E959E" },
+      { "type": "path", "d": "M -54 -20 C -48 14 -22 26 0 26 C 22 26 48 14 54 -20 Z", "fill": { "linear": [-54, 0, 54, 10], "colors": ["#FFFFFF", "#EEF1EE", "#A9BAC2"] } },
+      { "type": "path", "d": "M -47 1 C -20 14 20 14 47 1 M -33 16 C -14 23 14 23 33 16 M 0 -12 L 0 26 M -24 -12 C -22 8 -16 20 -11 25 M 24 -12 C 22 8 16 20 11 25", "stroke": "#8DA3AC", "strokeWidth": 1, "opacity": 0.6 },
+      { "type": "ellipse", "cx": 0, "cy": -20, "rx": 54, "ry": 13, "fill": { "linear": [-54, 0, 54, 0], "colors": ["#C5D1D3", "#F6F6EF", "#FFFFFF"] }, "stroke": "#FFFFFF", "strokeWidth": 2.4 },
+      { "type": "path", "d": "M -36 -19 L 0 -58 L 36 -19 M 0 -10 L 0 -58", "stroke": "#5F7882", "strokeWidth": 2, "cap": "round", "join": "round" },
+      { "type": "path", "d": "M -6 -66 L 6 -66 L 4 -55 L -4 -55 Z", "fill": "#E4573D" },
+      { "type": "circle", "cx": 0, "cy": -69, "r": 9, "fill": { "radial": [0, -69, 9], "colors": ["#FFD35E", "#FFD35E00"] }, "opacity": "busy * pulse(t)" }
+    ] },
+    { "type": "path", "d": "M -90 146 C 0 138 80 146 170 144 C 260 142 340 138 450 144 L 450 260 L -90 260 Z", "fill": { "linear": [0, 138, 0, 190], "colors": ["#C4605A", "#873B4B"] } },
+    { "type": "group", "translate": [334, 146], "rotate": "1.5 * sin(a * 2)", "draw": [
+      { "type": "path", "d": "M 0 0 L 0 -26 M 0 -9 C -9 -9 -9 -13 -9 -18 M 0 -13 C 8 -13 8 -16 8 -22", "stroke": "#2E7F72", "strokeWidth": 6, "cap": "round" }
+    ] },
+    { "type": "repeat", "count": 7, "draw": [
+      { "type": "ellipse", "cx": "-30 + i * 62 + rnd(i) * 26", "cy": "154 + rnd(i + 9) * 8", "rx": "5 + rnd(i + 20) * 6", "ry": 2, "fill": "#E48A72", "opacity": 0.6 }
+    ] },
+    { "type": "group", "if": "busy", "draw": [
+      { "type": "text", "x": 24, "y": 38, "text": "Next event in", "if": "u > 0", "size": 13, "weight": 600, "fill": "#1F5F68" },
+      { "type": "text", "x": 22, "y": 79, "if": "u > 0 && mins < 100", "text": "{mins} min", "size": 42, "weight": 800, "fill": "#123F4A" },
+      { "type": "text", "x": 22, "y": 79, "if": "mins >= 100", "text": "{floor(mins / 60)} h {mins % 60|00}", "size": 42, "weight": 800, "fill": "#123F4A" },
+      { "type": "text", "x": 22, "y": 79, "if": "u <= 0", "text": "Now", "size": 42, "weight": 800, "fill": "#123F4A" },
+      { "type": "text", "x": 24, "y": 100, "text": "{cal.next.title}", "size": 16, "weight": 700, "maxWidth": 180, "fill": "#123F4A" },
+      { "type": "text", "x": 24, "y": 117, "text": "{cal.next.start|time} to {cal.next.end|time}", "size": 12, "weight": 600, "maxWidth": 180, "fill": "#1F5F68" }
+    ] },
+    { "type": "group", "if": "!busy", "draw": [
+      { "type": "text", "x": 22, "y": 76, "text": "All quiet", "size": 36, "weight": 800, "fill": "#123F4A" },
+      { "type": "text", "x": 24, "y": 98, "text": "{has(cal.events) ? 'No events coming up' : 'No calendar yet'}", "size": 13, "weight": 600, "fill": "#1F5F68" }
+    ] }
+  ]
+}

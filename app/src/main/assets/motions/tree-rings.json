@@ -1,0 +1,48 @@
+{
+  "name": "Rings of the year",
+  "size": [170, 170],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "leap": "year - 4 * floor(year / 4) == 0 ? 1 : 0",
+    "today": "floor(275 * month / 9) - floor((month + 9) / 12) * (1 + floor((year - 4 * floor(year / 4) + 2) / 3)) + day - 30",
+    "grown": "(0.1 + 1.56 * today / 365) * (0.7 + 0.3 * enter)"
+  },
+  "background": "#EBC892",
+  "draw": [
+    { "type": "group", "translate": [122, 122], "draw": [
+      { "type": "path", "d": "M 0 -98 C 40 -104 78 -72 96 -36 C 112 -2 100 46 74 74 C 48 102 4 106 -34 94 C -74 82 -100 48 -100 6 C -102 -36 -44 -92 0 -98 Z", "scale": 2.6, "fill": { "radial": [0, 0, 100], "colors": ["#F6DFB4", "#EBC892", "#D9A968"] } },
+      { "type": "path", "d": "M 0 -98 C 40 -104 78 -72 96 -36 C 112 -2 100 46 74 74 C 48 102 4 106 -34 94 C -74 82 -100 48 -100 6 C -102 -36 -44 -92 0 -98 Z", "scale": "grown", "fill": { "radial": [0, 0, 105], "colors": ["#A44A22", "#CF6F2F", "#E8963F", "#F0AE5A"] } },
+      { "type": "repeat", "count": 40, "draw": [
+        { "type": "path", "d": "M 0 -98 C 40 -104 78 -72 96 -36 C 112 -2 100 46 74 74 C 48 102 4 106 -34 94 C -74 82 -100 48 -100 6 C -102 -36 -44 -92 0 -98 Z", "scale": "0.05 + i * 0.0433", "rotate": "rnd(i, -3, 3)", "stroke": "#8E3F14", "strokeWidth": "(0.5 + rnd(i + 50) * 0.9) / (0.05 + i * 0.0433)", "opacity": "0.12 + rnd(i + 90) * 0.2" }
+      ] },
+      { "type": "repeat", "count": 12, "draw": [
+        { "type": "path", "d": "M 0 -98 C 40 -104 78 -72 96 -36 C 112 -2 100 46 74 74 C 48 102 4 106 -34 94 C -74 82 -100 48 -100 6 C -102 -36 -44 -92 0 -98 Z", "scale": "0.1 + (i + 1) * 0.13", "stroke": "#A34A17", "strokeWidth": "2.4 / (0.1 + (i + 1) * 0.13)", "opacity": "i + 1 < month ? 0.75 - i * 0.03 : 0.3" }
+      ] },
+      { "type": "path", "d": "M 0 3 C -14 6 -26 14 -38 16 C -60 22 -72 40 -96 48 C -70 46 -56 28 -36 22 C -22 18 -10 12 3 6 Z M -3 0 L 8 -22 L 5 -40 L 12 -62 L 11 -40 L 14 -22 L 5 2 Z M 1 0 L 24 10 L 50 30 L 23 15 L 0 5 Z", "fill": "#4A1B0A" },
+      { "type": "circle", "cx": 0, "cy": 1, "r": 4, "fill": "#4A1B0A" }
+    ] },
+    { "type": "repeat", "count": 5, "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 30, "translate": ["rnd(i + 4, 10, 170) + 10 * sin(a + i * 1.6)", "rnd(i + 14, 20, 160) + 7 * sin(a * 2 + i)"], "rotate": -32, "scale": [1.3, 0.8], "fill": { "radial": [0, 0, 30], "colors": ["#FFF3C0", "#FFF3C099", "#FFF3C000"], "stops": [0, 0.45, 1] }, "opacity": "0.26 + 0.16 * sin(a + i * 2)" }
+    ] },
+    { "type": "group", "translate": [62, 147], "draw": [
+      { "type": "path", "d": "M 4 4 C 14 -2 30 0 40 6 C 28 12 12 12 4 4 Z", "fill": "#5A1F0A", "opacity": 0.35 },
+      { "type": "path", "d": "M 0 2 C 0 -10 -3 -18 -2 -28", "rotate": "3 * sin(a)", "stroke": "#6E9A3C", "strokeWidth": 3, "cap": "round" },
+      { "type": "group", "translate": [-2, -26], "rotate": "3 * sin(a) + 5 * sin(a * 2 + 1)", "draw": [
+        { "type": "path", "d": "M 0 0 C -4 -16 -20 -22 -34 -16 C -28 -2 -12 4 0 0 Z", "fill": { "linear": [-34, -16, 0, 0], "colors": ["#C8DE7A", "#5E9A46"] } },
+        { "type": "path", "d": "M 0 0 C 2 -18 14 -28 30 -26 C 30 -10 16 2 0 0 Z", "fill": { "linear": [30, -26, 0, 0], "colors": ["#A6CC62", "#3F7D3C"] } },
+        { "type": "path", "d": "M -2 -1 L -26 -13 M 2 -2 L 23 -20", "stroke": "#EAF3B4", "strokeWidth": 1, "cap": "round", "opacity": 0.7 }
+      ] }
+    ] },
+    { "type": "group", "translate": ["122 + 49 * cos(a)", "122 + 48 * sin(a)"], "rotate": "deg(a) + 180", "scale": 1.15, "draw": [
+      { "type": "ellipse", "cx": 1, "cy": 1.5, "rx": 6, "ry": 7, "fill": "#3A1206", "opacity": 0.3 },
+      { "type": "path", "d": "M -5 -3 L -7.5 -4 M -5 0 L -8 0 M -5 3 L -7.5 4 M 5 -3 L 7.5 -4 M 5 0 L 8 0 M 5 3 L 7.5 4 M -1.5 -6 L -3 -9.5 M 1.5 -6 L 3 -9.5", "stroke": "#2A0F0A", "strokeWidth": 1, "cap": "round" },
+      { "type": "circle", "cx": 0, "cy": -5, "r": 3, "fill": "#2A0F0A" },
+      { "type": "ellipse", "cx": 0, "cy": 0, "rx": 5.6, "ry": 6.2, "fill": { "radial": [-2, -2, 8], "colors": ["#FF6B4A", "#C41F2B"] } },
+      { "type": "path", "d": "M 0 -6 L 0 6", "stroke": "#2A0F0A", "strokeWidth": 0.9 },
+      { "type": "path", "d": "M -2.8 -2 L -2.8 -2 M 2.8 -2 L 2.8 -2 M -2.6 2.4 L -2.6 2.4 M 2.6 2.4 L 2.6 2.4", "stroke": "#2A0F0A", "strokeWidth": 2.2, "cap": "round" }
+    ] },
+    { "type": "text", "x": 17, "y": 62, "text": "{today|0}", "size": 54, "weight": 800, "fill": "#3A1206" },
+    { "type": "text", "x": 19, "y": 80, "text": "of {365 + leap|0} days", "size": 14, "weight": 800, "fill": "#3A1206" }
+  ]
+}

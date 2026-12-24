@@ -1,0 +1,36 @@
+{
+  "name": "Tangram",
+  "size": [360, 170],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "u": 20.5,
+    "w": "pow(20, weekday - 1)",
+    "c": "fract(t / 12 + 0.35)",
+    "flip": "weekday == 1 || weekday == 3 ? -1 : 1",
+    "tri": "'M-1 0L1 0L0 -1Z'",
+    "e0": "ease((c - 0.02) / 0.12) - ease((c - 0.74) / 0.12)",
+    "e1": "ease((c - 0.032) / 0.12) - ease((c - 0.752) / 0.12)",
+    "e2": "ease((c - 0.044) / 0.12) - ease((c - 0.764) / 0.12)",
+    "e3": "ease((c - 0.056) / 0.12) - ease((c - 0.776) / 0.12)",
+    "e4": "ease((c - 0.068) / 0.12) - ease((c - 0.788) / 0.12)",
+    "e5": "ease((c - 0.08) / 0.12) - ease((c - 0.8) / 0.12)",
+    "e6": "ease((c - 0.092) / 0.12) - ease((c - 0.812) / 0.12)"
+  },
+  "background": { "linear": [0, 0, 360, 170], "colors": ["#D3EBDD", "#B4DCCF"] },
+  "draw": [
+    { "type": "repeat", "count": 2, "as": "k", "draw": [
+      { "type": "group", "translate": ["98 + (1 - k) * 4", "86 + (1 - k) * 5"], "rotate": "sin(a) * 1.5", "opacity": "k ? 1 : 0.18", "draw": [
+        { "type": "path", "d": "{tri}", "translate": ["u * mix(-2, floor(680097772 / w) % 20 / 2 - 5, e0)", "u * mix(0, floor(738005370 / w) % 20 / 2 - 5, e0)"], "rotate": "mix(90, (floor(943109048 / w) % 20 - 10) * 45, e0)", "scale": "u * 1.95", "fill": "{k ? '#F2664B' : '#0B3B38'}" },
+        { "type": "path", "d": "{tri}", "translate": ["u * mix(0, floor(667331450 / w) % 20 / 2 - 5, e1)", "u * mix(2, floor(750807056 / w) % 20 / 2 - 5, e1)"], "rotate": "mix(0, (floor(673668130 / w) % 20 - 10) * 45, e1)", "scale": "u * 1.95", "fill": "{k ? '#2F6FB3' : '#0B3B38'}" },
+        { "type": "path", "d": "M-1.5 -0.5L0.5 -0.5L1.5 0.5L-0.5 0.5Z", "translate": ["u * mix(-0.5, floor(990958193 / w) % 20 / 2 - 5, e2)", "u * mix(-1.5, floor(542350713 / w) % 20 / 2 - 5, e2)"], "rotate": "mix(0, (floor(545684208 / w) % 20 - 10) * 45, e2)", "scale": ["u * 0.97 * mix(1, flip, e2)", "u * 0.97"], "fill": "{k ? '#F7B23B' : '#0B3B38'}" },
+        { "type": "path", "d": "M-1 0L0 -1L1 0L0 1Z", "translate": ["u * mix(1, floor(404210528 / w) % 20 / 2 - 5, e3)", "u * mix(0, floor(609043052 / w) % 20 / 2 - 5, e3)"], "rotate": "mix(0, (floor(673684210 / w) % 20 - 10) * 45, e3)", "scale": "u * 0.97", "fill": "{k ? '#FFF7E6' : '#0B3B38'}" },
+        { "type": "path", "d": "{tri}", "translate": ["u * mix(1, floor(813842610 / w) % 20 / 2 - 5, e4)", "u * mix(-1, floor(615748608 / w) % 20 / 2 - 5, e4)"], "rotate": "mix(45, (floor(747756669 / w) % 20 - 10) * 45, e4)", "scale": "u * 1.38", "fill": "{k ? '#17827A' : '#0B3B38'}" },
+        { "type": "path", "d": "{tri}", "translate": ["u * mix(2, floor(283907370 / w) % 20 / 2 - 5, e5)", "u * mix(1, floor(475298286 / w) % 20 / 2 - 5, e5)"], "rotate": "mix(-90, (floor(289043410 / w) % 20 - 10) * 45, e5)", "scale": "u * 0.975", "fill": "{k ? '#F29BB0' : '#0B3B38'}" },
+        { "type": "path", "d": "{tri}", "translate": ["u * mix(0, floor(525825766 / w) % 20 / 2 - 5, e6)", "u * mix(-1, floor(488066214 / w) % 20 / 2 - 5, e6)"], "rotate": "mix(180, (floor(936773132 / w) % 20 - 10) * 45, e6)", "scale": "u * 0.975", "fill": "{k ? '#6A4C9C' : '#0B3B38'}" }
+      ] }
+    ] },
+    { "type": "text", "x": 336, "y": 94, "anchor": "end", "text": "{time}", "size": 56, "weight": 800, "maxWidth": 150, "fill": "#123F3C" },
+    { "type": "text", "x": 338, "y": 116, "anchor": "end", "text": "{date('EEEE d MMMM')}", "size": 13, "weight": 600, "maxWidth": 150, "fill": "#123F3C" }
+  ]
+}

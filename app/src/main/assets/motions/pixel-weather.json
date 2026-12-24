@@ -1,0 +1,68 @@
+{
+  "name": "Pixel weather",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "w": { "type": "weather", "place": "Seoul, South Korea" } },
+  "let": {
+    "sky": "has(w.now.sky) ? w.now.sky : 'partly'",
+    "n": "has(w.now) ? w.now.night : (date('H') < 6 || date('H') > 18)",
+    "wet": "sky == 'rain' || sky == 'storm' || sky == 'drizzle'",
+    "fair": "sky == 'clear' || sky == 'partly'",
+    "snow": "sky == 'snow'",
+    "v": "abs(round(w.now.temp))",
+    "tens": "floor(v / 10) % 10",
+    "ones": "v % 10",
+    "minus": "round(w.now.temp) < 0",
+    "x0": "v >= 100 ? 9 : (minus ? 1 : -4)",
+    "x1": "v > 9 ? x0 + 4 : x0",
+    "A": "tens == 0 ? 'M0 0H3V5H0Z M1 1V4H2V1Z' : (tens == 1 ? 'M0 0H2V5H1V1H0Z' : (tens == 2 ? 'M0 0H3V3H1V4H3V5H0V2H2V1H0Z' : (tens == 3 ? 'M0 0H3V5H0V4H2V3H0V2H2V1H0Z' : (tens == 4 ? 'M0 0H1V2H2V0H3V5H2V3H0Z' : (tens == 5 ? 'M0 0H3V1H1V2H3V5H0V4H2V3H0Z' : (tens == 6 ? 'M0 0H3V1H1V2H3V5H0Z M1 3V4H2V3Z' : (tens == 7 ? 'M0 0H3V5H2V1H0Z' : (tens == 8 ? 'M0 0H3V5H0Z M1 1V2H2V1Z M1 3V4H2V3Z' : 'M0 0H3V5H0V4H2V3H0Z M1 1V2H2V1Z'))))))))",
+    "B": "!has(w.now) ? 'M0 2H3V3H0Z' : (ones == 0 ? 'M0 0H3V5H0Z M1 1V4H2V1Z' : (ones == 1 ? 'M0 0H2V5H1V1H0Z' : (ones == 2 ? 'M0 0H3V3H1V4H3V5H0V2H2V1H0Z' : (ones == 3 ? 'M0 0H3V5H0V4H2V3H0V2H2V1H0Z' : (ones == 4 ? 'M0 0H1V2H2V0H3V5H2V3H0Z' : (ones == 5 ? 'M0 0H3V1H1V2H3V5H0V4H2V3H0Z' : (ones == 6 ? 'M0 0H3V1H1V2H3V5H0Z M1 3V4H2V3Z' : (ones == 7 ? 'M0 0H3V5H2V1H0Z' : (ones == 8 ? 'M0 0H3V5H0Z M1 1V2H2V1Z M1 3V4H2V3Z' : 'M0 0H3V5H0V4H2V3H0Z M1 1V2H2V1Z')))))))))"
+  },
+  "background": "{n ? '#1B1A4B' : (fair ? '#4CC3F0' : '#6C8CA6')}",
+  "draw": [
+    { "type": "rect", "x": -80, "y": 60, "width": 330, "height": 200, "fill": "{n ? '#2C2670' : (fair ? '#7BD8F5' : '#87A4B8')}" },
+    { "type": "rect", "x": -80, "y": 85, "width": 330, "height": 200, "fill": "{n ? '#4A3390' : (fair ? '#B5ECF7' : '#A9BECB')}" },
+    { "type": "repeat", "count": 34, "draw": [ { "type": "rect", "x": "i * 10 - 80", "y": 55, "width": 5, "height": 5, "fill": "{n ? '#2C2670' : (fair ? '#7BD8F5' : '#87A4B8')}" }, { "type": "rect", "x": "i * 10 - 75", "y": 80, "width": 5, "height": 5, "fill": "{n ? '#4A3390' : (fair ? '#B5ECF7' : '#A9BECB')}" } ] },
+    { "type": "repeat", "if": "n && fair", "count": 14, "draw": [ { "type": "rect", "x": "floor(rnd(i, -4, 38)) * 5", "y": "floor(rnd(i + 20, -4, 15)) * 5", "width": 5, "height": 5, "fill": "#FFF1C4", "opacity": "0.2 + 0.8 * round(pulse(t / 6 + rnd(i + 60)))" } ] },
+
+    { "type": "group", "if": "fair", "translate": [98, "20 + floor(pulse(t / 12) * 2) * 5"], "scale": 5, "draw": [
+      { "type": "path", "if": "!n", "d": "M3 -2H5V-1H3Z M3 9H5V10H3Z M-2 3H-1V5H-2Z M9 3H10V5H9Z M-1 -1H0V0H-1Z M8 -1H9V0H8Z M-1 8H0V9H-1Z M8 8H9V9H8Z", "opacity": "0.6 + 0.4 * round(pulse(t / 2))", "fill": "#FFE76B" },
+      { "type": "path", "d": "M2 0H6V1H7V2H8V6H7V7H6V8H2V7H1V6H0V2H1V1H2Z", "fill": "{n ? '#F6EFD2' : '#FFC42E'}" },
+      { "type": "path", "d": "{n ? 'M2 2H4V3H2Z M5 4H6V6H5Z M3 5H4V6H3Z' : 'M2 1H5V2H3V3H2V5H1V2H2Z'}", "fill": "{n ? '#CDBFB4' : '#FFF3A8'}" }
+    ] },
+    { "type": "repeat", "if": "sky != 'clear'", "count": "fair ? 2 : 4", "draw": [
+      { "type": "group", "translate": ["left - 70 + floor(fract(t / 12 + i * 0.27 + (fair ? 0.42 : 0.1)) * (right - left + 80) / 5) * 5", "10 + i % 2 * 20 + (fair ? 30 : 0)"], "scale": 5, "draw": [
+        { "type": "path", "d": "M3 0H6V1H8V2H10V3H11V5H0V3H1V2H2V1H3Z", "fill": "{n ? '#7C74B8' : (fair ? '#FFFFFF' : '#DDE7EC')}" },
+        { "type": "path", "d": "M0 4H11V5H0Z M7 2H8V3H7Z", "fill": "{n ? '#5D559C' : (fair ? '#CDE9F5' : '#B0C1CC')}" }
+      ] }
+    ] },
+    { "type": "path", "if": "sky == 'storm'", "d": "M3 0H6V1H5V2H4V3H6V4H5V5H4V6H3V8H2V5H3V4H1V2H2V1H3Z", "translate": [70, 63], "scale": 5, "fill": { "mix": ["#F2B632", "#FFF3A6"], "by": "fract(t / 6) > 0.7 && fract(t / 6) < 0.78" } },
+
+    { "type": "path", "d": "M-16 60V21H-2V20H3V19H9V20H14V21H22V20H26V19H33V20H40V60Z", "scale": 5, "fill": "{snow ? (n ? '#9FA3DA' : '#F2FAFF') : (n ? '#1D5A5E' : (fair ? '#5CC54E' : '#5C9E6A'))}" },
+    { "type": "group", "translate": [113, 70], "scale": 5, "draw": [
+      { "type": "repeat", "count": 3, "draw": [ { "type": "rect", "x": "8 + floor(fract(t / 6 + i / 3) * 2.5)", "y": "-1 - floor(fract(t / 6 + i / 3) * 6)", "width": 1, "height": 1, "fill": "#FFFFFF", "opacity": "0.8 - 0.8 * fract(t / 6 + i / 3)" } ] },
+      { "type": "path", "d": "M7 0H9V4H7Z", "fill": "#8A3B4A" },
+      { "type": "path", "d": "M4 0H6V1H7V2H8V3H9V4H10V5H0V4H1V3H2V2H3V1H4Z", "fill": "{snow ? '#FFFFFF' : (n ? '#A83A64' : '#F0563F')}" },
+      { "type": "path", "d": "M1 5H9V11H1Z", "fill": "{n ? '#C99A8A' : '#FFE8C4'}" },
+      { "type": "path", "d": "M2 6H4V8H2Z", "fill": "{n || !fair ? '#FFD84D' : '#3E78B8'}" },
+      { "type": "path", "d": "M6 7H8V11H6Z", "fill": "#7A4030" }
+    ] },
+    { "type": "repeat", "if": "wet || snow", "count": "sky == 'drizzle' ? 14 : 26", "draw": [
+      { "type": "rect", "x": "floor(rnd(i, left / 5, right / 5)) * 5", "y": "top - 10 + floor(fract(t / 12 * (wet ? 7 + i % 4 : 1 + i % 2) + rnd(i + 50)) * (bottom - top + 20) / 5) * 5", "width": "wet ? 2.5 : 5", "height": "wet ? 10 : 5", "fill": "{wet ? '#D5F1FF' : '#FFFFFF'}", "opacity": "wet ? 0.7 : 0.95" }
+    ] },
+    { "type": "repeat", "if": "sky == 'fog'", "count": 5, "draw": [ { "type": "rect", "x": "-60 + rnd(i) * 60 + floor(sin(t * pi / 6 + i) * 4) * 5", "y": "70 + i * 10", "width": "100 + floor(rnd(i + 4) * 12) * 5", "height": 5, "fill": "#FFFFFF", "opacity": 0.55 } ] },
+    { "type": "path", "d": "M-16 60V28H40V60Z", "scale": 5, "fill": "{snow ? (n ? '#6F74B8' : '#CFE3F2') : (n ? '#123C48' : (fair ? '#2E8B45' : '#3B7350'))}" },
+    { "type": "repeat", "count": 17, "draw": [ { "type": "rect", "x": "i * 20 - 80", "y": 140, "width": 10, "height": 5, "fill": "{snow ? (n ? '#9FA3DA' : '#F2FAFF') : (n ? '#1D5A5E' : (fair ? '#5CC54E' : '#5C9E6A'))}" } ] },
+
+    { "type": "repeat", "count": 2, "draw": [
+      { "type": "group", "translate": ["i > 0 ? 40 : (n ? 43 : 42)", "i > 0 ? 25 : (n ? 28 : 27)"], "scale": 6, "draw": [
+        { "type": "path", "if": "minus", "d": "M-4 2H-1V3H-4Z", "translate": ["x0", 0], "fill": "{i > 0 == n ? '#FFFFFF' : '#14305E'}" },
+        { "type": "path", "if": "v >= 100", "d": "M-4 0H-2V5H-3V1H-4Z", "translate": ["x0", 0], "fill": "{i > 0 == n ? '#FFFFFF' : '#14305E'}" },
+        { "type": "path", "if": "v > 9", "d": "{A}", "translate": ["x0", 0], "fill": "{i > 0 == n ? '#FFFFFF' : '#14305E'}" },
+        { "type": "path", "d": "{B}", "translate": ["x1", 0], "fill": "{i > 0 == n ? '#FFFFFF' : '#14305E'}" },
+        { "type": "path", "d": "M4 0H6V2H4Z", "translate": ["x1", 0], "fill": "{i > 0 == n ? '#FFFFFF' : '#14305E'}" }
+      ] }
+    ] },
+    { "type": "text", "x": 16, "y": 159, "text": "{has(w.now) ? w.now.text : 'No weather yet'}", "font": "mono", "size": 12, "weight": 700, "maxWidth": 138, "fill": "{snow && !n ? '#26466B' : '#FFFFFF'}" }
+  ]
+}

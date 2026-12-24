@@ -1,0 +1,41 @@
+{
+  "name": "Volcano week",
+  "size": [170, 170],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "free": "weekday >= 6 ? 1 : 0",
+    "share": "free ? 1 : ((weekday - 1) * 1440 + minutes) / 7200",
+    "magma": "158 - 92 * share * enter"
+  },
+  "background": { "linear": [0, -20, 0, 150], "colors": ["#8FD3C1", "#CDE9C4", "#FCEBBF"] },
+  "draw": [
+    { "type": "circle", "cx": 112, "cy": 58, "r": 80, "fill": { "radial": [112, 58, 80], "colors": ["#FFB347", "#FFB34700"] }, "opacity": "0.25 + 0.55 * free + 0.12 * share * sin(a * 3)" },
+    { "type": "repeat", "count": 6, "draw": [
+      { "type": "circle", "cx": "112 - (free ? -50 : 74) * pow(fract(t / 12 + i / 6), 1.3) * (0.7 + 0.5 * rnd(i))", "cy": "54 - 62 * fract(t / 12 + i / 6)", "r": "5 + 17 * fract(t / 12 + i / 6)", "fill": "#FFF7E3", "opacity": "0.75 * smoothstep(0, 0.1, fract(t / 12 + i / 6)) * (1 - smoothstep(0.45, 1, fract(t / 12 + i / 6)))" }
+    ] },
+    { "type": "repeat", "if": "free", "count": 16, "draw": [
+      { "type": "circle", "cx": "112 + rnd(i, -62, 62) * fract(t / 2 + rnd(i + 30))", "cy": "60 - rnd(i + 60, 130, 230) * fract(t / 2 + rnd(i + 30)) + 230 * pow(fract(t / 2 + rnd(i + 30)), 2)", "r": "1.6 + rnd(i + 90) * 2.6", "fill": { "mix": ["#FF5A2B", "#FFD34E"], "by": "rnd(i + 12)" }, "opacity": "1 - smoothstep(0.75, 1, fract(t / 2 + rnd(i + 30)))" }
+    ] },
+    { "type": "path", "d": "M -90 168 C -10 158 44 144 72 108 C 84 90 92 70 98 56 L 102 60 L 108 57 L 115 61 L 121 56 L 127 58 C 134 74 144 92 160 110 C 188 142 230 154 270 160 L 270 260 L -90 260 Z", "fill": { "linear": [40, 60, 190, 160], "colors": ["#8A3157", "#6B2150", "#471540"] } },
+    { "type": "group", "clip": "M -90 168 C -10 158 44 144 72 108 C 84 90 92 70 98 56 L 102 60 L 108 57 L 115 61 L 121 56 L 127 58 C 134 74 144 92 160 110 C 188 142 230 154 270 160 L 270 260 L -90 260 Z", "draw": [
+      { "type": "path", "d": "M -60 180 C 40 160 84 130 104 70 C 124 130 160 160 280 176 M -60 200 C 40 184 90 150 107 96 C 126 150 170 184 280 200", "stroke": "#C24E63", "strokeWidth": 7, "opacity": 0.5 },
+      { "type": "path", "d": "M 104 40 C 106 70 100 92 102 108 C 78 114 58 128 60 148 C 62 170 88 184 114 184 C 142 184 166 168 166 146 C 166 126 146 112 122 108 C 124 92 116 70 120 40 Z", "fill": "#2E0C2E" },
+      { "type": "group", "clip": "M 104 40 C 106 70 100 92 102 108 C 78 114 58 128 60 148 C 62 170 88 184 114 184 C 142 184 166 168 166 146 C 166 126 146 112 122 108 C 124 92 116 70 120 40 Z", "draw": [
+        { "type": "wave", "y": "magma - 3", "height": 2.5, "length": 44, "speed": -11, "fill": "#FFC84A" },
+        { "type": "wave", "y": "magma", "height": 2.5, "length": 36, "speed": 12, "fill": { "linear": [0, 60, 0, 180], "colors": ["#FFB03A", "#FF6B2C", "#E0313F"] } },
+        { "type": "repeat", "count": 10, "draw": [
+          { "type": "circle", "cx": "112 + (rnd(i) - 0.5) * 12 * (1 + 6 * fract(1 - t / 6 + rnd(i + 9)))", "cy": "magma + 6 + fract(1 - t / 6 + rnd(i + 9)) * (176 - magma)", "r": "1.5 + rnd(i + 20) * 2.6", "fill": "#FFE28A", "opacity": "0.8 * pulse(fract(t / 6 + rnd(i + 9)))" }
+        ] }
+      ] },
+      { "type": "path", "if": "free", "d": "M 100 58 C 92 76 80 82 70 104 C 64 118 50 122 40 142 M 124 58 C 132 74 144 80 150 98 C 156 112 172 118 184 140", "trim": [0, "enter"], "stroke": { "linear": [0, 58, 0, 142], "colors": ["#FFC84A", "#FF5A2B"] }, "strokeWidth": 7, "cap": "round" }
+    ] },
+    { "type": "wave", "y": 157, "height": 2.5, "length": 60, "speed": 10, "fill": "#3AAFA9" },
+    { "type": "wave", "y": 162, "height": 2.5, "length": 80, "speed": -13.3, "fill": "#1F7F8C" },
+    { "type": "text", "if": "!free", "x": 18, "y": 58, "text": "{max(6 - weekday, 0)}", "size": 54, "weight": 800, "fill": "#471540" },
+    { "type": "text", "if": "!free", "x": 20, "y": 74, "text": "{weekday == 5 ? 'day to' : 'days to'}", "size": 13, "weight": 700, "fill": "#471540" },
+    { "type": "text", "if": "!free", "x": 20, "y": 89, "text": "weekend", "size": 13, "weight": 700, "fill": "#471540" },
+    { "type": "text", "if": "free", "x": 18, "y": 35, "text": "It's the", "size": 13, "weight": 700, "fill": "#471540" },
+    { "type": "text", "if": "free", "x": 18, "y": 52, "text": "weekend", "size": 17, "weight": 800, "fill": "#471540" }
+  ]
+}

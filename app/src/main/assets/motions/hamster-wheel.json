@@ -1,0 +1,74 @@
+{
+  "name": "Hamster power",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "b": { "type": "device" } },
+  "let": {
+    "ok": "has(b.battery.level)",
+    "lv": "ok ? clamp(b.battery.level / 100, 0, 1) : 0.5",
+    "ch": "b.battery.charging ? 1 : 0",
+    "low": "ok && !ch && lv <= 0.2 ? 1 : 0",
+    "run": "low ? 0 : 1",
+    "pace": "ch ? 5 : 2.5",
+    "turn": "low ? sin(t * pi / 3) * 3 : t * pace * 30",
+    "step": "t * pi * pace",
+    "glow": "clamp(0.12 + 0.88 * lv, 0, 1) * (0.93 + 0.07 * sin(t * pi * (ch ? 2 : 1)))"
+  },
+  "background": { "linear": [0, 0, 0, 170], "colors": ["#EBD9F2", "#D3BCE6"] },
+  "draw": [
+    { "type": "repeat", "count": 16, "draw": [
+      { "type": "path", "d": "M 0 -60 L 0 132", "translate": ["-76 + i * 34", 0], "stroke": "#FFFFFF", "strokeWidth": 9, "opacity": 0.22, "cap": "butt" }
+    ] },
+    { "type": "rect", "x": -80, "y": 132, "width": 520, "height": 140, "fill": { "linear": [0, 132, 0, 176], "colors": ["#8C5FA8", "#6F4590"] } },
+    { "type": "rect", "x": -80, "y": 130, "width": 520, "height": 4, "fill": "#F7ECFA" },
+
+    { "type": "circle", "cx": 100, "cy": 68, "r": 98, "fill": { "radial": [100, 68, 98], "colors": ["#FFE36E", "#FFE98A88", "#FFF0B000"], "stops": [0, 0.5, 1] }, "opacity": "glow" },
+    { "type": "ellipse", "cx": 100, "cy": 152, "rx": 92, "ry": 10, "fill": { "radial": [100, 152, 92], "colors": ["#FFE36E", "#FFE36E00"] }, "opacity": "glow * 0.5" },
+
+    { "type": "path", "d": "M 100 150 C 130 170 170 160 196 154 C 214 150 222 150 238 151", "stroke": "#3C2459", "strokeWidth": 4.5 },
+    { "type": "path", "if": "run", "d": "M 238 151 C 222 150 214 150 196 154 C 170 160 130 170 100 150", "trim": ["fract(t / 2) * 1.15 - 0.15", "fract(t / 2) * 1.15"], "stroke": "#FFE36E", "strokeWidth": 4.5 },
+
+    { "type": "path", "d": "M 80 118 L 80 108 C 78 96 48 90 48 60 C 48 30 72 10 100 10 C 128 10 152 30 152 60 C 152 90 122 96 120 108 L 120 118 Z", "fill": "#FFFFFF", "opacity": 0.55 },
+    { "type": "path", "d": "M 80 118 L 80 108 C 78 96 48 90 48 60 C 48 30 72 10 100 10 C 128 10 152 30 152 60 C 152 90 122 96 120 108 L 120 118 Z", "fill": { "radial": [100, 62, 62], "colors": ["#FFF6BE", "#FFE05C", "#FFC93C"] }, "opacity": "glow" },
+    { "type": "path", "d": "M 60 46 C 64 32 74 24 86 21", "stroke": "#FFFFFF", "strokeWidth": 5, "opacity": 0.85 },
+    { "type": "path", "d": "M 90 116 L 88 96 C 92 90 96 100 100 94 C 104 100 108 90 112 96 L 110 116", "stroke": { "mix": ["#9A7BB5", "#E8862E"], "by": "lv" }, "strokeWidth": 2.2 },
+    { "type": "path", "d": "M 78 117 L 122 117 L 122 124 L 78 124 Z M 79 126 L 121 126 L 121 132 L 79 132 Z M 81 134 L 119 134 L 119 140 L 81 140 Z", "fill": { "linear": [78, 0, 122, 0], "colors": ["#B9C0D6", "#F6F8FF", "#8088A8"] } },
+    { "type": "path", "d": "M 78 141 L 122 141 L 128 154 L 72 154 Z", "fill": "#3C2459" },
+
+    { "type": "text", "x": 100, "y": 78, "anchor": "middle", "text": "{b.battery.level|0}{ok ? '%' : ''}", "size": 42, "weight": 800, "maxWidth": 88, "fill": "#4A2560" },
+
+    { "type": "ellipse", "cx": 264, "cy": 156, "rx": 62, "ry": 6, "fill": "#3C2459", "opacity": 0.35 },
+    { "type": "path", "d": "M 264 80 L 226 154 M 264 80 L 302 154 M 218 155 L 310 155", "stroke": "#B8405E", "strokeWidth": 7 },
+    { "type": "group", "translate": [264, 80], "rotate": "turn", "draw": [
+      { "type": "path", "d": "M 0 -62 L 0 62 M -53.7 -31 L 53.7 31 M -53.7 31 L 53.7 -31", "stroke": "#F7A8B4", "strokeWidth": 3 },
+      { "type": "repeat", "count": 24, "draw": [
+        { "type": "line", "x1": 0, "y1": -66, "x2": 0, "y2": -57, "rotate": ["i * 15", 0, 0], "stroke": "#F7A8B4", "strokeWidth": 3.4 }
+      ] }
+    ] },
+
+    { "type": "group", "translate": [264, "130 + run * abs(sin(step)) * -2.4"], "rotate": "run * (sin(step * 2) * 2 - 4)", "draw": [
+      { "type": "repeat", "count": 4, "draw": [
+        { "type": "ellipse", "cx": "(i < 2 ? -15 : 16) + run * sin(step + i * 1.7) * 9", "cy": "3 + run * cos(step + i * 1.7) * 2.6", "rx": 6, "ry": 3.4, "fill": "{i % 2 ? '#F2A7A0' : '#D98A86'}" }
+      ] },
+      { "type": "circle", "cx": -33, "cy": -14, "r": 4.5, "fill": "#F2A7A0" },
+      { "type": "path", "d": "M -33 -14 C -34 -34 -14 -44 4 -42 C 12 -48 30 -46 36 -34 C 42 -26 42 -16 34 -10 C 26 0 -8 2 -20 -1 C -28 -3 -33 -7 -33 -14 Z", "fill": { "linear": [0, -46, 0, 0], "colors": ["#F0A44F", "#E0873A"] } },
+      { "type": "path", "d": "M 38 -22 C 38 -14 34 -9 28 -6 C 14 0 -8 1 -18 -1 C -10 -12 6 -10 14 -18 C 20 -26 32 -26 38 -22 Z", "fill": "#FFF4E0" },
+      { "type": "path", "d": "M -30 -22 C -24 -34 -12 -38 0 -36", "stroke": "#B9632A", "strokeWidth": 4, "opacity": 0.55 },
+      { "type": "circle", "cx": 10, "cy": -42, "r": 7, "fill": "#D67A32" },
+      { "type": "circle", "cx": 10.6, "cy": -41.4, "r": 4, "fill": "#F7B3AC" },
+      { "type": "ellipse", "cx": 24, "cy": -20, "rx": 6, "ry": 4.4, "fill": "#F7959A", "opacity": 0.6 },
+      { "type": "circle", "if": "run", "cx": 26, "cy": -31, "r": 3.6, "fill": "#2B1838", "scale": [1, "1 - 0.9 * pulse(clamp((fract(t / 4) - 0.95) / 0.05, 0, 1))"] },
+      { "type": "circle", "if": "run", "cx": 27.2, "cy": -32.4, "r": 1.2, "fill": "#FFFFFF" },
+      { "type": "path", "if": "low", "d": "M 22 -31 Q 26 -27 30 -31", "stroke": "#2B1838", "strokeWidth": 2.2 },
+      { "type": "ellipse", "cx": 40, "cy": -25, "rx": 2.8, "ry": 2.2, "fill": "#E8677A" },
+      { "type": "path", "d": "M 38 -21 Q 35 -17 32 -19", "stroke": "#8C4A3A", "strokeWidth": 1.5 }
+    ] },
+    { "type": "circle", "cx": 264, "cy": 80, "r": 62, "stroke": "#E8566F", "strokeWidth": 6 },
+    { "type": "arc", "cx": 264, "cy": 80, "r": 62, "from": -70, "sweep": 60, "stroke": "#FFB3BF", "strokeWidth": 2.4 },
+    { "type": "circle", "cx": 264, "cy": 80, "r": 7, "fill": "#E8566F" },
+    { "type": "circle", "cx": 264, "cy": 80, "r": 3, "fill": "#FFD9DF" },
+    { "type": "repeat", "if": "low", "count": 3, "draw": [
+      { "type": "text", "x": "304 + fract(t / 6 + i / 3) * 14", "y": "92 - fract(t / 6 + i / 3) * 34", "text": "z", "size": "11 + fract(t / 6 + i / 3) * 8", "weight": 800, "fill": "#4A2560", "opacity": "pulse(fract(t / 6 + i / 3))" }
+    ] }
+  ]
+}

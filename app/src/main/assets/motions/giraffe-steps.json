@@ -1,0 +1,58 @@
+{
+  "name": "Growing giraffe",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "walk": { "type": "steps", "goal": 8000 } },
+  "let": {
+    "share": "clamp(walk_shown / 8000, 0, 1)",
+    "headY": "120 - 69 * share",
+    "sway": "1.6 * sin(t * pi / 3)",
+    "chew": "sin(t * pi * 1.5) * (0.4 + 0.6 * pulse(t / 6))",
+    "blink": "1 - 0.9 * pulse(clamp((fract(t / 6) - 0.95) / 0.05, 0, 1))"
+  },
+  "background": { "linear": [0, 0, 0, 170], "colors": ["#5CC6D0", "#BFE9D8", "#FCEDB8"], "stops": [0, 0.6, 1] },
+  "draw": [
+    { "type": "path", "d": "M -90 132 C -40 112 10 118 60 128 C 110 138 170 118 260 124 L 260 300 L -90 300 Z", "fill": "#F6CF7A" },
+    { "type": "group", "translate": [34, 124], "rotate": "0.8 * sin(t * pi / 3)", "draw": [
+      { "type": "path", "d": "M 0 4 C -1 -8 0 -14 -8 -22 M 0 -6 C 2 -14 6 -18 12 -22", "stroke": "#9A6A3C", "strokeWidth": 2.6, "cap": "round" },
+      { "type": "path", "d": "M -24 -20 C -22 -28 -10 -30 -6 -28 C 0 -36 16 -34 18 -28 C 26 -29 30 -22 26 -20 C 10 -17 -10 -17 -24 -20 Z", "fill": "#5FA36B" }
+    ] },
+    { "type": "path", "d": "M -90 150 C -20 136 60 148 110 150 C 160 152 200 142 260 146 L 260 300 L -90 300 Z", "fill": { "linear": [0, 140, 0, 200], "colors": ["#EBA94D", "#D98736"] } },
+    { "type": "repeat", "count": 9, "draw": [
+      { "type": "path", "d": "M 0 0 Q -1 -7 -5 -11 M 0 0 Q 1 -8 4 -12", "translate": ["left + rnd(i) * 116", "154 + rnd(i + 30) * 14"], "rotate": "4 * sin(t * pi / 2 + i)", "stroke": "#B8682A", "strokeWidth": 1.6, "cap": "round" }
+    ] },
+    { "type": "group", "translate": [124, 0], "rotate": ["sway", 0, 190], "draw": [
+      { "type": "group", "clip": { "type": "rect", "x": -40, "y": "headY", "width": 90, "height": 300 }, "draw": [
+        { "type": "repeat", "count": 16, "draw": [
+          { "type": "path", "d": "M 6 -5 L -6 0 L 6 6 Z", "translate": ["-10 - i * 0.55 - i * i * 0.02", "headY + 10 + i * 8"], "fill": "#8B4420" }
+        ] },
+        { "type": "path", "d": "M -10 20 C -10 100 -13 150 -26 230 L 38 230 C 22 150 11 100 10 20 Z", "fill": { "linear": [-14, 0, 16, 0], "colors": ["#FFE38A", "#F4AE36"] } },
+        { "type": "repeat", "count": 10, "draw": [
+          { "type": "path", "d": "M -6 -5 L 3 -7 L 7 0 L 4 7 L -5 6 L -8 0 Z", "translate": ["(i % 2 == 0 ? -5 : 5) * (1 + i * 0.05)", "headY + 22 + i * 13"], "rotate": "i * 47", "scale": "0.72 + i * 0.05", "fill": "#B5602A" }
+        ] }
+      ] },
+      { "type": "group", "translate": [0, "headY"], "rotate": "2 * sin(t * pi / 6)", "scale": 0.93, "draw": [
+        { "type": "path", "d": "M -8 -14 L -10 -26 M 3 -15 L 3 -28", "stroke": "#E09A35", "strokeWidth": 4, "cap": "round" },
+        { "type": "circle", "cx": -10, "cy": -27, "r": 3.8, "fill": "#7A3A1C" }, { "type": "circle", "cx": 3, "cy": -29, "r": 3.8, "fill": "#7A3A1C" },
+        { "type": "path", "d": "M -12 -8 C -18 -15 -24 -14 -27 -10 C -24 -4 -18 -1 -11 -2 Z", "rotate": "6 * sin(t * pi / 2)", "pivot": [-12, -6], "fill": "#EFA436" },
+        { "type": "path", "d": "M -13 14 C -16 0 -14 -16 -2 -17 C 8 -18 14 -12 20 -6 C 28 -2 40 -2 42 6 C 43 14 34 17 24 16 C 18 16 14 18 11 24 L -11 26 Z", "fill": { "linear": [0, -18, 0, 24], "colors": ["#FFE896", "#F9BE48"] } },
+        { "type": "path", "d": "M 26 -3 C 34 -2 41 0 42 6 C 43 14 34 17 25 16 C 22 10 22 2 26 -3 Z", "fill": "#FFF6DC" },
+        { "type": "path", "d": "M 27 10 C 31 13 37 12 40 8", "translate": [0, "chew * 0.7"], "stroke": "#8B4420", "strokeWidth": 1.8, "cap": "round" },
+        { "type": "circle", "cx": 36, "cy": 2.5, "r": 1.4, "fill": "#8B4420" },
+        { "type": "ellipse", "cx": 14, "cy": 7, "rx": 4.6, "ry": 3, "fill": "#F2803F", "opacity": 0.4 },
+        { "type": "group", "translate": [8, -4], "scale": [1, "blink"], "draw": [
+          { "type": "ellipse", "cx": 0, "cy": 0, "rx": 4.2, "ry": 5, "fill": "#3A1C18" }, { "type": "circle", "cx": 1.5, "cy": -1.8, "r": 1.6, "fill": "#FFFFFF" },
+          { "type": "path", "d": "M -3.4 -3.4 L -7.4 -5.4 M -2 -4.8 L -5 -8.2", "stroke": "#3A1C18", "strokeWidth": 1.5, "cap": "round" }
+        ] }
+      ] }
+    ] },
+    { "type": "group", "translate": ["right + 6", "top - 4"], "rotate": "2.5 * sin(t * pi / 3 + 1)", "draw": [
+      { "type": "path", "d": "M 0 4 C -20 10 -26 16 -44 16", "stroke": "#7A4A2A", "strokeWidth": 4, "cap": "round" },
+      { "type": "repeat", "count": 14, "draw": [
+        { "type": "path", "d": "M 0 0 C 5 -9 17 -9 22 0 C 17 7 5 7 0 0 Z", "translate": ["-48 + rnd(i) * 46", "17 - rnd(i) * 12 + rnd(i + 20) * 11"], "rotate": "50 + rnd(i + 40) * 120 + 5 * sin(t * pi / 2 + i)", "scale": 0.9, "fill": "{i % 3 == 0 ? '#2E8F63' : (i % 3 == 1 ? '#48B26B' : '#1F7358')}" }
+      ] }
+    ] },
+    { "type": "text", "x": 16, "y": 49, "text": "{walk.value|#,##0}", "size": 31, "weight": 800, "maxWidth": 76, "fill": "#0B4650" },
+    { "type": "text", "x": 17, "y": 65, "text": "{walk.value >= 8000 ? 'Goal reached!' : 'of 8,000 steps'}", "size": 11, "weight": 600, "maxWidth": 76, "fill": "#0B4650" }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "Magnet counter",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "clips": { "type": "counter", "resets": "daily" } },
+  "let": { "a": "t * pi / 6", "n": "clips.value", "hum": "sin(a * 2)" },
+  "background": { "radial": [120, 40, 190], "colors": ["#FFE27A", "#FFC93A", "#FFB224"] },
+  "draw": [
+    { "type": "repeat", "count": 5, "draw": [
+      { "type": "circle", "cx": 120, "cy": 54, "r": "44 + (i + fract(t / 6)) * 26", "stroke": "#FF9E1B", "strokeWidth": 3, "opacity": "0.5 * (1 - (i + fract(t / 6)) / 5) * smoothstep(0, 0.6, i + fract(t / 6))" }
+    ] },
+    { "type": "group", "translate": [121, 31], "rotate": "14 + hum * 1.2", "draw": [
+      { "type": "path", "d": "M -39 72 L -39 0 A 39 39 0 0 1 39 0 L 39 72 L 15 72 L 15 0 A 15 15 0 0 0 -15 0 L -15 72 Z", "translate": [5, 6], "fill": "#D9851466" },
+      { "type": "path", "d": "M -39 54 L -39 0 A 39 39 0 0 1 39 0 L 39 54 L 15 54 L 15 0 A 15 15 0 0 0 -15 0 L -15 54 Z", "fill": { "linear": [-39, -30, 39, 30], "colors": ["#FF6A55", "#E33B45", "#B8234A"] } },
+      { "type": "path", "d": "M -39 54 L -15 54 L -15 72 L -39 72 Z M 15 54 L 39 54 L 39 72 L 15 72 Z", "fill": { "linear": [-39, 0, 39, 0], "colors": ["#FFFFFF", "#D5E3EE", "#F5FAFF", "#A9BFD3"] } },
+      { "type": "path", "d": "M -33 48 L -33 0 A 33 33 0 0 1 -8 -32", "stroke": "#FFC2AE", "strokeWidth": 4, "cap": "round", "opacity": 0.85 },
+      { "type": "path", "d": "M -18 54 L -18 0 A 18 18 0 0 1 18 0 L 18 54", "stroke": "#8E1740", "strokeWidth": 3, "opacity": 0.35 }
+    ] },
+    { "type": "repeat", "count": "min(n, 10)", "draw": [
+      { "type": "group", "opacity": "clamp(clips_shown - i, 0, 1)", "translate": ["i > 7 ? 122 + (i - 8) * 14 : (i % 2 == 0 ? 80 : 133) + (floor(i / 2) % 2) * 13", "(i > 7 ? 137 : (i % 2 == 0 ? 95 : 109) + floor(i / 4) * 15 + (floor(i / 2) % 2) * 3) + (1 - clamp(clips_shown - i, 0, 1)) * 60"], "rotate": "(rnd(i + 3) - 0.5) * 26 + 4 * sin(a * (2 + i % 2) + i)", "draw": [
+        { "type": "path", "d": "M -2.6 2 L -2.6 14 A 2.6 2.6 0 0 0 2.6 14 L 2.6 0 A 4 4 0 0 0 -5.4 0 L -5.4 15 A 5.4 5.4 0 0 0 5.4 15 L 5.4 4", "translate": [1.4, 1.6], "stroke": "#B8690F", "strokeWidth": 1.8, "cap": "round", "opacity": 0.45 },
+        { "type": "path", "d": "M -2.6 2 L -2.6 14 A 2.6 2.6 0 0 0 2.6 14 L 2.6 0 A 4 4 0 0 0 -5.4 0 L -5.4 15 A 5.4 5.4 0 0 0 5.4 15 L 5.4 4", "stroke": "{i % 3 == 0 ? '#2D5C9E' : i % 3 == 1 ? '#17857C' : '#6A3FA0'}", "strokeWidth": 2, "cap": "round" }
+      ] }
+    ] },
+    { "type": "text", "x": 19, "y": 130, "text": "{clips.value}", "size": "n > 9 ? 44 : 60", "weight": 800, "maxWidth": 54, "fill": "#4A1636" },
+    { "type": "text", "x": 21, "y": 150, "text": "{n == 0 ? 'Tap to add' : n == 1 ? 'clip today' : 'clips today'}", "size": 12, "weight": 700, "fill": "#7A2B2B" }
+  ],
+  "taps": [ { "do": "add:clips", "label": "Add a clip" } ]
+}

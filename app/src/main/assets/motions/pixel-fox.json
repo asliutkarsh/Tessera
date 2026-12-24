@@ -1,0 +1,106 @@
+{
+  "name": "Pixel fox adventure",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "walk": { "type": "steps", "goal": 8000 }, "phone": { "type": "device" } },
+  "let": {
+    "a": "t * pi / 6",
+    "s": "min(walk.value, 99999)",
+    "ok": "has(walk.value) ? 1 : 0",
+    "part": "clamp(walk.value / 8000, 0, 1)",
+    "power": "phone.battery.level / 20",
+    "h": "minutes / 60",
+    "night": "1 - smoothstep(6, 7.5, h) * (1 - smoothstep(18, 20, h))",
+    "u1": "clamp((fract(t / 6) - 0.6135) / 0.25, 0, 1)",
+    "jump": "u1 * (1 - u1) * 176",
+    "air": "jump > 1 ? 1 : 0",
+    "step": "air > 0 ? 1 : floor(fract(t * 4) * 2)"
+  },
+  "background": "#5DB9F2",
+  "draw": [
+    { "type": "rect", "x": -80, "y": 56, "width": 520, "height": 200, "fill": "#86CEF6" },
+    { "type": "rect", "x": -80, "y": 92, "width": 520, "height": 200, "fill": "#B9E6F5" },
+    { "type": "group", "opacity": "night", "draw": [
+      { "type": "rect", "x": -80, "y": -80, "width": 520, "height": 140, "fill": "#262B66" },
+      { "type": "rect", "x": -80, "y": 56, "width": 520, "height": 40, "fill": "#43408C" },
+      { "type": "rect", "x": -80, "y": 92, "width": 520, "height": 200, "fill": "#7A5BA8" }
+    ] },
+    { "type": "repeat", "count": 16, "draw": [
+      { "type": "rect", "x": "-60 + rnd(i) * 480", "y": "-10 + rnd(i + 20) * 90", "width": 3, "height": 3, "fill": "#FFF3C4", "opacity": "night * (0.5 + 0.5 * sin(a * 3 + i * 2))" }
+    ] },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "path", "d": "M5 0h4v4h-4zM3 1h2v3h-2zM9 1h2v3h-2zM12 1h3v3h-3zM1 2h2v2h-2zM11 2h1v2h-1zM15 2h1v2h-1zM0 3h1v1h-1z", "translate": ["right + 20 - fract(t / 48 + i / 3) * 576", "62 + (i % 2) * 16 - 54 * (i == 2 ? 1 : 0)"], "scale": 4, "fill": "#FFFFFF", "opacity": "0.9 - 0.65 * night" }
+    ] },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "path", "d": "M0 40V-8H16V-16H24V-32H32V-40H40V-56H56V-64H72V-48H80V-40H96V-24H112V-32H120V-40H136V-48H152V-32H168V-24H176V-16H200V-8H240V40Z", "translate": ["i * 240 - 80 - fract(t / 12) * 240", 132], "fill": "#86A4DE" }
+    ] },
+    { "type": "group", "translate": ["318 - 74 * part", 90], "scale": 3, "draw": [
+      { "type": "path", "d": "M5 3h1v11h-1zM7 3h1v11h-1zM0 4h1v10h-1zM2 4h1v10h-1zM6 4h1v10h-1zM10 4h1v2h-1zM12 4h1v10h-1zM1 5h1v9h-1zM11 5h1v9h-1zM3 6h1v8h-1zM9 6h1v8h-1zM13 6h1v8h-1zM4 7h1v7h-1zM8 7h1v7h-1zM10 7h1v7h-1z", "fill": "#F3E3D0" },
+      { "type": "path", "d": "M11 5h1v9h-1zM12 4h1v10h-1zM13 6h1v8h-1zM7 3h1v5h-1z", "fill": "#D3B8B4" },
+      { "type": "path", "d": "M6 5h1v1h-1zM1 7h1v1h-1zM12 7h1v1h-1zM5 8h1v1h-1zM8 8h1v1h-1zM1 11h1v1h-1zM12 11h1v1h-1zM6 10h2v4h-2zM5 11h1v3h-1zM8 11h1v3h-1z", "fill": "#6B4A78" },
+      { "type": "rect", "x": 6, "y": 0, "width": 1, "height": 3, "fill": "#6B4A78" },
+      { "type": "rect", "x": 7, "y": "0.5 + 0.3 * sin(a * 6)", "width": 3, "height": 1.4, "fill": "#E8435F" }
+    ] },
+    { "type": "repeat", "count": 5, "draw": [
+      { "type": "path", "d": "M0 40V0H8V-8H20V-16H44V-12H56V-20H80V-12H92V-4H108V4H120V0H136V-4H148V4H160V40Z", "translate": ["i * 160 - 80 - fract(t / 4) * 160", 132], "fill": "#3F9B5C" }
+    ] },
+    { "type": "rect", "x": -80, "y": 136, "width": 520, "height": 160, "fill": "#B4694B" },
+    { "type": "repeat", "count": 13, "draw": [
+      { "type": "path", "d": "M0 0H48V8H44V12H36V8H28V16H20V8H12V12H4V8H0Z M8 24H20V28H8Z M32 32H40V36H32Z M36 20H44V24H36Z M12 44H24V48H12Z", "translate": ["i * 48 - 80 - fract(t * 1.5) * 48", 136], "fill": "#7F4336" },
+      { "type": "path", "d": "M0 0H48V4H44V8H36V4H28V12H20V4H12V8H4V4H0Z", "translate": ["i * 48 - 80 - fract(t * 1.5) * 48", 136], "fill": "#6BD15A" }
+    ] },
+    { "type": "rect", "x": -80, "y": 56, "width": 520, "height": 240, "fill": "#20235E", "opacity": "night * 0.42" },
+
+    { "type": "repeat", "count": 2, "draw": [
+      { "type": "group", "translate": ["448 - fract(t / 12 + i / 2) * 864", 0], "draw": [
+        { "type": "group", "if": "i == 0", "translate": [-15, 121], "scale": 3, "draw": [
+          { "type": "path", "d": "M3 0h4v5h-4zM2 1h1v4h-1zM7 1h1v4h-1zM1 2h1v3h-1zM8 2h1v3h-1zM0 3h1v2h-1zM9 3h1v2h-1z", "fill": "#8A84B8" },
+          { "type": "path", "d": "M3 1h2v1h-2zM2 2h2v1h-2z", "fill": "#C9C6E8" },
+          { "type": "path", "d": "M8 2h1v3h-1zM7 3h1v2h-1zM9 3h1v2h-1zM6 4h1v1h-1z", "fill": "#5C5690" }
+        ] },
+        { "type": "group", "if": "i == 1", "translate": [-15, 124], "scale": 3, "draw": [
+          { "type": "path", "d": "M1 0h8v4h-8zM0 1h1v2h-1zM9 1h1v2h-1z", "fill": "#8F5133" },
+          { "type": "path", "d": "M1 1h2v2h-2z", "fill": "#F0C48A" },
+          { "type": "path", "d": "M4 2h2v1h-2zM8 2h1v1h-1z", "fill": "#64331F" }
+        ] },
+        { "type": "group", "translate": [-9, "72 + 3 * sin(a * 4 + i) - 30 * smoothstep(0.33, 0.38, fract(t / 12 + i / 2))"], "scale": 3.4, "opacity": "1 - smoothstep(0.34, 0.375, fract(t / 12 + i / 2))", "draw": [
+          { "type": "path", "d": "M1 0h4v4h-4zM0 1h1v2h-1zM5 1h1v2h-1zM2 4h2v1h-2z", "fill": "#F2559D" },
+          { "type": "path", "d": "M1 1h2v1h-2zM1 2h1v1h-1z", "fill": "#FFD3E8" }
+        ] }
+      ] }
+    ] },
+
+    { "type": "rect", "x": "104 + jump * 0.12", "y": 136, "width": "54 - jump * 0.24", "height": 4, "fill": "#1F5A3A", "opacity": 0.55 },
+    { "type": "group", "translate": [98, "87 - jump + (air > 0 ? 0 : step * 3)"], "scale": 3.5, "draw": [
+      { "type": "path", "d": "M2 11h3v1h-3zM11 11h3v1h-3zM1 12h3v1h-3zM12 12h3v1h-3z", "opacity": "step", "fill": "#D9661F" },
+      { "type": "path", "d": "M1 13h2v1h-2zM14 13h2v1h-2z", "opacity": "step", "fill": "#33264A" },
+      { "type": "path", "d": "M4 11h3v1h-3zM9 11h3v1h-3zM5 12h5v1h-5z", "opacity": "1 - step", "fill": "#D9661F" },
+      { "type": "path", "d": "M6 13h4v1h-4z", "opacity": "1 - step", "fill": "#33264A" },
+      { "type": "path", "d": "M13 1h1v5h-1zM16 1h1v5h-1zM14 2h2v2h-2zM17 2h1v3h-1zM1 3h3v4h-3zM0 4h1v2h-1zM4 4h1v7h-1zM14 4h1v2h-1zM5 5h1v6h-1zM15 5h1v1h-1zM12 6h1v1h-1zM2 7h2v1h-2zM6 7h6v3h-6zM3 8h1v3h-1zM12 8h1v3h-1zM13 9h1v2h-1z", "fill": "#F78B37" },
+      { "type": "path", "d": "M17 5h1v2h-1zM0 6h1v2h-1zM14 6h3v1h-3zM1 7h1v2h-1zM15 7h1v1h-1zM2 8h1v1h-1zM6 10h6v1h-6z", "fill": "#FFF4E2" },
+      { "type": "path", "d": "M13 0h1v1h-1zM16 0h1v1h-1zM14 1h1v1h-1zM17 1h1v1h-1zM15 4h1v1h-1zM18 5h1v1h-1z", "fill": "#33264A" },
+      { "type": "path", "d": "M13 6h1v3h-1zM12 7h1v1h-1zM14 7h1v2h-1zM15 8h1v1h-1zM11 8h1v1h-1zM10 7h1v1h-1z", "fill": "#17A79B" }
+    ] },
+
+    { "type": "repeat", "count": 2, "index": "z", "draw": [
+      { "type": "repeat", "count": 5, "index": "k", "draw": [
+        { "type": "repeat", "count": 15, "draw": [
+          { "type": "rect", "if": "floor((ok < 1 ? 448 : (floor(s / pow(10, 4 - k)) % 10 == 0 ? 31599 : (floor(s / pow(10, 4 - k)) % 10 == 1 ? 29850 : (floor(s / pow(10, 4 - k)) % 10 == 2 ? 29671 : (floor(s / pow(10, 4 - k)) % 10 == 3 ? 31207 : (floor(s / pow(10, 4 - k)) % 10 == 4 ? 18925 : (floor(s / pow(10, 4 - k)) % 10 == 5 ? 31183 : (floor(s / pow(10, 4 - k)) % 10 == 6 ? 31695 : (floor(s / pow(10, 4 - k)) % 10 == 7 ? 18727 : (floor(s / pow(10, 4 - k)) % 10 == 8 ? 31727 : (31215))))))))))) / pow(2, i)) % 2", "x": "22 + k * 20 + (i % 3) * 5", "y": "22 + floor(i / 3) * 5 + (z == 0 ? 3 : 0)", "width": 5.1, "height": 5.1, "fill": "{z == 0 ? '#1F2B5E' : '#FFFFFF'}" }
+        ] }
+      ] }
+    ] },
+    { "type": "text", "x": 22, "y": 64, "text": "STEPS", "font": "mono", "size": 13, "weight": 700, "fill": { "mix": ["#1F2B5E", "#FFFFFF"], "by": "night" } },
+
+    { "type": "repeat", "count": 5, "draw": [
+      { "type": "group", "translate": ["212 + i * 26", 21], "scale": 3.1, "draw": [
+        { "type": "path", "d": "M1 0h2v4h-2zM4 0h2v4h-2zM0 1h1v2h-1zM3 1h1v5h-1zM6 1h1v2h-1zM2 4h1v1h-1zM4 4h1v1h-1z", "translate": [0.5, 0.5], "fill": "#1F2B5E" },
+        { "type": "path", "d": "M1 0h2v4h-2zM4 0h2v4h-2zM0 1h1v2h-1zM3 1h1v5h-1zM6 1h1v2h-1zM2 4h1v1h-1zM4 4h1v1h-1z", "fill": "#C9D2F0" },
+        { "type": "group", "clip": { "type": "rect", "x": 0, "y": -1, "width": "7 * clamp(power - i, 0, 1)", "height": 9 }, "opacity": "phone.battery.charging ? 0.7 + 0.3 * sin(a * 6 - i) : 1", "draw": [
+          { "type": "path", "d": "M1 0h2v4h-2zM4 0h2v4h-2zM0 1h1v2h-1zM3 1h1v5h-1zM6 1h1v2h-1zM2 4h1v1h-1zM4 4h1v1h-1z", "fill": "#E8435F" },
+          { "type": "rect", "x": 1, "y": 1, "width": 1, "height": 1, "fill": "#FFD3DC" }
+        ] }
+      ] }
+    ] },
+    { "type": "text", "x": 338, "y": 56, "anchor": "end", "text": "POWER {phone.battery.level|0}%", "font": "mono", "size": 13, "weight": 700, "fill": { "mix": ["#1F2B5E", "#FFFFFF"], "by": "night" } }
+  ]
+}

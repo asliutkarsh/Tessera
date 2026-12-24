@@ -1,0 +1,51 @@
+{
+  "name": "Rings of Saturn",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "phone": { "type": "device" }, "walk": { "type": "steps", "goal": 8000 } },
+  "let": {
+    "a": "t * pi / 6",
+    "one": "clamp(phone.battery.level / 100, 0, 1) * enter",
+    "two": "clamp(walk_shown / max(walk.goal, 1), 0, 1)",
+    "three": "minutes / 1440"
+  },
+  "background": { "linear": [0, 0, 360, 170], "colors": ["#FFF6E6", "#FFE3CC", "#F9C5B4"] },
+  "draw": [
+    { "type": "repeat", "count": 18, "draw": [
+      { "type": "path", "d": "M 0 -3 Q 0.4 -0.4 3 0 Q 0.4 0.4 0 3 Q -0.4 0.4 -3 0 Q -0.4 -0.4 0 -3 Z", "translate": ["rnd(i + 3, 130, right)", "rnd(i + 30, top, bottom)"], "scale": "(0.4 + rnd(i + 50) * 0.7) * (0.8 + 0.3 * sin(a * (2 + i % 3) + i))", "fill": "{i % 2 == 0 ? '#E58A7B' : '#FFFFFF'}", "opacity": 0.75 }
+    ] },
+    { "type": "group", "translate": [250, "84 + 2.5 * sin(a)"], "rotate": -17, "draw": [
+      { "type": "group", "scale": [1, 0.34], "draw": [
+        { "type": "repeat", "count": 3, "draw": [ { "type": "circle", "cx": 0, "cy": 0, "r": "66 + i * 15", "stroke": "#FFFFFF", "strokeWidth": 11, "opacity": 0.6 } ] },
+        { "type": "arc", "cx": 0, "cy": 0, "r": 66, "from": 0, "sweep": "one * 360", "stroke": "#E9546B", "strokeWidth": 11, "cap": "round" },
+        { "type": "arc", "cx": 0, "cy": 0, "r": 81, "from": 0, "sweep": "two * 360", "stroke": "#1F9A93", "strokeWidth": 11, "cap": "round" },
+        { "type": "arc", "cx": 0, "cy": 0, "r": 96, "from": 0, "sweep": "three * 360", "stroke": "#F2A02C", "strokeWidth": 11, "cap": "round" }
+      ] },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 50, "fill": { "linear": [0, -50, 0, 50], "colors": ["#FBE0AE", "#EDB489", "#F8D5A4", "#D98A79", "#EFBB93", "#B8647A"], "stops": [0, 0.24, 0.4, 0.58, 0.72, 1] } },
+      { "type": "group", "clip": { "type": "circle", "cx": 0, "cy": 0, "r": 50 }, "draw": [
+        { "type": "wave", "x": -60, "y": -25, "width": 120, "depth": 7, "height": 1.5, "length": 60, "speed": 10, "fill": "#E09A7C", "opacity": 0.6 },
+        { "type": "wave", "x": -60, "y": -12, "width": 120, "depth": 4, "height": 1.2, "length": 40, "speed": -10, "fill": "#FFF1CF", "opacity": 0.7 },
+        { "type": "ellipse", "cx": "fract(t / 12) * 140 - 70", "cy": 30, "rx": 9, "ry": 4, "fill": "#FFE7C2", "opacity": 0.8 },
+        { "type": "path", "d": "M -60 5 A 66 22 0 0 0 60 5 L 60 13 A 66 22 0 0 1 -60 13 Z", "translate": [0, -16], "fill": "#6B2C55", "opacity": 0.28 }
+      ] },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 50, "fill": { "radial": [-16, -18, 74], "colors": ["#FFFFFF73", "#FFFFFF00", "#5E2A5C8C"], "stops": [0, 0.45, 1] } },
+      { "type": "group", "clip": { "type": "rect", "x": -130, "y": 0, "width": 260, "height": 60 }, "draw": [
+        { "type": "group", "scale": [1, 0.34], "draw": [
+          { "type": "repeat", "count": 3, "draw": [ { "type": "circle", "cx": 0, "cy": 0, "r": "66 + i * 15", "stroke": "#FFF9F0", "strokeWidth": 11, "opacity": 0.92 } ] },
+          { "type": "arc", "cx": 0, "cy": 0, "r": 66, "from": 0, "sweep": "one * 360", "stroke": "#E9546B", "strokeWidth": 11, "cap": "round" },
+          { "type": "arc", "cx": 0, "cy": 0, "r": 81, "from": 0, "sweep": "two * 360", "stroke": "#1F9A93", "strokeWidth": 11, "cap": "round" },
+          { "type": "arc", "cx": 0, "cy": 0, "r": 96, "from": 0, "sweep": "three * 360", "stroke": "#F2A02C", "strokeWidth": 11, "cap": "round" }
+        ] }
+      ] }
+    ] },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "circle", "cx": 27, "cy": "38 + i * 43", "r": 5, "fill": "{i == 0 ? '#E9546B' : i == 1 ? '#1F9A93' : '#F2A02C'}" }
+    ] },
+    { "type": "text", "x": 40, "y": 46, "text": "{phone.battery.level|0}%", "size": 24, "weight": 800, "fill": "#54243F" },
+    { "type": "text", "x": 40, "y": 60, "text": "{phone.battery.charging ? 'battery, charging' : 'battery'}", "size": 11, "weight": 600, "fill": "#8E5366" },
+    { "type": "text", "x": 40, "y": 89, "text": "{walk.value|#,##0}", "size": 24, "weight": 800, "fill": "#54243F" },
+    { "type": "text", "x": 40, "y": 103, "text": "steps of {has(walk.goal) ? walk.goal : 8000|#,##0}", "size": 11, "weight": 600, "fill": "#8E5366" },
+    { "type": "text", "x": 40, "y": 132, "text": "{three * 100|0}%", "size": 24, "weight": 800, "fill": "#54243F" },
+    { "type": "text", "x": 40, "y": 146, "text": "of today is over", "size": 11, "weight": 600, "fill": "#8E5366" }
+  ]
+}

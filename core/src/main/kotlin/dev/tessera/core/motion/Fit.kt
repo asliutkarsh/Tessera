@@ -6,7 +6,10 @@ internal fun String.cut(length: Int): String = take(if (length in 1 until this.l
 /** Text broken into lines, and the size at which they fit. */
 internal class Fitted(val lines: List<String>, val size: Float)
 
-/** Makes text fit into a width: over several lines, then a little smaller, and only then with something left out. */
+/**
+ * Makes text fit into a width: over several lines, then a little smaller, and only then with something left out.
+ * Nothing is left out of a number, because "1,5…" looks like another one. It gets as small as it has to.
+ */
 internal class Fit(private val ruler: TextRuler, private val weight: Int, private val font: Font, private val italic: Boolean) {
     fun into(text: String, size: Float, width: Float, lines: Int): Fitted {
         var smaller = size
@@ -14,6 +17,9 @@ internal class Fit(private val ruler: TextRuler, private val weight: Int, privat
             val rows = wrap(text, smaller, width)
             if (rows.size <= lines && rows.all { width(it, smaller) <= width }) return Fitted(rows, smaller)
             smaller -= size * SMALLEST_CUT / STEPS
+        }
+        if (width > 0 && text.any(Char::isDigit) && text.none { it.isLetter() || it == '\n' }) {
+            return Fitted(listOf(text), smaller * width / width(text, smaller))
         }
         val rows = wrap(text, smaller, width)
         val kept = rows.take(lines).toMutableList()
@@ -48,8 +54,18 @@ internal class Fit(private val ruler: TextRuler, private val weight: Int, privat
             val middle = (fits + tooLong) / 2
             if (width(cut(middle), size) <= width) fits = middle else tooLong = middle
         }
-        return cut(fits)
+        return cut(beforeNumber(text, fits))
     }
+
+    /** Not in the middle of a number. */
+    private fun beforeNumber(text: String, end: Int): Int {
+        if (end >= text.length || !text[end - 1].isPartOfNumber() || !text[end].isPartOfNumber()) return end
+        var start = end
+        while (start > 0 && text[start - 1].isPartOfNumber()) start--
+        return if (start > 0) start else end
+    }
+
+    private fun Char.isPartOfNumber() = isDigit() || this in ".,:"
 
     private companion object {
         const val STEPS = 5

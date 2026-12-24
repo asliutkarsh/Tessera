@@ -1,0 +1,44 @@
+{
+  "name": "Lily pond week",
+  "size": [360, 170],
+  "loop": 12,
+  "let": { "a": "t * pi / 6", "today": "weekday - 1" },
+  "background": { "linear": [0, -30, 360, 200], "colors": ["#0F5F66", "#0C4A57", "#0A3346"] },
+  "draw": [
+    { "type": "circle", "cx": 60, "cy": 10, "r": 190, "fill": { "radial": [60, 10, 190], "colors": ["#6FD0B455", "#6FD0B400"] } },
+    { "type": "repeat", "count": 6, "draw": [
+      { "type": "path", "d": "M -60 0 C -30 -10 -10 10 20 0 C 40 -6 60 6 80 0", "translate": ["rnd(i, -20, 380) + 14 * sin(a + i)", "rnd(i + 12, 0, 170)"], "scale": "0.6 + rnd(i + 3)", "rotate": -18, "stroke": "#BFF3DF", "strokeWidth": 2.2, "cap": "round", "opacity": "0.05 + 0.09 * pulse(t / 6 + rnd(i + 30))" }
+    ] },
+    { "type": "repeat", "count": 26, "draw": [
+      { "type": "ellipse", "cx": "(i < 14 ? rnd(i, left, 130) : rnd(i, 180, right)) + 3 * sin(a + i)", "cy": "i < 14 ? bottom - 26 * rnd(i + 40) : rnd(i + 40, top, bottom)", "rx": "2 + 2.6 * rnd(i + 9)", "ry": "1.6 + 1.6 * rnd(i + 9)", "rotate": "i * 40", "fill": { "mix": ["#4FA36A", "#A5D67A"], "by": "rnd(i + 70)" }, "opacity": 0.75 }
+    ] },
+    { "type": "repeat", "count": 2, "draw": [
+      { "type": "group", "translate": ["262 + 88 * cos(a + i * 2.6)", "86 + 56 * sin(a + i * 2.6)"], "rotate": "deg(atan2(56 * cos(a + i * 2.6), -88 * sin(a + i * 2.6)))", "scale": "0.95 + 0.25 * i", "opacity": 0.85, "draw": [
+        { "type": "ellipse", "cx": 4, "cy": 9, "rx": 20, "ry": 6, "fill": "#06202E", "opacity": 0.35 },
+        { "type": "path", "d": "M -16 0 C -24 -3 -30 -9 -37 -8 C -33 -3 -33 3 -37 8 C -30 9 -24 3 -16 0 Z", "rotate": "14 * sin(a * 8 + i)", "pivot": [-16, 0], "fill": "#FFD9C0" },
+        { "type": "path", "d": "M 4 -6 L -4 -14 L -6 -5 Z M 4 6 L -4 14 L -6 5 Z", "fill": "#FFD9C0" },
+        { "type": "path", "d": "M 22 0 C 18 -8 6 -9 -4 -6 C -10 -4 -16 -2 -20 0 C -16 2 -10 4 -4 6 C 6 9 18 8 22 0 Z", "fill": "#FFF4E8" },
+        { "type": "path", "d": "M 20 -3 C 14 -8 8 -7 5 -3 C 6 2 12 4 17 1 Z M -2 -6 C -8 -5 -12 -3 -13 0 C -8 3 -2 2 1 -1 Z", "fill": "#F2633D" }
+      ] }
+    ] },
+    { "type": "repeat", "count": 7, "draw": [
+      { "type": "group", "translate": ["i == 0 ? 168 : i == 1 ? 208 : i == 2 ? 244 : i == 3 ? 258 : i == 4 ? 300 : i == 5 ? 333 : 316", "(i == 0 ? 36 : i == 1 ? 74 : i == 2 ? 26 : i == 3 ? 114 : i == 4 ? 62 : i == 5 ? 22 : 128) + 1.5 * sin(a * 2 + i * 1.2)"], "rotate": "2.5 * sin(a + i * 1.7)", "scale": "i == today ? 1.28 : 0.86 + 0.16 * rnd(i + 4)", "draw": [
+        { "type": "circle", "cx": 3, "cy": 5, "r": 21, "fill": "#052430", "opacity": 0.4 },
+        { "type": "circle", "cx": 0, "cy": 0, "r": "21 + 11 * fract(t / 6 + i / 7)", "stroke": "#D6FFF0", "strokeWidth": 1, "opacity": "0.3 * (1 - fract(t / 6 + i / 7))" },
+        { "type": "path", "d": "M 9 -7.5 L 19.5 -7.5 A 21 21 0 1 1 13 -16.5 Z", "rotate": "i * 77", "fill": { "radial": [0, 0, 21], "colors": ["#A9DB7C", "#5DB06A", "#2C8659"] } },
+        { "type": "path", "d": "M 0 0 L -18 6 M 0 0 L -17 -8 M 0 0 L -8 17 M 0 0 L 6 18 M 0 0 L 17 7 M 0 0 L -6 -18", "rotate": "i * 77", "stroke": "#D9F2A6", "strokeWidth": 0.9, "cap": "round", "opacity": 0.45 }
+      ] }
+    ] },
+    { "type": "repeat", "count": 7, "draw": [
+      { "type": "group", "if": "i == today", "translate": ["i == 0 ? 168 : i == 1 ? 208 : i == 2 ? 244 : i == 3 ? 258 : i == 4 ? 300 : i == 5 ? 333 : 316", "(i == 0 ? 36 : i == 1 ? 74 : i == 2 ? 26 : i == 3 ? 114 : i == 4 ? 62 : i == 5 ? 22 : 128) + 1.5 * sin(a * 2 + i * 1.2)"], "scale": "(0.4 + 0.6 * enter) * (1 + 0.025 * sin(a * 2))", "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": 44, "fill": { "radial": [0, 0, 44], "colors": ["#FFC3D699", "#FFC3D600"] } },
+        { "type": "repeat", "count": 9, "draw": [ { "type": "path", "d": "M 0 0 C -9 -8 -8 -22 0 -29 C 8 -22 9 -8 0 0 Z", "rotate": "i * 40", "fill": { "linear": [0, -29, 0, 0], "colors": ["#FF7FA6", "#FFD3DE"] } } ] },
+        { "type": "repeat", "count": 8, "draw": [ { "type": "path", "d": "M 0 0 C -8 -6 -7 -16 0 -21 C 7 -16 8 -6 0 0 Z", "rotate": "i * 45 + 20", "fill": { "linear": [0, -21, 0, 0], "colors": ["#FFB3C9", "#FFF0F2"] } } ] },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 8.5, "fill": { "radial": [-2, -2, 9], "colors": ["#FFE98A", "#F5B02E"] } }
+      ] },
+      { "type": "text", "if": "i != today", "x": "i == 0 ? 168 : i == 1 ? 208 : i == 2 ? 244 : i == 3 ? 258 : i == 4 ? 300 : i == 5 ? 333 : 316", "y": "(i == 0 ? 36 : i == 1 ? 74 : i == 2 ? 26 : i == 3 ? 114 : i == 4 ? 62 : i == 5 ? 22 : 128) + 1.5 * sin(a * 2 + i * 1.2)", "anchor": "middle", "valign": "middle", "text": "{i == 0 ? 'M' : i == 1 ? 'T' : i == 2 ? 'W' : i == 3 ? 'T' : i == 4 ? 'F' : 'S'}", "size": 15, "weight": 800, "fill": "#0A3A3C" }
+    ] },
+    { "type": "text", "x": 24, "y": 86, "text": "{date('EEEE')}", "size": 28, "weight": 700, "maxWidth": 122, "fill": "#F3FFEF" },
+    { "type": "text", "x": 25, "y": 107, "text": "{date('d MMMM')}", "size": 15, "weight": 500, "maxWidth": 120, "fill": "#BFE9D6" }
+  ]
+}

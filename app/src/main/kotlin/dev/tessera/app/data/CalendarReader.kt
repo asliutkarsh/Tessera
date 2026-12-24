@@ -52,8 +52,9 @@ class CalendarReader(private val context: Context) {
             buildList<Event> { while (cursor.moveToNext()) add(cursor.event(now.zone)) }
         } ?: throw UnavailableException("The calendar on this phone could not be read")
         val events = found.filter { it.end > now && it.start < until }.sortedBy { it.start.toInstant() }
-        // A holiday or a meeting that is already going on is not what someone means by the next one.
-        val next = events.find { !it.allDay && it.start > now } ?: events.firstOrNull()
+        // A meeting that is already going on is only the next one if none follows, and a holiday never is.
+        val meetings = events.filterNot { it.allDay }
+        val next = meetings.find { it.start > now } ?: meetings.firstOrNull()
         return buildJsonObject {
             next?.let { put("next", it.toJson()) }
             putJsonArray("events") { events.take(MAX_EVENTS).forEach { add(it.toJson()) } }

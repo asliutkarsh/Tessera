@@ -1,0 +1,44 @@
+{
+  "name": "Mood today",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "mood": { "type": "counter", "goal": 5, "resets": "daily" } },
+  "let": {
+    "a": "t * pi / 6",
+    "m": "mood.value % 6",
+    "s": "clamp(mood_shown - mood.value + m, 0, 5)",
+    "q": "s < 1 ? 0.2 - 0.2 * s : (s - 1) / 4",
+    "blink": "1 - 0.92 * pulse(clamp((fract(t / 4) - 0.94) / 0.06, 0, 1))",
+    "none": "'#DCD3EE'", "c1": "'#8FA5EA'", "c2": "'#6FC7C9'", "c3": "'#A9D86E'", "c4": "'#FFD04F'", "c5": "'#FF9A6E'"
+  },
+  "background": "#DCD3EE",
+  "draw": [
+    { "type": "repeat", "count": 5, "draw": [
+      { "type": "rect", "x": -80, "y": -80, "width": 330, "height": 330, "fill": "{i == 0 ? c1 : i == 1 ? c2 : i == 2 ? c3 : i == 3 ? c4 : c5}", "opacity": "clamp(s - i, 0, 1)" }
+    ] },
+    { "type": "circle", "cx": 130, "cy": 20, "r": 170, "fill": { "radial": [130, 20, 170], "colors": ["#FFFFFF70", "#FFFFFF00"] } },
+    { "type": "group", "translate": ["85 + 4 * sin(a)", "80 + 1.5 * sin(a * 2)"], "rotate": "2 * sin(a + 1)", "draw": [
+      { "type": "repeat", "count": 2, "draw": [
+        { "type": "ellipse", "cx": "i * 98 - 49", "cy": 16, "rx": 11, "ry": 7.5, "fill": "#F2597A", "opacity": "0.12 + 0.45 * q" },
+        { "type": "group", "translate": ["i * 60 - 30", "-6"], "draw": [
+          { "type": "path", "d": "M-10 0 Q0 -5 10 0", "translate": [0, "-18 - 5 * q"], "rotate": "(1 - 2 * i) * (12 - 32 * (1 - q) * (1 - q))", "stroke": "#2A2145", "strokeWidth": 4.5, "cap": "round" },
+          { "type": "group", "if": "m < 5", "scale": [1, "blink * (0.72 + 0.28 * q)"], "draw": [
+            { "type": "ellipse", "cx": 0, "cy": 0, "rx": 8, "ry": 11.5, "fill": "#2A2145" },
+            { "type": "circle", "cx": "2.4 * sin(a) - 1", "cy": -4, "r": 3, "fill": "#FFFFFF" }
+          ] },
+          { "type": "path", "if": "m == 5", "d": "M-10 4 Q0 -14 10 4", "stroke": "#2A2145", "strokeWidth": 5.5, "cap": "round" }
+        ] }
+      ] },
+      { "type": "path", "if": "m < 3", "d": "M-24 34 Q0 15 24 34", "to": "{m == 0 ? 'M-20 26 Q0 37 20 26' : 'M-23 28 Q0 27 23 27'}", "by": "m == 0 ? 1 : clamp(s - 1, 0, 1)", "stroke": "#2A2145", "strokeWidth": 6, "cap": "round" },
+      { "type": "path", "if": "m > 2", "d": "M-24 25 Q0 28 24 25 Q0 31 -24 25 Z", "to": "M-36 17 Q0 24 36 17 Q0 80 -36 17 Z", "by": "clamp((s - 2) / 3, 0, 1)", "fill": "#2A2145", "stroke": "#2A2145", "strokeWidth": 5.5, "cap": "round", "join": "round" },
+      { "type": "ellipse", "if": "m >= 4", "cx": 0, "cy": "25 + 15 * q", "rx": "14 * q", "ry": "7 * q", "fill": "#F2597A", "opacity": "clamp(s - 3, 0, 1)" },
+      { "type": "path", "if": "m == 1", "d": "M0 -7 C4 -1 5 2 5 4 C5 10 -5 10 -5 4 C-5 2 -4 -1 0 -7 Z", "translate": [34, "14 + 34 * easeIn(fract(t / 4))"], "scale": "smoothstep(0, 0.25, fract(t / 4))", "fill": "#E9F6FF", "opacity": "1 - smoothstep(0.75, 1, fract(t / 4))" }
+    ] },
+    { "type": "text", "x": 85, "y": 33, "anchor": "middle", "text": "{m == 0 ? 'How are you?' : m == 1 ? 'Feeling low' : m == 2 ? 'So-so' : m == 3 ? 'Feeling good' : m == 4 ? 'Happy' : 'Wonderful'}", "size": 16, "weight": 700, "fill": "#2A2145" },
+    { "type": "rect", "x": 33, "y": 141, "width": 104, "height": 16, "rx": 8, "fill": "#FFFFFF", "opacity": 0.75 },
+    { "type": "repeat", "count": 7, "draw": [
+      { "type": "circle", "cx": "43 + i * 14", "cy": 149, "r": "i == 6 ? 5 + 0.5 * sin(a * 3) : 4.5", "fill": "{mood.history[i - 7] % 6 == 1 ? c1 : mood.history[i - 7] % 6 == 2 ? c2 : mood.history[i - 7] % 6 == 3 ? c3 : mood.history[i - 7] % 6 == 4 ? c4 : mood.history[i - 7] % 6 == 5 ? c5 : none}", "stroke": "#2A2145", "strokeWidth": "i == 6 ? 1.6 : 0.01" }
+    ] }
+  ],
+  "taps": [ { "do": "add:mood", "label": "Next mood" } ]
+}

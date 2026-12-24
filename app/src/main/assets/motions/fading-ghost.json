@@ -1,0 +1,48 @@
+{
+  "name": "Fading ghost",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "b": { "type": "device" } },
+  "let": {
+    "ok": "has(b.battery.level)",
+    "lv": "ok ? clamp(b.battery.level / 100, 0, 1) : 0.5",
+    "ch": "b.battery.charging ? 1 : 0",
+    "low": "ok && !ch && lv <= 0.2 ? 1 : 0",
+    "body": "clamp((0.1 + 0.9 * lv) * enter + ch * 0.16 * sin(t * pi), 0, 1)",
+    "hem": "0.5 + 0.5 * sin(t * pi / 1.5)",
+    "blink": "1 - 0.9 * pulse(clamp((fract(t / 6) - 0.95) / 0.05, 0, 1))"
+  },
+  "background": { "linear": [0, 0, 120, 180], "colors": ["#FFB083", "#F0738A", "#B2508F"] },
+  "draw": [
+    { "type": "path", "d": "M 14 260 L 14 92 C 14 -28 156 -28 156 92 L 156 260 Z", "fill": "#FFFFFF", "opacity": 0.13 },
+    { "type": "path", "d": "M 85 -80 L 85 260 M -80 86 L 250 86", "stroke": "#FFFFFF", "strokeWidth": 2.5, "opacity": 0.16 },
+    { "type": "repeat", "count": 9, "draw": [
+      { "type": "path", "d": "M 0 -7 Q 0.8 -0.8 7 0 Q 0.8 0.8 0 7 Q -0.8 0.8 -7 0 Q -0.8 -0.8 0 -7 Z", "translate": ["i % 2 ? right - 6 - rnd(i) * 22 : left + 6 + rnd(i) * 22", "8 + i * 18"], "scale": "(0.4 + rnd(i + 4) * 0.6) * (0.5 + 0.5 * pulse(t / 6 + rnd(i + 8)))", "fill": "#FFF3D0" }
+    ] },
+    { "type": "ellipse", "cx": 85, "cy": 163, "rx": "44 - 4 * sin(t * pi / 3)", "ry": 4.5, "fill": "#5A1F5C", "opacity": "0.12 + 0.3 * lv" },
+
+    { "type": "group", "translate": ["sin(t * pi / 6) * 4", "sin(t * pi / 3) * 3.5"], "rotate": "sin(t * pi / 6 + 1) * 2.5", "pivot": [85, 80], "draw": [
+      { "type": "group", "opacity": "body", "draw": [
+        { "type": "path", "d": "M 30.5 82 C 20 76 10 84 9 96 C 9 104 18 106 24 101 C 26 99 28 98 30 98 Z M 139.5 82 C 150 72 160 74 163 84 C 164 92 156 95 150 93 C 146 92 143 95 140 97 Z", "fill": "#FBE4EC" },
+        { "type": "path", "d": "M 31 76 C 31 40 52 17 85 17 C 118 17 139 40 139 76 L 141 142 C 136 152 126 152 119 143 C 112 134 104 134 97 143 C 90 152 80 152 73 143 C 66 134 58 134 51 143 C 44 152 34 152 29 142 Z", "to": "M 31 76 C 31 40 52 17 85 17 C 118 17 139 40 139 76 L 141 136 C 136 146 128 148 121 149 C 114 150 106 140 99 137 C 92 134 82 146 75 149 C 68 152 60 140 53 137 C 46 134 36 140 29 148 Z", "by": "hem", "fill": { "radial": [70, 48, 112], "colors": ["#FFFFFF", "#FFF6F8", "#EFC3DA"] } }
+      ] },
+      { "type": "path", "d": "M 31 76 C 31 40 52 17 85 17 C 118 17 139 40 139 76 L 141 142 C 136 152 126 152 119 143 C 112 134 104 134 97 143 C 90 152 80 152 73 143 C 66 134 58 134 51 143 C 44 152 34 152 29 142 Z", "to": "M 31 76 C 31 40 52 17 85 17 C 118 17 139 40 139 76 L 141 136 C 136 146 128 148 121 149 C 114 150 106 140 99 137 C 92 134 82 146 75 149 C 68 152 60 140 53 137 C 46 134 36 140 29 148 Z", "by": "hem", "stroke": "#FFFFFF", "strokeWidth": 2, "opacity": 0.75 },
+      { "type": "path", "d": "M 30.5 82 C 20 76 10 84 9 96 C 9 104 18 106 24 101 C 26 99 28 98 30 98 M 139.5 82 C 150 72 160 74 163 84 C 164 92 156 95 150 93 C 146 92 143 95 140 97", "stroke": "#FFFFFF", "strokeWidth": 2, "opacity": 0.75 },
+      { "type": "path", "d": "M 44 66 C 46 46 58 32 74 28", "stroke": "#FFFFFF", "strokeWidth": 6, "opacity": 0.7 },
+
+      { "type": "repeat", "count": 2, "draw": [
+        { "type": "group", "translate": ["66 + i * 38", 62], "draw": [
+          { "type": "group", "if": "!ch && !low", "scale": [1, "blink"], "draw": [
+            { "type": "ellipse", "cx": 0, "cy": 0, "rx": 6.5, "ry": 9, "fill": "#4A1748" },
+            { "type": "circle", "cx": -2, "cy": -3.4, "r": 2.5, "fill": "#FFFFFF" }
+          ] },
+          { "type": "path", "if": "ch || low", "d": "{ch ? 'M -8 3 Q 0 -9 8 3' : 'M -8 -1 Q 0 6 8 -1'}", "stroke": "#4A1748", "strokeWidth": 3.6 },
+          { "type": "ellipse", "cx": "i * 14 - 7", "cy": 14, "rx": 7, "ry": 4, "fill": "#F2607E", "opacity": 0.5 }
+        ] }
+      ] },
+      { "type": "ellipse", "cx": 85, "cy": 76, "rx": "low ? 3 : 5.5", "ry": "(low ? 2 : 6) + sin(t * pi / 3) * 0.8", "fill": "#4A1748" },
+      { "type": "ellipse", "if": "!low", "cx": 85, "cy": 79, "rx": 3.4, "ry": 2, "fill": "#F2607E" },
+      { "type": "text", "x": 85, "y": 125, "anchor": "middle", "text": "{b.battery.level|0}{ok ? '%' : ''}", "size": 40, "weight": 900, "maxWidth": 96, "fill": "#4A1748" }
+    ] }
+  ]
+}

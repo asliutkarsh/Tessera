@@ -1,0 +1,59 @@
+{
+  "name": "Pool weekend",
+  "size": [170, 170],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "off": "weekday >= 6 ? 1 : 0",
+    "wait": "6 - weekday",
+    "rx": "128 + 4 * sin(a)",
+    "ry": "87 + 4 * sin(a * 2 + 1)"
+  },
+  "background": { "linear": [0, 0, 170, 170], "colors": ["#5FDDE0", "#1FB4CF"] },
+  "draw": [
+    { "type": "repeat", "count": 34, "draw": [
+      { "type": "path", "d": "M-17 0 C-18 -11 -6 -15 4 -13 C15 -12 19 -4 17 4 C14 13 3 14 -6 12 C-14 10 -17 6 -17 0 Z", "to": "M-15 2 C-20 -8 -9 -12 2 -15 C13 -15 21 -7 15 3 C17 11 5 16 -4 10 C-12 13 -16 8 -15 2 Z", "by": "0.5 + 0.5 * sin(a * 2 + i * 1.7)", "translate": ["-28 + (i % 6) * 36 + floor(i / 6) % 2 * 18 + rnd(i) * 8", "-14 + floor(i / 6) * 38 + rnd(i + 50) * 9"], "rotate": "rnd(i + 90) * 360", "scale": "1 + rnd(i + 20) * 0.35", "stroke": "#E4FFFB", "strokeWidth": 1.8, "opacity": "0.3 + 0.2 * rnd(i + 7)" }
+    ] },
+
+    { "type": "path", "d": "M-80 -80 L250 -80 L250 24 C200 18 170 36 134 34 C90 32 74 16 40 20 C10 24 -20 44 -80 40 Z", "translate": [0, 7], "fill": "#0A7F9E", "opacity": 0.35 },
+    { "type": "path", "d": "M-80 -80 L250 -80 L250 24 C200 18 170 36 134 34 C90 32 74 16 40 20 C10 24 -20 44 -80 40 Z", "fill": "#FFFDF4" },
+    { "type": "path", "d": "M-80 -80 L250 -80 L250 14 C200 8 172 26 134 24 C92 22 74 6 40 10 C10 14 -20 34 -80 30 Z", "fill": "#FFC98F" },
+    { "type": "path", "d": "M-80 4 C-30 2 -10 -10 30 -10 M-10 -40 L4 20 M48 -40 L54 9 M100 -40 L98 22 M150 -40 L148 20", "stroke": "#F2AE6B", "strokeWidth": 1.4 },
+    { "type": "group", "translate": [27, 2], "rotate": "2 * sin(a + 1)", "draw": [
+      { "type": "circle", "cx": 5, "cy": 7, "r": 30, "fill": "#B96A3A", "opacity": 0.35 },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 30, "fill": "#FFF7E6" },
+      { "type": "repeat", "count": 5, "draw": [
+        { "type": "arc", "cx": 0, "cy": 0, "r": 30, "from": "i * 72", "sweep": 36, "pie": true, "fill": "#FF6B5E" }
+      ] },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 3, "fill": "#FFD15C" }
+    ] },
+
+    { "type": "group", "translate": ["rx + 7", "ry + 10"], "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 29, "stroke": "#0A7F9E", "strokeWidth": 21, "opacity": 0.38 }
+    ] },
+    { "type": "group", "translate": ["rx", "ry"], "rotate": "14 * sin(a + 2)", "draw": [
+      { "type": "group", "if": "off", "draw": [
+        { "type": "path", "d": "M-12 18 C-14 30 -16 38 -14 46 M11 18 C15 30 13 38 17 45", "stroke": "#B56B45", "strokeWidth": 9, "cap": "round" }
+      ] },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 29, "stroke": "#FF7FA5", "strokeWidth": 21 },
+      { "type": "repeat", "count": 4, "draw": [
+        { "type": "arc", "cx": 0, "cy": 0, "r": 29, "from": "i * 90 + 10", "sweep": 38, "stroke": "#FFF3EE", "strokeWidth": 21, "cap": "butt" }
+      ] },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 21, "stroke": "#C23E70", "strokeWidth": 3, "opacity": 0.3 },
+      { "type": "arc", "cx": 0, "cy": 0, "r": 33, "from": -70, "sweep": 62, "stroke": "#FFFFFF", "strokeWidth": 3.5, "opacity": 0.85 },
+      { "type": "group", "if": "off", "draw": [
+        { "type": "path", "d": "M-17 6 C-32 10 -37 2 -40 -8 M17 6 C32 10 36 2 39 -6", "stroke": "#C47A52", "strokeWidth": 8, "cap": "round" },
+        { "type": "path", "d": "M-18 0 C-18 -14 18 -14 18 0 C18 18 14 26 0 26 C-14 26 -18 18 -18 0 Z", "fill": "#2C6BD8" },
+        { "type": "circle", "cx": 0, "cy": -7, "r": 21, "fill": "#8A5A22", "opacity": 0.3 },
+        { "type": "circle", "cx": -1, "cy": -10, "r": 20, "fill": { "radial": [-6, -16, 26], "colors": ["#FFE9A8", "#F0B84C"] } },
+        { "type": "circle", "cx": -1, "cy": -10, "r": 14, "stroke": "#D9973A", "strokeWidth": 1.2, "opacity": 0.7 },
+        { "type": "circle", "cx": -1, "cy": -10, "r": 9.5, "fill": "#FFE094", "stroke": "#E4574E", "strokeWidth": 3 }
+      ] }
+    ] },
+
+    { "type": "text", "if": "!off", "x": 20, "y": 122, "text": "{wait}", "size": 64, "weight": 800, "fill": "#06435F" },
+    { "type": "text", "if": "!off", "x": 21, "y": 138, "text": "{wait == 1 ? 'day' : 'days'} to the", "size": 13, "weight": 700, "fill": "#06435F" },
+    { "type": "text", "if": "!off", "x": 21, "y": 153, "text": "weekend", "size": 13, "weight": 700, "fill": "#06435F" },
+    { "type": "text", "if": "off", "x": 20, "y": 153, "text": "{date('EEEE')}", "size": 20, "weight": 800, "fill": "#06435F" }
+  ]
+}

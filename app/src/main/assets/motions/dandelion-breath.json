@@ -1,0 +1,35 @@
+{
+  "name": "Dandelion breath",
+  "size": [170, 170],
+  "loop": 10,
+  "let": {
+    "beat": "fract(t / 10)",
+    "in": "smoothstep(0, 0.4, beat)",
+    "out": "smoothstep(0.42, 0.95, beat)",
+    "full": "in - out",
+    "lean": "out * (1 - smoothstep(0.9, 1, beat))"
+  },
+  "background": { "linear": [0, 0, 60, 170], "colors": ["#3F7FA6", "#82B7BE", "#F1DDB4"] },
+  "draw": [
+    { "type": "circle", "cx": 66, "cy": 72, "r": 84, "fill": { "radial": [66, 72, 84], "colors": ["#FFF7DC88", "#FFF7DC00"] }, "opacity": "0.5 + 0.5 * full" },
+    { "type": "wave", "y": 137, "height": 9, "length": 260, "speed": 0, "shift": 190, "fill": "#C3CBA2", "opacity": 0.8 },
+    { "type": "wave", "y": 146, "height": 7, "length": 210, "speed": 0, "shift": 30, "fill": "#A9BD8A" },
+    { "type": "wave", "y": 158, "height": 6, "length": 170, "speed": 0, "fill": { "linear": [0, 150, 0, 190], "colors": ["#7E9F6C", "#5E8558"] } },
+    { "type": "group", "translate": [58, 178], "rotate": "5 * lean - 3 * full + 0.8 * sin(t * pi * 0.6)", "draw": [
+      { "type": "path", "d": "M4 0 C-8 -30 2 -70 6 -106", "stroke": { "linear": [0, 0, 0, -106], "colors": ["#4E7A4A", "#8FAE72"] }, "strokeWidth": 3.4, "cap": "round" },
+      { "type": "group", "translate": [6, -108], "scale": "0.9 + 0.1 * full", "draw": [
+        { "type": "repeat", "count": 22, "draw": [
+          { "type": "path", "rotate": "i * 360 / 22 + 8", "d": "M0 -4 L0 -25 M0 -25 L-5 -31 M0 -25 L-2 -33 M0 -25 L2 -33 M0 -25 L5 -31", "stroke": "#F3F6EC", "strokeWidth": 0.8, "cap": "round", "opacity": 0.6 }
+        ] },
+        { "type": "repeat", "count": 20, "draw": [
+          { "type": "group", "translate": ["out * (60 + rnd(i) * 90) * (0.35 + 0.65 * out)", "(sin(i * 0.314) * 10 - 30 * rnd(i + 30) - 6) * out + sin(out * 9 + i) * 5 * out"], "opacity": "beat < 0.41 ? smoothstep(rnd(i + 70) * 0.12, 0.3, beat) : 1 - smoothstep(0.6, 0.9, out + rnd(i + 60) * 0.1)", "draw": [
+            { "type": "path", "rotate": "i * 18 + (40 - i * 4) * out * 0.8", "d": "M0 -7 L0 -36 M0 -36 L-9 -42 M0 -36 L-5 -45 M0 -36 L0 -46 M0 -36 L5 -45 M0 -36 L9 -42", "stroke": "#FFFFFF", "strokeWidth": 1.1, "cap": "round" }
+          ] }
+        ] },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 6.5, "fill": { "radial": [-2, -2, 9], "colors": ["#D9C48E", "#8C7448"] } }
+      ] }
+    ] },
+    { "type": "text", "x": 150, "y": 152, "anchor": "end", "text": "Breathe in", "size": 15, "weight": 700, "fill": "#21402F", "opacity": "smoothstep(0.96, 1, beat) + 1 - smoothstep(0.36, 0.41, beat)" },
+    { "type": "text", "x": 150, "y": 152, "anchor": "end", "text": "Blow softly", "size": 15, "weight": 700, "fill": "#21402F", "opacity": "smoothstep(0.42, 0.47, beat) - smoothstep(0.9, 0.95, beat)" }
+  ]
+}

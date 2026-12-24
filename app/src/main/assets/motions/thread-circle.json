@@ -1,0 +1,20 @@
+{
+  "name": "Thread circle",
+  "size": [170, 170],
+  "loop": 12,
+  "let": { "k": "5 - cos(t * pi / 6)" },
+  "background": { "radial": [85, 70, 150], "colors": ["#1D5A48", "#0F3A33", "#082420"] },
+  "draw": [
+    { "type": "group", "translate": [85, 85], "rotate": "90 + 8 * sin(t * pi / 6)", "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 73, "stroke": "#06201B", "strokeWidth": 5, "opacity": 0.6 },
+      { "type": "repeat", "count": 2, "as": "m", "draw": [
+        { "type": "group", "scale": [1, "m ? 1 : -1"], "draw": [
+          { "type": "repeat", "count": 58, "draw": [
+            { "type": "line", "x1": "72 * cos((i + 0.5) * pi / 58)", "y1": "72 * sin((i + 0.5) * pi / 58)", "x2": "72 * cos((i + 0.5) * pi / 58 * k)", "y2": "72 * sin((i + 0.5) * pi / 58 * k)", "stroke": { "mix": ["#FFE9C9", "#FF7A59"], "by": "i / 57" }, "strokeWidth": 0.7, "opacity": 0.8 },
+            { "type": "circle", "cx": "73 * cos((i + 0.5) * pi / 58)", "cy": "73 * sin((i + 0.5) * pi / 58)", "r": 0.9, "fill": "#F6D58A" }
+          ] }
+        ] }
+      ] }
+    ] }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "Balanced stones",
+  "size": [170, 170],
+  "loop": 8,
+  "data": { "stones": { "type": "counter", "goal": 7, "resets": "daily" } },
+  "let": {
+    "a": "t * pi / 4",
+    "s0": "'M-38 2C-40 -8 -26 -11 -4 -11C20 -11 38 -9 38 0C38 9 20 11 -2 11C-24 11 -37 10 -38 2Z'"
+  },
+  "background": { "linear": [0, 0, 0, 170], "colors": ["#C7D3DA", "#E6DDD6", "#F6DFCB"], "stops": [0, 0.5, 0.75] },
+  "draw": [
+    { "type": "path", "d": "M-80 112C-40 96 -10 104 20 98C50 92 70 106 110 104C150 100 180 92 250 106L250 128L-80 128Z", "fill": "#A9B6BE", "opacity": 0.6 },
+    { "type": "rect", "x": -80, "y": 122, "width": 330, "height": 160, "fill": { "linear": [0, 122, 0, 185], "colors": ["#E9D6C8", "#A9B7BF", "#8496A3"] } },
+    { "type": "repeat", "count": 2, "as": "k", "draw": [
+      { "type": "group", "translate": [114, 134], "scale": [1, "k ? 1 : -1"], "opacity": "k ? 1 : 0.35", "draw": [
+        { "type": "path", "d": "M-50 0C-52 -10 -34 -14 -4 -14C28 -14 50 -10 50 0Z", "fill": { "linear": [0, -14, 0, 2], "colors": ["#7E8084", "#4A4C55"] } },
+        { "type": "repeat", "count": 7, "draw": [
+          { "type": "group", "opacity": "clamp((stones_shown - i) * 3, 0, 1)", "translate": ["(i == 0 ? 2 : (i == 1 ? -4 : (i == 2 ? 3 : (i == 3 ? -2 : (i == 4 ? 3 : (i == 5 ? -1 : 1)))))) + sin(a) * i * i * 0.05", "-22 - i * 15.2 + i * i * 0.75 - (1 - clamp(stones_shown - i, 0, 1)) * 26"], "draw": [
+            { "type": "path", "d": "{s0}", "rotate": "(i % 2 ? 3 : -2) + sin(a) * i * 0.12 + (i % 2) * 180", "scale": ["1 - i * 0.115", "0.98 - i * 0.075"], "fill": { "linear": [0, "i % 2 ? 11 : -11", 0, "i % 2 ? -11 : 11"], "colors": ["{i == 0 ? '#8D96A2' : (i == 1 ? '#E9C9AE' : (i == 2 ? '#6D7582' : (i == 3 ? '#FBF3E6' : (i == 4 ? '#B98573' : (i == 5 ? '#9BABB3' : '#FFFBF3')))))}", "{i == 0 ? '#4A515D' : (i == 1 ? '#A67F66' : (i == 2 ? '#2C323C' : (i == 3 ? '#C3B29C' : (i == 4 ? '#6B4238' : (i == 5 ? '#4F5D66' : '#CDC1B0')))))}"] } },
+            { "type": "ellipse", "cx": "-6 + i * 0.8", "cy": "-5 + i * 0.4", "rx": "20 - i * 2.4", "ry": "2.6 - i * 0.2", "fill": "#FFFFFF", "opacity": 0.22 }
+          ] }
+        ] },
+        { "type": "group", "if": "stones.value >= 7", "opacity": "clamp(stones_shown * 2 - 13, 0, 1)", "translate": ["114 - 113 + sin(a) * 1.8", -91], "rotate": "sin(a) * 1.5", "draw": [
+          { "type": "path", "d": "M-2 0L-3 -4M2 0L1 -4", "stroke": "#5A3A2E", "strokeWidth": 1.1 },
+          { "type": "path", "d": "M-9 -13C-8 -18 -1 -18 1 -13C5 -12 10 -9 16 -3C8 -1 -2 -1 -6 -5C-8 -7 -9 -10 -9 -13Z", "fill": { "linear": [0, -16, 0, -2], "colors": ["#4E6E8E", "#33475E"] } },
+          { "type": "path", "d": "M-8 -11C-8 -5 -3 -2 2 -3C2 -7 -2 -11 -8 -11Z", "fill": "#F0A070" },
+          { "type": "path", "d": "M-9 -14L-13 -12.5L-8.6 -11.6Z", "fill": "#3A2A22" },
+          { "type": "circle", "cx": -5.4, "cy": -14, "r": 1, "fill": "#FFFFFF" }
+        ] }
+      ] }
+    ] },
+    { "type": "repeat", "count": 4, "draw": [
+      { "type": "ellipse", "cx": 114, "cy": 136, "rx": "52 + fract(t / 8 + i / 4) * 60", "ry": "4 + fract(t / 8 + i / 4) * 16", "stroke": "#FFFFFF", "strokeWidth": 1.3, "opacity": "0.6 * pulse(fract(t / 8 + i / 4))" }
+    ] },
+    { "type": "text", "x": 20, "y": 62, "text": "{stones.value}", "size": 52, "weight": 300, "maxWidth": 62, "fill": "#36414C" },
+    { "type": "text", "x": 22, "y": 80, "text": "{stones.value == 0 ? 'Tap to place a stone' : (stones.value == 1 ? 'stone today' : 'stones today')}", "size": 12, "weight": 600, "lines": 2, "maxWidth": 68, "fill": "#36414C" }
+  ],
+  "taps": [ { "do": "add:stones", "label": "Place a stone" } ]
+}

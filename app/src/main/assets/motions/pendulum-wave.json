@@ -1,0 +1,32 @@
+{
+  "name": "Pendulum wave",
+  "size": [360, 170],
+  "loop": 12,
+  "let": { "w": "t * pi / 6" },
+  "background": { "linear": [0, -20, 0, 170], "colors": ["#F7EFE2", "#EBDCC6", "#DCC6A8"] },
+  "draw": [
+    { "type": "circle", "cx": 96, "cy": 40, "r": 190, "fill": { "radial": [96, 40, 190], "colors": ["#FFFFFFCC", "#FFFFFF00"] } },
+    { "type": "rect", "x": -80, "y": 134, "width": 520, "height": 130, "fill": { "linear": [0, 134, 0, 176], "colors": ["#B98A5E", "#8F6240"] } },
+    { "type": "rect", "x": -80, "y": 134, "width": 520, "height": 1.6, "fill": "#E8C79B" },
+    { "type": "path", "d": "M 14 144 L 346 144 L 336 131 L 24 131 Z", "fill": "#4A2C1E" },
+    { "type": "path", "d": "M 14 144 L 346 144 L 346 154 L 14 154 Z", "fill": { "linear": [0, 144, 0, 154], "colors": ["#7A4A30", "#54301F"] } },
+    { "type": "rect", "x": 10, "y": 154, "width": 340, "height": 6, "fill": { "linear": [0, 154, 0, 160], "colors": ["#3A201455", "#3A201400"] } },
+    { "type": "rect", "x": 24, "y": 18, "width": 6, "height": 120, "fill": { "linear": [24, 0, 30, 0], "colors": ["#F2D08A", "#B9853C"] } },
+    { "type": "rect", "x": 330, "y": 18, "width": 6, "height": 120, "fill": { "linear": [330, 0, 336, 0], "colors": ["#F2D08A", "#B9853C"] } },
+    { "type": "rect", "x": 18, "y": 12, "width": 324, "height": 10, "rx": 5, "fill": { "linear": [0, 12, 0, 22], "colors": ["#8A5638", "#54301F"] } },
+    { "type": "repeat", "count": 11, "draw": [
+      { "type": "ellipse", "cx": "55 + i * 25 + 11 * sin(w * (7 + i))", "cy": "138 + 3.4 * sin(w * (7 + i))", "rx": 9, "ry": 2.4, "fill": "#1E0F08", "opacity": "0.55 - i * 0.03" }
+    ] },
+    { "type": "text", "x": 321, "y": 123, "anchor": "end", "text": "{time}", "size": 46, "weight": 800, "fill": "#6B4130" },
+    { "type": "repeat", "count": 11, "draw": [
+      { "type": "line", "x1": "55 + i * 25", "y1": 21, "x2": "55 + i * 25 + 11 * sin(w * (7 + i))", "y2": "24 + 92 * pow(7 / (7 + i), 1.5) + 7 * sin(w * (7 + i))", "stroke": "#5B3A28", "strokeWidth": 1 },
+      { "type": "circle", "cx": "55 + i * 25", "cy": 22, "r": 2, "fill": "#E6B65C" }
+    ] },
+    { "type": "repeat", "count": 11, "draw": [
+      { "type": "group", "translate": ["55 + i * 25 + 11 * sin(w * (7 + i))", "30 + 92 * pow(7 / (7 + i), 1.5) + 7 * sin(w * (7 + i))"], "scale": "1 + 0.16 * sin(w * (7 + i))", "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": 9.5, "fill": { "radial": [-3, -4, 14], "colors": ["{i < 2 ? '#8A7BD0' : i < 4 ? '#C577B8' : i < 6 ? '#F58E9B' : i < 8 ? '#FFB08A' : '#FFE09A'}", "{i < 2 ? '#43347F' : i < 4 ? '#87327C' : i < 6 ? '#D8456B' : i < 8 ? '#F06F42' : '#EFA730'}", "{i < 2 ? '#1E1548' : i < 4 ? '#481144' : i < 6 ? '#84183F' : i < 8 ? '#A33A1C' : '#A8660F'}"] } },
+        { "type": "ellipse", "cx": -3.2, "cy": -4, "rx": 2.6, "ry": 1.8, "rotate": -35, "fill": "#FFFFFF", "opacity": 0.85 }
+      ] }
+    ] }
+  ]
+}

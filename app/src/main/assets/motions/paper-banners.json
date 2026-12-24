@@ -1,0 +1,50 @@
+{
+  "name": "Day of the Dead",
+  "size": [360, 170],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "leap": "year % 4 == 0 ? 1 : 0",
+    "doy": "floor(275 * month / 9) - floor((month + 9) / 12) * (2 - leap) + day - 30",
+    "gap": "306 + leap - doy",
+    "days": "gap < 0 ? gap + 365 + (year % 4 == 3 ? 1 : 0) : gap",
+    "glow": "0.8 + 0.12 * sin(a * 7) + 0.08 * sin(a * 11)"
+  },
+  "background": { "linear": [0, 0, 360, 170], "colors": ["#F0468C", "#B3207C", "#7A1870"] },
+  "draw": [
+    { "type": "circle", "cx": 300, "cy": 130, "r": 130, "fill": { "radial": [300, 130, 130], "colors": ["#FFB04A99", "#FFB04A00"] }, "opacity": "glow" },
+    { "type": "path", "d": "M-80 -4 Q 180 34 440 -4", "stroke": "#FFE9C9", "strokeWidth": 1.8 },
+    { "type": "repeat", "count": 7, "draw": [
+      { "type": "group", "translate": ["-36 + i * 72", "14.6 - pow(i - 3, 2) * 1.46"], "rotate": "2.6 * sin(a * 2 + i * 0.9) - (i - 3) * 1.6", "scale": ["1 - 0.04 * pulse(t / 6 + i * 0.21)", "1 - 0.05 * pulse(t / 4 + i * 0.27)"], "draw": [
+        { "type": "path", "d": "M-32 0 L32 0 L32 66 A8 8 0 0 1 16 66 A8 8 0 0 1 0 66 A8 8 0 0 1 -16 66 A8 8 0 0 1 -32 66 Z", "translate": [4, 6], "fill": "#4A0A45", "opacity": 0.28 },
+        { "type": "path", "if": "i % 2 == 1", "d": "M-32 0 L32 0 L32 66 A8 8 0 0 1 16 66 A8 8 0 0 1 0 66 A8 8 0 0 1 -16 66 A8 8 0 0 1 -32 66 Z M0 10 C-22 10 -23 32 -16 38 C-13 41 -11 41 -11 46 L-11 53 L11 53 L11 46 C11 41 13 41 16 38 C23 32 22 10 0 10 Z M-27 5 L-27 11 L-21 5 Z M27 5 L21 5 L27 11 Z M-24 57 L-28 63 L-24 69 L-20 63 Z M-8 58 L-12 63 L-8 68 L-4 63 Z M8 58 L4 63 L8 68 L12 63 Z M24 57 L20 63 L24 69 L28 63 Z M-27 18 L-29 24 L-27 30 L-25 24 Z M27 18 L25 24 L27 30 L29 24 Z M-23 42 L-27 47 L-23 52 L-19 47 Z M23 42 L19 47 L23 52 L27 47 Z", "fill": "{i == 1 ? '#FFC83A' : (i == 3 ? '#FFF1DC' : '#4FD0C0')}" },
+        { "type": "path", "if": "i % 2 == 1", "d": "M-9 24 m-5.5 0 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 Z M9 24 m-5.5 0 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 Z M0 31 L-3 37 L3 37 Z M-7 44 L-5 44 L-5 53 L-7 53 Z M-1 44 L1 44 L1 53 L-1 53 Z M5 44 L7 44 L7 53 L5 53 Z M0 12 L-3 16 L0 20 L3 16 Z", "fill": "{i == 1 ? '#FFC83A' : (i == 3 ? '#FFF1DC' : '#4FD0C0')}" },
+        { "type": "path", "if": "i % 2 == 0", "d": "M-32 0 L32 0 L32 66 A8 8 0 0 1 16 66 A8 8 0 0 1 0 66 A8 8 0 0 1 -16 66 A8 8 0 0 1 -32 66 Z M0 28 C7 20 5 11 0 9 C-5 11 -7 20 0 28 Z M0 36 C-7 44 -5 53 0 55 C5 53 7 44 0 36 Z M-4 32 C-12 25 -21 27 -23 32 C-21 37 -12 39 -4 32 Z M4 32 C12 39 21 37 23 32 C21 27 12 25 4 32 Z M-6 26 C-6 17 -13 13 -17 14 C-18 18 -14 25 -6 26 Z M6 26 C14 25 18 18 17 14 C13 13 6 17 6 26 Z M-6 38 C-14 39 -18 46 -17 50 C-13 51 -6 47 -6 38 Z M6 38 C6 47 13 51 17 50 C18 46 14 39 6 38 Z M-24 57 L-28 63 L-24 69 L-20 63 Z M-8 58 L-12 63 L-8 68 L-4 63 Z M8 58 L4 63 L8 68 L12 63 Z M24 57 L20 63 L24 69 L28 63 Z M-27 5 L-27 11 L-21 5 Z M27 5 L21 5 L27 11 Z", "fill": "{i == 0 ? '#4FD0C0' : (i == 2 ? '#35B6E6' : (i == 4 ? '#FF9A3C' : '#FFC83A'))}" },
+        { "type": "rect", "x": -32, "y": -1, "width": 64, "height": 4, "fill": "#FFFFFF", "opacity": 0.4 }
+      ] }
+    ] },
+
+    { "type": "group", "translate": [262, 160], "draw": [
+      { "type": "repeat", "count": 2, "draw": [
+        { "type": "group", "translate": ["i * 48 - 10", "i * 6"], "draw": [
+          { "type": "circle", "cx": 0, "cy": -47, "r": 24, "fill": { "radial": [0, -47, 24], "colors": ["#FFF0A8B3", "#FFF0A800"] }, "opacity": "glow" },
+          { "type": "rect", "x": -8, "y": -34, "width": 16, "height": 160, "rx": 2, "fill": { "linear": [-8, 0, 8, 0], "colors": ["#FFF7E6", "#F0CDAE"] } },
+          { "type": "path", "d": "M0 -56 C6 -48 6 -37 0 -36 C-6 -37 -6 -48 0 -56 Z", "to": "M2 -57 C6 -47 5 -37 0 -36 C-6 -37 -5 -46 2 -57 Z", "by": "0.5 + 0.5 * sin(a * 9 + i * 2)", "fill": { "linear": [0, -56, 0, -36], "colors": ["#FFC02E", "#FFF9D8"] } }
+        ] }
+      ] }
+    ] },
+    { "type": "repeat", "count": 16, "draw": [
+      { "type": "group", "translate": ["224 + i % 8 * 21 + rnd(i) * 6", "162 + (i % 2) * 8 - (i % 8 > 5 ? 8 : 0) + floor(i / 8) * 26"], "rotate": "rnd(i + 5) * 90 + 6 * sin(a * 2 + i)", "scale": "0.85 + rnd(i + 20) * 0.35", "draw": [
+        { "type": "path", "d": "M0 -17 C6 -21 12 -17 11 -12 C17 -12 20 -5 16 0 C20 5 17 12 11 12 C12 17 6 21 0 17 C-6 21 -12 17 -11 12 C-17 12 -20 5 -16 0 C-20 -5 -17 -12 -11 -12 C-12 -17 -6 -21 0 -17 Z", "fill": "#F2700F" },
+        { "type": "path", "d": "M0 -17 C6 -21 12 -17 11 -12 C17 -12 20 -5 16 0 C20 5 17 12 11 12 C12 17 6 21 0 17 C-6 21 -12 17 -11 12 C-17 12 -20 5 -16 0 C-20 -5 -17 -12 -11 -12 C-12 -17 -6 -21 0 -17 Z", "rotate": 22, "scale": 0.74, "fill": "#FF9420" },
+        { "type": "path", "d": "M0 -17 C6 -21 12 -17 11 -12 C17 -12 20 -5 16 0 C20 5 17 12 11 12 C12 17 6 21 0 17 C-6 21 -12 17 -11 12 C-17 12 -20 5 -16 0 C-20 -5 -17 -12 -11 -12 C-12 -17 -6 -21 0 -17 Z", "rotate": 48, "scale": 0.46, "fill": "#FFC33D" }
+      ] }
+    ] },
+
+    { "type": "text", "if": "days > 0", "x": 22, "y": 147, "text": "{days}", "size": 48, "weight": 800, "fill": "#FFF1DC" },
+    { "type": "text", "if": "days > 0", "x": "22 + (days > 99 ? 90 : (days > 9 ? 62 : 34))", "y": 130, "text": "{days == 1 ? 'day' : 'days'} to the", "size": 13, "weight": 700, "fill": "#FFD9EA" },
+    { "type": "text", "if": "days > 0", "x": "22 + (days > 99 ? 90 : (days > 9 ? 62 : 34))", "y": 146, "text": "Day of the Dead", "size": 13, "weight": 700, "fill": "#FFD9EA" },
+    { "type": "text", "if": "days == 0", "x": 22, "y": 136, "text": "Today", "size": 32, "weight": 800, "fill": "#FFF1DC" },
+    { "type": "text", "if": "days == 0", "x": 23, "y": 153, "text": "is the Day of the Dead", "size": 13, "weight": 700, "fill": "#FFD9EA" }
+  ]
+}

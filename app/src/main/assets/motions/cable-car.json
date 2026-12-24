@@ -1,0 +1,49 @@
+{
+  "name": "Cable car",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "d": { "type": "device" } },
+  "let": {
+    "a": "t * pi / 6",
+    "on": "d.battery.charging",
+    "u": "clamp(d.battery.level / 100, 0, 1) * enter",
+    "cx": "26 + u * 100 + on * (1 - cos(a * 2)) * 2",
+    "cy": "111 - (cx - 26) * 0.6"
+  },
+  "background": { "linear": [0, -20, 0, 150], "colors": ["#5D9BD6", "#B9DAF0", "#F8F1F0"] },
+  "draw": [
+    { "type": "path", "d": "M-80 118L-40 84L-20 98L12 70L34 92L58 78L96 112L250 100V260H-80Z", "fill": { "linear": [0, 66, 0, 130], "colors": ["#A4C8E7", "#E3EDF6"] } },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "ellipse", "cx": 0, "cy": 0, "rx": 60, "ry": 60, "translate": ["i * 70 - 10 + sin(a + i * 2) * 12", "118 - i * 4"], "scale": [1, 0.18], "fill": { "radial": [0, 0, 60], "colors": ["#FFFFFFD0", "#FFFFFF00"] } }
+    ] },
+    { "type": "path", "d": "M-10 260L74 112L92 118L128 62L142 44L158 34L178 52L250 90V260Z", "fill": { "linear": [150, 34, 90, 160], "colors": ["#FFFFFF", "#DDE9F6", "#9DBBDD"] } },
+    { "type": "path", "d": "M158 34L152 58L160 66L148 84L156 100L138 122L150 150L250 260V90L178 52Z", "fill": { "linear": [150, 34, 190, 150], "colors": ["#8FB0D8", "#5C7FB4"] }, "opacity": 0.85 },
+    { "type": "path", "d": "M128 62L132 74L126 84M92 118L100 124L96 134", "stroke": "#8FB0D8", "strokeWidth": 2, "cap": "round", "join": "round" },
+    { "type": "path", "d": "M142 34V22H172V34ZM138 23L145 15H172L178 23Z", "fill": "#6B4032" },
+    { "type": "path", "d": "M138 23L145 15H172L178 23Z", "fill": "#FFFFFF" },
+    { "type": "path", "d": "M152 25h5v5h-5zM162 25h5v5h-5z", "fill": "#FFD98A" },
+    { "type": "line", "x1": -80, "y1": 174.6, "x2": 150, "y2": 36.6, "stroke": "#2A3F63", "strokeWidth": 1.5 },
+    { "type": "group", "translate": ["cx", "cy"], "rotate": "sin(a * 3) * 3", "draw": [
+      { "type": "path", "d": "M-6 3.600L6 -3.600", "stroke": "#2A3F63", "strokeWidth": 4, "cap": "round" },
+      { "type": "path", "d": "M0 0V13", "stroke": "#2A3F63", "strokeWidth": 2.4 },
+      { "type": "path", "d": "M-13 12H13L16 16H-16Z", "fill": "#2A3F63" },
+      { "type": "path", "d": "M-17 15H17C20 15 21 17 21 20V36C21 41 18 44 13 44H-13C-18 44 -21 41 -21 36V20C-21 17 -20 15 -17 15Z", "fill": { "linear": [0, 15, 0, 44], "colors": ["#F4543C", "#C8302F"] } },
+      { "type": "path", "d": "M-17.500 20H-7V31H-17.500ZM-4.500 20H4.500V31H-4.500ZM7 20H17.500V31H7Z", "fill": { "mix": ["#CDE9F7", "#FFE08A"], "by": "on" } },
+      { "type": "path", "d": "M-15 31V28C-15 25 -9 25 -9 28V31ZM10 31V27.500C10 24.500 15 24.500 15 27.500V31Z", "fill": "#2A3F63" },
+      { "type": "path", "d": "M-14.300 24a2.300 2.300 0 1 0 4.600 0a2.300 2.300 0 1 0 -4.600 0M10.300 23.500a2.200 2.200 0 1 0 4.400 0a2.200 2.200 0 1 0 -4.400 0", "fill": "#F2C6A0" },
+      { "type": "path", "d": "M-21 34H21V37H-21Z", "fill": "#FFF6E6" }
+    ] },
+    { "type": "path", "d": "M-80 160C-40 140 0 148 40 154C90 162 130 150 250 158V260H-80Z", "fill": { "linear": [0, 144, 0, 190], "colors": ["#FFFFFF", "#CFE0F1"] } },
+    { "type": "repeat", "count": 7, "draw": [
+      { "type": "group", "translate": ["i < 3 ? -22 + i * 15 : 88 + (i - 3) * 27", "162 + rnd(i) * 8"], "scale": "0.7 + rnd(i + 9) * 0.45", "draw": [
+        { "type": "path", "d": "M0 -40L8 -26H5L12 -14H8L15 0H-15L-8 -14H-12L-5 -26H-8Z", "fill": { "linear": [-12, 0, 12, 0], "colors": ["#3C7488", "#1F4B66"] } },
+        { "type": "path", "d": "M0 -40L8 -26H5L2 -29L-1 -26L-4 -28L-8 -26ZM5 -26L12 -14H8L3 -17L-2 -14L-8 -14L-12 -14L-8 -20L0 -21Z", "fill": "#FFFFFF" }
+      ] }
+    ] },
+    { "type": "repeat", "count": 26, "draw": [
+      { "type": "circle", "cx": "left + rnd(i) * (right - left) + sin(a * 2 + i) * 6", "cy": "top - 6 + fract(t / 12 * (1 + i % 2) + rnd(i + 40)) * (bottom - top + 12)", "r": "0.8 + rnd(i + 70) * 1.3", "fill": "#FFFFFF", "opacity": 0.9 }
+    ] },
+    { "type": "text", "x": 19, "y": 52, "text": "{d.battery.level|0}%", "size": 40, "weight": 800, "maxWidth": 96, "fill": "#14335E" },
+    { "type": "text", "x": 21, "y": 69, "text": "{d.battery.charging ? 'Charging' : 'Battery'}", "size": 12, "weight": 600, "fill": "#14335E" }
+  ]
+}

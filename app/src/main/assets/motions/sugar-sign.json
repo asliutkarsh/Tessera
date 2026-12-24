@@ -1,0 +1,58 @@
+{
+  "name": "Days without sugar",
+  "size": [170, 170],
+  "loop": 6,
+  "data": { "day": { "type": "counter", "goal": 1, "resets": "daily" } },
+  "let": {
+    "a": "t * pi / 3",
+    "done": "min(day.value, 1)",
+    "n": "max(day.streak - done, 0) + done",
+    "flip": "clamp(abs(day.value - day_shown), 0, 1)",
+    "swing": "1.6 * sin(a)"
+  },
+  "background": { "linear": [0, 0, 0, 170], "colors": ["#7FA3AC", "#4E7280"] },
+  "draw": [
+    { "type": "repeat", "count": 9, "draw": [
+      { "type": "rect", "x": "-70 + i * 36", "y": -80, "width": 33, "height": 330, "fill": { "linear": ["-70 + i * 36", 0, "-37 + i * 36", 0], "colors": ["#FFFFFF1F", "#FFFFFF05"] } },
+      { "type": "rect", "x": "-37 + i * 36", "y": -80, "width": 3, "height": 330, "fill": "#23424F", "opacity": 0.35 }
+    ] },
+    { "type": "path", "d": "M-60 -60 L230 -60 L190 230 L-20 230 Z", "fill": { "radial": [85, -10, 220], "colors": ["#FFF3C27A", "#FFF3C200"] }, "opacity": "0.9 + 0.1 * sin(a * 3)" },
+    { "type": "group", "translate": [85, -70], "rotate": "swing", "draw": [
+      { "type": "rect", "x": -65, "y": 107, "width": 142, "height": 122, "rx": 9, "fill": "#17313D", "opacity": 0.35 },
+      { "type": "repeat", "count": 2, "draw": [
+        { "type": "path", "d": "M0 0 L0 106", "translate": ["i * 100 - 50", 0], "stroke": "#2C4752", "strokeWidth": 3.4 },
+        { "type": "path", "d": "M0 0 L0 106", "translate": ["i * 100 - 50.6", 0], "stroke": "#C9D8D6", "strokeWidth": 1.2 }
+      ] },
+      { "type": "rect", "x": -71, "y": 99, "width": 142, "height": 122, "rx": 9, "fill": { "linear": [-70, 99, 60, 221], "colors": ["#FFD84A", "#F6B61E"] } },
+      { "type": "group", "clip": { "type": "rect", "x": -65, "y": 105, "width": 130, "height": 13, "rx": 3 }, "draw": [
+        { "type": "rect", "x": -65, "y": 105, "width": 130, "height": 13, "fill": "#2A2622" },
+        { "type": "repeat", "count": 12, "draw": [
+          { "type": "path", "d": "M0 105 L8 105 L-3 118 L-11 118 Z", "translate": ["-80 + i * 16 + 16 * fract(t / 3)", 0], "fill": "#FFD84A" }
+        ] }
+      ] },
+      { "type": "text", "x": 0, "y": 191, "anchor": "middle", "text": "{n == 1 ? 'DAY WITHOUT' : 'DAYS WITHOUT'}", "size": 16, "weight": 800, "maxWidth": 126, "fill": "#2A2622" },
+      { "type": "rect", "x": -62, "y": 123, "width": 72, "height": 50, "rx": 6, "fill": "#17120E" },
+      { "type": "rect", "x": -60, "y": 125, "width": 68, "height": 46, "rx": 4.5, "fill": { "linear": [0, 125, 0, 171], "colors": ["#3B3631", "#262019"] } },
+      { "type": "text", "x": -26, "y": 163, "anchor": "middle", "text": "{n|00}", "size": 44, "weight": 800, "font": "mono", "maxWidth": 64, "scale": [1, "max(1 - flip, 0.04)"], "fill": "#FFF6DF" },
+      { "type": "rect", "x": -60, "y": 147, "width": 68, "height": 1.6, "fill": "#0B0805" },
+      { "type": "group", "translate": [39, 148], "rotate": "4 * sin(a * 2)", "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": 15, "fill": "#E9A45C" },
+        { "type": "path", "d": "M15 0 C15 4 12 3 12 7 C11 12 7 9 5 13 C2 17 -1 12 -5 14 C-9 15 -8 9 -12 8 C-17 5 -13 1 -15 -3 C-16 -8 -11 -7 -9 -11 C-6 -16 -2 -13 2 -15 C7 -16 8 -11 12 -9 C16 -6 14 -3 15 0 Z", "fill": "#F77FA0" },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 5, "fill": "#F6B61E", "stroke": "#C9574F", "strokeWidth": 1.4 },
+        { "type": "path", "d": "M-9 -5 L-7 -8 M-2 -10 L2 -10 M8 -7 L9 -4 M10 3 L8 6 M1 10 L-2 9 M-9 4 L-10 1", "stroke": "#FFF6DF", "strokeWidth": 1.8, "cap": "round" },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 20, "stroke": "#D23B3B", "strokeWidth": 4.6 },
+        { "type": "path", "d": "M-14 -14 L14 14", "stroke": "#D23B3B", "strokeWidth": 4.6 }
+      ] },
+      { "type": "text", "x": -61, "y": 213, "text": "SUGAR", "size": 21, "weight": 900, "fill": "#2A2622" },
+      { "type": "path", "if": "done", "d": "M24 206 L30 212 L42 199", "stroke": "#2A2622", "strokeWidth": 4.4, "cap": "round", "join": "round" },
+      { "type": "text", "if": "!done", "x": 62, "y": 211, "anchor": "end", "text": "tap me", "size": 12, "weight": 700, "fill": "#2A2622" },
+      { "type": "repeat", "count": 2, "draw": [
+        { "type": "circle", "cx": "i * 100 - 50", "cy": 102, "r": 3.4, "fill": { "radial": ["i * 100 - 51", 101, 5], "colors": ["#FFFFFF", "#7D8C8C"] } }
+      ] },
+      { "type": "path", "d": "M-20 99 L10 99 L-40 221 L-66 221 Z", "fill": "#FFFFFF", "opacity": "0.13 + 0.05 * sin(a)" }
+    ] }
+  ],
+  "taps": [
+    { "do": "{done ? 'reset:day' : 'add:day'}", "label": "{done ? 'Had sugar today' : 'No sugar today'}" }
+  ]
+}

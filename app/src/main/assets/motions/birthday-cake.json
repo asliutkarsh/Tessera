@@ -1,0 +1,66 @@
+{
+  "name": "Birthday countdown",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "m": { "type": "counter", "resets": "never" }, "d": { "type": "counter", "resets": "never" } },
+  "let": {
+    "a": "t * pi / 6",
+    "bm": "m.value % 12 + 1",
+    "bd": "d.value % (bm == 2 ? 29 : ((bm == 4 || bm == 6 || bm == 9 || bm == 11) ? 30 : 31)) + 1",
+    "leap": "year % 4 == 0 ? 1 : 0",
+    "doy": "floor(275 * month / 9) - floor((month + 9) / 12) * (2 - leap) + day - 30",
+    "base": "floor(275 * bm / 9) + bd - 30",
+    "late": "floor((bm + 9) / 12)",
+    "gap": "base - late * (2 - leap) - doy",
+    "days": "gap < 0 ? 365 + leap - doy + base - late * (year % 4 == 3 ? 1 : 2) : gap",
+    "party": "days == 0 ? 1 : 0"
+  },
+  "background": { "linear": [0, 0, 360, 170], "colors": ["#D2F4E3", "#A9E2DA"] },
+  "draw": [
+    { "type": "circle", "cx": 268, "cy": 92, "r": 100, "fill": "#FFFFFF", "opacity": 0.35 },
+    { "type": "repeat", "count": 22, "draw": [
+      { "type": "rect", "x": -3, "y": -2, "width": 6, "height": 4, "rx": 1, "translate": ["rnd(i, 176, right) + 4 * sin(a * 2 + i)", "top - 8 + fract(t / 12 * (1 + party) + rnd(i + 30)) * (bottom - top + 16)"], "rotate": "rnd(i + 60) * 360 + 40 * sin(a * 2 + i)", "fill": "{i % 4 == 0 ? '#FF6F91' : (i % 4 == 1 ? '#FFC145' : (i % 4 == 2 ? '#5B8DEF' : '#FFFFFF'))}" }
+    ] },
+    { "type": "path", "d": "M-80 148 L450 148 L450 260 L-80 260 Z", "fill": "#F98CA4" },
+    { "type": "path", "d": "M-80 148 L450 148 L450 153 L-80 153 Z", "fill": "#FFB3C1" },
+    { "type": "ellipse", "cx": 268, "cy": 154, "rx": 62, "ry": 5, "fill": "#C2506F", "opacity": 0.5 },
+
+    { "type": "group", "translate": [268, 0], "draw": [
+      { "type": "path", "d": "M-9 138 L9 138 L16 153 L-16 153 Z", "fill": "#E9F0FA" },
+      { "type": "rect", "x": -76, "y": 133, "width": 152, "height": 7, "rx": 3.5, "fill": { "linear": [-76, 0, 76, 0], "colors": ["#FFFFFF", "#CFDCEE"] } },
+
+      { "type": "rect", "x": -62, "y": 95, "width": 124, "height": 39, "rx": 5, "fill": { "linear": [-62, 0, 62, 0], "colors": ["#FFE3B5", "#F3B977"] } },
+      { "type": "rect", "x": -62, "y": 111, "width": 124, "height": 6, "fill": "#E8486D" },
+      { "type": "path", "d": "M-64 102 C-64 92 -58 90 -50 90 L50 90 C58 90 64 92 64 102 L64 109 A5 5 0 0 1 54 109 L54 106 A5 5 0 0 0 44 106 L44 116 A5 5 0 0 1 34 116 L34 108 A5 5 0 0 0 24 108 L24 111 A5 5 0 0 1 14 111 L14 107 A5 5 0 0 0 4 107 L4 119 A5 5 0 0 1 -6 119 L-6 108 A5 5 0 0 0 -16 108 L-16 112 A5 5 0 0 1 -26 112 L-26 106 A5 5 0 0 0 -36 106 L-36 117 A5 5 0 0 1 -46 117 L-46 108 A5 5 0 0 0 -54 108 L-54 110 A5 5 0 0 1 -64 110 Z", "fill": { "linear": [-64, 0, 64, 0], "colors": ["#FF93AE", "#F2587F"] } },
+
+      { "type": "rect", "x": -42, "y": 60, "width": 84, "height": 33, "rx": 4, "fill": { "linear": [-42, 0, 42, 0], "colors": ["#A9633F", "#7A3F28"] } },
+      { "type": "path", "d": "M-44 66 C-44 58 -40 55 -33 55 L33 55 C40 55 44 58 44 66 L44 72 A4.5 4.5 0 0 1 35 72 L35 69 A4 4 0 0 0 27 69 L27 79 A4.5 4.5 0 0 1 18 79 L18 71 A4 4 0 0 0 10 71 L10 73 A4.5 4.5 0 0 1 1 73 L1 70 A4 4 0 0 0 -7 70 L-7 81 A4.5 4.5 0 0 1 -16 81 L-16 71 A4 4 0 0 0 -24 71 L-24 75 A4.5 4.5 0 0 1 -33 75 L-33 70 A3 3 0 0 0 -36 70 L-36 72 A4 4 0 0 1 -44 72 Z", "fill": { "linear": [-44, 0, 44, 0], "colors": ["#FFFFFF", "#F6E3D2"] } },
+      { "type": "repeat", "count": 9, "draw": [ { "type": "circle", "cx": "-56 + i * 14", "cy": 91, "r": 4.6, "fill": "{i % 2 == 0 ? '#FFF6E8' : '#FFD66B'}" } ] },
+      { "type": "path", "d": "M-37 62 C-36 59 -34 58 -30 58", "stroke": "#FFFFFF", "strokeWidth": 2.5, "cap": "round" },
+
+      { "type": "repeat", "count": 5, "draw": [
+        { "type": "group", "translate": ["-28 + i * 14", "56 - (i % 2) * 3"], "draw": [
+          { "type": "circle", "cx": 0, "cy": -28, "r": 14, "fill": { "radial": [0, -28, 14], "colors": ["#FFE48ACC", "#FFE48A00"] }, "opacity": "0.75 + 0.25 * sin(a * 6 + i * 2)" },
+          { "type": "rect", "x": -2.4, "y": -20, "width": 4.8, "height": 20, "fill": "{i % 2 == 0 ? '#5B8DEF' : '#FF6F91'}" },
+          { "type": "path", "d": "M-2.4 -14 L2.4 -17 M-2.4 -7 L2.4 -10 M-2.4 -1 L2.4 -4", "stroke": "#FFFFFF", "strokeWidth": 1.7 },
+          { "type": "path", "d": "M0 -35 C4.5 -29 4 -22 0 -22 C-4 -22 -4.5 -29 0 -35 Z", "to": "M2 -36 C4.5 -28 3.5 -22 0 -22 C-4 -22 -4 -28 2 -36 Z", "by": "0.5 + 0.5 * sin(a * 8 + i * 1.9)", "fill": { "linear": [0, -35, 0, -22], "colors": ["#FF9A2E", "#FFF2A8"] } }
+        ] }
+      ] }
+    ] },
+
+    { "type": "text", "if": "!party", "x": 22, "y": 66, "text": "{days}", "size": 58, "weight": 800, "fill": "#8C2450" },
+    { "type": "text", "if": "!party", "x": 24, "y": 85, "text": "{days == 1 ? 'day' : 'days'} to the birthday", "size": 13, "weight": 700, "fill": "#8C2450" },
+    { "type": "text", "if": "party", "x": 22, "y": 50, "text": "Happy", "size": 34, "weight": 800, "fill": "#8C2450" },
+    { "type": "text", "if": "party", "x": 22, "y": 82, "text": "birthday!", "size": 34, "weight": 800, "fill": "#8C2450" },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "rect", "x": "i == 0 ? 22 : (i == 1 ? 112 : 150)", "y": 98, "width": "i == 0 ? 84 : (i == 1 ? 32 : 36)", "height": 26, "rx": 13, "fill": "#FFFFFF", "opacity": "i == 2 ? 0.55 : 0.9" },
+      { "type": "text", "x": "i == 0 ? 64 : (i == 1 ? 128 : 168)", "y": 115.5, "anchor": "middle", "text": "{i == 0 ? (bm == 1 ? 'January' : (bm == 2 ? 'February' : (bm == 3 ? 'March' : (bm == 4 ? 'April' : (bm == 5 ? 'May' : (bm == 6 ? 'June' : (bm == 7 ? 'July' : (bm == 8 ? 'August' : (bm == 9 ? 'September' : (bm == 10 ? 'October' : (bm == 11 ? 'November' : 'December'))))))))))) : (i == 1 ? bd : '+10')}", "size": 13, "weight": 700, "maxWidth": 76, "fill": "#8C2450" }
+    ] },
+    { "type": "text", "x": 24, "y": 141, "text": "Tap the date to change it", "size": 11, "weight": 600, "fill": "#8C2450" }
+  ],
+  "taps": [
+    { "area": [14, 87, 95, 48], "do": "add:m", "label": "Next month" },
+    { "area": [109, 87, 40, 48], "do": "add:d", "label": "Next day" },
+    { "area": [149, 87, 48, 48], "do": "add:d:10", "label": "Ten days later" }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "name": "Fox tail battery",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "phone": { "type": "device" } },
+  "let": {
+    "level": "clamp(phone.battery.level / 100, 0, 1)",
+    "charging": "phone.battery.charging ? 1 : 0",
+    "tired": "!charging && has(phone.battery) && level <= 0.2",
+    "awake": "!charging && !tired",
+    "sweep": "(24 + 272 * level) * enter",
+    "wag": "3 * sin(t * pi / 3)",
+    "blink": "1 - 0.9 * pulse(clamp((fract(t / 6) - 0.95) / 0.05, 0, 1))"
+  },
+  "background": { "linear": [0, 0, 170, 170], "colors": ["#E9F0DC", "#BFD6BF"] },
+  "draw": [
+    { "type": "repeat", "count": 7, "draw": [
+      { "type": "path", "d": "M 0 -7 C 5 -3 5 3 0 7 C -5 3 -5 -3 0 -7 Z", "translate": ["rnd(i, 4, 166)", "top - 10 + fract(t / 12 + rnd(i + 9)) * (bottom - top + 20)"], "rotate": "rnd(i + 5) * 360 + 40 * sin(t * pi / 3 + i)", "fill": "#8DB08F", "opacity": 0.4 }
+    ] },
+    { "type": "circle", "cx": 85, "cy": 88, "r": 55, "stroke": "#7FA287", "strokeWidth": 22, "opacity": 0.24 },
+    { "type": "group", "translate": [85, 88], "draw": [
+      { "type": "arc", "cx": 0, "cy": 3, "r": 55, "from": -44, "sweep": "sweep + 12 + wag", "stroke": "#5C7A63", "strokeWidth": 24, "opacity": 0.22 },
+      { "type": "group", "rotate": "-44 + sweep + wag", "draw": [
+        { "type": "path", "d": "M -8 -67 C 6 -71 24 -64 31 -46 C 20 -42 6 -40 -8 -43 Z", "fill": { "linear": [-6, 0, 30, 0], "colors": ["#FFF9EE", "#FFE9D0"] } }
+      ] },
+      { "type": "arc", "cx": 0, "cy": 0, "r": 55, "from": -44, "sweep": "sweep + wag", "stroke": { "linear": [-60, -60, 60, 60], "colors": ["#F58A3C", "#E45A2B"] }, "strokeWidth": 24, "cap": "butt" },
+      { "type": "group", "rotate": "-44 + sweep + wag", "draw": [
+        { "type": "path", "d": "M -2 -67 L 6 -62 L 0 -58 L 7 -54 L 0 -50 L 5 -46 L -2 -43 Z", "fill": "#E8632F" }
+      ] },
+      { "type": "arc", "cx": 0, "cy": 0, "r": 47, "from": -44, "sweep": "sweep + wag", "stroke": "#A93A1E", "strokeWidth": 5, "cap": "butt", "opacity": 0.28 },
+      { "type": "arc", "cx": 0, "cy": 0, "r": 62, "from": -30, "sweep": "max(sweep - 30, 0) + wag", "stroke": "#FFC58A", "strokeWidth": 2.4, "opacity": 0.65 },
+      { "type": "repeat", "if": "charging", "count": 3, "draw": [
+        { "type": "circle", "cx": 0, "cy": -55, "r": 4, "rotate": ["-44 + fract(t / 3 + i / 3) * sweep", 0, 0], "fill": "#FFF3B0", "opacity": "pulse(fract(t / 3 + i / 3))" }
+      ] }
+    ] },
+    { "type": "group", "translate": [45, 50], "rotate": "-12 + 2 * sin(t * pi / 6)", "scale": "1 + 0.012 * sin(t * pi / 2)", "draw": [
+      { "type": "path", "d": "M 0 29 C -7 29 -13 22 -19 14 C -29 7 -33 -3 -31 -14 C -33 -22 -34 -31 -32 -39 C -24 -38 -16 -30 -11 -22 C -4 -24 4 -24 11 -22 C 16 -30 24 -38 32 -39 C 34 -31 33 -22 31 -14 C 33 -3 29 7 19 14 C 13 22 7 29 0 29 Z", "fill": { "linear": [0, -36, 0, 28], "colors": ["#FB9A48", "#E45A2B"] } },
+      { "type": "path", "d": "M -29 -34 C -30 -27 -29 -21 -28 -15 C -25 -19 -20 -22 -15 -22 C -19 -28 -24 -32 -29 -34 Z M 29 -34 C 30 -27 29 -21 28 -15 C 25 -19 20 -22 15 -22 C 19 -28 24 -32 29 -34 Z", "fill": "#5A2A1E" },
+      { "type": "path", "d": "M 0 29 C -7 29 -13 22 -19 14 C -27 9 -32 1 -31.6 -7 C -20 -9 -9 -2 -5 9 C -3 13 3 13 5 9 C 9 -2 20 -9 31.6 -7 C 32 1 27 9 19 14 C 13 22 7 29 0 29 Z", "fill": "#FFF6E8" },
+      { "type": "ellipse", "cx": 0, "cy": 22, "rx": 5, "ry": 3.8, "fill": "#3A1C18" },
+      { "type": "group", "if": "awake", "translate": [0, 2], "scale": [1, "blink"], "draw": [
+        { "type": "circle", "cx": -13, "cy": 0, "r": 4.2, "fill": "#3A1C18" }, { "type": "circle", "cx": 13, "cy": 0, "r": 4.2, "fill": "#3A1C18" },
+        { "type": "circle", "cx": -14.4, "cy": -1.5, "r": 1.4, "fill": "#FFFFFF" }, { "type": "circle", "cx": 11.6, "cy": -1.5, "r": 1.4, "fill": "#FFFFFF" }
+      ] },
+      { "type": "path", "if": "charging", "d": "M -18 4 Q -13 -4 -8 4 M 8 4 Q 13 -4 18 4", "stroke": "#3A1C18", "strokeWidth": 2.6, "cap": "round" },
+      { "type": "path", "if": "tired", "d": "M -18 1 Q -13 6 -8 1 M 8 1 Q 13 6 18 1", "stroke": "#3A1C18", "strokeWidth": 2.6, "cap": "round" }
+    ] },
+    { "type": "text", "x": 89, "y": 103, "anchor": "middle", "text": "{phone.battery.level|0}%", "size": 32, "weight": 800, "maxWidth": 66, "fill": "#4A2418" },
+    { "type": "text", "x": 89, "y": 118, "anchor": "middle", "text": "{charging ? (level >= 1 ? 'all grown' : 'growing') : (tired ? 'running out' : 'battery')}", "size": 11, "weight": 600, "maxWidth": 62, "fill": "#5E5A3C" }
+  ]
+}

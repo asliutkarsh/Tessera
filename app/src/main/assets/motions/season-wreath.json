@@ -1,0 +1,62 @@
+{
+  "name": "Season wreath",
+  "size": [360, 360],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "s": "floor((month % 12) / 3)",
+    "wall": "s == 0 ? '#A9CBDD' : (s == 1 ? '#FBDDE3' : (s == 2 ? '#BFE5F2' : '#F6D9AE'))",
+    "ink": "s == 0 ? '#173A52' : (s == 1 ? '#7A2E55' : (s == 2 ? '#14506B' : '#64250F'))",
+    "g1": "s == 0 ? '#17503F' : (s == 1 ? '#4E9A56' : (s == 2 ? '#1F7A4A' : '#96331A'))",
+    "g2": "s == 0 ? '#277257' : (s == 1 ? '#79BC63' : (s == 2 ? '#3FA35A' : '#D4601F'))",
+    "g3": "s == 0 ? '#4C9A78' : (s == 1 ? '#A9D67B' : (s == 2 ? '#7CC868' : '#F2A32E'))",
+    "bow": "s == 0 ? '#D4353B' : (s == 1 ? '#A678D8' : (s == 2 ? '#FFFFFF' : '#7C2340'))",
+    "bow2": "s == 0 ? '#9E1F2E' : (s == 1 ? '#7D50B0' : (s == 2 ? '#D3E2EC' : '#551430'))"
+  },
+  "background": "{wall}",
+  "draw": [
+    { "type": "repeat", "count": 9, "draw": [
+      { "type": "rect", "x": "i * 58 - 82", "y": -80, "width": 2, "height": 520, "fill": "{ink}", "opacity": 0.16 },
+      { "type": "rect", "x": "i * 58 - 80", "y": -80, "width": 2, "height": 520, "fill": "#FFFFFF", "opacity": 0.35 }
+    ] },
+    { "type": "circle", "cx": 188, "cy": 192, "r": 172, "fill": { "radial": [188, 192, 172], "colors": ["#1A203000", "#1A203000", "#1A203052", "#1A203000"], "stops": [0, 0.42, 0.72, 1] } },
+    { "type": "repeat", "if": "s != 2", "count": 12, "draw": [
+      { "type": "path", "d": "{s == 0 ? 'M0 -4 A4 4 0 1 1 0 4 A4 4 0 1 1 0 -4 Z' : (s == 1 ? 'M0 7 C-8 2 -6 -7 0 -8 C6 -7 8 2 0 7 Z' : 'M0 12 C-9 4 -8 -8 0 -14 C8 -8 9 4 0 12 Z')}", "translate": ["rnd(i, left, right) + 16 * sin(a * 2 + i * 2)", "top - 16 + fract(t / 12 + i / 12) * (bottom - top + 32)"], "rotate": "s == 0 ? 0 : i * 40 + 60 * sin(a * 2 + i)", "scale": "0.7 + rnd(i + 9) * 0.6", "fill": "{s == 0 ? '#FFFFFF' : (s == 1 ? '#FF9DB9' : '#D4601F')}", "opacity": "rnd(i + 3) > 0.4 ? 0.9 : 0.7" }
+    ] },
+    { "type": "rect", "x": 174, "y": -80, "width": 12, "height": 150, "fill": { "linear": [174, 0, 186, 0], "colors": ["{bow}", "{bow2}"] } },
+
+    { "type": "group", "translate": [180, 178], "rotate": ["1.3 * sin(a)", 0, -110], "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 116, "stroke": "#6B4329", "strokeWidth": 18 },
+      { "type": "repeat", "count": 78, "draw": [
+        { "type": "group", "rotate": "i % 26 * 13.846 + floor(i / 26) * 5", "draw": [
+          { "type": "path", "if": "s > 0", "d": "M0 2 C13 -10 13 -30 0 -48 C-13 -30 -13 -10 0 2 Z", "translate": [0, "i < 26 ? -108 : (i < 52 ? -122 : -114)"], "rotate": "(i < 26 ? 132 : (i < 52 ? 44 : 86)) + rnd(i + 5) * 16 + (i % 3 == 0 ? 4 * sin(a * 2 + i) : 0)", "scale": "0.92 + rnd(i) * 0.24", "fill": "{i < 26 ? g1 : (i < 52 ? g2 : g3)}" },
+          { "type": "path", "if": "s > 0 && i >= 52", "d": "M0 0 L0 -40", "translate": [0, -114], "rotate": "86 + rnd(i + 5) * 16 + (i % 3 == 0 ? 4 * sin(a * 2 + i) : 0)", "stroke": "{g2}", "strokeWidth": 1.5, "cap": "round" },
+          { "type": "path", "if": "s == 0", "d": "M0 6 L0 -46 M0 -2 L-12 -12 M0 -2 L12 -12 M0 -11 L-12 -22 M0 -11 L12 -22 M0 -20 L-11 -31 M0 -20 L11 -31 M0 -29 L-8 -40 M0 -29 L8 -40", "translate": [0, "i < 26 ? -108 : (i < 52 ? -122 : -114)"], "rotate": "(i < 26 ? 128 : (i < 52 ? 44 : 86)) + rnd(i + 5) * 14 + (i % 3 == 0 ? 3 * sin(a * 2 + i) : 0)", "stroke": "{i < 26 ? g1 : (i < 52 ? g2 : g3)}", "strokeWidth": 5, "cap": "round" }
+        ] }
+      ] },
+
+      { "type": "repeat", "count": 11, "draw": [
+        { "type": "group", "translate": ["(115 + (i % 2) * 9 - 4) * sin((i * 28.5 + 38) * pi / 180)", "-(115 + (i % 2) * 9 - 4) * cos((i * 28.5 + 38) * pi / 180)"], "rotate": "i * 47", "scale": "(i % 3 == 0 ? 1.15 : 0.85) * (1 + 0.03 * sin(a * 2 + i))", "draw": [
+          { "type": "circle", "if": "s != 2", "cx": 2, "cy": 4, "r": 15, "fill": "#1A2030", "opacity": 0.2 },
+          { "type": "path", "if": "s == 1", "d": "M0 0 C-14 -6 -11 -21 0 -20 C11 -21 14 -6 0 0 C3 -15 18 -17 20 -7 C23 3 12 8 0 0 C14 3 19 16 11 20 C3 25 -5 14 0 0 C2 14 -8 24 -14 19 C-22 13 -14 2 0 0 C-14 6 -24 0 -20 -9 C-16 -18 -3 -14 0 0 Z", "fill": "{i % 3 == 0 ? '#FF8FB0' : (i % 3 == 1 ? '#FFFFFF' : '#FFC4D3')}" },
+          { "type": "circle", "if": "s == 1", "cx": 0, "cy": 0, "r": 5, "fill": "#FFCB45" },
+          { "type": "path", "if": "s == 2", "d": "M-22 0 C-18 -4 -17 -14 0 -14 C16 -14 18 -4 23 0 C18 4 16 14 0 14 C-17 14 -18 4 -22 0 Z", "fill": { "linear": [0, -14, 0, 14], "colors": ["#FFE95C", "#F7B618"] } },
+          { "type": "path", "if": "s == 2", "d": "M-10 -7 C-6 -10 -1 -10.5 3 -10", "stroke": "#FFFBE0", "strokeWidth": 3, "cap": "round" },
+          { "type": "repeat", "if": "s == 3 || (s == 0 && i % 3 != 0)", "count": 4, "draw": [ { "type": "circle", "cx": "i == 3 ? 0 : 9 * sin(i * 2.09)", "cy": "i == 3 ? 0 : 9 * cos(i * 2.09)", "r": 7.4, "fill": { "radial": ["(i == 3 ? 0 : 9 * sin(i * 2.09)) - 2", "(i == 3 ? 0 : 9 * cos(i * 2.09)) - 2", 9], "colors": ["{s == 0 ? '#FF7A6E' : '#C23A55'}", "{s == 0 ? '#CE2536' : '#7C1537'}"] } } ] },
+          { "type": "circle", "if": "s == 0 && i % 3 == 0", "cx": 0, "cy": 0, "r": 14.5, "fill": { "radial": [-4, -5, 20], "colors": ["#FFF3C0", "#F3BE4A", "#C4841F"] } }
+        ] }
+      ] },
+
+      { "type": "group", "translate": [0, 116], "draw": [
+        { "type": "path", "d": "M-4 4 C-10 22 -26 34 -30 54 L-19 50 L-13 60 C-8 42 2 26 4 6 Z M4 4 C10 22 24 32 32 50 L21 49 L16 60 C10 42 0 26 -2 6 Z", "rotate": "2 * sin(a * 2 + 1)", "fill": "{bow2}" },
+        { "type": "path", "d": "M0 0 C-14 -22 -46 -26 -48 -6 C-50 16 -16 16 0 0 Z M0 0 C14 -22 46 -26 48 -6 C50 16 16 16 0 0 Z", "fill": "{bow}" },
+        { "type": "path", "d": "M-4 0 C-16 -12 -34 -14 -37 -5 C-38 6 -18 8 -4 0 Z M4 0 C16 -12 34 -14 37 -5 C38 6 18 8 4 0 Z", "fill": "{bow2}" },
+        { "type": "rect", "x": -9, "y": -9, "width": 18, "height": 18, "rx": 6, "fill": "{bow}" }
+      ] }
+    ] },
+
+    { "type": "text", "x": 180, "y": 144, "anchor": "middle", "text": "{date('EEEE')}", "size": 17, "weight": 700, "fill": "{ink}" },
+    { "type": "text", "x": 180, "y": 205, "anchor": "middle", "text": "{day}", "size": 74, "weight": 800, "fill": "{ink}" },
+    { "type": "text", "x": 180, "y": 229, "anchor": "middle", "text": "{date('MMMM')}", "size": 17, "weight": 700, "fill": "{ink}" }
+  ]
+}

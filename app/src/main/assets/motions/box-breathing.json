@@ -1,0 +1,29 @@
+{
+  "name": "Box breathing",
+  "size": [170, 170],
+  "loop": 12,
+  "let": {
+    "track": "'M34.4 135.6 A32 32 0 0 1 25 113 L25 57 A32 32 0 0 1 57 25 L113 25 A32 32 0 0 1 145 57 L145 113 A32 32 0 0 1 113 145 L57 145 A32 32 0 0 1 34.4 135.6'",
+    "u": "fract(t / 12)",
+    "side": "floor(u * 4)",
+    "k": "fract(u * 4)",
+    "lung": "side == 0 ? ease(k) : (side == 1 ? 1 : (side == 2 ? 1 - ease(k) : 0))"
+  },
+  "background": { "linear": [0, 0, 170, 170], "colors": ["#2C4BF2", "#1B2DB4"] },
+  "draw": [
+    { "type": "repeat", "count": 5, "draw": [
+      { "type": "rect", "x": -50, "y": -50, "width": 100, "height": 100, "rx": 26, "translate": [85, 85], "scale": "1.62 + i * 0.3 + 0.05 * lung", "stroke": "#8FA4FF", "strokeWidth": 0.8, "opacity": "0.3 - i * 0.05" }
+    ] },
+    { "type": "rect", "x": 25, "y": 25, "width": 120, "height": 120, "rx": 32, "stroke": "#111C86", "strokeWidth": 16, "opacity": 0.6 },
+    { "type": "rect", "x": -46, "y": -46, "width": 92, "height": 92, "rx": 24, "translate": [85, 85], "scale": "0.74 + 0.26 * lung", "fill": { "mix": ["#4664FF", "#FFDCC4"], "by": "lung" } },
+    { "type": "repeat", "count": 14, "draw": [
+      { "type": "path", "d": "{track}", "trim": ["max(u - 0.02 - i * 0.017, 0)", "u"], "stroke": "#FF8A4F", "strokeWidth": 8, "cap": "round", "opacity": 0.1 },
+      { "type": "path", "d": "{track}", "trim": ["min(u + 0.98 - i * 0.017, 1)", 1], "stroke": "#FF8A4F", "strokeWidth": 8, "cap": "round", "opacity": "u < 0.02 + i * 0.017 ? 0.1 : 0" }
+    ] },
+    { "type": "path", "d": "{track}", "trim": ["u", "u + 0.0006"], "stroke": "#FF7A3D", "strokeWidth": 25, "cap": "round" },
+    { "type": "path", "d": "{track}", "trim": ["u", "u + 0.0006"], "translate": [-3.5, -4], "stroke": "#FFD9B8", "strokeWidth": 7, "cap": "round" },
+    { "type": "text", "x": 85, "y": 94, "anchor": "middle", "text": "In", "size": 26, "weight": 800, "fill": { "mix": ["#FFFFFF", "#1B2DB4"], "by": "lung * 3 - 0.8" }, "opacity": "side == 0 ? min(k * 8, (1 - k) * 8, 1) : 0" },
+    { "type": "text", "x": 85, "y": 94, "anchor": "middle", "text": "Hold", "size": 26, "weight": 800, "fill": { "mix": ["#FFFFFF", "#1B2DB4"], "by": "lung" }, "opacity": "side == 1 || side == 3 ? min(k * 8, (1 - k) * 8, 1) : 0" },
+    { "type": "text", "x": 85, "y": 94, "anchor": "middle", "text": "Out", "size": 26, "weight": 800, "fill": { "mix": ["#FFFFFF", "#1B2DB4"], "by": "lung * 3 - 0.8" }, "opacity": "side == 2 ? min(k * 8, (1 - k) * 8, 1) : 0" }
+  ]
+}

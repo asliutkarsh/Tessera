@@ -1,0 +1,70 @@
+{
+  "name": "Departures",
+  "size": [360, 360],
+  "loop": 12,
+  "data": { "c": { "type": "calendar", "days": 2 } },
+  "let": {
+    "a": "t * pi / 6",
+    "go": "p < 0.3 ? 560 * (1 - easeOut(p / 0.3)) : (p > 0.7 ? -620 * easeIn((p - 0.7) / 0.3) : 0)"
+  },
+  "background": { "linear": [0, -20, 0, 380], "colors": ["#7E2F2A", "#5B1F25", "#3A141D"] },
+  "draw": [
+    { "type": "path", "d": "M-80 300V120C-60 20 60 -50 180 -50C300 -50 420 20 440 120V300Z", "fill": { "radial": [180, 300, 340], "colors": ["#FCE3AE", "#EDB067", "#B8613C"] } },
+    { "type": "repeat", "count": 13, "draw": [
+      { "type": "line", "x1": 180, "y1": 330, "x2": "180 + sin((i - 6) * 0.22) * 460", "y2": "330 - cos((i - 6) * 0.22) * 460", "stroke": "#7E2F2A", "strokeWidth": 4, "opacity": 0.55 }
+    ] },
+    { "type": "arc", "cx": 180, "cy": 330, "r": 130, "from": -100, "sweep": 200, "stroke": "#7E2F2A", "strokeWidth": 4, "opacity": 0.55 },
+
+    { "type": "group", "translate": ["go", 0], "draw": [
+      { "type": "path", "d": "M34 312C36 280 56 262 92 260H546Q560 260 560 276V312Z", "fill": { "linear": [0, 260, 0, 312], "colors": ["#1F8A86", "#0E5A62"] } },
+      { "type": "path", "d": "M36 300C37 296 38 292 40 288H560V300Z", "fill": "#FBE9C6" },
+      { "type": "path", "d": "M52 283C58 272 70 267 88 267V283Z", "fill": "#FFE9A6" },
+      { "type": "repeat", "count": 13, "draw": [
+        { "type": "rect", "x": "102 + i * 34", "y": 267, "width": 24, "height": 16, "rx": 3, "fill": { "linear": [0, 267, 0, 283], "colors": ["#FFF3C4", "#FFCF73"] } }
+      ] },
+      { "type": "circle", "cx": 44, "cy": 304, "r": 3, "fill": "#FFF6D8" }
+    ] },
+    { "type": "rect", "x": -80, "y": 310, "width": 520, "height": 160, "fill": { "linear": [0, 310, 0, 372], "colors": ["#C98C5A", "#6E3730"] } },
+    { "type": "path", "d": "M-80 314H440", "stroke": "#FCE3AE", "strokeWidth": 3 },
+
+    { "type": "path", "d": "M70 -80V30M290 -80V30", "stroke": "#2A1A22", "strokeWidth": 4 },
+    { "type": "rect", "x": 18, "y": 28, "width": 332, "height": 218, "rx": 12, "fill": "#3A141D", "opacity": 0.4 },
+    { "type": "rect", "x": 14, "y": 22, "width": 332, "height": 216, "rx": 12, "fill": "#1F1A22", "stroke": { "linear": [0, 22, 0, 238], "colors": ["#F2CE8A", "#A8703A"] }, "strokeWidth": 3 },
+    { "type": "text", "x": 30, "y": 56, "text": "Departures", "size": 23, "weight": 700, "fill": "#FFF1D6" },
+    { "type": "text", "x": 330, "y": 56, "anchor": "end", "text": "{time}", "size": 23, "weight": 700, "fill": "#FFC24B" },
+    { "type": "repeat", "count": 4, "draw": [
+      { "type": "group", "translate": [180, "88 + i * 40"], "draw": [
+        { "type": "path", "d": "M-147 -17H-88V-0.700H-150V-14A3 3 0 0 1 -147 -17ZM-84 -17H147A3 3 0 0 1 150 -14V-0.700H-84Z", "fill": "#3D3744" },
+        { "type": "path", "d": "M-150 0.700H-88V17H-147A3 3 0 0 1 -150 14ZM-84 0.700H150V14A3 3 0 0 1 147 17H-84Z", "fill": "#332D39" }
+      ] }
+    ] },
+    { "type": "repeat", "over": "c.events", "as": "e", "count": 4, "draw": [
+      { "type": "group", "translate": [180, "88 + i * 40"], "scale": [1, "easeOut(clamp(enter * 3 - i * 0.4, 0, 1))"], "draw": [
+        { "type": "text", "if": "e.allDay", "x": -119, "y": 5, "anchor": "middle", "text": "All day", "size": 13, "weight": 700, "fill": "#FFC24B" },
+        { "type": "text", "if": "!e.allDay", "x": -119, "y": 6.5, "anchor": "middle", "text": "{e.start|time}", "size": 18, "weight": 700, "maxWidth": 54, "fill": "#FFC24B" },
+        { "type": "text", "x": -75, "y": 6.5, "text": "{e.title}", "size": 18, "weight": 600, "maxWidth": 180, "fill": "#FFF1D6" },
+        { "type": "text", "x": 142, "y": 5, "anchor": "end", "text": "{e.start|EEE}", "size": 12, "weight": 500, "fill": "#C9B8A6" }
+      ] }
+    ] },
+    { "type": "text", "if": "len(c.events) == 0", "x": 105, "y": 94, "text": "{has(c.events) ? 'Nothing planned' : 'No calendar yet'}", "size": 18, "weight": 600, "fill": "#FFF1D6" },
+    { "type": "text", "if": "len(c.events) == 0", "x": 105, "y": 134, "text": "Enjoy your free time", "size": 18, "weight": 600, "fill": "#FFF1D6" },
+    { "type": "repeat", "count": 4, "draw": [
+      { "type": "path", "d": "M-150 0H-88V-17H-150ZM-84 0H150V-17H-84Z", "translate": [180, "88 + i * 40"], "scale": [1, "1 - 2 * clamp(fract(t / 6 - i * 0.03) * 14, 0, 1)"], "fill": "#4A4352", "opacity": "fract(t / 6 - i * 0.03) < 1 / 14" }
+    ] },
+
+    { "type": "repeat", "count": 4, "draw": [
+      { "type": "group", "translate": ["i == 3 ? left - 30 + p * (right - left + 60) : 52 + i * 46 + (i == 2) * 158", "i == 3 ? 350 : 342 + i * 3"], "scale": "1.05 + rnd(i + 3) * 0.12", "draw": [
+        { "type": "ellipse", "cx": 6, "cy": 1, "rx": 21, "ry": 3.5, "fill": "#2A0F18", "opacity": 0.4 },
+        { "type": "path", "d": "M-3 -22L-4 -1H-1M3 -22L4 -1H7", "if": "i < 3", "stroke": "#2A1A2A", "strokeWidth": 4, "cap": "round", "join": "round" },
+        { "type": "path", "d": "M0 -24V-2H3", "if": "i == 3", "rotate": "sin(a * 14) * 22", "pivot": [0, -24], "stroke": "#2A1A2A", "strokeWidth": 4, "cap": "round", "join": "round" },
+        { "type": "path", "d": "M0 -24V-2H3", "if": "i == 3", "rotate": "sin(a * 14) * -22", "pivot": [0, -24], "stroke": "#2A1A2A", "strokeWidth": 4, "cap": "round", "join": "round" },
+        { "type": "path", "d": "M-9 -16C-10 -34 -8 -46 0 -46C8 -46 10 -34 9 -16Z", "fill": { "mix": ["#D9432F", "#24507A"], "by": "i % 2" } },
+        { "type": "path", "if": "i == 2", "d": "M-9 -16C-10 -34 -8 -46 0 -46C8 -46 10 -34 9 -16Z", "fill": "#F2B441" },
+        { "type": "path", "d": "M4 -40L12 -26L13 -20", "stroke": "#2A1A2A", "strokeWidth": 3.5, "cap": "round", "join": "round" },
+        { "type": "circle", "cx": 0, "cy": "-52 + sin(a * 2 + i * 2) * 0.5", "r": 6, "fill": { "mix": ["#F2C6A0", "#9A6242"], "by": "i % 2" } },
+        { "type": "path", "d": "M-6.500 -53C-7 -61 7 -61 6.500 -53L11 -52H-9Z", "fill": { "mix": ["#2A1A2A", "#FBE9C6"], "by": "i == 1" } },
+        { "type": "path", "d": "M6 -19H21V-1H6ZM10 -19V-22H17V-19", "fill": { "mix": ["#1F8A86", "#E8A24B"], "by": "i % 2" }, "stroke": "#2A1A2A", "strokeWidth": 1.6, "join": "round" }
+      ] }
+    ] }
+  ]
+}

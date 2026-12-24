@@ -1,0 +1,72 @@
+{
+  "name": "Circuit board",
+  "size": [360, 360],
+  "loop": 6,
+  "data": { "b": { "type": "device" } },
+  "let": {
+    "ok": "has(b.battery.level)",
+    "lv": "ok ? clamp(b.battery.level / 100, 0, 1) : 0",
+    "ch": "b.battery.charging ? 1 : 0",
+    "low": "ok && !ch && lv <= 0.2 ? 1 : 0",
+    "n": "ceil(lv * 20)",
+    "a": "'M -44 -66 L -44 -92 L -80 -128 L -80 -262'",
+    "c": "'M -22 -66 L -22 -108 L -52 -138 L -52 -160'",
+    "e": "'M 0 -66 L 0 -140'",
+    "f": "'M 22 -66 L 22 -98 L 44 -120 L 44 -262'",
+    "g": "'M 44 -66 L 44 -82 L 82 -120 L 82 -152'"
+  },
+  "background": { "linear": [0, 0, 360, 360], "colors": ["#F8F3E8", "#EADFCB"] },
+  "draw": [
+    { "type": "repeat", "count": 121, "draw": [
+      { "type": "circle", "cx": "-60 + (i % 11) * 48", "cy": "-60 + floor(i / 11) * 48", "r": 1.5, "fill": "#CDBFA5", "opacity": 0.7 }
+    ] },
+    { "type": "group", "translate": [180, 180], "draw": [
+      { "type": "repeat", "count": 4, "index": "q", "draw": [
+        { "type": "group", "rotate": "q * 90", "draw": [
+          { "type": "path", "d": "M -30 -262 L -30 -172 L -14 -156 M 24 -262 L 24 -178 M 104 -262 L 104 -150 L 128 -126 M -108 -262 L -108 -160", "stroke": "#DCCFB6", "strokeWidth": 3 },
+          { "type": "circle", "cx": -14, "cy": -156, "r": 4, "fill": "#DCCFB6" },
+          { "type": "circle", "cx": 24, "cy": -178, "r": 4, "fill": "#DCCFB6" },
+          { "type": "circle", "cx": -108, "cy": -160, "r": 4, "fill": "#DCCFB6" },
+          { "type": "repeat", "count": 5, "index": "k", "draw": [
+            { "type": "path", "d": "{k == 0 ? a : (k == 1 ? c : (k == 2 ? e : (k == 3 ? f : g)))}", "stroke": "{q * 5 + k < n ? (low ? '#E8433A' : '#FF6B35') : '#CBBB9C'}", "strokeWidth": "q * 5 + k < n ? 6 : 4.5" },
+            { "type": "path", "if": "q * 5 + k < n", "d": "{k == 0 ? a : (k == 1 ? c : (k == 2 ? e : (k == 3 ? f : g)))}", "trim": ["(ch ? 1 - fract(t / 3 + rnd(q * 5 + k)) : fract(t / 3 + rnd(q * 5 + k))) * 1.3 - 0.22", "(ch ? 1 - fract(t / 3 + rnd(q * 5 + k)) : fract(t / 3 + rnd(q * 5 + k))) * 1.3"], "stroke": "#FFF3C4", "strokeWidth": 3 }
+          ] },
+          { "type": "repeat", "count": 3, "index": "k", "draw": [
+            { "type": "circle", "cx": "k == 0 ? -52 : (k == 1 ? 0 : 82)", "cy": "k == 0 ? -160 : (k == 1 ? -142 : -154)", "r": 9, "fill": "{q * 5 + (k == 2 ? 4 : k + 1) < n ? (low ? '#E8433A' : '#FF6B35') : '#CBBB9C'}" },
+            { "type": "circle", "cx": "k == 0 ? -52 : (k == 1 ? 0 : 82)", "cy": "k == 0 ? -160 : (k == 1 ? -142 : -154)", "r": 4, "fill": "#F8F3E8" }
+          ] }
+        ] }
+      ] },
+
+      { "type": "group", "translate": [-124, 124], "draw": [
+        { "type": "circle", "cx": 2, "cy": 4, "r": 19, "fill": "#8C7B5C", "opacity": 0.35 },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 19, "fill": { "radial": [-6, -7, 28], "colors": ["#7ED6CF", "#1F8F8D"] } },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 13, "stroke": "#D8FFFA", "strokeWidth": 1.6, "opacity": 0.7 },
+        { "type": "path", "d": "M -6 0 L 6 0 M 0 -6 L 0 6", "stroke": "#D8FFFA", "strokeWidth": 2.4 }
+      ] },
+      { "type": "group", "translate": [122, -126], "rotate": 45, "draw": [
+        { "type": "rect", "x": -21, "y": -7, "width": 42, "height": 18, "rx": 4, "fill": "#8C7B5C", "opacity": 0.35 },
+        { "type": "rect", "x": -21, "y": -9, "width": 42, "height": 18, "rx": 4, "fill": "#F4C95D" },
+        { "type": "path", "d": "M -10 -9 L -10 9 M -1 -9 L -1 9 M 8 -9 L 8 9", "stroke": "#B5473A", "strokeWidth": 4, "cap": "butt" }
+      ] },
+      { "type": "group", "translate": [126, 128], "draw": [
+        { "type": "rect", "x": -17, "y": -13, "width": 38, "height": 32, "rx": 5, "fill": "#8C7B5C", "opacity": 0.35 },
+        { "type": "rect", "x": -19, "y": -17, "width": 38, "height": 32, "rx": 5, "fill": "#24506B" },
+        { "type": "path", "d": "M -11 -6 L 11 -6 M -11 3 L 4 3", "stroke": "#8FC3D8", "strokeWidth": 3 }
+      ] },
+
+      { "type": "repeat", "count": 4, "index": "q", "draw": [
+        { "type": "group", "rotate": "q * 90", "draw": [
+          { "type": "path", "d": "M -44 -64 L -44 -72 M -22 -64 L -22 -72 M 0 -64 L 0 -72 M 22 -64 L 22 -72 M 44 -64 L 44 -72", "stroke": "#A7B0BF", "strokeWidth": 9, "cap": "butt" }
+        ] }
+      ] },
+      { "type": "rect", "x": -66, "y": -58, "width": 134, "height": 134, "rx": 16, "fill": "#8C7B5C", "opacity": 0.4 },
+      { "type": "rect", "x": -67, "y": -67, "width": 134, "height": 134, "rx": 16, "fill": { "linear": [-60, -60, 60, 60], "colors": ["#36405A", "#1B2236"] } },
+      { "type": "rect", "x": -57, "y": -57, "width": 114, "height": 114, "rx": 9, "stroke": "#5A6788", "strokeWidth": 1.6 },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 64, "fill": { "radial": [0, 0, 60], "colors": ["#FF6B35", "#FF6B3500"] }, "opacity": "(0.08 + 0.34 * lv) * (0.75 + 0.25 * sin(t * pi / (ch ? 1 : 1.5)))", "clip": { "type": "rect", "x": -57, "y": -57, "width": 114, "height": 114, "rx": 9 } },
+      { "type": "circle", "cx": -45, "cy": -45, "r": 4.5, "fill": "{ch ? '#7CF0A8' : (low ? '#FF5B4A' : '#5A6788')}", "opacity": "ch || low ? 0.7 + 0.3 * sin(t * pi) : 1" },
+      { "type": "text", "x": 0, "y": 13, "anchor": "middle", "text": "{b.battery.level|0}{ok ? '%' : ''}", "size": 50, "weight": 700, "maxWidth": 104, "fill": "#FFFFFF" },
+      { "type": "text", "x": 0, "y": 36, "anchor": "middle", "text": "{ok ? (ch ? (lv >= 1 ? 'Full' : 'Charging') : (low ? 'Low power' : 'Running')) : 'No reading yet'}", "size": 13, "weight": 600, "maxWidth": 100, "fill": "#C3CCE0" }
+    ] }
+  ]
+}

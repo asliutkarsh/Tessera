@@ -239,6 +239,27 @@ class MotionPainterTest {
         assertEquals(mistake, problem("M 0 0"))
     }
 
+    @Test fun `numbers in paths, colours and taps do not follow the language of the phone`() {
+        val motion = Drawings.parse(
+            widget(
+                """{ "type": "path", "d": "M {half} 0 L 20 {half * 3} Z", "fill": "rgba(255, 0, 0, {half})" }""",
+                """{ "type": "text", "text": "{half}", "x": 5, "y": 50, "fill": "#FFFFFF" }""",
+                more = """"data": { $counter }, "let": { "half": "1 / 2" }, "taps": [ { "do": "add:cups:{half}", "label": "Add {half}" } ],""",
+            ),
+        )
+        fun paint(locale: Locale) = Drawings.stage(motion, emptyMap()).let {
+            MotionPainter(motion, Stage(it.width, it.height, it.now, locale, it.ruler)).paint()
+        }
+        val german = paint(Locale.GERMANY)
+        assertEquals(emptyList<Problem>(), german.problems)
+        assertEquals(listOf("0,5"), Document(german.bytes).texts)
+        assertEquals(listOf(Tap.Add("cups", 0.5)), german.taps.map { it.tap })
+        assertEquals("Add 0,5", german.taps.single().label)
+        fun shapes(drawing: Drawing) = Document(drawing.bytes).lines.filter { it.startsWith("PathData") || it.startsWith("PaintData") || it.startsWith("PaintValues") }
+        assertTrue(shapes(german).isNotEmpty())
+        assertEquals(shapes(paint(Locale.UK)), shapes(german))
+    }
+
     @Test fun `text becomes smaller, wraps and ends in dots`() {
         fun lines(more: String) = document(widget("""{ "type": "text", "text": "A quiet week for the weather", "size": 20, $more }""")).texts
         assertEquals(listOf("A quiet week for the weather"), lines(""""x": 5"""))

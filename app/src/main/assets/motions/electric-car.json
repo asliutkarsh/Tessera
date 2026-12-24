@@ -1,0 +1,71 @@
+{
+  "name": "Little electric car",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "b": { "type": "device" } },
+  "let": {
+    "ok": "has(b.battery.level)",
+    "lv": "ok ? clamp(b.battery.level / 100, 0, 1) : 0.5",
+    "ch": "b.battery.charging ? 1 : 0",
+    "low": "ok && !ch && lv <= 0.2 ? 1 : 0",
+    "go": "ch ? 0 : 1",
+    "wide": "right - left + 120"
+  },
+  "background": { "linear": [0, -20, 0, 150], "colors": ["#AEE3EE", "#E4F5EC", "#FFF3D6"] },
+  "draw": [
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "path", "d": "M -26 6 C -34 6 -34 -5 -24 -6 C -22 -17 -6 -18 -2 -10 C 6 -17 20 -12 19 -3 C 29 -4 30 6 22 6 Z", "translate": ["right + 50 - fract(t / 36 + i * 0.36 + 0.12) * wide", "18 + rnd(i + 2) * 22"], "scale": "0.7 + rnd(i) * 0.5", "fill": "#FFFFFF", "opacity": 0.85 }
+    ] },
+    { "type": "wave", "y": 112, "height": 9, "length": 210, "speed": "go * -17.5", "fill": "#BFE3C0" },
+    { "type": "wave", "y": 122, "height": 6, "length": 150, "speed": "go * -25", "shift": 40, "fill": "#93CF9F" },
+    { "type": "repeat", "count": 6, "draw": [
+      { "type": "group", "translate": ["right + 50 - fract(go * t / 12 + i / 6 + rnd(i) * 0.1) * wide", 137], "scale": "0.48 + rnd(i + 4) * 0.24", "draw": [
+        { "type": "path", "d": "M 0 0 L 0 -26 M 0 -14 L 6 -21", "stroke": "#8A6A4A", "strokeWidth": 3.4 },
+        { "type": "path", "d": "M -14 -28 C -20 -44 -8 -58 0 -58 C 10 -58 20 -44 14 -28 C 10 -20 -10 -20 -14 -28 Z", "fill": "{i % 2 ? '#3FA07F' : '#5DB573'}" },
+        { "type": "path", "d": "M 2 -53 C 10 -50 13 -40 10 -31", "stroke": "#FFFFFF", "strokeWidth": 2.4, "opacity": 0.3 }
+      ] }
+    ] },
+    { "type": "rect", "x": -80, "y": 134, "width": 520, "height": 140, "fill": "#5B6B86" },
+    { "type": "rect", "x": -80, "y": 134, "width": 520, "height": 4, "fill": "#F6E9CF" },
+    { "type": "repeat", "count": 9, "draw": [
+      { "type": "rect", "x": "right + 50 - fract(go * t / 3 + i / 9) * wide", "y": 157, "width": 26, "height": 3.6, "rx": 1.8, "fill": "#F6E9CF", "opacity": 0.8 }
+    ] },
+
+    { "type": "group", "if": "ch", "translate": [146, 142], "draw": [
+      { "type": "path", "d": "M 6 -44 C 30 -64 6 -4 40 -20 C 50 -26 52 -36 62 -38", "stroke": "#2D3A57", "strokeWidth": 4 },
+      { "type": "path", "d": "M 6 -44 C 30 -64 6 -4 40 -20 C 50 -26 52 -36 62 -38", "trim": ["fract(t / 1.5) * 1.2 - 0.2", "fract(t / 1.5) * 1.2"], "stroke": "#B7F26B", "strokeWidth": 4 },
+      { "type": "rect", "x": -15, "y": -62, "width": 26, "height": 62, "rx": 6, "fill": { "linear": [-15, 0, 11, 0], "colors": ["#FFFFFF", "#D3DCE6"] } },
+      { "type": "rect", "x": -18, "y": -3, "width": 32, "height": 5, "rx": 2, "fill": "#2D3A57" },
+      { "type": "rect", "x": -10, "y": -56, "width": 16, "height": 14, "rx": 3, "fill": "#2D3A57" },
+      { "type": "path", "d": "M -1 -54 L -5 -48 L -2 -48 L -3 -44 L 2 -50 L -1 -50 Z", "fill": "#B7F26B", "opacity": "0.6 + 0.4 * sin(t * pi)" }
+    ] },
+
+    { "type": "ellipse", "cx": 268, "cy": 154, "rx": 84, "ry": 5, "fill": "#2D3A57", "opacity": 0.45 },
+    { "type": "group", "translate": [268, "152 + go * sin(t * pi * 2) * 0.7"], "draw": [
+      { "type": "path", "d": "M 24 -81 C 22 -88 24 -92 28 -96", "translate": [-60, -2], "stroke": "#2D3A57", "strokeWidth": 2 },
+      { "type": "path", "d": "M -78 -20 C -82 -36 -78 -48 -64 -52 C -56 -76 -40 -88 -10 -88 C 20 -88 32 -77 46 -56 C 64 -54 78 -47 80 -33 C 81 -24 80 -18 76 -14 L -74 -14 C -77 -15 -78 -17 -78 -20 Z", "fill": { "linear": [0, -88, 0, -12], "colors": ["#FF8A6B", "#F4603F", "#D94428"], "stops": [0, 0.55, 1] } },
+      { "type": "path", "d": "M -52 -54 C -46 -71 -35 -79 -13 -79 L -9 -79 L -9 -54 Z M -2 -79 C 14 -78 23 -72 33 -54 L -2 -54 Z", "fill": { "linear": [-50, -80, 30, -50], "colors": ["#E9FBFF", "#8FCBDD"] } },
+      { "type": "path", "d": "M -30 -76 L -42 -55 L -36 -55 L -23 -78 Z M 12 -77 L 2 -55 L 6 -55 L 16 -75 Z", "fill": "#FFFFFF", "opacity": 0.55 },
+      { "type": "path", "d": "M -5.5 -84 L -5.5 -18 M -78 -36 L -60 -36", "stroke": "#B93519", "strokeWidth": 1.4, "opacity": 0.55 },
+      { "type": "path", "d": "M 67 -46 C 74 -44 78 -39 79 -34 L 70 -34 C 66 -36 65 -42 67 -46 Z", "fill": "#FFF3B4" },
+      { "type": "path", "d": "M -79 -42 L -72 -42 L -72 -30 L -80 -30 Z", "fill": "#FFC9A8" },
+      { "type": "rect", "x": -28, "y": -45, "width": 51, "height": 22, "rx": 5, "fill": "#2D3A57" },
+      { "type": "rect", "x": 23, "y": -38, "width": 3.6, "height": 8, "rx": 1.5, "fill": "#2D3A57" },
+      { "type": "repeat", "count": 10, "draw": [
+        { "type": "rect", "x": "-24.8 + i * 4.5", "y": -41.5, "width": 3.4, "height": 15, "rx": 1.2, "fill": "{i < ceil(lv * 10) ? (lv <= 0.2 && !ch ? '#FFB13D' : '#B7F26B') : '#52617F'}", "opacity": "ch && i == ceil(lv * 10) - 1 ? 0.75 + 0.25 * sin(t * pi * 2) : 1" }
+      ] },
+      { "type": "repeat", "count": 2, "draw": [
+        { "type": "group", "translate": ["i * 96 - 49", -16], "draw": [
+          { "type": "circle", "cx": 0, "cy": -1, "r": 21, "fill": "#9E2F18" },
+          { "type": "circle", "cx": 0, "cy": 0, "r": 17.5, "fill": "#26304A" },
+          { "type": "circle", "cx": 0, "cy": 0, "r": 10.5, "fill": "#E8EDF3" },
+          { "type": "path", "d": "M 0 0 L 0 -8 M 0 0 L 7.6 -2.5 M 0 0 L 4.7 6.5 M 0 0 L -4.7 6.5 M 0 0 L -7.6 -2.5", "rotate": "go * t * 360", "stroke": "#7C8AA3", "strokeWidth": 3 },
+          { "type": "circle", "cx": 0, "cy": 0, "r": 3, "fill": "#26304A" }
+        ] }
+      ] }
+    ] },
+
+    { "type": "text", "x": 22, "y": 68, "text": "{b.battery.level|0}{ok ? '%' : ''}", "size": 60, "weight": 800, "maxWidth": 160, "fill": "#22345A" },
+    { "type": "text", "x": 25, "y": 89, "text": "{ok ? (ch ? (lv >= 1 ? 'Ready to go' : 'Plugged in') : (low ? 'Find a charger soon' : (lv > 0.6 ? 'Plenty for a long drive' : 'Out for a drive'))) : 'No reading yet'}", "size": 13, "weight": 600, "maxWidth": 150, "fill": "#35517A" }
+  ]
+}

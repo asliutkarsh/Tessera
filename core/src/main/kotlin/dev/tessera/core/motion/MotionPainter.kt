@@ -13,6 +13,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import java.time.temporal.ChronoUnit
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.PI
 import kotlin.math.ceil
@@ -30,6 +31,9 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         RemoteComposeWriter.hTag(Header.DOC_CONTENT_DESCRIPTION, motion.name),
     )
     private val texts = Texts(stage.locale, stage.now.zone, stage.hours24)
+
+    /** For what is not meant for people. In German a half is 0,5, and in a path that is two numbers. */
+    private val plain = Texts(Locale.ROOT, stage.now.zone, stage.hours24)
     private val problems = mutableListOf<Problem>()
     private val taps = mutableListOf<TapArea>()
     private val missing = mutableSetOf<String>()
@@ -823,28 +827,28 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         part { writer.addPathData(data) }
     }
 
-    /** Text in which everything between { } is known now. */
-    private fun words(text: String, scope: Names): String = when (val written = written(text, scope)) {
+    /** A path, a colour or something else that only the painter reads, in which everything between { } is known now. */
+    private fun words(text: String, scope: Names, language: Texts = plain): String = when (val written = written(text, scope, language)) {
         is Value.Text -> written.value
         else -> throw FormulaException("This cannot change with time")
     }
 
-    private fun text(value: Value): String = when (value) {
+    private fun text(value: Value, language: Texts = texts): String = when (value) {
         is Value.Text -> value.value
-        is Value.Num -> if (value.isKnown) texts.number(value.value, null) else Texts.MISSING
+        is Value.Num -> if (value.isKnown) language.number(value.value, null) else Texts.MISSING
         Value.Missing -> Texts.MISSING
         is Value.Data -> throw FormulaException("This is a list or an object, not text")
         is Value.Live, is Value.LiveText -> throw FormulaException("This cannot change with time")
     }
 
     /** Fills in `{formula}` and `{formula|pattern}`. The player puts the text together if any of it changes with time. */
-    private fun written(text: String, scope: Names): Value {
+    private fun written(text: String, scope: Names, language: Texts = texts): Value {
         val parts = mutableListOf<Value>()
         var at = 0
         HOLE.findAll(text).forEach { hole ->
             if (hole.range.first > at) parts += Value.Text(text.substring(at, hole.range.first))
             at = hole.range.last + 1
-            parts += filled(hole.groupValues[1], scope)
+            parts += filled(hole.groupValues[1], scope, language)
         }
         if (at < text.length) parts += Value.Text(text.substring(at))
         if (parts.none { it is Value.LiveText }) return Value.Text(parts.joinToString("") { (it as Value.Text).value })
@@ -860,7 +864,7 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         )
     }
 
-    private fun filled(hole: String, scope: Names): Value {
+    private fun filled(hole: String, scope: Names, language: Texts): Value {
         // A single bar starts a pattern, and two of them are part of a formula.
         val bar = Regex("""(?<!\|)\|(?!\|)""").findAll(hole).lastOrNull()?.range?.first
         val pattern = bar?.let { hole.substring(it + 1).trim() }?.ifEmpty { null }
@@ -874,13 +878,13 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
                 if (decimals == 0) return Value.LiveText(digits(Maths(scope).call("round", listOf(value))!!, whole))
                 Value.LiveText(part { writer.createTextFromFloat(Maths(scope).float(value), 9, decimals.toShort(), TextFromFloat.PAD_PRE_NONE or TextFromFloat.PAD_AFTER_ZERO) })
             }
-            pattern != null && Texts.isDate(pattern) -> Value.Text(texts.date(value, pattern))
+            pattern != null && Texts.isDate(pattern) -> Value.Text(language.date(value, pattern))
             pattern != null -> try {
-                Value.Text(texts.number(Maths(scope).number(value), pattern))
+                Value.Text(language.number(Maths(scope).number(value), pattern))
             } catch (e: IllegalArgumentException) {
                 throw FormulaException("\"$pattern\" is not a pattern for numbers. Use one such as 0, 0.0 or #,##0")
             }
-            else -> Value.Text(text(value))
+            else -> Value.Text(text(value, language))
         }
     }
 
@@ -901,7 +905,7 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
                     across(x), down(y),
                     across(x + area.getOrElse(2) { motion.width + 2 * marginX }), down(y + area.getOrElse(3) { motion.height + 2 * marginY }),
                     tap(words(fields.text("do") ?: throw FormulaException("\"do\" is missing"), fields.names)),
-                    fields.text("label")?.let { words(it, fields.names).cut(MAX_LABEL) } ?: motion.name,
+                    fields.text("label")?.let { words(it, fields.names, texts).cut(MAX_LABEL) } ?: motion.name,
                 )
                 this.taps += found
             }

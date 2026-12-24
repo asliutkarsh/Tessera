@@ -1,0 +1,63 @@
+{
+  "name": "Paper volcano",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "b": { "type": "device" } },
+  "let": {
+    "ok": "has(b.battery.level)",
+    "lv": "ok ? clamp(b.battery.level / 100, 0, 1) : 0.5",
+    "ch": "b.battery.charging ? 1 : 0",
+    "hot": "ch || lv > 0.6 ? 1 : 0",
+    "s": "150 - lv * enter * 104",
+    "puff": "t / 6"
+  },
+  "background": { "linear": [0, -20, 0, 150], "colors": ["#F9C9A3", "#FCE6C6"] },
+  "draw": [
+    { "type": "path", "d": "M -80 96 C -40 70 -8 74 26 92 C 60 64 104 70 132 98 C 180 80 210 104 240 100 C 290 74 330 66 370 92 C 400 80 420 84 440 92 L 440 260 L -80 260 Z", "translate": [0, 3], "fill": "#B96F62", "opacity": 0.25 },
+    { "type": "path", "d": "M -80 96 C -40 70 -8 74 26 92 C 60 64 104 70 132 98 C 180 80 210 104 240 100 C 290 74 330 66 370 92 C 400 80 420 84 440 92 L 440 260 L -80 260 Z", "fill": "#F2A98C" },
+
+    { "type": "repeat", "count": "hot ? 6 : 2", "draw": [
+      { "type": "group", "translate": ["251 + fract(puff + i / (hot ? 6 : 2)) * 46 + (i % 2 ? 7 : -7)", "42 - fract(puff + i / (hot ? 6 : 2)) * (48 - top)"], "scale": "0.35 + fract(puff + i / (hot ? 6 : 2)) * 0.95", "opacity": "(hot ? 1 : 0.6) * smoothstep(0, 0.12, fract(puff + i / (hot ? 6 : 2))) * (1 - smoothstep(0.75, 1, fract(puff + i / (hot ? 6 : 2))))", "draw": [
+        { "type": "path", "d": "M -20 9 C -31 8 -29 -7 -18 -7 C -16 -19 2 -19 6 -10 C 15 -16 27 -7 22 1 C 27 9 17 14 10 10 C 3 17 -14 16 -20 9 Z", "translate": [1, 4], "fill": "#7A3B4C", "opacity": 0.25 },
+        { "type": "path", "d": "M -20 9 C -31 8 -29 -7 -18 -7 C -16 -19 2 -19 6 -10 C 15 -16 27 -7 22 1 C 27 9 17 14 10 10 C 3 17 -14 16 -20 9 Z", "fill": "{i % 2 ? '#FFF7EA' : '#F6D9CC'}" }
+      ] }
+    ] },
+    { "type": "repeat", "if": "ch", "count": 12, "draw": [
+      { "type": "circle", "cx": "248 + rnd(i, -60, 60) * fract(t / 2 + rnd(i + 4))", "cy": "min(s, 52) - (rnd(i + 8) * 40 + 76) * fract(t / 2 + rnd(i + 4)) * (1.2 - fract(t / 2 + rnd(i + 4)))", "r": "2 + rnd(i + 2) * 2.5", "fill": "{i % 2 ? '#F4552E' : '#FFA62B'}", "opacity": "1 - smoothstep(0.7, 1, fract(t / 2 + rnd(i + 4)))" }
+    ] },
+
+    { "type": "path", "d": "M 118 170 C 168 146 196 92 222 44 C 230 38 236 46 244 43 C 252 39 262 46 274 42 C 300 92 326 144 386 170 Z", "translate": [0, -3], "fill": "#3A1530", "opacity": 0.28, "scale": [1.03, 1], "pivot": [250, 0] },
+    { "type": "path", "d": "M 118 170 C 168 146 196 92 222 44 C 230 38 236 46 244 43 C 252 39 262 46 274 42 C 300 92 326 144 386 170 Z", "fill": "#7B3350" },
+    { "type": "path", "d": "M 274 42 C 300 92 326 144 386 170 L 300 170 C 296 120 288 80 264 44 Z", "fill": "#5E2342" },
+
+    { "type": "path", "d": "M 158 164 C 196 138 218 92 236 52 L 260 52 C 278 92 300 136 340 164 Z", "fill": "#2B0E26" },
+    { "type": "group", "clip": "M 160 164 C 198 138 220 94 238 54 L 258 54 C 276 94 298 138 338 164 Z", "draw": [
+      { "type": "wave", "y": "s - 5", "height": 4, "length": 60, "speed": -10, "fill": "#C2323A" },
+      { "type": "wave", "y": "s", "height": 4, "length": 80, "speed": 13.3, "fill": "#F4552E" },
+      { "type": "wave", "y": "s + 14", "height": 4, "length": 70, "speed": -11.7, "fill": "#FF8A2B" },
+      { "type": "wave", "y": "s + 32", "height": 5, "length": 90, "speed": 7.5, "fill": "#FFC04A" },
+      { "type": "repeat", "count": 8, "draw": [
+        { "type": "circle", "cx": "214 + rnd(i) * 68 + sin(t * pi / 3 + i) * 3", "cy": "168 - fract(t / 6 + rnd(i + 5)) * (168 - s)", "r": "1.6 + rnd(i + 7) * 2.6", "fill": "#FFF0B8", "opacity": "0.8 * pulse(fract(t / 6 + rnd(i + 5)))" }
+      ] }
+    ] },
+    { "type": "group", "if": "lv >= 0.75", "draw": [
+      { "type": "path", "d": "M 222 46 C 230 38 236 46 244 43 C 252 39 262 46 274 42 C 280 54 286 62 284 74 C 282 82 276 78 276 70 C 274 58 266 60 264 54 L 236 54 C 232 62 226 64 222 78 C 218 92 208 92 210 80 C 212 68 218 58 222 46 Z", "translate": [0, 3], "fill": "#2B0E26", "opacity": 0.4 },
+      { "type": "path", "d": "M 222 46 C 230 38 236 46 244 43 C 252 39 262 46 274 42 C 280 54 286 62 284 74 C 282 82 276 78 276 70 C 274 58 266 60 264 54 L 236 54 C 232 62 226 64 222 78 C 218 92 208 92 210 80 C 212 68 218 58 222 46 Z", "to": "M 222 46 C 230 40 236 44 244 41 C 252 41 262 44 274 42 C 280 54 288 66 286 80 C 284 88 278 84 277 74 C 274 60 266 60 264 54 L 236 54 C 232 62 227 62 224 74 C 220 86 210 86 211 76 C 213 66 218 58 222 46 Z", "by": "0.5 + 0.5 * sin(t * pi / 1.5)", "fill": "#F4552E" }
+    ] },
+
+    { "type": "path", "d": "M -80 128 C -20 112 40 124 96 138 C 150 152 230 150 290 146 C 340 142 400 132 440 138 L 440 270 L -80 270 Z", "translate": [0, -3], "fill": "#3A1530", "opacity": 0.22 },
+    { "type": "path", "d": "M -80 128 C -20 112 40 124 96 138 C 150 152 230 150 290 146 C 340 142 400 132 440 138 L 440 270 L -80 270 Z", "fill": "#2F8C86" },
+
+    { "type": "group", "translate": [112, 150], "scale": 0.8, "draw": [
+      { "type": "path", "d": "M -44 -2 C -36 -6 -30 -22 -12 -26 C 2 -29 12 -26 18 -34 C 24 -44 20 -58 30 -64 C 38 -68 48 -62 48 -58 C 46 -54 38 -56 36 -52 C 32 -40 34 -24 24 -14 L 24 2 L 16 2 L 14 -8 C 6 -6 -2 -6 -8 -8 L -10 2 L -18 2 L -18 -9 C -26 -4 -34 -1 -44 -2 Z", "to": "M -44 -8 C -36 -8 -30 -22 -12 -26 C 2 -29 12 -26 20 -32 C 28 -40 28 -54 38 -58 C 46 -61 55 -53 54 -49 C 51 -46 44 -49 41 -46 C 36 -36 34 -22 24 -14 L 24 2 L 16 2 L 14 -8 C 6 -6 -2 -6 -8 -8 L -10 2 L -18 2 L -18 -9 C -26 -6 -34 -5 -44 -8 Z", "by": "smoothstep(0.2, 0.8, pulse(t / 6))", "fill": "#17504F" }
+    ] },
+    { "type": "path", "d": "M -80 156 C 0 140 60 152 130 160 C 220 168 330 154 440 160 L 440 270 L -80 270 Z", "translate": [0, -3], "fill": "#0E2F35", "opacity": 0.3 },
+    { "type": "path", "d": "M -80 156 C 0 140 60 152 130 160 C 220 168 330 154 440 160 L 440 270 L -80 270 Z", "fill": "#1D6466" },
+    { "type": "repeat", "count": 5, "draw": [
+      { "type": "path", "d": "M 0 0 C -4 -12 -16 -18 -24 -12 C -16 -12 -8 -8 -3 0 Z M 0 0 C -4 -16 -6 -26 -2 -34 C 4 -26 4 -12 2 0 Z M 0 0 C 4 -12 16 -18 24 -12 C 16 -12 8 -8 3 0 Z", "translate": ["i < 2 ? -20 + i * 44 : 200 + i * 42", "bottom - 2 - rnd(i) * 5"], "rotate": "sin(t * pi / 3 + i) * 3", "scale": "0.8 + rnd(i + 3) * 0.4", "fill": "#123F47" }
+    ] },
+
+    { "type": "text", "x": 24, "y": 70, "text": "{b.battery.level|0}{ok ? '%' : ''}", "size": 58, "weight": 900, "maxWidth": 160, "fill": "#5E2342" },
+    { "type": "text", "x": 27, "y": 90, "text": "{ok ? (ch ? (lv >= 1 ? 'Full to the brim' : 'Pressure is rising') : (lv <= 0.2 ? 'Cooling down' : (lv > 0.6 ? 'Hot and ready' : 'A gentle rumble'))) : 'No reading yet'}", "size": 13, "weight": 700, "maxWidth": 150, "fill": "#7B3350" }
+  ]
+}

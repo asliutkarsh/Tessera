@@ -1,0 +1,23 @@
+{
+  "name": "Contour lines",
+  "size": [360, 170],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "f": "5 * fract(t / 12)", "bg": "dark ? '@primaryDeep' : '@primarySoft'",
+    "q1": "'M100 0C104 26 84 52 60 66C36 82 10 70 -16 76C-46 82 -78 70 -92 44C-104 20 -84 -4 -88 -30C-90 -58 -62 -76 -34 -80C-8 -84 12 -64 38 -62C68 -60 96 -30 100 0Z'",
+    "q2": "'M92 0C84 24 96 58 68 74C42 88 16 92 -10 88C-40 84 -54 62 -80 48C-106 34 -110 6 -98 -20C-88 -44 -66 -56 -42 -66C-14 -78 14 -90 42 -80C72 -70 100 -28 92 0Z'"
+  },
+  "background": "{bg}",
+  "draw": [
+    { "type": "group", "translate": [262, 74], "rotate": -14, "draw": [
+      { "type": "repeat", "count": 30, "draw": [
+        { "type": "path", "d": "{q2}", "to": "{q1}", "by": "0.5 + 0.5 * sin((24 - i + f) * 0.42 + sin(a) * 0.5)", "scale": "max(0.04 + (24 - i + f) * 0.15, 0.001)", "fill": "@primary", "opacity": "0.032 * clamp(24 - i + f, 0, 1) * clamp(i - f, 0, 1)" },
+        { "type": "path", "d": "{q2}", "to": "{q1}", "by": "0.5 + 0.5 * sin((24 - i + f) * 0.42 + sin(a) * 0.5)", "scale": "max(0.04 + (24 - i + f) * 0.15, 0.001)", "stroke": "@primary", "strokeWidth": "(i % 5 == 0 ? 2.2 : 1.2) / max(0.04 + (24 - i + f) * 0.15, 0.001)", "opacity": "0.75 * clamp(24 - i + f, 0, 1)" }
+      ] }
+    ] },
+    { "type": "rect", "x": -80, "y": -80, "width": 260, "height": 340, "fill": { "linear": [50, 0, 170, 0], "colors": ["{bg}", "{bg}/0"] } },
+    { "type": "text", "x": 22, "y": 100, "text": "{day}", "size": 78, "weight": 800, "fill": "{dark ? '@primarySoft' : '@primaryDeep'}" },
+    { "type": "text", "x": 26, "y": 124, "text": "{date('EEEE')}", "size": 15, "weight": 700, "fill": "{dark ? '@primarySoft' : '@primaryDeep'}" }
+  ]
+}

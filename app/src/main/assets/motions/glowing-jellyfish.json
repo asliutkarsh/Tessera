@@ -1,0 +1,45 @@
+{
+  "name": "Glowing jellyfish",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "phone": { "type": "device" } },
+  "let": {
+    "level": "clamp(phone.battery.level / 100, 0, 1)",
+    "charging": "phone.battery.charging ? 1 : 0",
+    "glow": "charging ? 0.75 + 0.25 * sin(t * pi / 2) : 0.25 + 0.6 * level + 0.06 * sin(t * pi / 3)",
+    "bell": "'M -50 12 C -56 -36 -30 -60 0 -60 C 30 -60 56 -36 50 12 C 44 4 36 4 30 12 C 24 4 15 4 10 12 C 5 4 -5 4 -10 12 C -15 4 -24 4 -30 12 C -36 4 -44 4 -50 12 Z'",
+    "beat": "sin(t * pi / 2)",
+    "drift": "4 * sin(t * pi / 6)"
+  },
+  "background": { "linear": [0, -20, 40, 190], "colors": ["#1E3E9E", "#1A1A66", "#0C0A33"] },
+  "draw": [
+    { "type": "path", "d": "M 20 -90 L 60 -90 L 10 260 L -110 260 Z M 90 -90 L 120 -90 L 150 260 L 70 260 Z", "fill": { "linear": [0, -30, 0, 150], "colors": ["#7FC4FF33", "#7FC4FF00"] }, "opacity": "0.7 + 0.3 * sin(t * pi / 3)" },
+    { "type": "repeat", "count": 2, "draw": [
+      { "type": "group", "translate": ["i == 0 ? 24 : 150", "(i == 0 ? 46 : 28) + 5 * sin(t * pi / 6 + i * 2)"], "scale": "0.22 - i * 0.06", "opacity": 0.5, "draw": [
+        { "type": "path", "d": "M -46 10 C -50 -34 -26 -54 0 -54 C 26 -54 50 -34 46 10 C 20 0 -20 0 -46 10 Z M -30 14 L -34 70 M -10 12 L -8 90 M 12 12 L 8 80 M 30 14 L 36 66", "fill": "#6C8BFF", "stroke": "#6C8BFF", "strokeWidth": 5, "cap": "round" }
+      ] }
+    ] },
+    { "type": "repeat", "count": 18, "draw": [
+      { "type": "circle", "cx": "rnd(i, -10, 180) + 5 * sin(t * pi / 6 + i)", "cy": "bottom + 6 - fract(t / 12 * (1 + i % 2) * (1 + charging) + rnd(i + 30)) * (bottom - top + 12)", "r": "0.8 + rnd(i + 60) * 1.3", "fill": "#BFE9FF", "opacity": "0.25 + 0.4 * rnd(i + 90) + 0.3 * charging" }
+    ] },
+    { "type": "circle", "cx": "88 + drift", "cy": 66, "r": 92, "fill": { "radial": ["88 + drift", 66, 92], "colors": ["#FF7AD9B0", "#A34DFF55", "#A34DFF00"], "stops": [0, 0.45, 1] }, "opacity": "glow" },
+    { "type": "group", "translate": ["88 + drift", "72 - 4 * beat"], "rotate": "drift * 0.8", "draw": [
+      { "type": "repeat", "count": 7, "draw": [
+        { "type": "path", "d": "M 0 0 C 10 24 -10 46 2 72 C 8 88 -4 98 0 112", "to": "M 0 0 C -10 24 10 46 -4 72 C -10 88 6 98 2 112", "by": "0.5 + 0.5 * sin(t * pi / 3 - i * 1.1)", "translate": ["-36 + i * 12", 4], "scale": [1, "0.7 + rnd(i + 3) * 0.35"], "stroke": { "linear": [0, 0, 0, 108], "colors": ["#FFB8F0", "#9C7BFF00"] }, "strokeWidth": 1.8, "cap": "round" }
+      ] },
+      { "type": "repeat", "count": 3, "draw": [
+        { "type": "path", "d": "M -8 0 C -14 16 4 26 -6 42 C -14 58 2 66 -2 86 C 8 70 4 60 8 46 C 14 30 2 18 9 0 Z", "to": "M -8 0 C -2 16 -14 26 -2 42 C 6 58 -10 66 2 86 C 4 70 14 60 6 46 C -2 30 16 18 9 0 Z", "by": "0.5 + 0.5 * sin(t * pi / 3 - i * 1.6 + 1)", "translate": ["-18 + i * 18", 2], "fill": { "linear": [0, 0, 0, 84], "colors": ["#FF9FE3", "#C77BFF88", "#8F7BFF00"] } }
+      ] },
+      { "type": "group", "scale": ["1 - 0.05 * beat", "1 + 0.05 * beat"], "draw": [
+        { "type": "path", "d": "{bell}", "fill": { "radial": [0, -6, 62], "colors": ["#7A3FD0", "#B04FD8", "#FF9FE3"], "stops": [0, 0.6, 1] } },
+        { "type": "path", "d": "{bell}", "fill": "#1A1A66", "opacity": "0.75 * (1 - glow)" },
+        { "type": "path", "d": "{bell}", "stroke": "#FFD9F6", "strokeWidth": 1.6, "opacity": 0.8 },
+        { "type": "repeat", "count": 9, "draw": [
+          { "type": "circle", "cx": "-32 + i * 8", "cy": "3 - 0.012 * (i * 8 - 32) * (i * 8 - 32) * 0.4", "r": 1.6, "fill": "#FFF3C4", "opacity": "glow * (0.55 + 0.45 * sin(t * pi / 2 - i * 0.8))" }
+        ] },
+        { "type": "path", "d": "M -38 -24 C -34 -40 -22 -49 -8 -52", "stroke": "#FFFFFF", "strokeWidth": 4, "cap": "round", "opacity": 0.65 }
+      ] },
+      { "type": "text", "x": 0, "y": -8, "anchor": "middle", "text": "{phone.battery.level|0}%", "size": 30, "weight": 800, "maxWidth": 66, "fill": "#FFFFFF" }
+    ] }
+  ]
+}

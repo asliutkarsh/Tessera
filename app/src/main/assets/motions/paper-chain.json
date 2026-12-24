@@ -1,0 +1,50 @@
+{
+  "name": "Paper chain",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "habit": { "type": "counter", "goal": 1, "resets": "daily" } },
+  "let": {
+    "a": "t * pi / 6",
+    "done": "min(habit.value, 1)",
+    "days": "max(habit.streak - done, 0) + min(habit_shown, 1)",
+    "n": "max(habit.streak - done, 0) + done",
+    "c0": "'#F2604F'", "c1": "'#FFF0D2'", "c2": "'#F9BC3F'", "c3": "'#F797AF'", "c4": "'#59C6BF'",
+    "d0": "'#B93A35'", "d1": "'#D6BE95'", "d2": "'#C98317'", "d3": "'#CB5F7E'", "d4": "'#2B8E8D'"
+  },
+  "background": { "linear": [0, 0, 120, 170], "colors": ["#1E6A5A", "#0F423F"] },
+  "draw": [
+    { "type": "circle", "cx": 90, "cy": 20, "r": 230, "fill": { "radial": [90, 20, 230], "colors": ["#4BAA8866", "#4BAA8800"] } },
+    { "type": "repeat", "count": 24, "draw": [
+      { "type": "rect", "if": "done", "x": -3.5, "y": -2.4, "width": 7, "height": 4.8, "rx": 0.8, "translate": ["left + rnd(i + 1) * (right - left) + 8 * sin(a * 2 + i)", "top - 10 + fract(t / 12 + rnd(i + 31)) * (bottom - top + 20)"], "rotate": "rnd(i) * 360 + p * 360 * (i % 2 * 2 - 1)", "fill": "{i % 5 == 0 ? c0 : i % 5 == 1 ? c1 : i % 5 == 2 ? c2 : i % 5 == 3 ? c3 : c4}", "opacity": 0.4 }
+    ] },
+    { "type": "group", "translate": [286, 136], "draw": [
+      { "type": "repeat", "count": 5, "draw": [
+        { "type": "group", "rotate": "i * 16 - 38 + 1.2 * sin(a + i)", "pivot": [-33, 2], "draw": [
+          { "type": "rect", "x": -36, "y": -2, "width": 92, "height": 15, "rx": 1.5, "fill": "#06302E", "opacity": 0.35 },
+          { "type": "rect", "x": -38, "y": -6, "width": 92, "height": 15, "rx": 1.5, "fill": "{(n + 4 - i) % 5 == 0 ? c0 : (n + 4 - i) % 5 == 1 ? c1 : (n + 4 - i) % 5 == 2 ? c2 : (n + 4 - i) % 5 == 3 ? c3 : c4}" },
+          { "type": "rect", "x": -38, "y": -6, "width": 92, "height": 15, "rx": 1.5, "fill": { "linear": [-38, 0, 54, 0], "colors": ["#00000040", "#00000000", "#FFFFFF30"] } }
+        ] }
+      ] }
+    ] },
+    { "type": "path", "d": "M-110 0 Q-60 8 -20 22 C80 66 270 66 380 22 Q420 8 470 0", "stroke": "#CFE6D2", "strokeWidth": 1.4, "opacity": 0.5 },
+    { "type": "repeat", "count": "max(13 - n, 0)", "draw": [
+      { "type": "ellipse", "cx": 0, "cy": 0, "rx": 18, "ry": 21, "translate": ["8 + (12 - i) * 29", "38 + 18 * sin((12.5 - i) * pi / 13) + 2 * sin(a * 2 - (12 - i) * 0.5)"], "rotate": "(i % 2 == 0 ? 14 : -12)", "fill": "#FFFFFF0A", "stroke": "#CFE6D2", "strokeWidth": 1.3, "opacity": 0.3 }
+    ] },
+    { "type": "repeat", "count": "min(n, 13)", "draw": [
+      { "type": "group", "translate": ["8 + i * 29", "38 + 18 * sin((i + 0.5) * pi / 13) + 2 * sin(a * 2 - i * 0.5)"], "rotate": "(i % 2 == 0 ? 14 : -12) + 3 * sin(a * 2 - i * 0.5 + 1)", "scale": "spring(days - i)", "draw": [
+        { "type": "ellipse", "cx": 0, "cy": 3, "rx": 18, "ry": 21.6, "stroke": "{i % 5 == 0 ? d0 : i % 5 == 1 ? d1 : i % 5 == 2 ? d2 : i % 5 == 3 ? d3 : d4}", "strokeWidth": 10 },
+        { "type": "ellipse", "cx": 0, "cy": 0, "rx": 18, "ry": 21.6, "stroke": "{i % 5 == 0 ? c0 : i % 5 == 1 ? c1 : i % 5 == 2 ? c2 : i % 5 == 3 ? c3 : c4}", "strokeWidth": 10 }
+      ] },
+      { "type": "group", "if": "i", "translate": ["8 + (i - 1) * 29", "38 + 18 * sin((i - 0.5) * pi / 13) + 2 * sin(a * 2 - (i - 1) * 0.5)"], "rotate": "(i % 2 == 1 ? 14 : -12) + 3 * sin(a * 2 - (i - 1) * 0.5 + 1)", "scale": ["0.8333 * spring(days - i + 1)", "spring(days - i + 1)"], "draw": [
+        { "type": "arc", "cx": 0, "cy": 3, "r": 21.6, "from": 92, "sweep": 62, "cap": "butt", "stroke": "{i % 5 == 1 ? d0 : i % 5 == 2 ? d1 : i % 5 == 3 ? d2 : i % 5 == 4 ? d3 : d4}", "strokeWidth": 10.8 },
+        { "type": "arc", "cx": 0, "cy": 0, "r": 21.6, "from": 90, "sweep": 66, "cap": "butt", "stroke": "{i % 5 == 1 ? c0 : i % 5 == 2 ? c1 : i % 5 == 3 ? c2 : i % 5 == 4 ? c3 : c4}", "strokeWidth": 10.8 }
+      ] }
+    ] },
+    { "type": "text", "x": 24, "y": 150, "text": "{n}", "size": "n >= 100 ? 50 : 60", "weight": 800, "maxWidth": 120, "fill": "#FFF6E2" },
+    { "type": "text", "x": "n >= 100 ? 117 : n >= 10 ? 98 : 66", "y": 130, "text": "{n == 1 ? 'day in a row' : 'days in a row'}", "size": 16, "weight": 700, "fill": "#FFF6E2" },
+    { "type": "text", "x": "n >= 100 ? 117 : n >= 10 ? 98 : 66", "y": 149, "text": "{done ? 'Today is on the chain' : 'Tap to add today'}", "size": 13, "weight": 500, "fill": "#B9E8D8" }
+  ],
+  "taps": [
+    { "do": "{done ? 'reset:habit' : 'add:habit'}", "label": "{done ? 'Not done today' : 'Done today'}" }
+  ]
+}

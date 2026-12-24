@@ -1,0 +1,66 @@
+{
+  "name": "Diwali rangoli",
+  "size": [360, 360],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "leap": "year % 4 == 0 ? 1 : 0",
+    "doy": "floor(275 * month / 9) - floor((month + 9) / 12) * (2 - leap) + day - 30",
+    "today": "(year - 2000) * 365 + floor((year - 1997) / 4) + doy - 1",
+    "from": "today - doy + 290 + leap",
+    "k": "ceil((from - 5.59766) / 29.530588861)",
+    "m": "rad(2.5534 + 29.1053567 * k)",
+    "q": "rad(201.5643 + 385.81693528 * k)",
+    "f": "rad(160.7108 + 390.67050284 * k)",
+    "feast": "floor(5.05516 + 29.530588861 * k - 0.4072 * sin(q) + 0.1724 * sin(m) + 0.01608 * sin(2 * q) + 0.01039 * sin(2 * f))",
+    "k2": "ceil((from + 365 + (year % 4 == 3 ? 1 : 0) - 5.59766) / 29.530588861)",
+    "m2": "rad(2.5534 + 29.1053567 * k2)",
+    "q2": "rad(201.5643 + 385.81693528 * k2)",
+    "f2": "rad(160.7108 + 390.67050284 * k2)",
+    "feast2": "floor(5.05516 + 29.530588861 * k2 - 0.4072 * sin(q2) + 0.1724 * sin(m2) + 0.01608 * sin(2 * q2) + 0.01039 * sin(2 * f2))",
+    "days": "(feast < today ? feast2 : feast) - today"
+  },
+  "background": { "radial": [180, 180, 270], "colors": ["#5B1E6E", "#33104F", "#1B0833"] },
+  "draw": [
+    { "type": "repeat", "count": 60, "draw": [
+      { "type": "circle", "cx": "rnd(i, left, right)", "cy": "rnd(i + 70, top, bottom)", "r": "0.8 + rnd(i + 140)", "fill": "{i % 3 == 0 ? '#FF8AC2' : (i % 3 == 1 ? '#FFD36B' : '#7FE3DA')}", "opacity": 0.45 }
+    ] },
+    { "type": "group", "translate": [180, 180], "draw": [
+      { "type": "repeat", "count": 16, "draw": [
+        { "type": "path", "d": "M0 -104 C-22 -118 -19 -138 0 -152 C19 -138 22 -118 0 -104 Z", "rotate": "i * 22.5 + p * 22.5", "fill": { "linear": [0, -104, 0, -152], "colors": ["#FF5E3A", "#FFB02E"] } }
+      ] },
+      { "type": "repeat", "count": 16, "draw": [
+        { "type": "path", "d": "M0 -112 C-10 -122 -9 -132 0 -140 C9 -132 10 -122 0 -112 Z", "rotate": "i * 22.5 + p * 22.5", "fill": "#FFF0C2" },
+        { "type": "circle", "cx": 0, "cy": -148, "r": 3.4, "rotate": ["i * 22.5 + 11.25 + p * 22.5", 0, 0], "fill": "#FF8AC2" }
+      ] },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 115, "fill": "#2A0C45" },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 115, "stroke": "#FFFFFF", "strokeWidth": 2.6 },
+      { "type": "repeat", "count": 12, "draw": [
+        { "type": "path", "d": "M0 -66 C-26 -78 -24 -98 0 -112 C24 -98 26 -78 0 -66 Z", "rotate": "i * 30 - p * 30", "fill": { "linear": [0, -66, 0, -112], "colors": ["#0B8F9C", "#3FE0C8"] } },
+        { "type": "path", "d": "M0 -76 C-12 -84 -11 -94 0 -102 C11 -94 12 -84 0 -76 Z", "rotate": "i * 30 - p * 30", "fill": "#5B1E6E" },
+        { "type": "circle", "cx": 0, "cy": -88, "r": 3.6, "rotate": ["i * 30 - p * 30", 0, 0], "fill": "#FFD36B" }
+      ] },
+      { "type": "repeat", "count": 12, "draw": [
+        { "type": "path", "d": "M0 -48 C-16 -60 -15 -78 0 -90 C15 -78 16 -60 0 -48 Z", "rotate": "i * 30 + 15 - p * 30", "scale": "1 + 0.03 * sin(a * 2)", "fill": { "linear": [0, -58, 0, -90], "colors": ["#E3246F", "#FF7DB4"] } }
+      ] },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 64, "fill": "#FFB02E" },
+      { "type": "repeat", "count": 24, "draw": [ { "type": "circle", "cx": 0, "cy": -61, "r": 3, "rotate": ["i * 15 + p * 15", 0, 0], "fill": "#FFF6DF" } ] },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 56, "fill": { "radial": [0, 0, 56], "colors": ["#FFF9E8", "#FFEBC0"] } }
+    ] },
+
+    { "type": "repeat", "count": 4, "draw": [
+      { "type": "group", "translate": ["i % 2 == 0 ? 44 : 316", "i < 2 ? 57 : 327"], "scale": "1.05", "draw": [
+        { "type": "circle", "cx": 0, "cy": -20, "r": 52, "fill": { "radial": [0, -20, 52], "colors": ["#FFC45C99", "#FFC45C00"] }, "opacity": "0.8 + 0.2 * sin(a * 7 + i * 2)" },
+        { "type": "path", "d": "M-28 -3 C-18 -9 14 -9 26 -5 L32 -8 C31 8 18 17 0 17 C-17 17 -27 9 -28 -3 Z", "fill": { "linear": [0, -8, 0, 17], "colors": ["#E8743B", "#9C3318"] } },
+        { "type": "ellipse", "cx": 1, "cy": -4, "rx": 25, "ry": 4.6, "fill": "#5E1B12" },
+        { "type": "repeat", "count": 5, "draw": [ { "type": "circle", "cx": "-16 + i * 8", "cy": "6 + (i % 4 == 0 ? -1.5 : 1)", "r": 1.8, "fill": "#FFE08A" } ] },
+        { "type": "path", "d": "M0 -44 C10 -29 9 -13 0 -7 C-9 -13 -10 -29 0 -44 Z", "to": "M3 -46 C10 -28 8 -12 0 -7 C-9 -12 -8 -27 3 -46 Z", "by": "0.5 + 0.5 * sin(a * 8 + i * 1.7)", "fill": { "linear": [0, -44, 0, -7], "colors": ["#FF8A1F", "#FFD84F", "#FFF7D0"] } }
+      ] }
+    ] },
+
+    { "type": "text", "if": "days > 0", "x": 180, "y": 192, "anchor": "middle", "text": "{days}", "size": 52, "weight": 800, "fill": "#7A1458" },
+    { "type": "text", "if": "days > 0", "x": 180, "y": 212, "anchor": "middle", "text": "{days == 1 ? 'day' : 'days'} to Diwali", "size": 13, "weight": 700, "fill": "#7A1458" },
+    { "type": "text", "if": "days == 0", "x": 180, "y": 176, "anchor": "middle", "text": "Happy", "size": 26, "weight": 800, "fill": "#7A1458" },
+    { "type": "text", "if": "days == 0", "x": 180, "y": 204, "anchor": "middle", "text": "Diwali", "size": 26, "weight": 800, "fill": "#7A1458" }
+  ]
+}

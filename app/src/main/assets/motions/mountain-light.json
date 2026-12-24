@@ -1,0 +1,61 @@
+{
+  "name": "Light on the mountain",
+  "size": [360, 170],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "h": "minutes / 60",
+    "night": "1 - smoothstep(5, 7, h) * (1 - smoothstep(19.8, 21.8, h))",
+    "glow": "clamp(1 - abs(h - 19.4) / 1.8, 0, 1) + clamp(1 - abs(h - 6.6) / 1.5, 0, 1)",
+    "west": "smoothstep(8, 17, h)",
+    "ink": "night > 0.15 ? 1 : 0"
+  },
+  "background": { "linear": [0, -40, 0, 118], "colors": ["#3E8FD0", "#A9D6EC", "#EAF5EE"] },
+  "draw": [
+    { "type": "rect", "x": -80, "y": -80, "width": 520, "height": 210, "fill": { "linear": [0, -40, 0, 118], "colors": ["#5A4A9C", "#E8839A", "#FFD39A"] }, "opacity": "clamp(glow, 0, 1)" },
+    { "type": "rect", "x": -80, "y": -80, "width": 520, "height": 210, "fill": { "linear": [0, -40, 0, 118], "colors": ["#070D2B", "#152552", "#35508A"] }, "opacity": "night" },
+    { "type": "repeat", "count": 26, "draw": [
+      { "type": "circle", "cx": "rnd(i, left, right)", "cy": "rnd(i + 30, top, 84)", "r": "0.5 + rnd(i + 60) * 0.9", "fill": "#FFFFFF", "opacity": "night * (0.35 + 0.65 * pulse(t / 6 + rnd(i + 90)))" }
+    ] },
+    { "type": "path", "d": "M -90 120 L -60 94 L -30 106 L 6 88 L 40 104 L 70 94 L 104 108 L 150 96 L 190 120 Z", "fill": { "mix": ["#8DB6D6", "#C98BA8"], "by": "clamp(glow, 0, 1)" }, "opacity": "0.75 - 0.5 * night" },
+    { "type": "group", "draw": [
+      { "type": "path", "d": "M 352 44 L 340 58 L 326 70 L 306 92 L 280 120 L 354 120 L 361 92 L 350 68 Z", "fill": { "mix": ["#F4F1F0", "#7389B8"], "by": "west" } },
+      { "type": "path", "d": "M 352 44 L 366 56 L 384 74 L 410 92 L 450 120 L 354 120 L 361 92 L 350 68 Z", "fill": { "mix": ["#5C73A6", "#F0ECEA"], "by": "west" } },
+      { "type": "path", "d": "M 258 10 L 246 26 L 238 30 L 220 50 L 208 56 L 192 74 L 172 84 L 150 102 L 96 120 L 264 120 L 272 98 L 255 76 L 267 52 L 252 32 Z", "fill": { "mix": ["#FFFDF8", "#7E93C0"], "by": "west" } },
+      { "type": "path", "d": "M 258 10 L 268 24 L 282 32 L 296 52 L 314 62 L 330 82 L 356 98 L 400 120 L 264 120 L 272 98 L 255 76 L 267 52 L 252 32 Z", "fill": { "mix": ["#6379AC", "#FFF9F2"], "by": "west" } },
+      { "type": "path", "d": "M 240 36 L 236 54 L 226 62 L 230 74 L 214 88 L 218 100 L 196 112 L 206 96 L 200 88 L 214 74 L 212 64 L 226 52 Z M 250 70 L 246 88 L 252 100 L 236 118 L 224 118 L 238 102 L 238 86 Z M 176 92 L 178 104 L 160 114 L 138 116 L 160 104 Z M 330 78 L 326 94 L 330 104 L 312 118 L 302 118 L 318 100 L 316 92 Z", "fill": "#46598C", "opacity": 0.6 },
+      { "type": "path", "d": "M 270 34 L 278 50 L 290 58 L 288 72 L 304 84 L 306 98 L 322 112 L 298 100 L 292 88 L 278 78 L 280 66 L 270 54 Z M 276 98 L 288 108 L 290 118 L 274 118 Z M 362 62 L 370 76 L 384 86 L 390 100 L 406 114 L 382 104 L 374 92 L 364 82 Z", "fill": "#3B4D80", "opacity": 0.6 },
+      { "type": "path", "d": "M 258 10 L 246 26 L 238 30 L 220 50 L 208 56 L 192 74 L 172 84 L 150 102 L 96 120 L 400 120 L 356 98 L 330 82 L 314 62 L 296 52 L 282 32 L 268 24 Z M 352 44 L 340 58 L 326 70 L 321 71 L 330 82 L 356 98 L 400 120 L 450 120 L 410 92 L 384 74 L 366 56 Z", "fill": { "linear": [0, 10, 0, 118], "colors": ["#FF8E5E", "#F0697F", "#A85C9A"] }, "opacity": "0.62 * clamp(glow, 0, 1)" }
+    ] },
+    { "type": "wave", "y": 112, "height": 4, "length": 180, "speed": 7.5, "fill": { "linear": [0, 104, 0, 124], "colors": ["#FFFFFF00", "#FFFFFF"] }, "opacity": "0.6 - 0.35 * night" },
+    { "type": "rect", "x": -90, "y": 118, "width": 540, "height": 150, "fill": { "linear": [0, 118, 0, 180], "colors": ["#A9D3DF", "#3F87A6", "#1C4F75"] } },
+    { "type": "rect", "x": -90, "y": 118, "width": 540, "height": 150, "fill": { "linear": [0, 118, 0, 180], "colors": ["#FFC79A", "#D9708F", "#5A4A8C"] }, "opacity": "clamp(glow, 0, 1)" },
+    { "type": "group", "translate": ["1.5 * sin(a * 2)", 236], "scale": [1, -1], "opacity": 0.42, "draw": [
+      { "type": "path", "d": "M 352 44 L 340 58 L 326 70 L 306 92 L 280 120 L 354 120 L 361 92 L 350 68 Z", "fill": { "mix": ["#F4F1F0", "#7389B8"], "by": "west" } },
+      { "type": "path", "d": "M 352 44 L 366 56 L 384 74 L 410 92 L 450 120 L 354 120 L 361 92 L 350 68 Z", "fill": { "mix": ["#5C73A6", "#F0ECEA"], "by": "west" } },
+      { "type": "path", "d": "M 258 10 L 246 26 L 238 30 L 220 50 L 208 56 L 192 74 L 172 84 L 150 102 L 96 120 L 264 120 L 272 98 L 255 76 L 267 52 L 252 32 Z", "fill": { "mix": ["#FFFDF8", "#7E93C0"], "by": "west" } },
+      { "type": "path", "d": "M 258 10 L 268 24 L 282 32 L 296 52 L 314 62 L 330 82 L 356 98 L 400 120 L 264 120 L 272 98 L 255 76 L 267 52 L 252 32 Z", "fill": { "mix": ["#6379AC", "#FFF9F2"], "by": "west" } },
+      { "type": "path", "d": "M 240 36 L 236 54 L 226 62 L 230 74 L 214 88 L 218 100 L 196 112 L 206 96 L 200 88 L 214 74 L 212 64 L 226 52 Z M 250 70 L 246 88 L 252 100 L 236 118 L 224 118 L 238 102 L 238 86 Z M 176 92 L 178 104 L 160 114 L 138 116 L 160 104 Z M 330 78 L 326 94 L 330 104 L 312 118 L 302 118 L 318 100 L 316 92 Z", "fill": "#46598C", "opacity": 0.6 },
+      { "type": "path", "d": "M 270 34 L 278 50 L 290 58 L 288 72 L 304 84 L 306 98 L 322 112 L 298 100 L 292 88 L 278 78 L 280 66 L 270 54 Z M 276 98 L 288 108 L 290 118 L 274 118 Z M 362 62 L 370 76 L 384 86 L 390 100 L 406 114 L 382 104 L 374 92 L 364 82 Z", "fill": "#3B4D80", "opacity": 0.6 },
+      { "type": "path", "d": "M 258 10 L 246 26 L 238 30 L 220 50 L 208 56 L 192 74 L 172 84 L 150 102 L 96 120 L 400 120 L 356 98 L 330 82 L 314 62 L 296 52 L 282 32 L 268 24 Z M 352 44 L 340 58 L 326 70 L 321 71 L 330 82 L 356 98 L 400 120 L 450 120 L 410 92 L 384 74 L 366 56 Z", "fill": { "linear": [0, 10, 0, 118], "colors": ["#FF8E5E", "#F0697F", "#A85C9A"] }, "opacity": "0.62 * clamp(glow, 0, 1)" }
+    ] },
+    { "type": "repeat", "count": 46, "draw": [
+      { "type": "path", "d": "M 0 -20 L 3 -12 L 2 -12 L 5 -5 L 3.4 -5 L 6 1 L -6 1 L -3.4 -5 L -5 -5 L -2 -12 L -3 -12 Z M -6 2 L 6 2 L 0 17 Z", "translate": ["left + (i + 0.8 * rnd(i)) * (right - left) / 46", 118], "scale": "0.4 + 0.55 * rnd(i + 20) + 0.25 * cos(i * 0.28)", "fill": { "mix": ["#1F5560", "#4A2F5E"], "by": "clamp(glow, 0, 1)" } }
+    ] },
+    { "type": "repeat", "count": 20, "draw": [
+      { "type": "line", "x1": -14, "y1": 0, "x2": 14, "y2": 0, "translate": ["rnd(i, left, right) + 8 * sin(a + i * 2)", "128 + (bottom - 126) * pow((i + 1) / 20, 1.3)"], "scale": ["0.5 + 1.4 * i / 20", 1], "stroke": "#FFFFFF", "strokeWidth": 1.4, "cap": "round", "opacity": "0.5 * pulse(t / 6 + rnd(i + 40))" }
+    ] },
+    { "type": "rect", "x": -90, "y": 10, "width": 540, "height": 260, "fill": { "linear": [0, 10, 0, 130], "colors": ["#0C1A4600", "#0C1A46"] }, "opacity": "0.35 * night" },
+    { "type": "path", "d": "M 258 10 L 246 26 L 238 30 L 220 50 L 208 56 L 192 74 L 172 84 L 150 102 L 96 120 L 400 120 L 450 120 L 410 92 L 384 74 L 366 56 L 352 44 L 340 58 L 328 68 L 314 62 L 296 52 L 282 32 L 268 24 Z", "fill": "#14245A", "opacity": "0.62 * night" },
+    { "type": "rect", "x": -90, "y": 118, "width": 540, "height": 150, "fill": "#0B1A48", "opacity": "0.6 * night" },
+    { "type": "group", "translate": ["118 + 26 * sin(a)", "146 + 0.8 * sin(a * 3)"], "rotate": "1.5 * sin(a * 3 + 1)", "draw": [
+      { "type": "path", "d": "M -20 2 C -8 7 8 7 20 2 L 16 9 C 6 12 -6 12 -16 9 Z", "fill": "#0B2C4A", "opacity": 0.35 },
+      { "type": "path", "d": "M -21 -5 C -12 -1 12 -1 21 -5 C 19 3 14 5 8 5 L -8 5 C -14 5 -19 3 -21 -5 Z", "fill": { "linear": [0, -5, 0, 5], "colors": ["#F0583E", "#A52C3A"] } },
+      { "type": "path", "d": "M -4 -2 C -5 -9 -3 -13 0 -13 C 3 -13 5 -9 4 -2 Z", "fill": "#F6C253" },
+      { "type": "circle", "cx": 0, "cy": -16, "r": 3, "fill": "#7A4A38" },
+      { "type": "line", "x1": -10, "y1": -13, "x2": 11, "y2": 3, "rotate": "8 * sin(a * 6)", "stroke": "#F6E3C0", "strokeWidth": 1.5, "cap": "round" }
+    ] },
+    { "type": "text", "x": 25, "y": 90, "text": "{time}", "size": 55, "weight": 300, "maxWidth": 160, "fill": { "mix": ["#12304F", "#FFFFFF"], "by": "ink" } },
+    { "type": "text", "x": 27, "y": 41, "text": "{date('EEE d MMMM')}", "size": 13, "weight": 600, "maxWidth": 150, "fill": { "mix": ["#12304F", "#FFFFFF"], "by": "ink" } }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "name": "Ten candles",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "b": { "type": "device" } },
+  "let": {
+    "ok": "has(b.battery.level)",
+    "lv": "ok ? clamp(b.battery.level / 100, 0, 1) : 0",
+    "ch": "b.battery.charging ? 1 : 0",
+    "lit": "ceil(lv * 10)"
+  },
+  "background": { "linear": [0, 0, 360, 170], "colors": ["#43101F", "#7A2230", "#A8432F"] },
+  "draw": [
+    { "type": "repeat", "count": 9, "draw": [
+      { "type": "path", "d": "M 0 -11 C 9 -4 9 5 0 11 C -9 5 -9 -4 0 -11 Z", "translate": ["-60 + i * 60 + 14", "i % 2 ? 24 : 66"], "scale": 1.5, "stroke": "#FFB98A", "strokeWidth": 1.1, "opacity": 0.14 }
+    ] },
+    { "type": "circle", "cx": "(28 + 34 * lit) / 2 + 60", "cy": 96, "r": 190, "fill": { "radial": ["(28 + 34 * lit) / 2 + 60", 96, 190], "colors": ["#FFB45A", "#FF9A4A00"] }, "opacity": "(0.08 + 0.42 * lv) * (0.92 + 0.08 * sin(t * pi * 1.5))" },
+
+    { "type": "rect", "x": -80, "y": 146, "width": 520, "height": 120, "fill": { "linear": [0, 146, 0, 172], "colors": ["#5E2A1C", "#36120F"] } },
+    { "type": "rect", "x": -80, "y": 144, "width": 520, "height": 5, "fill": "#A85A38" },
+
+    { "type": "repeat", "count": 10, "draw": [
+      { "type": "group", "translate": ["27 + i * 34", 147], "draw": [
+        { "type": "ellipse", "cx": 0, "cy": 2, "rx": 16, "ry": 4, "fill": "#1F0808", "opacity": 0.5 },
+        { "type": "ellipse", "cx": 0, "cy": 0, "rx": 14, "ry": 3.6, "fill": { "linear": [-14, 0, 14, 0], "colors": ["#F7C878", "#FFE9B0", "#B5762E"] } },
+        { "type": "rect", "x": "-7.5 - rnd(i + 3) * 1.6", "y": "0 - (16 + pow(i, 1.35) * 3.9 + rnd(i + 5) * 4)", "width": "15 + rnd(i + 3) * 3.2", "height": "16 + pow(i, 1.35) * 3.9 + rnd(i + 5) * 4", "rx": 3, "fill": "{i % 5 == 0 ? '#FFE8CF' : (i % 5 == 1 ? '#F5A58A' : (i % 5 == 2 ? '#F2C36B' : (i % 5 == 3 ? '#E0705F' : '#8FB39A')))}" },
+        { "type": "rect", "x": "-7.5 - rnd(i + 3) * 1.6", "y": "0 - (16 + pow(i, 1.35) * 3.9 + rnd(i + 5) * 4)", "width": "15 + rnd(i + 3) * 3.2", "height": "16 + pow(i, 1.35) * 3.9 + rnd(i + 5) * 4", "rx": 3, "fill": { "linear": [-9, 0, 9, 0], "colors": ["#FFFFFF55", "#FFFFFF00", "#3A0A1866"] } },
+        { "type": "group", "translate": [0, "0 - (16 + pow(i, 1.35) * 3.9 + rnd(i + 5) * 4)"], "draw": [
+          { "type": "path", "d": "M -8 2 C -8 -2 8 -2 8 2 C 9 8 5 9 4.5 5 C 4 3 1 3 0.5 6 C 0 14 -4 14 -4.5 6 C -5 3 -8 7 -8 2 Z", "scale": ["i % 2 ? -1.05 : 1.05", 1], "fill": "#FFFFFF", "opacity": 0.45 },
+          { "type": "path", "d": "M 0 0 Q 0.5 -4 1 -6", "stroke": "#2A0D0D", "strokeWidth": 1.8 },
+          { "type": "circle", "if": "i < lit", "cx": 0, "cy": -13, "r": 30, "fill": { "radial": [0, -13, 30], "colors": ["#FFD98A99", "#FFC06A00"] }, "opacity": "0.8 + 0.2 * sin(t * pi * (1 + i % 3) + i * 2)" },
+          { "type": "group", "if": "i < lit", "translate": [0.5, -4], "rotate": "sin(t * pi * (1 + i % 2) + i * 1.7) * 5", "scale": ["1 + 0.05 * sin(t * pi * 3 + i)", "(0.95 + 0.08 * sin(t * pi * (2 + i % 3) + i * 2.3)) * (i == lit - 1 && !ch ? 0.7 : 1)"], "draw": [
+            { "type": "path", "d": "M 0 2 C -7 1 -7 -8 -3 -13 C -1 -16 0 -19 0.5 -22 C 2 -17 7 -11 6 -5 C 5.5 0 3 2 0 2 Z", "fill": { "linear": [0, -22, 0, 2], "colors": ["#FF8A2E", "#FFC23F", "#FFF0A0"] } },
+            { "type": "path", "d": "M 0 1 C -3 0 -3 -5 0 -10 C 3 -5 3.4 0 0 1 Z", "fill": "#FFFFFF", "opacity": 0.9 }
+          ] },
+          { "type": "path", "if": "i >= lit && i < lit + 3", "d": "M 1 -8 C -4 -16 7 -22 1 -32 C -3 -38 3 -44 1 -50", "to": "M 1 -8 C 6 -16 -5 -22 1 -32 C 6 -38 -2 -44 2 -50", "by": "0.5 + 0.5 * sin(t * pi / 1.5 + i)", "trim": ["fract(t / 4 + i * 0.3) * 0.7", "min(fract(t / 4 + i * 0.3) * 1.3, 1)"], "stroke": "#FFE3D0", "strokeWidth": 2, "opacity": "0.4 * pulse(fract(t / 4 + i * 0.3))" }
+        ] }
+      ] }
+    ] },
+    { "type": "repeat", "if": "ch", "count": 14, "draw": [
+      { "type": "circle", "cx": "12 + lit * 34 + rnd(i, -20, 20) + sin(t * pi / 2 + i) * 4", "cy": "120 - lv * 60 - fract(t / 3 + rnd(i + 3)) * (22 + 40 * lv)", "r": "0.8 + rnd(i + 9) * 1.2", "fill": "#FFE6A0", "opacity": "pulse(fract(t / 3 + rnd(i + 3)))" }
+    ] },
+
+    { "type": "text", "x": 24, "y": 62, "text": "{b.battery.level|0}{ok ? '%' : ''}", "size": 54, "weight": 700, "font": "serif", "maxWidth": 150, "fill": "#FFF0DA" },
+    { "type": "text", "x": 26, "y": 81, "text": "{ok ? (ch ? (lv >= 1 ? 'All ten are lit' : 'Lighting them up') : (lit <= 2 ? 'Nearly dark' : 'Burning down')) : 'No reading yet'}", "size": 13, "font": "serif", "italic": 1, "maxWidth": 130, "fill": "#FFD2B0" }
+  ]
+}

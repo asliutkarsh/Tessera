@@ -1,0 +1,55 @@
+{
+  "name": "Lemon battery",
+  "size": [170, 170],
+  "loop": 6,
+  "data": { "b": { "type": "device" } },
+  "let": {
+    "ok": "has(b.battery.level)",
+    "lv": "ok ? clamp(b.battery.level / 100, 0, 1) : 0.5",
+    "ch": "b.battery.charging ? 1 : 0",
+    "glow": "clamp(0.15 + lv, 0, 1) * (0.88 + 0.12 * sin(t * pi * (ch ? 2 : 1)))"
+  },
+  "background": { "linear": [0, 0, 170, 170], "colors": ["#2F4FD0", "#2138A4"] },
+  "draw": [
+    { "type": "repeat", "count": 48, "draw": [
+      { "type": "circle", "cx": "-28 + (i % 8) * 32 + (floor(i / 8) % 2) * 16", "cy": "-20 + floor(i / 8) * 38", "r": 2, "fill": "#6F8BFF", "opacity": 0.35 }
+    ] },
+    { "type": "circle", "cx": 126, "cy": 133, "r": 67, "fill": "#13236F", "opacity": 0.45 },
+
+    { "type": "group", "translate": [121, 126], "scale": 0.86, "draw": [
+      { "type": "group", "rotate": "sin(t * pi / 3) * 3", "draw": [
+        { "type": "path", "d": "M -10 -76 C 6 -78 24 -74 38 -66 C 46 -66 56 -58 58 -50 C 72 -34 78 -14 76 4 C 74 48 38 78 -4 76 C -46 74 -78 40 -76 -4 C -74 -44 -46 -74 -10 -76 Z", "fill": { "radial": [0, 0, 80], "colors": ["#FFE04A", "#FFD21E", "#F4AE12"], "stops": [0, 0.9, 1] } },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 69, "fill": "#FFF9DE" },
+        { "type": "repeat", "count": 10, "draw": [
+          { "type": "group", "rotate": "i * 36 - 54", "draw": [
+            { "type": "path", "d": "M -2 -12 L -17 -52 C -19 -60 -12 -64 0 -64 C 12 -64 19 -60 17 -52 L 2 -12 C 1 -9 -1 -9 -2 -12 Z", "fill": "#F6E7AE" },
+            { "type": "group", "if": "lv * 10 > i", "scale": "sqrt(clamp(lv * 10 - i, 0.12, 1))", "pivot": [0, -10], "draw": [
+              { "type": "path", "d": "M -2 -12 L -17 -52 C -19 -60 -12 -64 0 -64 C 12 -64 19 -60 17 -52 L 2 -12 C 1 -9 -1 -9 -2 -12 Z", "fill": { "linear": [0, -10, 0, -64], "colors": ["#FFF08A", "#FFD62B", "#FFC414"] } },
+              { "type": "path", "d": "M -4 -30 L -7 -46 M 3 -26 L 5 -42 M 1 -48 L 2 -57", "stroke": "#FFFBD6", "strokeWidth": 2.6, "opacity": "0.6 + 0.35 * sin(t * pi / 1.5 + i * 1.3)" }
+            ] }
+          ] }
+        ] },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 7, "fill": "#FFFDF0" }
+      ] },
+      { "type": "path", "d": "M -51 -35 L -28 -12", "stroke": "#8E4A24", "strokeWidth": 8 },
+      { "type": "path", "d": "M -51 -35 L -28 -12", "stroke": "#E08A50", "strokeWidth": 5 },
+      { "type": "path", "d": "M 53 -35 L 30 -12", "stroke": "#5B6C8A", "strokeWidth": 8 },
+      { "type": "path", "d": "M 53 -35 L 30 -12", "stroke": "#DCE6F2", "strokeWidth": 5 },
+      { "type": "circle", "cx": -50, "cy": -34, "r": 6.5, "fill": "#FF5C6C" },
+      { "type": "circle", "cx": 52, "cy": -34, "r": 6.5, "fill": "#7FE3E0" }
+    ] },
+
+    { "type": "path", "d": "M 77 96 C 68 72 92 74 106 66 C 122 58 128 56 132 46", "stroke": "#E8445A", "strokeWidth": 3.4 },
+    { "type": "path", "d": "M 165 96 C 174 72 144 70 142 46", "stroke": "#5FD6D6", "strokeWidth": 3.4 },
+    { "type": "path", "d": "M 77 96 C 68 72 92 74 106 66 C 122 58 128 56 132 46", "trim": ["fract(t / 2) * 1.2 - 0.14", "fract(t / 2) * 1.2 - 0.02"], "stroke": "#FFFFFF", "strokeWidth": 3.4 },
+    { "type": "path", "d": "M 142 46 C 144 70 174 72 165 96", "trim": ["fract(t / 2 + 0.5) * 1.2 - 0.14", "fract(t / 2 + 0.5) * 1.2 - 0.02"], "stroke": "#FFFFFF", "strokeWidth": 3.4 },
+
+    { "type": "circle", "cx": 137, "cy": 26, "r": 44, "fill": { "radial": [137, 26, 44], "colors": ["#FFF2A6", "#FFE46A66", "#FFE46A00"] }, "opacity": "glow" },
+    { "type": "path", "d": "M 126 38 L 126 26 C 126 11 148 11 148 26 L 148 38 Z", "fill": "#C3CFFF" },
+    { "type": "path", "d": "M 126 38 L 126 26 C 126 11 148 11 148 26 L 148 38 Z", "fill": { "linear": [0, 16, 0, 40], "colors": ["#FFF3A0", "#FFC91F"] }, "opacity": "glow" },
+    { "type": "rect", "x": 122, "y": 37, "width": 30, "height": 7, "rx": 3, "fill": "#F4F7FF" },
+    { "type": "path", "d": "M 131 22 L 131 30", "stroke": "#FFFFFF", "strokeWidth": 3, "opacity": 0.8 },
+
+    { "type": "text", "x": 16, "y": 52, "text": "{b.battery.level|0}{ok ? '%' : ''}", "size": 42, "weight": 900, "maxWidth": 92, "fill": "#FFFFFF" }
+  ]
+}

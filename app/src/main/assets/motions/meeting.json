@@ -85,9 +85,9 @@
     { "type": "text", "if": "planned > 0 && has(cal.next.location)", "x": 24, "y": 143, "text": "Until {cal.next.end|HH:mm} · {cal.next.location}", "size": 12, "weight": 400, "maxWidth": 204, "lines": 1, "fill": "#EADFF2" },
     { "type": "text", "if": "planned > 0 && !has(cal.next.location)", "x": 24, "y": 143, "text": "Until {cal.next.end|HH:mm}", "size": 12, "weight": 400, "maxWidth": 204, "lines": 1, "fill": "#EADFF2" },
 
-    { "type": "text", "if": "planned < 1", "x": 24, "y": 34, "text": "Nothing planned", "size": 12, "weight": 600, "fill": "#FFD9BC" },
-    { "type": "text", "if": "planned < 1", "x": 22, "y": 82, "text": "Free", "size": 54, "weight": 300, "fill": "#FFFFFF" },
-    { "type": "text", "if": "planned < 1", "x": 24, "y": 125, "text": "Enjoy the quiet", "size": 15, "weight": 600, "fill": "#FFFFFF" },
-    { "type": "text", "if": "planned < 1", "x": 24, "y": 143, "text": "No meetings in the next 7 days", "size": 12, "weight": 400, "fill": "#EADFF2" }
+    { "type": "text", "if": "planned < 1", "x": 24, "y": 34, "text": "{has(cal.events) ? 'Nothing planned' : 'No calendar yet'}", "size": 12, "weight": 600, "fill": "#FFD9BC" },
+    { "type": "text", "if": "planned < 1", "x": 22, "y": 82, "text": "{has(cal.events) ? 'Free' : 'Hello'}", "size": 54, "weight": 300, "fill": "#FFFFFF" },
+    { "type": "text", "if": "planned < 1", "x": 24, "y": 125, "text": "{has(cal.events) ? 'Enjoy the quiet' : 'Waiting for your calendar'}", "size": 15, "weight": 600, "fill": "#FFFFFF" },
+    { "type": "text", "if": "planned < 1", "x": 24, "y": 143, "text": "{has(cal.events) ? 'No meetings in the next 7 days' : ''}", "size": 12, "weight": 400, "fill": "#EADFF2" }
   ]
 }

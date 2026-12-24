@@ -1,0 +1,85 @@
+{
+  "name": "Garden by the hour",
+  "size": [360, 170],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "h": "minutes / 60",
+    "night": "1 - smoothstep(5, 7, h) * (1 - smoothstep(19.6, 21.6, h))",
+    "dusk": "clamp(1 - abs(h - 19) / 2, 0, 1) + clamp(1 - abs(h - 6.4) / 1.3, 0, 1)",
+    "glory": "smoothstep(4, 6, h) * (1 - smoothstep(11, 13, h)) * enter",
+    "daisy": "smoothstep(6, 8, h) * (1 - smoothstep(18, 20, h)) * enter",
+    "tulip": "smoothstep(8.5, 10.5, h) * (1 - smoothstep(17, 19, h)) * enter",
+    "prim": "(1 - smoothstep(6, 9, h) * (1 - smoothstep(17, 19, h))) * enter",
+    "moonf": "(1 - smoothstep(5, 7, h) * (1 - smoothstep(18.5, 20, h))) * enter"
+  },
+  "background": { "linear": [0, 0, 0, 170], "colors": ["#BFE3EE", "#FDF1D3"] },
+  "draw": [
+    { "type": "rect", "x": -80, "y": -80, "width": 520, "height": 340, "fill": { "linear": [0, 0, 0, 170], "colors": ["#F0807C", "#FFC987"] }, "opacity": "dusk" },
+    { "type": "rect", "x": -80, "y": -80, "width": 520, "height": 340, "fill": { "linear": [0, 0, 0, 170], "colors": ["#1D1E4F", "#4A3E80"] }, "opacity": "night" },
+    { "type": "repeat", "count": 20, "draw": [
+      { "type": "circle", "cx": "rnd(i, left, right)", "cy": "rnd(i + 20, top, 80)", "r": "0.7 + rnd(i + 40)", "fill": "#FFF3CF", "opacity": "night * (0.35 + 0.6 * pulse(t / 6 + rnd(i + 60)))" }
+    ] },
+    { "type": "path", "d": "M -90 140 C 0 118 90 128 170 132 C 250 136 320 118 450 126 L 450 260 L -90 260 Z", "fill": { "mix": ["#A9D08E", "#33407A"], "by": "night" } },
+    { "type": "repeat", "count": 26, "draw": [
+      { "type": "circle", "cx": "left + (i + rnd(i)) * (right - left) / 26", "cy": "134 + 14 * rnd(i + 9)", "r": "1.2 + 1.4 * rnd(i + 5)", "fill": { "mix": ["#FFFFFF", "#F58BA0"], "by": "rnd(i + 30)" }, "opacity": "0.9 - 0.65 * night" }
+    ] },
+    { "type": "path", "d": "M 196 170 C 200 140 192 110 198 84 M 232 170 C 230 150 236 130 232 112 M 266 170 C 270 130 260 100 266 66 M 301 170 C 298 150 304 130 300 108 M 338 170 C 344 140 332 110 331 78", "stroke": { "mix": ["#4C8F57", "#24466B"], "by": "night" }, "strokeWidth": 3.4, "cap": "round" },
+    { "type": "path", "d": "M 197 140 C 180 136 174 124 172 112 C 188 114 197 126 197 140 Z M 266 130 C 282 126 290 112 290 98 C 274 102 266 114 266 130 Z M 233 156 C 218 154 212 144 210 134 C 224 136 232 144 233 156 Z M 301 156 C 316 152 322 142 322 130 C 308 134 301 144 301 156 Z M 339 144 C 326 142 318 132 318 120 C 332 124 339 132 339 144 Z M 339 128 C 352 124 358 114 358 104 C 346 106 340 116 339 128 Z", "fill": { "mix": ["#63A866", "#2C5578"], "by": "night" } },
+
+    { "type": "group", "translate": [198, 86], "rotate": "4 + 5 * sin(a * 2)", "draw": [
+      { "type": "path", "d": "M -3 0 C -4 -10 -3 -24 0 -34 C 0 -34 0 -34 0 -34 C 3 -24 4 -10 3 0 Z", "to": "M -3 0 C -6 -14 -14 -24 -27 -30 C -14 -40 14 -40 27 -30 C 14 -24 6 -14 3 0 Z", "by": "glory", "fill": { "linear": [0, -36, 0, 0], "colors": ["#4F5FD6", "#7F8BF0", "#F6E9FF"] } },
+      { "type": "ellipse", "cx": 0, "cy": -31, "rx": "26 * glory", "ry": "7 * glory", "fill": { "radial": [0, -31, 26], "colors": ["#FFFBE8", "#C9CBFF", "#5B67DE"] } },
+      { "type": "path", "d": "M -5 0 L 0 -8 L 5 0 L 0 5 Z", "fill": "#3F7F4F" }
+    ] },
+    { "type": "group", "translate": [232, 112], "rotate": "7 * sin(a * 2 + 1.3)", "draw": [
+      { "type": "repeat", "count": 14, "draw": [
+        { "type": "path", "d": "M 0 0 C -5 -8 -5 -19 0 -22 C 5 -19 5 -8 0 0 Z", "rotate": "(i * 25.7 - 180) * (0.12 + 0.88 * daisy)", "scale": ["0.55 + 0.45 * daisy", "0.8 + 0.2 * daisy"], "fill": { "linear": [0, -22, 0, 0], "colors": ["#FFFFFF", "#F3DDE6"] } }
+      ] },
+      { "type": "circle", "cx": 0, "cy": 0, "r": "4 + 4 * daisy", "fill": { "radial": [-2, -2, 9], "colors": ["#FFD95A", "#F0A02E"] } }
+    ] },
+    { "type": "group", "translate": [266, 68], "rotate": "4 * sin(a * 2 + 2.4)", "draw": [
+      { "type": "path", "d": "M 0 2 C -14 0 -16 -20 -7 -40 C 0 -30 0 -10 0 2 Z", "rotate": "-22 * tulip", "fill": { "linear": [0, -40, 0, 2], "colors": ["#FF9C6E", "#E63E55"] } },
+      { "type": "path", "d": "M 0 2 C 14 0 16 -20 7 -40 C 0 -30 0 -10 0 2 Z", "rotate": "22 * tulip", "fill": { "linear": [0, -40, 0, 2], "colors": ["#F9805F", "#CC2F4F"] } },
+      { "type": "path", "d": "M 0 3 C -14 -4 -12 -28 0 -44 C 12 -28 14 -4 0 3 Z", "fill": { "linear": [0, -44, 0, 3], "colors": ["#FFB380", "#F2525C"] } }
+    ] },
+    { "type": "group", "translate": [300, 110], "rotate": "7 * sin(a * 2 + 3.6)", "draw": [
+      { "type": "repeat", "count": 5, "draw": [
+        { "type": "path", "d": "M 0 0 C -13 -8 -13 -22 -4 -23 L 0 -19 L 4 -23 C 13 -22 13 -8 0 0 Z", "rotate": "(i - 2) * (6 + 66 * prim)", "scale": ["0.45 + 0.55 * prim", 1], "fill": { "linear": [0, -23, 0, 0], "colors": ["#FFF08A", "#F5BE2F"] } }
+      ] },
+      { "type": "circle", "cx": 0, "cy": 0, "r": "4.5 * prim", "fill": "#E08A1E" },
+      { "type": "path", "d": "M -4 4 Q 0 -5 4 4 Z", "fill": "#4C8F57", "opacity": "1 - prim" }
+    ] },
+    { "type": "group", "translate": [331, 78], "rotate": "4 * sin(a * 2 + 4.4)", "draw": [
+      { "type": "circle", "cx": 0, "cy": -6, "r": 48, "fill": { "radial": [0, -6, 48], "colors": ["#F4F1FF99", "#F4F1FF00"] }, "opacity": "moonf * night" },
+      { "type": "path", "d": "M -4 2 C -8 -10 -4 -24 1 -34 C 6 -24 8 -10 4 2 Z", "fill": { "linear": [0, -34, 0, 2], "colors": ["#FFFFFF", "#CFE0B8"] }, "opacity": "1 - moonf" },
+      { "type": "group", "translate": [0, -6], "scale": "0.15 + 0.73 * moonf", "opacity": "smoothstep(0, 0.3, moonf)", "draw": [
+        { "type": "repeat", "count": 5, "draw": [
+          { "type": "path", "d": "M 0 0 C -20 -6 -20 -24 -9 -28 Q 0 -31 9 -28 C 20 -24 20 -6 0 0 Z", "rotate": "i * 72", "fill": { "radial": [0, 0, 30], "colors": ["#E6E8B8", "#FFFFFF", "#E7E2FF"] } }
+        ] },
+        { "type": "path", "d": "M 0 0 L 0 -22 M 0 0 L 21 -7 M 0 0 L 13 18 M 0 0 L -13 18 M 0 0 L -21 -7", "stroke": "#C9CE93", "strokeWidth": 1.4, "cap": "round" }
+      ] }
+    ] },
+
+    { "type": "path", "d": "M -90 160 C 20 146 120 152 200 156 C 280 160 360 148 450 154 L 450 260 L -90 260 Z", "fill": { "mix": ["#5E9E5F", "#1E2A5C"], "by": "night" } },
+
+    { "type": "repeat", "count": 30, "draw": [
+      { "type": "path", "d": "M 0 4 Q -1 -8 5 -17 Q 4 -6 4 4 Z", "translate": ["left + (i + rnd(i)) * (right - left) / 29", "156 + 2 * sin(i)"], "rotate": "rnd(i + 50, -26, 14) + 5 * sin(a * 2 + i * 0.6)", "scale": "0.6 + 0.6 * rnd(i + 70)", "fill": { "mix": ["#4C8F57", "#1E2A5C"], "by": "night" } }
+    ] },
+    { "type": "group", "if": "night < 0.5", "translate": ["236 + 74 * sin(a)", "48 + 16 * sin(a * 2 + 1) + 4 * sin(a * 5)"], "rotate": "24 * cos(a)", "draw": [
+      { "type": "path", "d": "M 0 0 C -4 -13 -15 -14 -15 -7 C -15 -2 -7 1 0 1 C -8 1 -12 6 -9 10 C -5 13 -1 6 0 0 Z M 0 0 C 4 -13 15 -14 15 -7 C 15 -2 7 1 0 1 C 8 1 12 6 9 10 C 5 13 1 6 0 0 Z", "scale": ["0.35 + 0.65 * abs(sin(t * pi * 2))", 1], "fill": { "linear": [0, -13, 0, 11], "colors": ["#FF9F43", "#F25C54"] } },
+      { "type": "path", "d": "M 0 -4 L 0 6 M 0 -4 Q -1 -9 -4 -10 M 0 -4 Q 1 -9 4 -10", "stroke": "#3B2A3F", "strokeWidth": 1.4, "cap": "round" }
+    ] },
+    { "type": "repeat", "if": "night > 0.5", "count": 7, "draw": [
+      { "type": "circle", "cx": "rnd(i, 170, 350) + 14 * sin(a + i * 2)", "cy": "rnd(i + 8, 50, 145) + 8 * sin(a * 2 + i)", "r": 4.5, "fill": { "radial": ["rnd(i, 170, 350) + 14 * sin(a + i * 2)", "rnd(i + 8, 50, 145) + 8 * sin(a * 2 + i)", 4.5], "colors": ["#FFF7B0", "#E8F28A66", "#E8F28A00"] }, "opacity": "pulse(t / 4 + rnd(i + 3))" }
+    ] },
+    { "type": "text", "x": 24, "y": 82, "text": "{time}", "size": 52, "weight": 700, "maxWidth": 134, "fill": { "mix": ["#16352D", "#FFF6DF"], "by": "night > 0.33 ? 1 : 0" } },
+    { "type": "group", "opacity": 0.95, "draw": [
+      { "type": "text", "if": "h >= 5 && h < 7", "x": 26, "y": 104, "text": "Morning glory opens", "size": 13, "weight": 600, "fill": { "mix": ["#16352D", "#FFF6DF"], "by": "night > 0.33 ? 1 : 0" } },
+      { "type": "text", "if": "h >= 7 && h < 10", "x": 26, "y": 104, "text": "The daisy is awake", "size": 13, "weight": 600, "fill": "#16352D" },
+      { "type": "text", "if": "h >= 10 && h < 17", "x": 26, "y": 104, "text": "The tulip is open", "size": 13, "weight": 600, "fill": "#16352D" },
+      { "type": "text", "if": "h >= 17 && h < 20", "x": 26, "y": 104, "text": "Evening primrose opens", "size": 13, "weight": 600, "maxWidth": 146, "fill": { "mix": ["#16352D", "#FFF6DF"], "by": "night > 0.33 ? 1 : 0" } },
+      { "type": "text", "if": "h >= 20 || h < 5", "x": 26, "y": 104, "text": "The moonflower is out", "size": 13, "weight": 600, "maxWidth": 146, "fill": { "mix": ["#16352D", "#FFF6DF"], "by": "night > 0.33 ? 1 : 0" } }
+    ] }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "name": "Weekday monster",
+  "size": [170, 170],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "w": "weekday",
+    "skin": "w == 1 ? '#5F7FE8' : (w == 2 ? '#FF9A3D' : (w == 3 ? '#3DB87F' : (w == 4 ? '#A866DB' : (w == 5 ? '#FF5C82' : (w == 6 ? '#17AFC4' : '#8C7BE0')))))",
+    "deep": "w == 1 ? '#3E55B8' : (w == 2 ? '#DE6A1C' : (w == 3 ? '#1F8A5F' : (w == 4 ? '#7440AE' : (w == 5 ? '#D12F63' : (w == 6 ? '#0B7C97' : '#5F4DB8')))))",
+    "ink": "w == 1 ? '#26357A' : (w == 2 ? '#7A3208' : (w == 3 ? '#0F4A37' : (w == 4 ? '#472070' : (w == 5 ? '#7A1238' : (w == 6 ? '#0A4A5E' : '#3A2C80')))))",
+    "blink": "1 - 0.9 * pulse(clamp((fract(t / 6) - 0.95) / 0.05, 0, 1))",
+    "look": "2.5 * sin(a) + 1.5 * sin(a * 3)"
+  },
+  "background": "{w == 1 ? '#DCE5FF' : (w == 2 ? '#FFECC9' : (w == 3 ? '#D9F5DC' : (w == 4 ? '#FFE3EC' : (w == 5 ? '#FFDD66' : (w == 6 ? '#FFE9B8' : '#FCD9DE')))))}",
+  "draw": [
+    { "type": "circle", "cx": 98, "cy": 158, "r": "88 + 3 * sin(a * 2)", "fill": "#FFFFFF", "opacity": 0.38 },
+    { "type": "repeat", "if": "w == 5", "count": 16, "draw": [
+      { "type": "rect", "x": -2.5, "y": -4, "width": 5, "height": 8, "rx": 1, "translate": ["rnd(i, -10, 180)", "top - 10 + fract(t / 6 + rnd(i + 30)) * (bottom - top + 20)"], "rotate": "rnd(i + 60) * 360 + t * 90", "fill": "{i % 3 == 0 ? '#17AFC4' : (i % 3 == 1 ? '#FFFFFF' : '#A866DB')}" }
+    ] },
+    { "type": "text", "x": 20, "y": 40, "text": "{date('EEEE')}", "size": 25, "weight": 800, "maxWidth": 134, "fill": "{ink}" },
+    { "type": "text", "x": 21, "y": 56, "text": "{date('d MMMM')}", "size": 12, "weight": 700, "fill": "{ink}" },
+
+    { "type": "group", "translate": [98, 180], "scale": ["1 - 0.012 * sin(a * 4)", "1 + 0.02 * sin(a * 4)"], "draw": [
+      { "type": "path", "if": "w == 2 || w == 6", "d": "M-34 -88 C-46 -96 -48 -108 -42 -116 C-36 -108 -26 -102 -20 -94 Z M34 -88 C46 -96 48 -108 42 -116 C36 -108 26 -102 20 -94 Z", "fill": "#FFF4DC" },
+      { "type": "group", "if": "w == 4 || w == 3", "draw": [
+        { "type": "path", "d": "M-16 -92 C-18 -104 -24 -108 -30 -110 M16 -92 C18 -104 24 -108 30 -110", "stroke": "{deep}", "strokeWidth": 4, "cap": "round" },
+        { "type": "circle", "cx": -31, "cy": -110, "r": 6, "fill": "{deep}" }, { "type": "circle", "cx": 31, "cy": -110, "r": 6, "fill": "{deep}" }
+      ] },
+      { "type": "path", "d": "M-60 80 L-58 -22 L-66 -26 L-56 -36 L-62 -44 L-50 -52 L-53 -62 L-41 -66 L-40 -77 L-28 -78 L-24 -88 L-13 -86 L-6 -95 L3 -88 L13 -94 L19 -84 L31 -86 L33 -74 L45 -72 L44 -60 L55 -56 L51 -45 L63 -40 L56 -30 L66 -22 L60 -14 L62 80 Z", "fill": { "linear": [0, -92, 0, 6], "colors": ["{skin}", "{deep}"] }, "stroke": "{skin}", "strokeWidth": 3, "join": "round" },
+      { "type": "path", "d": "M-44 -12 L-38 -5 L-32 -12 M36 -20 L42 -13 L48 -20 M-6 -8 L0 -1 L6 -8", "stroke": "{deep}", "strokeWidth": 2.6, "cap": "round", "join": "round" },
+
+      { "type": "group", "if": "w == 1", "draw": [
+        { "type": "circle", "cx": -17, "cy": -54, "r": 14, "fill": "#FFFFFF" }, { "type": "circle", "cx": 17, "cy": -54, "r": 14, "fill": "#FFFFFF" },
+        { "type": "circle", "cx": -16, "cy": -48, "r": 5.5, "fill": "#1D2450" }, { "type": "circle", "cx": 16, "cy": -48, "r": 5.5, "fill": "#1D2450" },
+        { "type": "group", "clip": "M-32 -54 A15 15 0 1 1 -2 -54 A15 15 0 1 1 -32 -54 Z M2 -54 A15 15 0 1 1 32 -54 A15 15 0 1 1 2 -54 Z", "draw": [ { "type": "rect", "x": -34, "y": -72, "width": 68, "height": "20 + 3 * sin(a * 2)", "fill": "{deep}" } ] },
+        { "type": "path", "d": "M-9 -26 Q0 -31 9 -26", "stroke": "#1D2450", "strokeWidth": 3, "cap": "round" },
+        { "type": "group", "translate": [-52, "-24 + 1.5 * sin(a * 2)"], "draw": [
+          { "type": "repeat", "count": 2, "draw": [ { "type": "path", "d": "M0 0 C-5 -6 5 -10 0 -17", "translate": ["-4 + i * 9", "-15 - fract(t / 3 + i * 0.5) * 8"], "stroke": "#8FA2DE", "strokeWidth": 2.4, "cap": "round", "opacity": "pulse(t / 3 + i * 0.5)" } ] },
+          { "type": "path", "d": "M14 -8 C24 -10 24 6 13 5", "stroke": "#FFC24B", "strokeWidth": 4.5 },
+          { "type": "path", "d": "M-14 -13 L14 -13 L12 9 C11 14 -11 14 -12 9 Z", "fill": "#FFC24B" },
+          { "type": "path", "d": "M16 12 C8 8 6 2 10 -1", "stroke": "{skin}", "strokeWidth": 9, "cap": "round" }
+        ] }
+      ] },
+
+      { "type": "group", "if": "w == 2", "draw": [
+        { "type": "circle", "cx": 0, "cy": -52, "r": 23, "fill": "#FFFFFF" },
+        { "type": "group", "translate": ["look * 1.6", -52], "scale": [1, "blink"], "draw": [ { "type": "circle", "cx": 0, "cy": 0, "r": 11, "fill": "#7A3208" }, { "type": "circle", "cx": -3.5, "cy": -4, "r": 4, "fill": "#FFFFFF" } ] },
+        { "type": "path", "d": "M-18 -22 Q0 -8 18 -22", "stroke": "#7A3208", "strokeWidth": 3.4, "cap": "round" },
+        { "type": "path", "d": "M8 -17 L11 -9 L15 -19 Z", "fill": "#FFFFFF" }
+      ] },
+
+      { "type": "group", "if": "w == 3", "translate": [0, -8], "draw": [
+        { "type": "repeat", "count": 3, "draw": [ { "type": "group", "translate": ["(i - 1) * 24", "i == 1 ? -62 : -52"], "draw": [ { "type": "circle", "cx": 0, "cy": 0, "r": 11.5, "fill": "#FFFFFF" }, { "type": "circle", "cx": "2.6 * sin(a * 2 + i * 0.9)", "cy": "2.6 * cos(a * 2 + i * 0.9)", "r": 5, "fill": "#0F3A2C" } ] } ] },
+        { "type": "path", "d": "M-22 -30 C-10 -24 10 -24 22 -30 C20 -12 8 -8 0 -8 C-8 -8 -20 -12 -22 -30 Z", "fill": "#0F4A37" },
+        { "type": "path", "d": "M-7 -14 C-7 -20 9 -20 9 -14 L9 -4 C9 5 -7 5 -7 -4 Z", "rotate": ["5 * sin(a * 4)", 0, -14], "fill": "#FF7D8F" }
+      ] },
+
+      { "type": "group", "if": "w == 4", "draw": [
+        { "type": "circle", "cx": -18, "cy": -54, "r": 16, "fill": "#FFFFFF" }, { "type": "circle", "cx": 20, "cy": -54, "r": 12, "fill": "#FFFFFF" },
+        { "type": "group", "translate": ["3 + look", -57], "scale": [1, "blink"], "draw": [ { "type": "circle", "cx": -18, "cy": 0, "r": 8, "fill": "#32124F" }, { "type": "circle", "cx": 20, "cy": 0, "r": 6, "fill": "#32124F" }, { "type": "circle", "cx": -20.5, "cy": -3, "r": 2.8, "fill": "#FFFFFF" }, { "type": "circle", "cx": 18, "cy": -2, "r": 2, "fill": "#FFFFFF" } ] },
+        { "type": "path", "d": "M-13 -27 Q4 -14 18 -29", "stroke": "#32124F", "strokeWidth": 3.4, "cap": "round" },
+        { "type": "path", "d": "M-8 -24 L-5 -16 L-1 -21.5 Z M8 -22 L11 -15 L14 -25 Z", "fill": "#FFFFFF" }
+      ] },
+
+      { "type": "group", "if": "w == 5", "translate": [0, -7], "draw": [
+        { "type": "path", "d": "M-20 -80 L3 -113 L22 -80 C10 -74 -8 -74 -20 -80 Z", "rotate": ["3 * sin(a * 4)", 0, -86], "fill": "#17AFC4" },
+        { "type": "path", "d": "M-29 -52 Q-19 -66 -9 -52 M9 -52 Q19 -66 29 -52", "stroke": "#5A0C28", "strokeWidth": 4.5, "cap": "round" },
+        { "type": "path", "d": "M-25 -38 L25 -38 C24 -17 12 -11 0 -11 C-12 -11 -24 -17 -25 -38 Z", "fill": "#5A0C28" },
+        { "type": "path", "d": "M-20 -38 L20 -38 L19 -31 L-19 -31 Z", "fill": "#FFFFFF" }, { "type": "ellipse", "cx": 0, "cy": -17, "rx": 11, "ry": 5, "fill": "#FF9DB3" }
+      ] },
+
+      { "type": "group", "if": "w == 6", "draw": [
+        { "type": "path", "d": "M-50 -62 L50 -62", "stroke": "#2B1B3D", "strokeWidth": 4 },
+        { "type": "path", "d": "M-34 -63 L-4 -63 C-3 -42 -12 -38 -19 -38 C-28 -38 -34 -46 -34 -63 Z M34 -63 L4 -63 C3 -42 12 -38 19 -38 C28 -38 34 -46 34 -63 Z", "fill": "#2B1B3D" },
+        { "type": "path", "d": "M-27 -44 L-15 -61 M11 -44 L23 -61", "stroke": "#FF8FB1", "strokeWidth": 4.5, "opacity": "0.45 + 0.4 * sin(a * 2)" },
+        { "type": "path", "d": "M-13 -25 Q3 -13 18 -27", "stroke": "#063947", "strokeWidth": 3.6, "cap": "round" }
+      ] },
+
+      { "type": "group", "if": "w == 7", "draw": [
+        { "type": "path", "d": "M-34 -76 C-26 -104 6 -118 40 -104 C52 -98 58 -86 56 -74 C48 -84 40 -84 32 -74 C10 -84 -14 -84 -34 -76 Z", "fill": "#FFC24B" },
+        { "type": "circle", "cx": 56, "cy": -70, "r": 7, "fill": "#FFFFFF" },
+        { "type": "path", "d": "M-36 -73 C-14 -82 12 -82 34 -71", "stroke": "#FFFFFF", "strokeWidth": 8, "cap": "round" },
+        { "type": "path", "d": "M-28 -50 Q-19 -41 -10 -50 M10 -50 Q19 -41 28 -50", "stroke": "#2A1E66", "strokeWidth": 3.6, "cap": "round" },
+        { "type": "ellipse", "cx": 0, "cy": -27, "rx": 5, "ry": "4 + 1.5 * sin(a * 4)", "fill": "#2A1E66" },
+        { "type": "circle", "cx": 13, "cy": -34, "r": "5 + 5 * sin(a * 4)", "fill": "#FFFFFF88", "stroke": "#FFFFFF", "strokeWidth": 1.2 }
+      ] }
+    ] }
+  ]
+}
