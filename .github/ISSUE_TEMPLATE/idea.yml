@@ -1,0 +1,11 @@
+name: Idea
+description: Something Tessera could do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do?
+      description: The widget you have in mind says more than the feature it needs.
+    validations:
+      required: true

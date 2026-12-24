@@ -1,0 +1,30 @@
+name: Something does not work
+description: A widget or the app does something wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: template
+    attributes:
+      label: The template
+      description: Use **More > Share JSON** in the editor, which leaves your keys out. Check it before you post it.
+      render: json
+  - type: input
+    id: version
+    attributes:
+      label: Version of Tessera
+      description: At the bottom of the settings
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: Pixel 9, Android 16
+    validations:
+      required: true

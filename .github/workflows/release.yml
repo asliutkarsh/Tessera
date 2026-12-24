@@ -1,0 +1,88 @@
+name: Release
+
+# Two ways to release the version in app/build.gradle.kts: run this workflow by hand on main, or push its tag (v1.2.3).
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      # For the attestation, which proves that an APK was built here from this source.
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the version
+        run: |
+          version=$(sed -n 's/^val appVersion = "\([0-9]*\.[0-9]*\.[0-9]*\)"$/\1/p' app/build.gradle.kts)
+          [ -n "$version" ] || { echo "::error::No version found in app/build.gradle.kts"; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::Releases are made from main"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but the version in app/build.gradle.kts is $version"; exit 1
+          fi
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::error::Version $version is released already. Raise appVersion in app/build.gradle.kts"; exit 1
+          fi
+          # The part of the changelog between this version's heading and the next one.
+          awk -v heading="## [$version]" 'index($0, "## [") == 1 { on = index($0, heading) == 1; next } /^\[.*\]: / { on = 0 } on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGELOG.md has nothing about $version"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          # No cache here: what ends up in a release should not depend on what an earlier run left behind.
+
+      - name: Test
+        run: ./gradlew :core:test :app:testDebugUnitTest
+
+      - name: Build the signed APK
+        env:
+          SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          TESSERA_SIGNING: ${{ runner.temp }}/keystore.properties
+        run: |
+          if [ -z "$SIGNING_KEY_BASE64" ] || [ -z "$SIGNING_PASSWORD" ]; then
+            echo "::error::Add the secrets SIGNING_KEY_BASE64 and SIGNING_PASSWORD first. CONTRIBUTING.md says how"; exit 1
+          fi
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/release.p12" "$TESSERA_SIGNING"' EXIT
+          # Some tools put lines such as -----BEGIN CERTIFICATE----- around it.
+          printf '%s\n' "$SIGNING_KEY_BASE64" | sed '/^-----/d' | base64 --decode --ignore-garbage > "$RUNNER_TEMP/release.p12"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=tessera\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/release.p12" "$SIGNING_PASSWORD" "$SIGNING_PASSWORD" > "$TESSERA_SIGNING"
+          ./gradlew :app:assembleRelease --no-daemon --no-configuration-cache
+          mkdir dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/tessera-$VERSION.apk"
+
+      - name: Check the signature
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs "dist/tessera-$VERSION.apk" | tee certificate.txt
+          grep -q "SHA-256 digest: $(cat .github/signing-certificate.sha256)" certificate.txt \
+            || { echo "::error::This is not the key that earlier versions were signed with, so phones would refuse the update"; exit 1; }
+          cd dist && sha256sum "tessera-$VERSION.apk" > "tessera-$VERSION.apk.sha256"
+
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*.apk
+
+      - name: Publish
+        run: gh release create "v$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Tessera $VERSION" --notes-file notes.md
