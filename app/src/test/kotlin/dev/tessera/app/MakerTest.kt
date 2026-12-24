@@ -70,9 +70,11 @@ class MakerTest {
     /** What the AI has said so far. Closing it ends the answer. */
     private var answer = Pipe(1_000_000)
     private val http = OkHttpClient.Builder().addInterceptor { chain ->
-        requests += chain.request()
-        Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(status).message("")
+        val response = Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(status).message("")
             .body(answer.source.buffer().asResponseBody("text/event-stream".toMediaType())).build()
+        // Only now, because the tests change the answer for the next request as soon as there is one.
+        requests += chain.request()
+        response
     }.build()
     private val stages = Stages(app)
     private val store = WidgetStore(
@@ -192,7 +194,7 @@ class MakerTest {
             drawTea()
             assertEquals("Tea", store.widgets.first().single().name)
             assertEquals(store.widgets.first().single().id, model.subject!!.id)
-            assertTrue(model.readyMade.getValue("water").contains("\"Water\""))
+            assertTrue(model.gallery.json("water")!!.contains("\"Water\""))
             collector.cancel()
         }
     }
@@ -273,7 +275,7 @@ class MakerTest {
         launch { model.drawing.collect {} }.also { collector ->
             val other = """{ "name": "Harbour", "size": [170, 170], "data": { "s": { "type": "steps" } }, "draw": [{ "type": "text", "text": "Mumbai", "size": 20 }] }"""
             assertEquals("Only where there is weather", motionOf(other)!!.root.toString(), dev.tessera.app.data.withPlace(other, "Pune"))
-            val moved = dev.tessera.app.data.withPlace(model.readyMade.getValue("mumbai"), "Pune, India")
+            val moved = dev.tessera.app.data.withPlace(model.gallery.json("mumbai")!!, "Pune, India")
             assertEquals("Pune, India", motionOf(moved)!!.sources.values.filterIsInstance<WeatherSource>().single().place)
             assertFalse("\"Mumbai\"" in moved)
             collector.cancel()

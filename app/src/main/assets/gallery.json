@@ -1,0 +1,16 @@
+[
+  {"id": "cat", "name": "Battery Cat", "theme": "Animals", "width": 360, "height": 170, "words": ["kitten", "battery", "pet"]},
+  {"id": "mumbai", "name": "Mumbai harbour", "theme": "Weather", "width": 360, "height": 360, "words": ["india", "sea", "boats", "forecast", "city"]},
+  {"id": "fish", "name": "Fish tank clock", "theme": "Clocks", "width": 360, "height": 170, "words": ["goldfish", "aquarium", "time", "sea"]},
+  {"id": "plant", "name": "Calm Plant", "theme": "Habits", "width": 170, "height": 170, "words": ["meditation", "streak", "calm", "grow"]},
+  {"id": "bali", "name": "Days to Bali", "theme": "Dates", "width": 170, "height": 170, "words": ["trip", "holiday", "countdown", "beach"]},
+  {"id": "bitcoin", "name": "Bitcoin", "theme": "Dates", "width": 360, "height": 170, "words": ["price", "money", "crypto", "chart"]},
+  {"id": "water", "name": "Water", "theme": "Habits", "width": 170, "height": 170, "words": ["drink", "glasses", "counter"]},
+  {"id": "breathe", "name": "Breathe", "theme": "Calm", "width": 170, "height": 170, "words": ["breathing", "relax", "flower"]},
+  {"id": "hiker", "name": "Summit steps", "theme": "Health", "width": 360, "height": 170, "words": ["steps", "mountain", "walk"]},
+  {"id": "weather", "name": "Weather", "theme": "Weather", "width": 360, "height": 170, "words": ["london", "forecast", "sky"]},
+  {"id": "meeting", "name": "Next Meeting", "theme": "Dates", "width": 360, "height": 170, "words": ["calendar", "next", "sea", "sunset"]},
+  {"id": "scoreboard", "name": "Table Tennis", "theme": "Habits", "width": 360, "height": 170, "words": ["score", "counter", "table tennis", "wins"]},
+  {"id": "night-clock", "name": "Night clock", "theme": "Clocks", "width": 360, "height": 170, "words": ["stars", "time", "moon"]},
+  {"id": "launch", "name": "Countdown", "theme": "Dates", "width": 360, "height": 170, "words": ["rocket", "countdown", "space"]}
+]

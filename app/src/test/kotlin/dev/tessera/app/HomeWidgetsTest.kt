@@ -15,7 +15,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextClock
 import android.widget.ViewFlipper
-import dev.tessera.app.ui.ReadyMade
+import dev.tessera.app.ui.Gallery
 import dev.tessera.app.widget.HomeWidgets
 import dev.tessera.app.widget.TapReceiver
 import dev.tessera.app.widget.TesseraWidgetReceiver
@@ -49,7 +49,7 @@ class HomeWidgetsTest {
     private val store = app.graph.store
     private val density = app.resources.displayMetrics.density
     private val output = File("build/widgets").apply { mkdirs() }
-    private val readyMade = ReadyMade.load(app)
+    private val gallery = Gallery(app)
     private val sdk = android.os.Build.VERSION.SDK_INT
 
     @Before fun startClock() = ShadowSystemClock.advanceBy(Duration.ofMillis(Instant.now().toEpochMilli()))
@@ -88,7 +88,7 @@ class HomeWidgetsTest {
 
     @Test fun `draws at the size it has on the home screen`() {
         listOf("cat" to SizeF(371f, 182f), "fish" to SizeF(340f, 200f), "scoreboard" to SizeF(371f, 160f), "plant" to SizeF(176f, 182f)).forEachIndexed { i, (name, size) ->
-            place(i + 1, readyMade.getValue(name), size)
+            place(i + 1, gallery.json(name)!!, size)
             val view = show(i + 1, size)
             val picture = picture(view, name)
             val colors = (0 until 40).map { picture.getPixel(picture.width * (it + 1) / 42, picture.height / 2) }.distinct()
@@ -101,7 +101,7 @@ class HomeWidgetsTest {
     @Test fun `older phones get pictures of one round and real clocks`() {
         if (HomeWidgets.canPlay) return
         val size = SizeF(371f, 182f)
-        place(1, readyMade.getValue("fish"), size)
+        place(1, gallery.json("fish")!!, size)
         val views = all(show(1, size))
         val book = views.filterIsInstance<ViewFlipper>().single()
         assertTrue("${book.childCount} pictures", book.childCount in 14..48)
@@ -119,7 +119,7 @@ class HomeWidgetsTest {
 
     @Test fun `parts of a widget can be tapped`() = runBlocking {
         val size = SizeF(371f, 182f)
-        val id = place(1, readyMade.getValue("scoreboard"), size)
+        val id = place(1, gallery.json("scoreboard")!!, size)
         val win = all(show(1, size)).single { it.contentDescription == "Add a win" }
         assertTrue(win.isClickable)
         assertTrue("${win.width} x ${win.height}", win.width in 200..300 && win.height > 200)

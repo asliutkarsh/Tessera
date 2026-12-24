@@ -21,16 +21,20 @@ import dev.tessera.core.ai.AiProvider
 import dev.tessera.core.ai.MotionWriter
 import dev.tessera.core.ai.Order
 import dev.tessera.core.ai.Written
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** The sizes that a launcher usually offers, with roughly what they are in dp. */
 enum class WidgetSize(val title: String, val width: Int, val height: Int) {
@@ -55,7 +59,7 @@ class MakerModel(
     /** What is being drawn now. [width] and [height] are known before there is anything to see. */
     class Work(val subject: Subject, val width: Int, val height: Int, val order: Order)
 
-    val readyMade: Map<String, String> by lazy { ReadyMade.load(context) }
+    val gallery = Gallery(context)
     val widgets: StateFlow<List<SavedWidget>?> = store.widgets.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Null until it has been read. */
@@ -90,7 +94,7 @@ class MakerModel(
     val drawing: StateFlow<String?> = snapshotFlow { subject }.flatMapLatest { subject ->
         when {
             subject?.id != null -> store.observe(subject.id).map { it?.json }
-            else -> flowOf(subject?.readyMade?.let(readyMade::get))
+            else -> flow { emit(subject?.readyMade?.let(gallery::json)) }.flowOn(Dispatchers.IO)
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -135,7 +139,7 @@ class MakerModel(
     fun refresh(force: Boolean) {
         val subject = subject ?: return
         viewModelScope.launch {
-            val json = if (subject.id != null) store.get(subject.id)?.json else subject.readyMade?.let(readyMade::get)
+            val json = if (subject.id != null) store.get(subject.id)?.json else subject.readyMade?.let { withContext(Dispatchers.IO) { gallery.json(it) } }
             json?.let(::motionOf)?.let { store.refresh(it.sources.values, force) }
         }
     }

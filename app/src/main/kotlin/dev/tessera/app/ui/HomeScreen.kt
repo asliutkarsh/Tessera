@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -66,17 +67,20 @@ private val IDEAS = listOf(
 fun HomeScreen(model: MakerModel, onSettings: () -> Unit) {
     val widgets by model.widgets.collectAsStateWithLifecycle()
     val saved = remember(widgets) { widgets.orEmpty().map { it.toGridItem() } }
-    val readyMade = remember { readyMadeItems(model.readyMade) }
+    val shelf = rememberShelf(model.gallery)
+    val state = rememberLazyGridState()
     Scaffold { padding ->
         WidgetGrid(
-            Modifier.fillMaxSize().consumeWindowInsets(padding).imePadding(),
-            PaddingValues(start = 20.dp, end = 20.dp, top = padding.calculateTopPadding() + 8.dp, bottom = padding.calculateBottomPadding() + 24.dp),
+            // The header that stays at the top must not end up behind the clock of the phone.
+            Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()).consumeWindowInsets(padding).imePadding(),
+            PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = padding.calculateBottomPadding() + 24.dp),
+            state,
         ) {
             wide("maker") { Maker(model, onSettings) }
             model.work?.takeIf { it.subject.isNew }?.let { work -> wide("work") { WorkCard(model, work) } }
             widgets("Yours", saved) { model.open(Subject(id = it.id)) }
             // It would jump down as soon as the others are there.
-            if (widgets != null) widgets("Ready to use, or to change", readyMade) { model.open(Subject(readyMade = it.readyMade)) }
+            if (widgets != null) shelf("Ready to use, or to change", shelf, state) { model.open(Subject(readyMade = it.readyMade)) }
         }
     }
 }

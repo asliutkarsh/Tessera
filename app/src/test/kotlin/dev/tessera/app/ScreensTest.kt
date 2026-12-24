@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
@@ -92,6 +94,29 @@ class ScreensTest {
         capture("studio-large-dark")
     }
 
+    @Test fun `ready-made widgets are found by theme and by words`() {
+        waitForText("What should your widget show?")
+        val list = rule.onAllNodes(hasScrollAction()).onFirst()
+        waitForText("Ready to use, or to change")
+        list.performScrollToNode(hasText("Battery cat", ignoreCase = true))
+        rule.onNodeWithText("Weather").performScrollTo().performClick()
+        list.performScrollToNode(hasText("Mumbai harbour"))
+        rule.onAllNodesWithText("Battery cat", ignoreCase = true).assertCountEquals(0)
+        // The themes stay in reach, however far down it is.
+        rule.onNodeWithText("Weather").assertIsDisplayed()
+        capture("gallery-theme")
+        rule.onNodeWithText("All").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Search").performClick()
+        rule.onNodeWithContentDescription("Search widgets").performTextInput("goldf")
+        waitForText("Fish tank clock")
+        rule.onAllNodesWithText("Mumbai harbour").assertCountEquals(0)
+        capture("gallery-search")
+        rule.onNodeWithContentDescription("Search widgets").performTextInput(" xylophone")
+        waitForText("There is no such widget yet", substring = true)
+        rule.onNodeWithContentDescription("Close the search").performClick()
+        waitForText("Battery Cat")
+    }
+
     @Test fun `without an AI it asks which one to use`() {
         waitForText("What should your widget show?")
         rule.onNodeWithContentDescription("Describe your widget").performTextInput("A sleepy cat")
@@ -111,7 +136,7 @@ class ScreensTest {
 
     @Test fun `it can be watched while it is drawn`() {
         val graph = org.robolectric.RuntimeEnvironment.getApplication().graph
-        val fish = dev.tessera.app.ui.ReadyMade.load(rule.activity).getValue("fish")
+        val fish = dev.tessera.app.ui.Gallery(rule.activity).json("fish")!!
         val answer = okio.Pipe(1_000_000)
         val http = okhttp3.OkHttpClient.Builder().addInterceptor { chain ->
             okhttp3.Response.Builder().request(chain.request()).protocol(okhttp3.Protocol.HTTP_1_1).code(200).message("")
