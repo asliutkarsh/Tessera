@@ -58,8 +58,8 @@ Tessera starts over: you describe a widget, and an AI draws it.
 - Widgets from JSON templates: `metric`, `list`, `photo`, `text` and `deck`, with bindings to `rest`, `device` and `static` sources.
 - An editor with a live preview, themes, import and sharing.
 
-[Unreleased]: https://github.com/utkarsh-exelegent/Tessera/compare/v0.3.0...HEAD
-[0.3.0]: https://github.com/utkarsh-exelegent/Tessera/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/utkarsh-exelegent/Tessera/compare/v0.1.1...v0.2.0
-[0.1.1]: https://github.com/utkarsh-exelegent/Tessera/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/utkarsh-exelegent/Tessera/tree/v0.1.0
+[Unreleased]: https://github.com/asliutkarsh/Tessera/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/asliutkarsh/Tessera/compare/v0.1.1...v0.3.0
+[0.2.0]: https://github.com/asliutkarsh/Tessera/commit/696f54bc89d0f30feaa3396775c083d21bdcfd7f
+[0.1.1]: https://github.com/asliutkarsh/Tessera/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/asliutkarsh/Tessera/tree/v0.1.0

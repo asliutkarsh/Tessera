@@ -1,7 +1,7 @@
 # Security
 
 Please report a security problem privately, under
-[Security > Report a vulnerability](https://github.com/utkarsh-exelegent/Tessera/security/advisories/new), and not in an
+[Security > Report a vulnerability](https://github.com/asliutkarsh/Tessera/security/advisories/new), and not in an
 issue. Only the latest release gets fixes.
 
 ## What Tessera protects
@@ -20,7 +20,7 @@ Every release is built by [a workflow in this repository](.github/workflows/rele
 there:
 
 ```
-gh attestation verify tessera-0.3.0.apk --repo utkarsh-exelegent/Tessera
+gh attestation verify tessera-0.3.0.apk --repo asliutkarsh/Tessera
 ```
 
 Releases are signed with a certificate that has this SHA-256 fingerprint, which `apksigner verify --print-certs` shows:

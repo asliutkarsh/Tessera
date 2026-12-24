@@ -1,8 +1,8 @@
 # Tessera
 
-[![CI](https://github.com/utkarsh-exelegent/Tessera/actions/workflows/ci.yml/badge.svg)](https://github.com/utkarsh-exelegent/Tessera/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/utkarsh-exelegent/Tessera)](https://github.com/utkarsh-exelegent/Tessera/releases/latest)
-[![Licence](https://img.shields.io/github/license/utkarsh-exelegent/Tessera)](LICENSE)
+[![CI](https://github.com/asliutkarsh/Tessera/actions/workflows/ci.yml/badge.svg)](https://github.com/asliutkarsh/Tessera/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/asliutkarsh/Tessera)](https://github.com/asliutkarsh/Tessera/releases/latest)
+[![Licence](https://img.shields.io/github/license/asliutkarsh/Tessera)](LICENSE)
 
 Describe a widget, watch an AI draw it, and put it on your home screen, where it moves.
 
@@ -24,7 +24,7 @@ There is no Tessera account, no server and no tracking.
 
 ## Install
 
-Download the APK from the [latest release](https://github.com/utkarsh-exelegent/Tessera/releases/latest) and open it on
+Download the APK from the [latest release](https://github.com/asliutkarsh/Tessera/releases/latest) and open it on
 your phone. It needs Android 8 or later. New versions install over the old one and keep your widgets.
 
 Tessera is not on Google Play, so Android asks a few questions the first time:
