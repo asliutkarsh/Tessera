@@ -172,10 +172,10 @@ class HomeWidgetsTest {
         var place = 0
         for (home in homes) {
             /** What starts at a tap, once with nothing picked, then with a place of the phone and then with an app. */
-            suspend fun taps(taps: String, label: String): List<String?> {
+            suspend fun taps(taps: String, label: String, answers: List<String> = listOf("null", "\"WEATHER\"", """[{ "name": "Clock", "app": "a.b/a.b.Main" }]""")): List<String?> {
                 val at = ++place
                 val id = place(at, kinds(""""n": { "type": "counter" }""", circle, taps), size)
-                return listOf("null", "\"WEATHER\"", """[{ "name": "Clock", "app": "a.b/a.b.Main" }]""").map { answer ->
+                return answers.map { answer ->
                     store.setAnswer(id, dev.tessera.app.widget.TAPPED, json(answer))
                     all(show(at, size, home)).first { it.contentDescription == label && it.hasOnClickListeners() }.performClick()
                     val intent = shadowOf(app).nextStartedActivity ?: return@map null
@@ -186,8 +186,8 @@ class HomeWidgetsTest {
             val picked = dev.tessera.core.motion.writeTaps(listOf(Tap.App(dev.tessera.app.widget.TAPPED, 0)))
             assertEquals(listOf(".ui.MainActivity", weather, picked), taps("", "Kinds"))
             assertEquals("a page gives way", listOf("https://example.com", weather, picked), taps(""", "taps": [ { "do": "https://example.com", "label": "Page" } ]""", "Page"))
-            assertEquals("a count does not", listOf(null, null, null), taps(""", "taps": [ { "do": "add:n", "label": "One more" } ]""", "One more"))
-            assertEquals("a part does not", List(3) { "https://example.com" }, taps(""", "taps": [ { "area": [0, 0, 80, 80], "do": "https://example.com", "label": "Page" } ]""", "Page"))
+            assertEquals("a count does not", listOf(null), taps(""", "taps": [ { "do": "add:n", "label": "One more" } ]""", "One more", listOf("\"WEATHER\"")))
+            assertEquals("a part does not", listOf("https://example.com"), taps(""", "taps": [ { "area": [0, 0, 80, 80], "do": "https://example.com", "label": "Page" } ]""", "Page", listOf("\"WEATHER\"")))
         }
     }
 

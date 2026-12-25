@@ -187,4 +187,16 @@ class PhoneDataTest {
     @Test @Config(sdk = [28]) fun `older versions of Android only have a calendar permission`() {
         assertEquals(listOf(Manifest.permission.READ_CALENDAR), Access.missing(app, everything))
     }
+
+    @Test fun `a phone that does not say how full its battery is shows no wrong number`() {
+        fun level() = DeviceReader(app) { false }.read().getValue("battery").jsonObject["level"]?.jsonPrimitive?.content
+        val battery = app.getSystemService(android.os.BatteryManager::class.java)
+        shadowOf(battery).setIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY, Int.MIN_VALUE)
+        assertNull(level())
+        @Suppress("DEPRECATION")
+        app.sendStickyBroadcast(android.content.Intent(android.content.Intent.ACTION_BATTERY_CHANGED).putExtra(android.os.BatteryManager.EXTRA_LEVEL, 30).putExtra(android.os.BatteryManager.EXTRA_SCALE, 50))
+        assertEquals("60", level())
+        shadowOf(battery).setIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY, 80)
+        assertEquals("80", level())
+    }
 }
