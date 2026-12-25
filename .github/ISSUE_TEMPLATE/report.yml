@@ -1,0 +1,19 @@
+name: Report a widget
+description: Something is wrong with a widget in the community
+title: "Report: "
+labels: [report]
+body:
+  - type: input
+    id: widget
+    attributes:
+      label: Which widget?
+      description: What comes after the # in its address in the community, such as sleepy-fox-12.
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: What is wrong with it?
+      description: For example, it shows something private or hurtful, it copies somebody's work, it leads to a bad page, or it does not work.
+    validations:
+      required: true

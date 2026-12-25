@@ -1,0 +1,87 @@
+name: Community
+
+# Widgets that people want to publish come as issues, see ISSUE_TEMPLATE/widget.yml. What is in them is hostile until somebody has
+# looked at it: it is only read by the scripts in .github/community, as text from the file of the event, and never put into a command.
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions: {}
+
+jobs:
+  check:
+    name: Look at the widget
+    if: >-
+      (github.event.action != 'labeled' && contains(github.event.issue.labels.*.name, 'widget'))
+      || (github.event.action == 'labeled' && github.event.label.name == 'widget')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # This job draws what somebody sent, so it may do nothing but read the code.
+    permissions:
+      contents: read
+    concurrency:
+      group: community-${{ github.event.issue.number }}
+      cancel-in-progress: true
+    outputs:
+      result: ${{ steps.check.outputs.result }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+          cache-dependency-path: |
+            gradle/libs.versions.toml
+            core/build.gradle.kts
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - id: check
+        run: node .github/community/run.mjs check
+  answer:
+    name: Say what was found
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: community-${{ github.event.issue.number }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node .github/community/run.mjs answer
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.check.outputs.result }}
+  # Not in the group above, which would throw one away when several are approved at once. The script can cope with that.
+  gallery:
+    name: Change the gallery
+    if: >-
+      github.event.action == 'labeled'
+      && (github.event.label.name == 'approved' || github.event.label.name == 'removed')
+      && contains(github.event.issue.labels.*.name, 'widget')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node .github/community/run.mjs gallery
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

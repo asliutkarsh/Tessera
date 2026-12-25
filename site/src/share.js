@@ -146,8 +146,8 @@ const SHOWS = {
   contacts: () => 'Calls or writes to people that you pick',
   timer: () => 'Has a timer',
 }
-/** What only the phone or the person knows. */
-const PRIVATE = new Set(Object.keys(SHOWS).filter((it) => !['weather', 'rest', 'feed'].includes(it)))
+/** What only the phone or the person knows. A counter that is never reset is how a widget remembers which of its pages it shows. */
+const isPrivate = ({ type, resets }) => !['weather', 'rest', 'feed'].includes(type) && !(type === 'counter' && resets === 'never')
 
 const SWITCHES = [[/^torch/, 'Switches your torch'], [/^ringer/, 'Changes whether your phone rings'], [/^volume:/, 'Changes the volume'], [/^media:/, 'Controls your music']]
 
@@ -167,7 +167,7 @@ const isStart = (text) => text !== '' && (HTTPS.startsWith(text.toLowerCase()) |
  */
 export function pages(drawing) {
   return cardsOf(drawing).flatMap(({ data = {}, let: names = {}, taps }) => {
-    const known = new Map(Object.entries(data).map(([name, { type, url }]) => [name, { isPrivate: PRIVATE.has(type), isSent: !!url, hosts: new Set([host(url)].filter(Boolean)), starts: false }]))
+    const known = new Map(Object.entries(data).map(([name, it]) => [name, { isPrivate: isPrivate(it), isSent: !!it.url, hosts: new Set([host(it.url)].filter(Boolean)), starts: false }]))
     const about = (text) => {
       const all = { isPrivate: false, isSent: false, hosts: new Set(), starts: false }
       for (const name of new Set(namesIn(text))) {
