@@ -23,9 +23,8 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -179,20 +178,18 @@ private fun ShelfHeader(title: String, shelf: Shelf, state: LazyGridState) {
 fun SearchField(search: String, onChange: (String) -> Unit, onClose: () -> Unit) {
     val field = remember { FocusRequester() }
     val focus = LocalFocusManager.current
-    // The field keeps its text itself, so nothing gets lost while what was found is being drawn.
-    val typed = rememberTextFieldState(search)
-    LaunchedEffect(typed) { snapshotFlow { typed.text.toString() }.drop(1).collect { onChange(it) } }
     // Not when it comes back into view with something in it.
     LaunchedEffect(Unit) { if (search.isEmpty()) field.requestFocus() }
     TextField(
-        state = typed,
+        value = search,
+        onValueChange = onChange,
         placeholder = { Text("Owl, rain, birthday") },
-        lineLimits = TextFieldLineLimits.SingleLine,
+        singleLine = true,
         shape = CircleShape,
         leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
         trailingIcon = { IconButton(onClick = onClose) { Icon(painterResource(R.drawable.ic_close), contentDescription = "Close the search") } },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        onKeyboardAction = { focus.clearFocus() },
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
         colors = TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
         modifier = Modifier.fillMaxWidth().focusRequester(field).semantics { contentDescription = "Search widgets" },
     )
