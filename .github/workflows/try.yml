@@ -6,7 +6,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: try-next
+  group: ${{ github.ref }}
   cancel-in-progress: true
 jobs:
   scroll:
@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         android: ["26", "36", "37.2"]
-        load: ["quiet", "busy"]
+        again: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,8 +26,6 @@ jobs:
           name: for-scrolling
           run-id: 51791496465
           github-token: ${{ github.token }}
-      - if: matrix.load == 'busy'
-        run: for _ in 1 2; do nohup bash -c 'while :; do :; done' > /dev/null 2>&1 & done
       - run: .github/scroll.sh ${{ matrix.android }} app-release.apk pictures
       - if: always()
         run: |

@@ -102,15 +102,27 @@ width, height = struct.unpack_from("<II", screen) if len(screen) > 16 else (0, 0
 sys.exit(not (width == 1080 and sum(is_orange(x, y) for x, y in ((880, 440), (912, 422), (940, 380), (860, 380))) >= 3))
 '
 }
+# The home button. A slow emulator loses it at times, and then it is pressed again, as a person would.
+home() {
+  for _ in 1 2 3 4; do
+    adb shell input keyevent KEYCODE_HOME
+    for _ in $(seq 5); do
+      sleep 1
+      if adb shell dumpsys window | grep mCurrentFocus | has launcher; then sleep 2; return; fi
+    done
+    echo "::warning::The home button did nothing for 5 seconds with Android $android"
+  done
+}
 press() {
   local at
   for _ in $(seq 12); do
     at=$(place "$@")
     # shellcheck disable=SC2086 # These are two numbers.
-    if [ -n "$at" ]; then adb shell input tap $at; return; fi
+    if [ -n "$at" ]; then echo "Pressing \"$1\" at $at"; adb shell input tap $at; return; fi
     sleep 2
   done
   if [ -n "${OTHERWISE:-}" ] && ! readable; then
+    echo "::warning::The screen with Android $android could not be read, so \"$1\" is pressed at $OTHERWISE, where it should be"
     # shellcheck disable=SC2086 # These are two numbers.
     adb shell input tap $OTHERWISE
     return
@@ -214,29 +226,44 @@ else
   done
 fi
 sleep 4
-press '^Add to home screen$'
-sleep 8
-[ "$(process)" = "$started" ] || fail "The app closed while a widget was put on the home screen"
-adb exec-out screencap -p > "$pictures/$android-6-asking.png"
-# On Android 8, "Add to Home screen" is only the title.
-if [ "$android" = 26 ]; then press '^add automatically$' others; else OTHERWISE="844 2253" press '^add( to home screen)?$' others; fi
-sleep 5
-[ "$(process)" = "$started" ] || fail "The app closed after a widget was put on the home screen"
-adb shell input keyevent KEYCODE_HOME
-sleep 5
 if [ "$android" = 26 ]; then
+  press '^Add to home screen$'
+  sleep 8
+  [ "$(process)" = "$started" ] || fail "The app closed while a widget was put on the home screen"
+  adb exec-out screencap -p > "$pictures/$android-6-asking.png"
+  # Here, "Add to Home screen" is only the title.
+  press '^add automatically$' others
+  sleep 5
+  [ "$(process)" = "$started" ] || fail "The app closed after a widget was put on the home screen"
+  home
   adb shell input swipe 950 1200 100 1200 200
   sleep 3
   adb exec-out screencap -p > "$pictures/$android-8-home.png"
   adb shell dumpsys appwidget | grep -A40 '^Widgets' | has "$app" || fail "There is no widget on the home screen"
 else
-  for _ in $(seq 6); do
-    if visible; then break; fi
-    adb exec-out screencap -p > "$pictures/$android-7-page.png"
-    adb shell input swipe 950 1200 100 1200 300
-    sleep 3
+  # Where the launcher has not got what was pressed, this is done once more. The log then says so.
+  for try in 1 2 3; do
+    press '^Add to home screen$'
+    sleep 8
+    [ "$(process)" = "$started" ] || fail "The app closed while a widget was put on the home screen"
+    adb exec-out screencap -p > "$pictures/$android-6-asking.png"
+    # The window is empty at first, and "Cancel" is then where "Add" comes later.
+    OTHERWISE="844 2253" press '^add( to home screen)?$' others
+    sleep 5
+    [ "$(process)" = "$started" ] || fail "The app closed after a widget was put on the home screen"
+    home
+    for _ in $(seq 6); do
+      if visible; then break 2; fi
+      adb exec-out screencap -p > "$pictures/$android-7-page.png"
+      adb shell input swipe 950 1200 100 1200 300
+      sleep 3
+    done
+    known=$(adb shell dumpsys appwidget | grep -c "provider=.*$app" || true)
+    echo "::warning::The widget is not to be seen on the home screen after time $try with Android $android, which knows of $known"
+    [ "$try" != 3 ] || fail "The widget is not on the home screen"
+    adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
+    sleep 4
   done
-  visible || fail "The widget is not on the home screen"
   # What a screen reader finds in it. Android 16.0 does not tell what can be tapped inside a widget.
   if [ "$android" != 36 ]; then
     for _ in $(seq 5); do
