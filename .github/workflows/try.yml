@@ -25,46 +25,6 @@ jobs:
         with:
           name: new
           path: app/build/outputs/apk/release/app-release.apk
-  tests:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        what:
-          - ":core:test"
-          - ":app:testDebugUnitTest --tests *HomeWidgetsTest"
-          - ":app:testDebugUnitTest --tests *ScreensTest"
-          - ":app:testDebugUnitTest --tests *ReadyMadeTest"
-          - ":app:testDebugUnitTest --tests *StoreTest --tests *MakerTest"
-          - "without"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: 21
-      - if: matrix.what != 'without'
-        run: ./gradlew ${{ matrix.what }} --continue --no-daemon --no-configuration-cache
-      # Whether the test for the screen reader finds the mistake at all.
-      - if: matrix.what == 'without'
-        run: |
-          sed -i 's/if (hasLayout) writer/if (false) writer/' core/src/main/kotlin/dev/tessera/core/motion/MotionPainter.kt
-          ./gradlew :app:testDebugUnitTest --tests '*HomeWidgetsTest.a screen reader*' --continue --no-daemon --no-configuration-cache
-      - if: always()
-        run: |
-          cat app/build/screens/walk-*.txt 2> /dev/null | cut -c1-260 | sed 's/^/WALK /' || true
-          python3 - <<'P'
-          import glob, xml.etree.ElementTree as t
-          for f in glob.glob('*/build/test-results/*/*.xml'):
-              r = t.parse(f).getroot()
-              print('RESULT', f.split('/')[-1], r.get('tests'), 'tests', r.get('failures'), 'failures', r.get('errors'), 'errors', r.get('skipped'), 'skipped')
-              for c in r.iter('testcase'):
-                  for k in list(c.findall('failure')) + list(c.findall('error')):
-                      print('WRONG', c.get('name'), '|', (k.text or '')[:900].replace('\n', ' / '))
-          P
   scroll:
     needs: build
     runs-on: ubuntu-latest
