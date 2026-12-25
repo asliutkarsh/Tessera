@@ -1,6 +1,7 @@
 package dev.tessera.app.ui
 
 import android.content.Context
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -13,6 +14,7 @@ import dev.tessera.app.data.AiSettings
 import dev.tessera.app.data.SavedWidget
 import dev.tessera.app.data.WidgetStore
 import dev.tessera.app.data.motionOf
+import dev.tessera.app.data.receive
 import dev.tessera.app.data.withPlace
 import dev.tessera.app.widget.HomeWidgets
 import dev.tessera.app.widget.perform
@@ -23,6 +25,7 @@ import dev.tessera.core.ai.MotionWriter
 import dev.tessera.core.ai.Order
 import dev.tessera.core.ai.Written
 import dev.tessera.core.motion.Tap
+import dev.tessera.core.share.ShareLink
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,9 +47,9 @@ enum class WidgetSize(val title: String, val width: Int, val height: Int) {
     SMALL("Small", 170, 170), WIDE("Wide", 360, 170), LARGE("Large", 360, 360)
 }
 
-/** What the studio is open for: a widget of the user, one that comes with the app, or one that is being made. */
-data class Subject(val id: String? = null, val readyMade: String? = null) {
-    val isNew get() = id == null && readyMade == null
+/** What the studio is open for: a widget of the user, one that comes with the app, one from somebody else, or one that is being made. */
+data class Subject(val id: String? = null, val readyMade: String? = null, val shared: Shared? = null) {
+    val isNew get() = id == null && readyMade == null && shared == null
 }
 
 /** Describing a widget, watching it being drawn, and changing it. */
@@ -85,6 +88,12 @@ class MakerModel(
         private set
     var notice by mutableStateOf<Notice?>(null)
 
+    /** Set when something was opened from outside the app, which then has to lie on top of everything else. */
+    var hasArrived by mutableStateOf(false)
+
+    /** Why something from outside the app cannot be opened. */
+    var refusal by mutableStateOf<String?>(null)
+
     /** Whether the user is asked which AI should draw. */
     var isChoosingAi by mutableStateOf(saved["choosing"] ?: false)
         private set
@@ -97,7 +106,7 @@ class MakerModel(
     val drawing: StateFlow<String?> = snapshotFlow { subject }.flatMapLatest { subject ->
         when {
             subject?.id != null -> store.observe(subject.id).map { it?.json }
-            else -> flow { emit(subject?.readyMade?.let(gallery::json)) }.flowOn(Dispatchers.IO)
+            else -> flow { emit(subject?.shared?.let { ShareLink.unpack(it.packed) } ?: subject?.readyMade?.let(gallery::json)) }.flowOn(Dispatchers.IO)
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -128,6 +137,8 @@ class MakerModel(
     private fun savedSubject(): Subject? {
         val id: String? = saved["id"]
         val readyMade: String? = saved["readyMade"]
+        val packed: String? = saved["shared"]
+        if (packed != null) return Subject(shared = Shared(packed, saved["sharedId"], saved["sharedBy"]))
         // A new one is gone when Android has stopped the app, and its description is still there.
         return if (id == null && readyMade == null) null else Subject(id, readyMade)
     }
@@ -137,14 +148,34 @@ class MakerModel(
         this.subject = subject
         saved["id"] = subject?.id
         saved["readyMade"] = subject?.readyMade
+        // Android has little room for what it keeps, and a sender may have put anything in there.
+        saved["shared"] = subject?.shared?.packed?.takeIf { it.length < MAX_KEPT }
+        saved["sharedId"] = subject?.shared?.id
+        saved["sharedBy"] = subject?.shared?.by
         notice = null
         describeChange("")
         refresh(force = false)
     }
 
+    /** Opens something from outside the app. */
+    fun arrive(subject: Subject) {
+        chooseAi(false)
+        open(subject)
+        hasArrived = true
+    }
+
+    /** Opens the widget in a link or a file from somebody else, to look at. It is neither saved nor allowed to read anything yet. */
+    fun receive(address: Uri) {
+        viewModelScope.launch {
+            val received = receive(context, address)
+            received.widget?.let { arrive(Subject(shared = Shared(ShareLink.pack(it.json)))) }
+            refusal = received.problem
+        }
+    }
+
     /** Reads what the open widget shows. */
     fun refresh(force: Boolean) {
-        val subject = subject ?: return
+        val subject = subject?.takeIf { it.shared == null } ?: return
         viewModelScope.launch {
             val json = if (subject.id != null) store.get(subject.id)?.json else subject.readyMade?.let { withContext(Dispatchers.IO) { gallery.json(it) } }
             json?.let(::motionOf)?.let { store.refresh(it.sources.values, force) }
@@ -298,6 +329,11 @@ class MakerModel(
         }
     }
 
+    /** Makes the open widget one of the user's. */
+    fun keep() {
+        viewModelScope.launch { open(Subject(store.add(drawing.value ?: return@launch))) }
+    }
+
     /** Asks the launcher to add the open widget. One that comes with the app becomes one of the user's first. */
     fun addToHome() {
         val subject = subject ?: return
@@ -312,5 +348,6 @@ class MakerModel(
     private companion object {
         /** Plenty for a description, and small enough to keep while the app is away. */
         const val MAX_REQUEST = 8_000
+        const val MAX_KEPT = 50_000
     }
 }

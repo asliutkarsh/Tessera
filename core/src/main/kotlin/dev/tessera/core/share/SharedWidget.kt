@@ -47,7 +47,11 @@ class SharedWidget private constructor(val json: String, val motion: Motion) : O
     /** The hosts of addresses that seem to carry a key or a name. Whoever gets the widget could use it. */
     val secrets: List<String> = (motion.sources.values.mapNotNull { it.address } + addresses(motion.root)).filter(::carriesKey).mapNotNull(::host).distinct()
 
+    /** What a file with it is called. */
+    val fileName: String get() = motion.name.replace(NOT_IN_FILES, " ").trim(' ', '.').ifEmpty { "Widget" } + ".tessera.json"
+
     companion object {
+        private val NOT_IN_FILES = Regex("""[\\/:*?"<>|\p{Cntrl}\s]+""")
         private val ADDRESS = Regex("""https?://[^\s"'<>]+""", RegexOption.IGNORE_CASE)
         private val PARAMETER = Regex("""[?&;#]([^=&;#?/]+)=[^&;#]""")
         private val SECRET = Regex("""(^|[-_.])(auth|authorization|sig|signature|pwd|passwd|jwt)\d*$|(key|token|secret|password|appid)s?\d*$""")

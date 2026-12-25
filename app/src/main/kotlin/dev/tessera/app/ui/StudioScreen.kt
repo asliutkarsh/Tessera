@@ -95,6 +95,7 @@ fun StudioScreen(model: MakerModel, asker: AccessAsker, onBack: () -> Unit) {
     val json = draft.takeIf { isWorking } ?: saved
     val motion = remember(saved) { saved?.let(::motionOf) }
     var isDeleting by rememberSaveable { mutableStateOf(false) }
+    var isSharing by rememberSaveable(subject.id) { mutableStateOf(false) }
     // The source that is being filled in.
     var asked by rememberSaveable(subject.id) { mutableStateOf<String?>(null) }
     val answers by model.answers.collectAsStateWithLifecycle()
@@ -105,6 +106,7 @@ fun StudioScreen(model: MakerModel, asker: AccessAsker, onBack: () -> Unit) {
         onBack = onBack,
         actions = {
             if (canUndo && !isWorking) IconButton(onClick = model::undo) { Icon(painterResource(R.drawable.ic_undo), contentDescription = "Undo the last change") }
+            if (motion != null && subject.shared == null && !isWorking) IconButton(onClick = { isSharing = true }) { Icon(painterResource(R.drawable.ic_share), contentDescription = "Share") }
             if (subject.id != null && !isWorking) IconButton(onClick = { isDeleting = true }) { Icon(painterResource(R.drawable.ic_delete), contentDescription = "Delete") }
         },
     ) { padding ->
@@ -123,7 +125,8 @@ fun StudioScreen(model: MakerModel, asker: AccessAsker, onBack: () -> Unit) {
                 val onTap = { taps: List<Tap> ->
                     val opens = taps.singleOrNull() as? Tap.Opens
                     val id = subject.id
-                    if (opens != null) scope.launch {
+                    if (opens?.source != null && subject.shared != null) model.notice = Notice("Keep the widget first. Then you can fill in what belongs here.")
+                    else if (opens != null) scope.launch {
                         // What it shows may only be an example, and then the app or person has to be picked first.
                         if (id == null && opens.source != null || !open(context, id.orEmpty(), opens)) asked = opens.source
                     } else {
@@ -151,13 +154,17 @@ fun StudioScreen(model: MakerModel, asker: AccessAsker, onBack: () -> Unit) {
                 AiLine(model)
                 return@Column
             }
-            if (motion != null) Ready(model, motion, asker, answers, onAsk = { asked = it })
+            if (motion != null) {
+                if (subject.shared != null) ReceivedWidget(model, subject.shared, saved!!, motion, asker)
+                else Ready(model, motion, asker, answers, onAsk = { asked = it })
+            }
         }
     }
     asked?.let { name ->
         val source = motion?.sources?.get(name) as? AskedSource ?: return@let
         AnswerDialog(source, answers[name], onDismiss = { asked = null }) { asked = null; model.answer(name, it) }
     }
+    if (isSharing) saved?.let { ShareSheet(it, canPublish = subject.id != null) { isSharing = false } }
     if (isDeleting) {
         ConfirmDialog(
             title = "Delete this widget?",

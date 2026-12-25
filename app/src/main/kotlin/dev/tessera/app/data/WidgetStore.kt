@@ -66,6 +66,9 @@ data class Contents(
     val errors: Map<String, String> = emptyMap(),
 )
 
+/** What the steps are counted under. Not the name of a counter, so no widget can add to them. */
+internal const val STEPS = "@steps"
+
 /** The widgets, where they are placed, and the data that they show. */
 class WidgetStore(
     private val db: TesseraDatabase,
@@ -356,8 +359,6 @@ class WidgetStore(
     }
 
     private companion object {
-        /** Not the name of a counter, so no widget can add to the steps. */
-        const val STEPS = "@steps"
         const val STACK = "Stack"
         val TIME = Regex("""\b(hour|minutes?|second|until|clock|time)\b|_(left|passed)\b""")
     }

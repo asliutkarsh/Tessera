@@ -48,6 +48,30 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="tessera" android:host="signed-in" />
             </intent-filter>
+            <!-- A widget from somebody else. It is in the address itself, and the first of these opens without asking because the page vouches for the app. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="tessera-5hf.pages.dev" android:pathPrefix="/w/" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="tessera" android:host="w" />
+            </intent-filter>
+            <!-- The same in a file. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="application/json" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
         </activity>
 
         <activity
@@ -65,6 +89,17 @@
             android:exported="false"
             android:taskAffinity=""
             android:theme="@style/Theme.Tessera.Unseen" />
+
+        <!-- Hands a widget to another app that is too large for a link. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_files" />
+        </provider>
 
         <receiver
             android:name=".widget.SmallWidgetReceiver"

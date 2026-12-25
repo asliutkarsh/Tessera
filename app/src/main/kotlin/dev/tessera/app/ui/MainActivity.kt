@@ -12,6 +12,7 @@ import androidx.activity.viewModels
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import dev.tessera.app.data.addressOfWidget
 import dev.tessera.app.graph
 import dev.tessera.app.work.RefreshWorker
 
@@ -41,8 +42,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun receive(intent: Intent) {
-        val address = intent.data?.takeIf { it.scheme == WIDGET } ?: return
-        model.open(Subject(id = address.schemeSpecificPart))
+        intent.data?.takeIf { it.scheme == WIDGET }?.let { return model.arrive(Subject(id = it.schemeSpecificPart)) }
+        addressOfWidget(intent)?.let(model::receive)
     }
 
     companion object {

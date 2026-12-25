@@ -80,6 +80,13 @@ class SharedWidgetTest {
         assertEquals("strict", "Loose", Json.parseToJsonElement(shared.json).jsonObject["name"].toString().trim('"'))
     }
 
+    @Test fun `the name of the file has nothing in it that a phone or a computer refuses`() {
+        fun fileName(name: String) = open(drawing().replace("\"W\"", "\"$name\"")).fileName
+        assertEquals("Tea at 5 é.tessera.json", fileName("Tea at 5 é"))
+        assertEquals("etc 24 7 what.tessera.json", fileName("../etc 24/7: what?"))
+        assertEquals("Widget.tessera.json", fileName("..."))
+    }
+
     @Test fun `anything else is told apart`() {
         listOf("", "hello", "[1]", "{}", """{ "a": 1 }""", """{ "size": [170, 170] }""", "[".repeat(100_000), """{ "size": [170, 170], "draw": [""", "x".repeat(300_000)).forEach {
             assertEquals(it.take(40), Unreadable.DAMAGED, SharedWidget.open(it))
