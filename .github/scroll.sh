@@ -85,6 +85,7 @@ for node in screen.iter("node"):
 # Whether the last look at the screen worked. The tool for that waits until things stand still, and gives up when they do not, as around
 # moving widgets on a slow emulator.
 readable() { adb shell '[ -s /sdcard/screen.xml ]'; }
+typing() { adb shell dumpsys input_method | has 'mInputShown=true'; }
 # Whether the widget is there to see on the home screen, for which this looks for the orange sun on its right.
 visible() {
   if adb shell dumpsys window | grep mCurrentFocus | has "$app"; then return 1; fi
@@ -173,32 +174,40 @@ if [ "$android" = 26 ]; then
     sleep 4
   done
 else
-  for _ in 1 2 3; do
+  # On a slow emulator, a tap or a word can get lost on the way, and then this begins again.
+  for try in 1 2 3; do
+    if [ "$try" != 1 ]; then
+      adb shell am start -W -n "$app/.ui.MainActivity" --activity-clear-task > /dev/null
+      sleep 4
+    fi
     press '^Search$'
     sleep 3
-    if [ -n "$(place '^Search widgets$')" ] || ! readable; then break; fi
-  done
-  for _ in 1 2 3; do
     adb shell input tap 400 234
     # What is typed before the field listens gets lost, and Enter then presses something else.
     for _ in $(seq 10); do
-      if adb shell dumpsys input_method | has 'mInputShown=true'; then break; fi
+      if typing; then break; fi
       sleep 1
     done
     sleep 1
-    # Without what an earlier try has left there.
-    # shellcheck disable=SC2046 # These are eight words.
-    adb shell input keyevent KEYCODE_MOVE_END $(printf 'KEYCODE_DEL %.0s' $(seq 8))
     adb shell input text Tenn
     sleep 2
     adb shell input keyevent KEYCODE_ENTER
+    # The keyboard goes away now, and what is found may lie where it was. A tap too early would be one on the keyboard.
+    for _ in $(seq 10); do
+      sleep 1
+      if ! typing; then break; fi
+    done
     for _ in $(seq 5); do
       sleep 2
       found=$(place '^Table Tennis$')
-      if [ -n "$found" ]; then break 2; fi
+      if [ -n "$found" ]; then break; fi
     done
+    if [ -z "$found" ]; then continue; fi
+    # shellcheck disable=SC2086 # These are two numbers.
+    adb shell input tap $found
+    sleep 4
+    if [ -n "$(place '^Add to home screen$')" ] || ! readable; then break; fi
   done
-  press '^Table Tennis$'
 fi
 sleep 4
 press '^Add to home screen$'
