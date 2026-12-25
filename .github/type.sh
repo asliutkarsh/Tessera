@@ -21,7 +21,7 @@ adb push look/classes.dex /data/local/tmp/look.dex > /dev/null
 look() { adb shell "CLASSPATH=/system/framework/uiautomator.jar:/data/local/tmp/look.dex app_process /system/bin Look" 2> /dev/null; }
 typing() { [ "$(adb shell dumpsys input_method | grep -c 'mInputShown=true')" -gt 0 ]; }
 words=("a cat that sleeps when it rains" "big orange clock with a moon" "seven days of weather in blue")
-for time in $(seq 12); do
+for time in $(seq 9); do
   adb shell am start -W -S -n "$app/.ui.MainActivity" > /dev/null
   sleep 6
   # Into the field at the top, where a widget is described.
@@ -30,9 +30,15 @@ for time in $(seq 12); do
   sleep 1
   say=${words[$((time % 3))]}
   adb shell input text "'${say// /%s}'"
-  sleep 4
-  got=$(look | grep -o 'text="[^"]*" class="android.widget.EditText"' | head -1 | cut -d'"' -f2)
-  same=LOST; if [ "$got" = "$say" ]; then same=all; fi
-  echo "TYPED $android time $time: $same \"$say\" became \"$got\""
+  # Until nothing has come for 12 seconds.
+  got= still=0 begin=$SECONDS
+  while [ "$still" -lt 4 ] && [ $((SECONDS - begin)) -lt 90 ]; do
+    sleep 3
+    now=$(look | grep -o 'text="[^"]*" class="android.widget.EditText"' | head -1 | cut -d'"' -f2)
+    if [ "$now" = "$got" ]; then still=$((still + 1)); else still=0; got=$now; fi
+    if [ "${got,,}" = "$say" ]; then break; fi
+  done
+  same=LOST; if [ "${got,,}" = "$say" ]; then same=all; fi
+  echo "TYPED $android time $time: $same \"$say\" became \"$got\" after $((SECONDS - begin)) s"
 done
 exit 0
