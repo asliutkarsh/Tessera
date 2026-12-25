@@ -26,6 +26,9 @@ suspend fun placeWidget(context: Context, appWidgetId: Int, widgetId: String) {
     RefreshWorker.reschedule(context)
 }
 
+/** Only for a trial: which part to leave out. */
+var trial = "full"
+
 /** Asks the launcher to add a widget. Returns false when the launcher does not support that. */
 suspend fun requestPin(context: Context, widgetId: String): Boolean {
     val manager = AppWidgetManager.getInstance(context)
@@ -33,6 +36,7 @@ suspend fun requestPin(context: Context, widgetId: String): Boolean {
     val saved = context.graph.store.get(widgetId) ?: return false
     val motion = motionOf(saved.json) ?: return false
     val provider = when {
+        trial == "noconfig" -> TrialWidgetReceiver::class.java
         motion.width / motion.height > 1.5f -> TesseraWidgetReceiver::class.java
         motion.width < 250 -> SmallWidgetReceiver::class.java
         else -> LargeWidgetReceiver::class.java
@@ -42,10 +46,18 @@ suspend fun requestPin(context: Context, widgetId: String): Boolean {
         .setData(Uri.fromParts("widget", widgetId, null))
     // The launcher adds the new widget's id to this, so it has to be mutable.
     val mutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+    android.util.Log.i("PIN", "asked $trial")
     return manager.requestPinAppWidget(
         ComponentName(context, provider),
-        Bundle().apply { context.graph.home.preview(saved.json)?.let { putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, it) } },
-        PendingIntent.getBroadcast(context, 0, onPinned, PendingIntent.FLAG_UPDATE_CURRENT or mutable),
+        Bundle().apply {
+            val preview = when (trial) {
+                "nopreview" -> null
+                "still" -> android.widget.RemoteViews(context.packageName, dev.tessera.app.R.layout.widget_empty)
+                else -> context.graph.home.preview(saved.json)
+            }
+            if (preview != null) putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, preview)
+        },
+        if (trial == "nocallback") null else PendingIntent.getBroadcast(context, 0, onPinned, PendingIntent.FLAG_UPDATE_CURRENT or mutable),
     )
 }
 
@@ -54,6 +66,8 @@ class PinnedReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         val widgetId = intent.data?.schemeSpecificPart ?: return
+        android.util.Log.i("PIN", "pinned $appWidgetId")
+        if (trial == "noupdate") return
         if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) work { placeWidget(context.applicationContext, appWidgetId, widgetId) }
     }
 }

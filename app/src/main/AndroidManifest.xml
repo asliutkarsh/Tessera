@@ -89,6 +89,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_wide" />
         </receiver>
+        <receiver
+            android:name=".widget.TrialWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_wide">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/trial" />
+        </receiver>
 
         <receiver
             android:name=".widget.LargeWidgetReceiver"

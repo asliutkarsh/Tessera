@@ -45,6 +45,8 @@ open class TesseraWidgetReceiver : AppWidgetProvider() {
 
 class SmallWidgetReceiver : TesseraWidgetReceiver()
 
+class TrialWidgetReceiver : TesseraWidgetReceiver()
+
 class LargeWidgetReceiver : TesseraWidgetReceiver()
 
 /** A tap on part of a widget. What to do is in the address, because Android takes intents with the same address for one and the same. */

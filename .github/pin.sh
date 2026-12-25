@@ -3,7 +3,7 @@
 # Adds a widget to the home screen of many new phones, and records what is there when Android cannot say what is in the widget.
 set -uo pipefail
 android=$1 apk=$2 pictures=$3 first=$4
-app=dev.tessera.pin launcher=com.google.android.apps.nexuslauncher
+app=dev.tessera.app launcher=com.google.android.apps.nexuslauncher
 image="system-images;android-$android;google_apis;x86_64"
 tools=$ANDROID_HOME/cmdline-tools/latest/bin
 export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
@@ -38,7 +38,7 @@ for node in screen.iter("node"):
 }
 picture() { adb exec-out screencap -p > "$pictures/$1.png"; }
 count() { adb shell dumpsys activity "$launcher" | grep -c 'LauncherAppWidgetHostView{'; }
-known() { adb shell dumpsys appwidget | grep -c 'provider=.*dev.tessera.pin'; }
+known() { adb shell dumpsys appwidget | grep -c 'provider=.*dev.tessera.app'; }
 begin=$(date +%s)
 for round in $(seq 12); do
   if [ $(($(date +%s) - begin)) -gt 800 ]; then break; fi
@@ -49,9 +49,10 @@ for round in $(seq 12); do
   adb shell settings put global hide_error_dialogs 1
   adb install "$apk" > /dev/null 2>&1
   mode=$first
-  for time in 1 2 3 4; do
-    adb shell am start -W -S -n "$app/.MainActivity" --es mode "$mode" > /dev/null
-    sleep 7
+  for time in 1 2 3; do
+    before=$(adb shell pidof "$launcher" | tr -d "\r")
+    adb shell am start -W -S -n "$app/.ui.MainActivity" --es trial "$mode" > /dev/null
+    sleep 12
     how=read; at=
     for _ in 1 2 3 4; do at=$(place '^add( to home screen)?$' others); if [ -n "$at" ]; then break; fi; sleep 2; done
     if [ -z "$at" ]; then how=blind at="844 2253"; fi
@@ -60,11 +61,11 @@ for round in $(seq 12); do
     sleep 5
     adb shell input keyevent KEYCODE_HOME
     sleep 6
-    echo "PIN $android round $round, time $time, $mode, $how: Android counts $(known), the home screen shows $(count)"
-    if [ "$mode" = plain ]; then mode=called; else mode=plain; fi
+    echo "PIN $android round $round, time $time, $mode, $how: Android counts $(known), the home screen shows $(count), launcher $before then $(adb shell pidof "$launcher" | tr -d "\r")"
   done
   picture "p$round"
-  adb logcat -d -s PIN | tail -8
+  adb logcat -d -s PIN | tail -14 | cut -c1-120
+  if [ "$round" -le 2 ]; then adb logcat -d | grep -iE "InstallQueue|AddWorkspaceItems|AddItemActivity|LauncherModel|LoaderTask|Launcher *:|START u0|wm_|configuration" | grep -v "FlexibleRule" | cut -c1-220 | tail -60; fi
   adb emu kill > /dev/null 2>&1
   for _ in $(seq 15); do if ! kill -0 "$emulator" 2> /dev/null; then break; fi; sleep 1; done
   kill -9 "$emulator" 2> /dev/null; wait "$emulator" 2> /dev/null

@@ -15,6 +15,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.tessera.app.graph
 import dev.tessera.app.work.RefreshWorker
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val model: MakerModel by viewModels {
@@ -47,6 +48,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun receive(intent: Intent) {
+        intent.getStringExtra("trial")?.let { mode ->
+            dev.tessera.app.widget.trial = mode
+            kotlinx.coroutines.MainScope().launch {
+                kotlinx.coroutines.delay(2500)
+                val id = applicationContext.graph.store.add(assets.open("motions/scoreboard.json").bufferedReader().readText())
+                android.util.Log.i("PIN", "answer " + dev.tessera.app.widget.requestPin(this@MainActivity, id))
+            }
+        }
         val address = intent.data?.takeIf { it.scheme == WIDGET } ?: return
         model.open(Subject(id = address.schemeSpecificPart))
     }
