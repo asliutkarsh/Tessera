@@ -84,7 +84,8 @@ swipe() { for _ in $(seq "$3"); do adb shell input swipe 540 "$1" 540 "$2" 250; 
 scroll() {
   for _ in 1 2 3; do
     swipe "$@"
-    sleep 1
+    # Until such a widget is open.
+    sleep 4
     if [ -z "$(place '^Back$')" ]; then return; fi
     adb shell input keyevent KEYCODE_BACK
     sleep 4
