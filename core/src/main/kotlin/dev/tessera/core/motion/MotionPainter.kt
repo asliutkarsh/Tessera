@@ -5,8 +5,13 @@ import androidx.compose.remote.core.operations.Header
 import androidx.compose.remote.core.operations.TextFromFloat
 import androidx.compose.remote.core.operations.Theme
 import androidx.compose.remote.core.operations.TimeAttribute
+import androidx.compose.remote.core.operations.layout.managers.BoxLayout
+import androidx.compose.remote.core.semantics.AccessibleComponent
+import androidx.compose.remote.core.semantics.CoreSemantics
 import androidx.compose.remote.creation.Rc
 import androidx.compose.remote.creation.RemoteComposeWriter
+import androidx.compose.remote.creation.modifiers.RecordingModifier
+import androidx.compose.remote.creation.modifiers.SemanticsModifier
 import dev.tessera.core.AppsSource
 import dev.tessera.core.AskedSource
 import dev.tessera.core.ContactsSource
@@ -325,7 +330,7 @@ class MotionPainter private constructor(private val motion: Motion, private val 
             paper.theme = Theme.UNSPECIFIED
         }
         if (density != null) day.attempt("taps") { day.places(motion.name, density) }
-        if (hasLayout) writer.run { startRoot(); endRoot() }
+        if (hasLayout && density == null) writer.run { startRoot(); endRoot() }
         return day.finish(isSeeThrough)
     }
 
@@ -1186,6 +1191,28 @@ class MotionPainter private constructor(private val motion: Motion, private val 
                 part { writer.addClickArea(if (i == 0) ELSEWHERE else tapId(i - 1), place.label, piece.left * density, piece.top * density, piece.right * density, piece.bottom * density, "$n") }
             }
         }
+        part { labels(places, density) }
+    }
+
+    /**
+     * The same places once more, for a screen reader, which sees what is in a layout and nothing else. They are never drawn. With
+     * the number of a place, the player takes a click on one of them for a tap on that place.
+     */
+    private fun labels(places: List<TapArea>, density: Float) = writer.run {
+        startRoot()
+        startBox(RecordingModifier().fillMaxSize(), BoxLayout.START, BoxLayout.TOP)
+        places.forEachIndexed { i, place ->
+            fun px(share: Float, length: Float) = share * length * density
+            startBox(RecordingModifier().padding(px(place.left, stage.width), px(place.top, stage.height), 0f, 0f), BoxLayout.START, BoxLayout.TOP)
+            val label = CoreSemantics(textCreateId(place.label), AccessibleComponent.Role.BUTTON.ordinal.toByte(), 0, 0, AccessibleComponent.Mode.SET.ordinal, true, true)
+            box(
+                RecordingModifier().componentId(if (i == 0) ELSEWHERE else tapId(i - 1)).then(SemanticsModifier(label)).onClick()
+                    .width(px(place.right - place.left, stage.width)).height(px(place.bottom - place.top, stage.height)),
+            )
+            endBox()
+        }
+        endBox()
+        endRoot()
     }
 
     /** What is left of a box around another one. */
