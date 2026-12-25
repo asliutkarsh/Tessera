@@ -17,7 +17,17 @@ mkdir -p "$pictures" "$ANDROID_AVD_HOME"
 echo no | "$tools/avdmanager" create avd --force --name scroll --package "$image" --device pixel_6 > /dev/null
 emulator -avd scroll -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$pictures/emulator.txt" 2>&1 &
 emulator=$!
-trap 'adb emu kill > /dev/null 2>&1 || true; wait' EXIT
+finish() {
+  local code=$? attempt=${ATTEMPT:-1}
+  # That says nothing about the app: the emulator is a program that can crash, too.
+  if [ "$code" != 0 ] && [ "$attempt" -lt 3 ] && ! kill -0 "$emulator" 2> /dev/null; then
+    echo "::warning::The emulator with Android $android crashed, so this begins again"
+    ATTEMPT=$((attempt + 1)) exec "$0" "$android" "$apk" "$pictures"
+  fi
+  adb emu kill > /dev/null 2>&1 || true
+  wait
+}
+trap finish EXIT
 
 SECONDS=0
 until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do
@@ -37,6 +47,8 @@ adb install "$apk"
 fail() {
   echo "::error::Android $android: $1"
   adb logcat -d -b crash
+  # Why Android ended an app that did not crash, such as when it did not answer for too long.
+  adb logcat -d -b events | grep -E 'am_(anr|kill|proc_died).*tessera' || true
   adb exec-out screencap -p > "$pictures/$android-failed.png" || true
   exit 1
 }
@@ -84,7 +96,8 @@ swipe() { for _ in $(seq "$3"); do adb shell input swipe 540 "$1" 540 "$2" 250; 
 scroll() {
   for _ in 1 2 3; do
     swipe "$@"
-    sleep 1
+    # Until such a widget is open.
+    sleep 4
     if [ -z "$(place '^Back$')" ]; then return; fi
     adb shell input keyevent KEYCODE_BACK
     sleep 4
