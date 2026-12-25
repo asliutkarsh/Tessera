@@ -1,0 +1,16 @@
+{
+  "name": "Tomato timer",
+  "size": [170, 170],
+  "loop": 6,
+  "data": {
+    "tom": {"type": "timer", "minutes": 25}
+  },
+  "draw": [
+    {"type": "group", "rotate": ["tom.done ? 3 * sin(t * pi * 12) * pulse(clamp(fract(t / 3) * 3, 0, 1)) : 0", 85, 160], "draw": [{"type": "path", "d": "M85 34 C58 20 9 28 8 92 C7 138 46 163 85 163 C124 163 163 138 162 92 C161 28 112 20 85 34 Z", "fill": "#E9472B"}, {"type": "path", "d": "M23 66 C28 48 42 40 58 40", "stroke": "#FF9A7A", "strokeWidth": 6, "cap": "round"}, {"type": "group", "clip": "M85 34 C58 20 9 28 8 92 C7 138 46 163 85 163 C124 163 163 138 162 92 C161 28 112 20 85 34 Z", "draw": [{"type": "rect", "x": 0, "y": 101, "width": 170, "height": 27, "rx": 0, "fill": "#FFF3DC"}, {"type": "group", "translate": ["85 - tom_left * 8 / 60", 0], "draw": [{"type": "repeat", "count": 26, "draw": [{"type": "rect", "x": "i * 8 - 0.8", "y": 101, "width": 1.6, "height": "i % 5 == 0 ? 0 : 7", "rx": 0, "fill": "#8E1F14"}]}, {"type": "repeat", "count": 6, "draw": [{"type": "text", "x": "i * 40", "y": 122, "text": "{i * 5}", "size": 16, "weight": 800, "fill": "#8E1F14", "anchor": "middle"}]}]}]}, {"type": "path", "d": "M78 100 H92 L85 109 Z", "fill": "#2A1210"}, {"type": "text", "x": 85, "y": 91, "text": "{tom_left|m:ss}", "size": 40, "weight": 900, "fill": "#FFF3DC", "anchor": "middle"}, {"type": "icon", "name": "{tom.running ? 'pause' : 'play'}", "cx": 85, "cy": 144, "size": 25, "fill": "#FFF3DC", "scale": "1 + 0.35 * pulse(clamp(tom_age / 0.4, 0, 1))"}, {"type": "group", "translate": [85, 31], "scale": 0.94, "rotate": "(tom.running ? 5 : 2) * sin(t * pi / 1.5)", "draw": [{"type": "path", "d": "M0 6 C-6 -2 -26 -4 -40 8 C-28 14 -14 14 -5 9 C-10 16 -12 22 -11 30 C-3 26 1 18 2 10 C8 18 18 22 28 20 C25 12 16 7 8 6 C18 4 30 -2 36 -10 C22 -14 8 -8 0 6 Z", "fill": "#3F9447"}, {"type": "path", "d": "M-3 8 C-5 -4 -3 -14 5 -23 L12 -18 C6 -11 4 -3 5 7 Z", "fill": "#2F7A3A"}]}]},
+    {"type": "group", "if": "tom.passed > 0 && !tom.running", "draw": [{"type": "circle", "cx": 146, "cy": 24, "r": 18, "fill": "#FFF3DC"}, {"type": "icon", "name": "reset", "cx": 146, "cy": 24, "size": 21, "fill": "#8E1F14"}]}
+  ],
+  "taps": [
+    {"do": "toggle:tom", "label": "{tom.running ? 'Pause' : 'Start'}"},
+    {"area": [122, 0, 48, 48], "do": "reset:tom", "label": "Start over", "if": "tom.passed > 0 && !tom.running"}
+  ]
+}

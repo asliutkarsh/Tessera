@@ -1,5 +1,6 @@
 package dev.tessera.app.ui
 
+import android.Manifest
 import android.net.Uri
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -44,6 +45,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -66,13 +68,18 @@ import dev.tessera.app.data.Access
 import dev.tessera.app.data.motionOf
 import dev.tessera.app.graph
 import dev.tessera.app.ui.settings.ConfirmDialog
-import dev.tessera.core.RestSource
+import dev.tessera.app.widget.open
+import dev.tessera.app.widget.source
+import dev.tessera.core.AskedSource
 import dev.tessera.core.FeedSource
+import dev.tessera.core.RestSource
 import dev.tessera.core.WeatherSource
 import dev.tessera.core.ai.MotionWriter
 import dev.tessera.core.motion.Motion
 import dev.tessera.core.motion.Tap
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonElement
 
 private val CHANGES = listOf("Make it night time", "Softer colours", "Bigger numbers", "Slower and calmer", "More life in the background")
 
@@ -88,6 +95,9 @@ fun StudioScreen(model: MakerModel, asker: AccessAsker, onBack: () -> Unit) {
     val json = draft.takeIf { isWorking } ?: saved
     val motion = remember(saved) { saved?.let(::motionOf) }
     var isDeleting by rememberSaveable { mutableStateOf(false) }
+    // The source that is being filled in.
+    var asked by rememberSaveable(subject.id) { mutableStateOf<String?>(null) }
+    val answers by model.answers.collectAsStateWithLifecycle()
 
     if (isWorking) KeepScreenOn()
     Page(
@@ -109,14 +119,20 @@ fun StudioScreen(model: MakerModel, asker: AccessAsker, onBack: () -> Unit) {
             Wallpaper {
                 val trial = remember(subject) { Trial() }
                 val context = LocalContext.current
-                fun count(name: String, amount: Double?) = if (subject.id == null) trial.count(name, amount) else model.count(name, amount)
-                val onTap = { tap: Tap ->
-                    when (tap) {
-                        is Tap.Add -> count(tap.counter, tap.amount)
-                        is Tap.Reset -> count(tap.counter, null)
-                        is Tap.Open -> context.openPage(tap.url)
-                        Tap.Refresh -> model.refresh(force = true)
+                val scope = rememberCoroutineScope()
+                val onTap = { taps: List<Tap> ->
+                    val opens = taps.singleOrNull() as? Tap.Opens
+                    val id = subject.id
+                    if (opens != null) scope.launch {
+                        // What it shows may only be an example, and then the app or person has to be picked first.
+                        if (id == null && opens.source != null || !open(context, id.orEmpty(), opens)) asked = opens.source
+                    } else {
+                        val list = taps.firstNotNullOfOrNull { (it as? Tap.Tick)?.list }
+                        if (list != null && id != null && list !in answers) asked = list
+                        if (id == null && motion != null) trial.act(motion, taps)
+                        model.act(taps)
                     }
+                    Unit
                 }
                 Canvas(
                     json, width, height, Modifier.widthIn(max = width.dp).fillMaxWidth(),
@@ -135,8 +151,12 @@ fun StudioScreen(model: MakerModel, asker: AccessAsker, onBack: () -> Unit) {
                 AiLine(model)
                 return@Column
             }
-            if (motion != null) Ready(model, motion, asker)
+            if (motion != null) Ready(model, motion, asker, answers, onAsk = { asked = it })
         }
+    }
+    asked?.let { name ->
+        val source = motion?.sources?.get(name) as? AskedSource ?: return@let
+        AnswerDialog(source, answers[name], onDismiss = { asked = null }) { asked = null; model.answer(name, it) }
     }
     if (isDeleting) {
         ConfirmDialog(
@@ -150,7 +170,7 @@ fun StudioScreen(model: MakerModel, asker: AccessAsker, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Ready(model: MakerModel, motion: Motion, asker: AccessAsker) {
+private fun Ready(model: MakerModel, motion: Motion, asker: AccessAsker, answers: Map<String, JsonElement>, onAsk: (String) -> Unit) {
     val context = LocalContext.current
     val sources = motion.sources.values
     // Reading the version makes this look again after an answer.
@@ -160,8 +180,16 @@ private fun Ready(model: MakerModel, motion: Motion, asker: AccessAsker) {
         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         shape = CircleShape,
     ) { Text("Add to home screen") }
+    val asked = motion.sources.mapNotNull { (name, source) -> (source as? AskedSource)?.let { name to it } }
+    if (asked.isNotEmpty()) Column {
+        asked.forEach { (name, source) ->
+            val answer = summary(source, answers[name])
+            PageRow(source.question, answer ?: "What you see is an example", mark = if (answer == null) "Fill in" else "Change") { onAsk(name) }
+        }
+    }
     if (missing.isNotEmpty()) {
-        Hint("The numbers are examples until you allow Tessera to read yours.")
+        val isAboutData = missing.any { it != Manifest.permission.POST_NOTIFICATIONS }
+        Hint(if (isAboutData) "The numbers are examples until you allow Tessera to read yours." else "Tessera can tell you when the timer is over, if you allow notifications.")
         OutlinedButton(onClick = { asker.ask(sources, explain = false, insist = true) }) { Text("Allow") }
     } else {
         Errors(model, motion)
@@ -236,7 +264,7 @@ private fun Wallpaper(content: @Composable () -> Unit) {
 @Composable
 fun Canvas(
     json: String?, width: Int, height: Int, modifier: Modifier,
-    id: String? = null, enters: Boolean = false, trial: Trial? = null, onTap: ((Tap) -> Unit)? = null,
+    id: String? = null, enters: Boolean = false, trial: Trial? = null, onTap: ((List<Tap>) -> Unit)? = null,
 ) {
     if (json != null) return LiveWidget(json, id, modifier.aspectRatio(width.toFloat() / height), enters, trial, onTap)
     val glow by rememberInfiniteTransition(label = "glow").animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Reverse), label = "glow")

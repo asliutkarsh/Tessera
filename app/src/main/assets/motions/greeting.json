@@ -1,0 +1,40 @@
+{
+  "name": "Daily greeting",
+  "size": [360, 170],
+  "loop": 6,
+  "data": {
+    "who": {"type": "text", "label": "Your name", "sample": "Priya"}
+  },
+  "let": {
+    "panel": "dark ? '@second900' : '@second100'",
+    "ink": "dark ? '@second100' : '@second900'",
+    "soft": "dark ? '@second200' : '@second700'",
+    "strong": "dark ? '@second200' : '@second600'",
+    "onStrong": "dark ? '@second900' : '@second50'",
+    "accent": "dark ? '@third700' : '@third200'",
+    "onAccent": "dark ? '@third100' : '@third900'",
+    "star": "dark ? '@third200' : '@third600'",
+    "s": "has(who.value) && len(who.value) < 8 ? 44 : 28"
+  },
+  "draw": [
+    {"type": "rect", "x": 6, "y": 12, "width": 304, "height": 146, "rx": 48, "fill": "{panel}"},
+    {"type": "flower", "cx": 274, "cy": 85, "r": 79, "petals": 14, "depth": 0.13, "fill": "{accent}", "rotate": "t * 360 / 14 / 6", "if": "hour >= 5 && hour < 12"},
+    {"type": "flower", "cx": 274, "cy": 85, "r": 79, "petals": 8, "depth": 0.1, "fill": "{accent}", "rotate": "t * 45 / 6", "if": "hour >= 12 && hour < 18"},
+    {"type": "circle", "cx": 274, "cy": 85, "r": 74, "fill": "{accent}", "if": "hour < 5 || hour >= 18"},
+    {"type": "repeat", "count": 3, "if": "hour < 5 || hour >= 18", "draw": [{"type": "flower", "cx": "i == 0 ? 337 : i == 1 ? 208 : 222", "cy": "i == 0 ? 24 : i == 1 ? 27 : 147", "r": "i == 0 ? 15 : 9", "petals": 4, "depth": 0.5, "fill": "{star}", "scale": "0.75 + 0.25 * sin(t * pi / 1.5 + i * 2)"}]},
+    {"type": "text", "x": 34, "y": 47, "text": "Good morning", "size": 18, "weight": 600, "fill": "{soft}", "if": "hour >= 5 && hour < 12"},
+    {"type": "text", "x": 34, "y": 47, "text": "Good afternoon", "size": 18, "weight": 600, "fill": "{soft}", "if": "hour >= 12 && hour < 18"},
+    {"type": "text", "x": 34, "y": 47, "text": "Good evening", "size": 18, "weight": 600, "fill": "{soft}", "if": "hour < 5 || hour >= 18"},
+    {"type": "text", "x": 33, "y": "66 + s * 0.6", "text": "{has(who.value) ? who.value : 'Your name?'}", "size": "s", "weight": 800, "fill": "{ink}", "maxWidth": 154},
+    {"type": "rect", "x": 32, "y": 111, "width": 92, "height": 32, "rx": 16, "fill": "{strong}"},
+    {"type": "text", "x": 78, "y": 127, "text": "{time}", "size": 19, "weight": 800, "fill": "{onStrong}", "anchor": "middle", "valign": "middle"},
+    {"type": "text", "x": 274, "y": 53, "text": "{date('EEEE')}", "size": 15, "weight": 700, "fill": "{onAccent}", "anchor": "middle", "maxWidth": 96},
+    {"type": "text", "x": 274, "y": 107, "text": "{day}", "size": 62, "weight": 900, "fill": "{onAccent}", "anchor": "middle"},
+    {"type": "text", "x": 274, "y": 127, "text": "{date('MMMM')}", "size": 15, "weight": 700, "fill": "{onAccent}", "anchor": "middle", "maxWidth": 96}
+  ],
+  "taps": [
+    {"area": [6, 0, 190, 104], "do": "edit:who", "label": "Change the name"},
+    {"area": [6, 104, 160, 60], "do": "open:alarms", "label": "Alarms"},
+    {"area": [196, 0, 164, 170], "do": "open:calendar", "label": "Calendar"}
+  ]
+}

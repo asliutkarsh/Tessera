@@ -1,0 +1,189 @@
+{
+ "name": "Edge dials",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 6,
+ "let": {
+  "h": "hour % 12 * 30 + minute * 0.5",
+  "m": "minute * 6 + second * 0.1",
+  "s": "second * 6"
+ },
+ "background": "#DDD6C6",
+ "draw": [
+  {
+   "type": "group",
+   "translate": [
+    -34,
+    85
+   ],
+   "rotate": "0 - h",
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 200,
+     "fill": "#FBF8F1"
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 200,
+     "stroke": "#D8D1C1",
+     "strokeWidth": 1.5
+    },
+    {
+     "type": "repeat",
+     "count": 48,
+     "draw": [
+      {
+       "type": "line",
+       "x1": 196,
+       "y1": 0,
+       "x2": "i % 4 ? 187 : 180",
+       "y2": 0,
+       "stroke": "{i % 4 ? '#B5AD9C' : '#23211E'}",
+       "strokeWidth": "i % 4 ? 2 : 4",
+       "cap": "round",
+       "rotate": [
+        "i * 7.5",
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "type": "repeat",
+     "count": 12,
+     "draw": [
+      {
+       "type": "group",
+       "rotate": "i * 30",
+       "draw": [
+        {
+         "type": "text",
+         "x": 174,
+         "y": 1,
+         "text": "{i == 0 ? 12 : i}",
+         "size": 64,
+         "weight": 800,
+         "anchor": "end",
+         "fill": "#23211E",
+         "valign": "middle"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    394,
+    85
+   ],
+   "rotate": "m",
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 200,
+     "fill": "#FBF8F1"
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 200,
+     "stroke": "#D8D1C1",
+     "strokeWidth": 1.5
+    },
+    {
+     "type": "repeat",
+     "count": 60,
+     "draw": [
+      {
+       "type": "line",
+       "x1": -196,
+       "y1": 0,
+       "x2": "i % 5 ? 0 - 187 : 0 - 180",
+       "y2": 0,
+       "stroke": "{i % 5 ? '#B5AD9C' : '#23211E'}",
+       "strokeWidth": "i % 5 ? 2 : 4",
+       "cap": "round",
+       "rotate": [
+        "0 - i * 6",
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "type": "repeat",
+     "count": 12,
+     "draw": [
+      {
+       "type": "group",
+       "rotate": "0 - i * 30",
+       "draw": [
+        {
+         "type": "text",
+         "x": -174,
+         "y": 1,
+         "text": "{i * 5|00}",
+         "size": 64,
+         "weight": 300,
+         "anchor": "start",
+         "fill": "#23211E",
+         "valign": "middle"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "rect",
+   "x": 177.5,
+   "y": "top - 5",
+   "width": 5,
+   "height": "bottom - top + 10",
+   "rx": 0,
+   "fill": "#F26B1D"
+  },
+  {
+   "type": "circle",
+   "cx": 180,
+   "cy": 85,
+   "r": "11 + 0.8 * sin(t * pi / 3)",
+   "fill": "#F26B1D"
+  },
+  {
+   "type": "path",
+   "d": "M-5 -5.5 L-10.5 0 L-5 5.5 M5 -5.5 L10.5 0 L5 5.5",
+   "stroke": "#FFF6EA",
+   "strokeWidth": 2.6,
+   "cap": "round",
+   "join": "round",
+   "translate": [
+    180,
+    85
+   ],
+   "scale": 0.6
+  }
+ ],
+ "taps": [
+  {
+   "do": "open:alarms",
+   "label": "Open alarms"
+  }
+ ]
+}

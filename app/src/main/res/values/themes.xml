@@ -3,4 +3,11 @@
     <style name="Theme.Tessera" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window</item>
     </style>
+    <!-- For what lies over the home screen. -->
+    <style name="Theme.Tessera.Unseen">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

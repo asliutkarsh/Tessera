@@ -1,0 +1,185 @@
+{
+ "name": "Favourite person",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 9,
+ "data": {
+  "who": {
+   "type": "contacts",
+   "label": "Favourite person",
+   "count": 1
+  }
+ },
+ "let": {
+  "n": "who.count",
+  "panel": "dark ? '@primary900' : '@primary100'",
+  "ink": "dark ? '@primary100' : '@primary900'",
+  "flower": "dark ? '@third700' : '@third200'",
+  "onFlower": "dark ? '@third100' : '@third900'",
+  "love": "dark ? '@third300' : '@third600'",
+  "call": "dark ? '@primary200' : '@primary700'",
+  "onCall": "dark ? '@primary900' : '@primary50'",
+  "text": "dark ? '@second700' : '@second200'",
+  "onText": "dark ? '@second100' : '@second900'"
+ },
+ "draw": [
+  {
+   "type": "rect",
+   "x": 4,
+   "y": 4,
+   "width": 80,
+   "height": 162,
+   "rx": 40,
+   "fill": "{panel}"
+  },
+  {
+   "type": "flower",
+   "cx": 44,
+   "cy": 45,
+   "r": 33,
+   "petals": 6,
+   "depth": 0.22,
+   "fill": "{flower}",
+   "rotate": "t * 60 / 9"
+  },
+  {
+   "type": "text",
+   "x": 44,
+   "y": 46,
+   "text": "{who.items[0].initials}",
+   "size": 23,
+   "weight": 800,
+   "fill": "{onFlower}",
+   "anchor": "middle",
+   "valign": "middle",
+   "maxWidth": 44,
+   "if": "n > 0"
+  },
+  {
+   "type": "icon",
+   "name": "plus",
+   "cx": 44,
+   "cy": 45,
+   "size": 28,
+   "fill": "{onFlower}",
+   "if": "!n"
+  },
+  {
+   "type": "text",
+   "x": 44,
+   "y": 100,
+   "text": "{who.items[0].first}",
+   "size": 17,
+   "weight": 700,
+   "fill": "{ink}",
+   "anchor": "middle",
+   "maxWidth": 66,
+   "if": "n > 0"
+  },
+  {
+   "type": "text",
+   "x": 44,
+   "y": 97,
+   "text": "Add your",
+   "size": 13.5,
+   "weight": 700,
+   "fill": "{ink}",
+   "anchor": "middle",
+   "if": "!n"
+  },
+  {
+   "type": "text",
+   "x": 44,
+   "y": 113,
+   "text": "favourite",
+   "size": 13.5,
+   "weight": 700,
+   "fill": "{ink}",
+   "anchor": "middle",
+   "if": "!n"
+  },
+  {
+   "type": "icon",
+   "name": "heart",
+   "cx": 44,
+   "cy": 135,
+   "size": 27,
+   "fill": "{love}",
+   "scale": "1 + 0.14 * pulse(clamp(fract(t / 3) * 3, 0, 1)) + 0.09 * pulse(clamp(fract(t / 3) * 3 - 0.8, 0, 1))"
+  },
+  {
+   "type": "circle",
+   "cx": 128,
+   "cy": 44,
+   "r": 38.5,
+   "fill": "{call}",
+   "opacity": "n > 0 ? 1 : 0.55"
+  },
+  {
+   "type": "circle",
+   "cx": 128,
+   "cy": 44,
+   "r": "24 + 13 * fract(t / 3)",
+   "stroke": "{onCall}",
+   "strokeWidth": 2,
+   "opacity": "0.45 * (1 - fract(t / 3)) * min(1, fract(t / 3) * 6)",
+   "if": "n > 0"
+  },
+  {
+   "type": "icon",
+   "name": "phone",
+   "cx": 128,
+   "cy": 44,
+   "size": 36,
+   "fill": "{onCall}"
+  },
+  {
+   "type": "rect",
+   "x": 89.5,
+   "y": 87.5,
+   "width": 77,
+   "height": 77,
+   "rx": 28,
+   "fill": "{text}",
+   "opacity": "n > 0 ? 1 : 0.55"
+  },
+  {
+   "type": "icon",
+   "name": "message",
+   "cx": 128,
+   "cy": 127,
+   "size": 34,
+   "fill": "{onText}"
+  }
+ ],
+ "taps": [
+  {
+   "do": "edit:who",
+   "label": "Choose a person"
+  },
+  {
+   "if": "n > 0",
+   "area": [
+    87,
+    3,
+    83,
+    82
+   ],
+   "do": "call:who:0",
+   "label": "Call {who.items[0].first}"
+  },
+  {
+   "if": "n > 0",
+   "area": [
+    87,
+    85,
+    83,
+    82
+   ],
+   "do": "message:who:0",
+   "label": "Message {who.items[0].first}"
+  }
+ ]
+}

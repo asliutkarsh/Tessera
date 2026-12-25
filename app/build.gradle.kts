@@ -10,7 +10,7 @@ plugins {
 }
 
 /** The one place to change for a new version. The version code follows from it: 1.4.2 becomes 10402. */
-val appVersion = "0.3.0"
+val appVersion = "0.4.0"
 
 /** Where the release key is. It stays out of the source: see "Release" in the README. */
 val signing = Properties().apply {

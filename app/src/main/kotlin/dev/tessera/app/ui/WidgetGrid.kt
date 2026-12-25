@@ -1,6 +1,7 @@
 package dev.tessera.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -51,6 +53,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,7 +66,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
 
 /** A widget to pick. [id] is null for one that comes with the app, and only [read] tells what it looks like. */
-class GridItem(val key: String, val id: String?, val readyMade: String?, val name: String, val width: Float, val height: Float, val json: String?, private val read: () -> String? = { json }) {
+class GridItem(val key: String, val id: String?, val readyMade: String?, val name: String, val width: Float, val height: Float, val json: String?, val isStack: Boolean = false, private val read: () -> String? = { json }) {
     val isSmall = width < 250
 
     suspend fun json(): String? = json ?: withContext(Dispatchers.IO) { read() }
@@ -71,11 +74,15 @@ class GridItem(val key: String, val id: String?, val readyMade: String?, val nam
 
 fun SavedWidget.toGridItem(): GridItem {
     val motion = motionOf(json)
-    return GridItem(id, id, null, motion?.name.orEmpty(), motion?.width ?: 170f, motion?.height ?: 170f, json)
+    return GridItem(id, id, null, motion?.name.orEmpty(), motion?.width ?: 170f, motion?.height ?: 170f, json, isStack = motion?.cards.orEmpty().isNotEmpty())
 }
 
 /** What the user looks for among the widgets that come with the app. */
-class Shelf(private val gallery: Gallery, theme: String? = null, search: String? = null) {
+class Shelf(private val gallery: Gallery, private val hasStacks: Boolean, theme: String? = null, search: String? = null) {
+    /** Whatever is looked for. */
+    var all = emptyList<GridItem>()
+        private set
+
     /** Null for all of them. */
     var theme by mutableStateOf(theme)
 
@@ -87,17 +94,19 @@ class Shelf(private val gallery: Gallery, theme: String? = null, search: String?
         private set
 
     suspend fun follow() {
-        val all = withContext(Dispatchers.IO) { gallery.all.map { GridItem("ready-${it.id}", null, it.id, it.name, it.width.toFloat(), it.height.toFloat(), null) { gallery.json(it.id) } to it } }
-        themes = all.map { (_, widget) -> widget.theme }.distinct()
+        val all = withContext(Dispatchers.IO) { gallery.all.filter { hasStacks || !it.isStack }.map { GridItem("ready-${it.id}", null, it.id, it.name, it.width.toFloat(), it.height.toFloat(), null) { gallery.json(it.id) } to it } }
+        this.all = all.map { it.first }
+        themes = gallery.themes.filter { theme -> all.any { (_, widget) -> theme in widget.themes } }
         snapshotFlow { theme to search?.trim().orEmpty() }.collect { (theme, search) ->
-            items = all.filter { (_, widget) -> (theme == null || widget.theme == theme) && (search.isEmpty() || widget.matches(search)) }.map { it.first }
+            items = all.filter { (_, widget) -> (theme == null || theme in widget.themes) && (search.isEmpty() || widget.matches(search)) }
+                .sortedByDescending { (_, widget) -> widget.isCalled(search) }.map { it.first }
         }
     }
 }
 
 @Composable
-fun rememberShelf(gallery: Gallery): Shelf {
-    val shelf = rememberSaveable(saver = Saver({ listOf(it.theme, it.search) }, { (theme, search) -> Shelf(gallery, theme, search) })) { Shelf(gallery) }
+fun rememberShelf(gallery: Gallery, hasStacks: Boolean = true): Shelf {
+    val shelf = rememberSaveable(saver = Saver({ listOf(it.theme, it.search) }, { (theme, search) -> Shelf(gallery, hasStacks, theme, search) })) { Shelf(gallery, hasStacks) }
     LaunchedEffect(shelf) { shelf.follow() }
     return shelf
 }
@@ -116,18 +125,19 @@ fun WidgetGrid(modifier: Modifier = Modifier, contentPadding: PaddingValues, sta
 
 fun LazyGridScope.wide(key: String, content: @Composable () -> Unit) = item(key, span = { GridItemSpan(maxLineSpan) }, contentType = key) { content() }
 
-fun LazyGridScope.widgets(title: String, list: List<GridItem>, onPick: (GridItem) -> Unit) {
+/** [picked] are the keys of those that were picked, in that order. */
+fun LazyGridScope.widgets(title: String, list: List<GridItem>, picked: List<String> = emptyList(), onPick: (GridItem) -> Unit) {
     if (list.isEmpty()) return
     wide("title-$title") { SectionTitle(title, Modifier.padding(top = 12.dp)) }
-    widgets(list, onPick)
+    widgets(list, picked, onPick)
 }
 
 /** The widgets that come with the app. What is above them stays in reach while they are scrolled through. */
-fun LazyGridScope.shelf(title: String, shelf: Shelf, state: LazyGridState, onPick: (GridItem) -> Unit) {
+fun LazyGridScope.shelf(title: String, shelf: Shelf, state: LazyGridState, picked: List<String> = emptyList(), onPick: (GridItem) -> Unit) {
     val items = shelf.items ?: return
     stickyHeader(SHELF, SHELF) { ShelfHeader(title, shelf, state) }
     if (items.isEmpty()) wide("nothing") { Hint("There is no such widget yet. Describe it, and an AI draws it for you.", Modifier.padding(vertical = 24.dp)) }
-    widgets(items, onPick)
+    widgets(items, picked, onPick)
 }
 
 private const val SHELF = "shelf"
@@ -180,16 +190,24 @@ private fun SearchField(search: String, onChange: (String) -> Unit, onClose: () 
     )
 }
 
-private fun LazyGridScope.widgets(list: List<GridItem>, onPick: (GridItem) -> Unit) {
+private fun LazyGridScope.widgets(list: List<GridItem>, picked: List<String>, onPick: (GridItem) -> Unit) {
     items(list, { it.key }, span = { GridItemSpan(if (it.isSmall) 1 else maxLineSpan) }, contentType = { "widget" }) { item ->
         val json by produceState(item.json, item) { value = item.json() }
+        val place = picked.indexOf(item.key)
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button) { onPick(item) }.semantics(mergeDescendants = true) {},
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button) { onPick(item) }.semantics(mergeDescendants = true) { if (place >= 0) selected = true },
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             // It has its place before it is there, so that nothing moves while scrolling.
-            Box(Modifier.fillMaxWidth().aspectRatio(item.width / item.height).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(24.dp))) {
+            val waiting = if (json == null) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent
+            Box(Modifier.fillMaxWidth().aspectRatio(item.width / item.height).background(waiting, RoundedCornerShape(24.dp))) {
                 json?.let { LiveWidget(it, item.id, Modifier.fillMaxWidth()) }
+                if (place >= 0) {
+                    Box(Modifier.matchParentSize().border(4.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(24.dp)))
+                    Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(28.dp).background(MaterialTheme.colorScheme.primary, CircleShape), contentAlignment = Alignment.Center) {
+                        Text("${place + 1}", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelLarge)
+                    }
+                }
             }
             Text(item.name, Modifier.padding(horizontal = 8.dp).padding(bottom = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

@@ -1,0 +1,188 @@
+{
+ "name": "Gliding dock",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "mine": {
+   "type": "apps",
+   "label": "Apps",
+   "count": 5
+  }
+ },
+ "let": {
+  "n": "mine.count",
+  "stop": "floor(t / 2.4) % 5",
+  "pos": "stop + ease(clamp((fract(t / 2.4) - 0.55) / 0.45, 0, 1)) * (stop < 4 ? 1 : -4)",
+  "panel": "dark ? '@primary900' : '@primary100'",
+  "spot": "dark ? '@primary700' : '@primary300'",
+  "soft": "dark ? '@primary800' : '@primary200'",
+  "line": "dark ? '@primary700' : '@primary300'",
+  "ink": "dark ? '@primary100' : '@primary800'",
+  "strong": "dark ? '@primary200' : '@primary700'",
+  "onStrong": "dark ? '@primary900' : '@primary50'"
+ },
+ "draw": [
+  {
+   "type": "rect",
+   "x": 8,
+   "y": 43,
+   "width": 344,
+   "height": 84,
+   "rx": 42,
+   "fill": "{panel}"
+  },
+  {
+   "type": "rect",
+   "x": "46 + pos * 55 - 29",
+   "y": 51,
+   "width": 58,
+   "height": 68,
+   "rx": 29,
+   "fill": "{spot}",
+   "if": "n > 0"
+  },
+  {
+   "type": "repeat",
+   "count": 5,
+   "if": "n > 0 && n < 5",
+   "draw": [
+    {
+     "type": "group",
+     "translate": [
+      "46 + i * 55",
+      85
+     ],
+     "if": "i >= n",
+     "draw": [
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": 21,
+       "fill": "{soft}"
+      },
+      {
+       "type": "icon",
+       "name": "plus",
+       "cx": 0,
+       "cy": 0,
+       "size": 22,
+       "fill": "{ink}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "repeat",
+   "over": "mine.items",
+   "as": "app",
+   "draw": [
+    {
+     "type": "group",
+     "translate": [
+      "46 + i * 55",
+      85
+     ],
+     "scale": "0.92 + 0.16 * smoothstep(0, 1, 1 - abs(pos - i))",
+     "draw": [
+      {
+       "type": "image",
+       "src": "app.icon",
+       "x": -23,
+       "y": -23,
+       "width": 46,
+       "height": 46
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "if": "n > 0",
+   "draw": [
+    {
+     "type": "line",
+     "x1": 300,
+     "y1": 68,
+     "x2": 300,
+     "y2": 102,
+     "stroke": "{line}",
+     "strokeWidth": 2,
+     "cap": "round"
+    },
+    {
+     "type": "icon",
+     "name": "edit",
+     "cx": 324,
+     "cy": 85,
+     "size": 20,
+     "fill": "{ink}"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "if": "!n",
+   "draw": [
+    {
+     "type": "text",
+     "x": 40,
+     "y": 85,
+     "text": "Choose five apps",
+     "size": 22,
+     "weight": 700,
+     "fill": "{ink}",
+     "anchor": "start",
+     "valign": "middle"
+    },
+    {
+     "type": "flower",
+     "cx": 310,
+     "cy": 85,
+     "r": 32,
+     "petals": 10,
+     "depth": 0.12,
+     "fill": "{strong}",
+     "rotate": "t * 3"
+    },
+    {
+     "type": "icon",
+     "name": "plus",
+     "cx": 310,
+     "cy": 85,
+     "size": 30,
+     "fill": "{onStrong}"
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "area": [
+    0,
+    35,
+    360,
+    100
+   ],
+   "do": "edit:mine",
+   "label": "Choose apps"
+  },
+  {
+   "count": 5,
+   "if": "has(mine.items[i])",
+   "area": [
+    "19 + i * 55",
+    43,
+    55,
+    84
+   ],
+   "do": "open:mine:{i}",
+   "label": "Open {mine.items[i].name}"
+  }
+ ]
+}

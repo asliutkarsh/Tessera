@@ -13,8 +13,13 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -24,19 +29,22 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import dev.tessera.app.ui.MainActivity
 import dev.tessera.app.ui.MakerModel
 import dev.tessera.app.ui.TesseraTheme
+import java.io.File
+import kotlinx.coroutines.flow.first
 import okhttp3.ResponseBody.Companion.asResponseBody
 import okio.buffer
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 
 /** Walks through the app. The pictures end up in `app/build/screens`. */
 @RunWith(RobolectricTestRunner::class)
@@ -78,7 +86,7 @@ class ScreensTest {
         rule.onNodeWithText("Water").performClick()
         waitForText("Add to home screen")
         capture("studio-small")
-        rule.waitUntil(30_000) { rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Add a glass")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(30_000) { rule.onAllNodes(hasContentDescription("Add a glass")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Add a glass").performClick()
         capture("studio-small-tapped")
         back()
@@ -114,7 +122,95 @@ class ScreensTest {
         rule.onNodeWithContentDescription("Search widgets").performTextInput(" xylophone")
         waitForText("There is no such widget yet", substring = true)
         rule.onNodeWithContentDescription("Close the search").performClick()
-        waitForText("Battery Cat")
+        waitForText("One pill for all")
+    }
+
+    @Test fun `several widgets become a stack`() {
+        waitForText("What should your widget show?")
+        rule.onNodeWithContentDescription("Make a stack").performClick()
+        waitForText("Pick at least two")
+        rule.onAllNodesWithText("One pill for all").assertCountEquals(0)
+        val list = rule.onAllNodes(hasScrollAction()).onFirst()
+        list.performScrollToNode(hasText("Halftone dial"))
+        rule.onNodeWithText("Two inks").performClick()
+        rule.onNodeWithText("Halftone dial").performClick()
+        capture("stack")
+        rule.onNodeWithText("Stack these 2").performClick()
+        waitForText("Add to home screen")
+        waitForContent("Next in Stack")
+        capture("studio-stack")
+        rule.onNodeWithContentDescription("Next in Stack").performClick()
+        waitForContent("Next in Stack")
+        capture("studio-stack-next")
+        back()
+        waitForText("Yours")
+    }
+
+    /** Opens a widget that comes with the app. */
+    private fun open(name: String) {
+        waitForText("What should your widget show?")
+        val list = rule.onAllNodes(hasScrollAction()).onFirst()
+        list.performScrollToNode(hasContentDescription("Search") or hasContentDescription("Search widgets"))
+        val button = rule.onAllNodes(hasContentDescription("Search"))
+        if (button.fetchSemanticsNodes().isNotEmpty()) button.onFirst().performClick()
+        rule.onNodeWithContentDescription("Search widgets").performTextReplacement(name)
+        val widget = hasText(name) and hasClickAction() and !hasSetTextAction()
+        rule.waitUntil(30_000) { runCatching { list.performScrollToNode(widget) }.isSuccess }
+        rule.onNode(widget).performClick()
+        waitForText("Add to home screen")
+    }
+
+    private fun waitForContent(description: String) =
+        rule.waitUntil(30_000) { rule.onAllNodes(hasContentDescription(description)).fetchSemanticsNodes().isNotEmpty() }
+
+    @Test fun `a list is an example until it is written, and then it can be ticked off`() {
+        open("Tick list")
+        rule.onNodeWithText("What you see is an example").assertIsDisplayed()
+        waitForContent("Tick off Call the dentist")
+        rule.onNodeWithContentDescription("Tick off Call the dentist").performClick()
+        capture("list-example")
+        rule.onNodeWithText("What there is to do").performClick()
+        rule.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("Milk\nBread\n\n Tea ")
+        rule.onNodeWithText("Save").performClick()
+        waitForText("Milk, Bread, Tea")
+        waitForContent("Tick off Bread")
+        rule.onNodeWithContentDescription("Tick off Bread").performClick()
+        capture("list-mine")
+        rule.onNodeWithText("Milk, Bread, Tea").performClick()
+        rule.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextReplacement("Milk\nBread")
+        rule.onNodeWithText("Save").performClick()
+        waitForText("Milk, Bread")
+        val graph = org.robolectric.RuntimeEnvironment.getApplication().graph
+        val (id) = kotlinx.coroutines.runBlocking { graph.store.widgets.first() }.map { it.id }
+        val lines = dev.tessera.core.Own.lines(kotlinx.coroutines.runBlocking { graph.store.answer(id, "todo") })
+        org.junit.Assert.assertEquals("what is done stays done", listOf("Milk" to false, "Bread" to true), lines.map { it.text to it.done })
+    }
+
+    @Test fun `apps and days are picked from what there is`() {
+        val packages = shadowOf(org.robolectric.RuntimeEnvironment.getApplication().packageManager)
+        listOf("Maps" to "a.maps", "Music" to "b.music", "Notes" to "c.notes").forEach { (name, address) ->
+            val activity = android.content.ComponentName(address, "$address.Main")
+            packages.addActivityIfNotPresent(activity).apply { nonLocalizedLabel = name }
+            packages.addIntentFilterForActivity(activity, android.content.IntentFilter(android.content.Intent.ACTION_MAIN).apply { addCategory(android.content.Intent.CATEGORY_LAUNCHER) })
+        }
+        open("Gliding dock")
+        waitForContent("Choose apps")
+        rule.onNodeWithText("What you see is an example").performClick()
+        waitForText("Notes")
+        rule.onNodeWithText("Notes").performClick()
+        rule.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("ma")
+        rule.onNodeWithText("Maps").performClick()
+        rule.onNodeWithText("Apps (2 of 5)").assertIsDisplayed()
+        rule.onNodeWithText("Save").performClick()
+        waitForText("Notes, Maps")
+        waitForContent("Open Maps")
+        capture("apps-mine")
+        back()
+        open("Trip countdown")
+        rule.onNodeWithText("Day of the trip").performClick()
+        rule.onNodeWithText("Save").performClick()
+        waitForText("Change")
+        capture("day-mine")
     }
 
     @Test fun `without an AI it asks which one to use`() {

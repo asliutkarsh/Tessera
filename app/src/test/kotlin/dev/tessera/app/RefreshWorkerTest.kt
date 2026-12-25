@@ -2,6 +2,7 @@ package dev.tessera.app
 
 import android.app.Application
 import android.content.Intent
+import android.content.res.Configuration
 import androidx.work.ListenableWorker.Result
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -9,6 +10,7 @@ import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import dev.tessera.app.work.ClockReceiver
 import dev.tessera.app.work.RefreshWorker
+import java.time.ZonedDateTime
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -19,7 +21,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.time.ZonedDateTime
 
 @RunWith(RobolectricTestRunner::class)
 class RefreshWorkerTest {
@@ -65,6 +66,14 @@ class RefreshWorkerTest {
         place(1, still.replace("\"draw\": [", "\"draw\": [{ \"type\": \"text\", \"text\": \"{round(until('2030-01-01') / 60)}\" }, "))
         RefreshWorker.reschedule(app)
         assertTrue(pending("refresh") != null)
+    }
+
+    @Test fun `widgets are drawn again when the night begins, and not when the phone is turned`() {
+        fun change(by: Configuration.() -> Unit) = app.onConfigurationChanged(Configuration(app.resources.configuration).apply(by))
+        change { orientation = Configuration.ORIENTATION_LANDSCAPE }
+        assertNull(work("due"))
+        change { uiMode = Configuration.UI_MODE_TYPE_NORMAL or Configuration.UI_MODE_NIGHT_YES }
+        assertTrue(work("due") != null)
     }
 
     @Test fun `places that the launcher has forgotten are cleared`() = runBlocking {

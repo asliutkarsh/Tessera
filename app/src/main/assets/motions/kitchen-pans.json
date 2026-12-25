@@ -1,0 +1,42 @@
+{
+  "name": "Three kitchen timers",
+  "size": [360, 170],
+  "loop": 6,
+  "draw": [
+    { "type": "line", "x1": 64, "y1": 104, "x2": 92, "y2": 18, "stroke": "#D9432F", "strokeWidth": 17, "cap": "round" },
+    { "type": "circle", "cx": 91, "cy": 20, "r": 3.5, "fill": "#FFF3DF" },
+    { "type": "circle", "cx": 64, "cy": 104, "r": 54, "fill": "#D9432F" },
+    { "type": "circle", "cx": 64, "cy": 104, "r": 47, "fill": "#A92E1F" },
+    { "type": "circle", "cx": 64, "cy": 104, "r": 44, "fill": "#FFF3DF" },
+    {"type": "repeat", "count": 7, "draw": [
+      { "type": "circle", "cx": "64 + (34 + rnd(i + 1) * 4) * sin(rad(62 + i * 37 + rnd(i + 10) * 14))", "cy": "104 + (34 + rnd(i + 1) * 4) * cos(rad(62 + i * 37 + rnd(i + 10) * 14))", "r": "1 + 3.6 * fract(t / 3 + rnd(i + 21))", "stroke": "#7A1F12", "strokeWidth": 1.5, "opacity": "0.6 * pulse(fract(t / 3 + rnd(i + 21)))" }
+    ] },
+    { "type": "text", "x": 64, "y": 100, "text": "3", "size": 46, "weight": 800, "anchor": "middle", "fill": "#7A1F12", "valign": "middle" },
+    { "type": "text", "x": 64, "y": 132, "text": "min", "size": 13, "weight": 700, "anchor": "middle", "fill": "#7A1F12" },
+    { "type": "rect", "x": 118, "y": 70, "width": 128, "height": 30, "rx": 13, "fill": "#E9A21E" },
+    { "type": "rect", "x": 122.5, "y": 78, "width": 119, "height": 14, "rx": 7, "fill": "#B97A0C" },
+    { "type": "circle", "cx": 182, "cy": 85, "r": 54, "fill": "#E9A21E" },
+    { "type": "circle", "cx": 182, "cy": 85, "r": 47, "fill": "#B97A0C" },
+    { "type": "circle", "cx": 182, "cy": 85, "r": 44, "fill": "#FFF3DF" },
+    {"type": "repeat", "count": 7, "draw": [
+      { "type": "circle", "cx": "182 + (34 + rnd(i + 40) * 4) * sin(rad(62 + i * 37 + rnd(i + 49) * 14))", "cy": "85 + (34 + rnd(i + 40) * 4) * cos(rad(62 + i * 37 + rnd(i + 49) * 14))", "r": "1 + 3.6 * fract(t / 3 + rnd(i + 60))", "stroke": "#6B4300", "strokeWidth": 1.5, "opacity": "0.6 * pulse(fract(t / 3 + rnd(i + 60)))" }
+    ] },
+    { "type": "text", "x": 182, "y": 81, "text": "5", "size": 46, "weight": 800, "anchor": "middle", "fill": "#6B4300", "valign": "middle" },
+    { "type": "text", "x": 182, "y": 113, "text": "min", "size": 13, "weight": 700, "anchor": "middle", "fill": "#6B4300" },
+    { "type": "line", "x1": 298, "y1": 66, "x2": 270, "y2": 152, "stroke": "#1D7F78", "strokeWidth": 17, "cap": "round" },
+    { "type": "circle", "cx": 271, "cy": 150, "r": 3.5, "fill": "#FFF3DF" },
+    { "type": "circle", "cx": 298, "cy": 66, "r": 54, "fill": "#1D7F78" },
+    { "type": "circle", "cx": 298, "cy": 66, "r": 47, "fill": "#115A55" },
+    { "type": "circle", "cx": 298, "cy": 66, "r": 44, "fill": "#FFF3DF" },
+    {"type": "repeat", "count": 7, "draw": [
+      { "type": "circle", "cx": "298 + (34 + rnd(i + 80) * 4) * sin(rad(62 + i * 37 + rnd(i + 89) * 14))", "cy": "66 + (34 + rnd(i + 80) * 4) * cos(rad(62 + i * 37 + rnd(i + 89) * 14))", "r": "1 + 3.6 * fract(t / 3 + rnd(i + 100))", "stroke": "#0D4340", "strokeWidth": 1.5, "opacity": "0.6 * pulse(fract(t / 3 + rnd(i + 100)))" }
+    ] },
+    { "type": "text", "x": 298, "y": 62, "text": "10", "size": 46, "weight": 800, "anchor": "middle", "fill": "#0D4340", "valign": "middle" },
+    { "type": "text", "x": 298, "y": 94, "text": "min", "size": 13, "weight": 700, "anchor": "middle", "fill": "#0D4340" }
+  ],
+  "taps": [
+    { "area": [0, 0, 120, 170], "do": "open:timer:3", "label": "Timer for 3 minutes" },
+    { "area": [120, 0, 122, 170], "do": "open:timer:5", "label": "Timer for 5 minutes" },
+    { "area": [242, 0, 118, 170], "do": "open:timer:10", "label": "Timer for 10 minutes" }
+  ]
+}

@@ -85,7 +85,7 @@ val Source.sampleData: JsonElement?
                 val periods = generateSequence(Counters.period(resets, today)) { period ->
                     Counters.period(resets, period.minusDays(1)).takeIf { it < period }
                 }
-                Counters.data(goal, resets, periods.zip(counts).toMap(), today)
+                Counters.data(goal, resets, periods.zip(sample?.let { sequenceOf(it) + counts.drop(1) } ?: counts).toMap(), today)
             }
             is StepsSource -> {
                 val counts = sequenceOf(5268.0, 8054.0, 10372.0, 7431.0, 9120.0, 8815.0, 6240.0)
@@ -123,7 +123,7 @@ val Source.sampleData: JsonElement?
                     event("Lunch with Sam", soon, 60, "Corner Cafe", "Personal"),
                     event("Team call", soon.plusMinutes(150), 30, null, "Work"),
                     event("Dentist", at(today.plusDays(1), 15, 15), 45, "12 High Street", "Personal"),
-                )
+                ).filterIndexed { i, _ -> i == 0 || days > 1 || i == 1 && soon.plusMinutes(150).toLocalDate() == today }
                 buildJsonObject {
                     put("next", events.first())
                     put("events", buildJsonArray { events.forEach(::add) })
@@ -133,8 +133,27 @@ val Source.sampleData: JsonElement?
                 putJsonObject("battery") {
                     put("level", 81)
                     put("charging", false)
+                    put("temperature", 31)
                 }
                 putJsonObject("alarm") { put("next", at(today.plusDays(1), 7).toInstant().toEpochMilli()) }
+                putJsonObject("storage") {
+                    put("used", 86)
+                    put("free", 42)
+                    put("total", 128)
+                }
+                putJsonObject("memory") {
+                    put("used", 5.1)
+                    put("free", 2.9)
+                    put("total", 8)
+                }
+                put("network", "wifi")
+                put("ringer", "ring")
+                put("volume", 60)
+                put("playing", true)
+                put("torch", false)
+                put("model", "Pixel 10")
+                put("android", "16")
             }
+            is OwnSource -> Own.data(this, Own.sample(this, today), java.time.ZonedDateTime.now())
         }
     }

@@ -73,8 +73,8 @@ class ConfigureActivity : ComponentActivity() {
                         PaddingValues(start = 20.dp, end = 20.dp, bottom = padding.calculateBottomPadding() + 16.dp),
                         state,
                     ) {
-                        widgets("Yours", mine, onPick)
-                        shelf("Ready to use", shelf, state, onPick)
+                        widgets("Yours", mine, onPick = onPick)
+                        shelf("Ready to use", shelf, state, onPick = onPick)
                     }
                 }
             }

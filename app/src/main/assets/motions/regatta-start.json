@@ -1,0 +1,246 @@
+{
+ "name": "Regatta start",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "regatta": {
+   "type": "timer",
+   "minutes": 5
+  }
+ },
+ "let": {
+  "h": "hour % 12 * 30 + minute * 0.5",
+  "m": "minute * 6 + second * 0.1",
+  "s": "second * 6"
+ },
+ "background": "#F7F5EE",
+ "draw": [
+  {
+   "type": "group",
+   "translate": [
+    86,
+    85
+   ],
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 70,
+     "fill": "#14325C"
+    },
+    {
+     "type": "repeat",
+     "count": 12,
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": -62,
+       "x2": 0,
+       "y2": "i % 3 ? 0 - 57 : 0 - 52",
+       "stroke": "#F7F5EE",
+       "strokeWidth": "i % 3 ? 2.4 : 5",
+       "cap": "round",
+       "rotate": [
+        "i * 30",
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "h",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 8,
+       "x2": 0,
+       "y2": -28,
+       "stroke": "#F7F5EE",
+       "strokeWidth": 8,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "m",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 10,
+       "x2": 0,
+       "y2": -44,
+       "stroke": "#F7F5EE",
+       "strokeWidth": 5,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "s",
+     "if": "live",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 16,
+       "x2": 0,
+       "y2": -50,
+       "stroke": "#FF5B35",
+       "strokeWidth": 2.4,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 4.5,
+     "fill": "#FF5B35"
+    }
+   ]
+  },
+  {
+   "type": "repeat",
+   "count": 5,
+   "draw": [
+    {
+     "type": "circle",
+     "cx": "190 + i * 34",
+     "cy": 34,
+     "r": 13,
+     "fill": "#C9D3DF"
+    },
+    {
+     "type": "circle",
+     "cx": "190 + i * 34",
+     "cy": 34,
+     "r": 13,
+     "fill": "#FF5B35",
+     "if": "regatta_left > (4 - i) * 60 + 59.9"
+    },
+    {
+     "type": "arc",
+     "cx": "190 + i * 34",
+     "cy": 34,
+     "r": 13,
+     "from": 0,
+     "sweep": "0 - 360 * clamp(regatta_left / 60 - (4 - i), 0, 1)",
+     "pie": true,
+     "fill": "#FF5B35",
+     "if": "regatta_left > (4 - i) * 60 && regatta_left <= (4 - i) * 60 + 59.9"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "x": 177,
+   "y": 103,
+   "text": "{regatta_left|m:ss}",
+   "size": 56,
+   "weight": 800,
+   "anchor": "start",
+   "fill": {
+    "mix": [
+     "#14325C",
+     "#FF5B35"
+    ],
+    "by": "regatta.running && regatta_left <= 10"
+   },
+   "maxWidth": 165,
+   "if": "!regatta.done"
+  },
+  {
+   "type": "text",
+   "x": 177,
+   "y": 103,
+   "text": "Go",
+   "size": 56,
+   "weight": 800,
+   "anchor": "start",
+   "fill": "#FF5B35",
+   "if": "regatta.done"
+  },
+  {
+   "type": "rect",
+   "x": 177,
+   "y": 114,
+   "width": 108,
+   "height": 42,
+   "rx": 21,
+   "fill": "{regatta.running ? '#14325C' : '#FF5B35'}",
+   "scale": "1 - 0.08 * pulse(clamp(regatta_age / 0.4, 0, 1))"
+  },
+  {
+   "type": "icon",
+   "name": "{regatta.running ? 'pause' : 'play'}",
+   "cx": 199,
+   "cy": 135,
+   "size": 18,
+   "fill": "#FFFFFF"
+  },
+  {
+   "type": "text",
+   "x": 214,
+   "y": 140,
+   "text": "{regatta.done ? 'Again' : regatta.running ? 'Hold' : 'Start'}",
+   "size": 16,
+   "weight": 700,
+   "anchor": "start",
+   "fill": "#FFFFFF"
+  },
+  {
+   "type": "circle",
+   "cx": 318,
+   "cy": 135,
+   "r": 21,
+   "fill": "#DCE3EA"
+  },
+  {
+   "type": "icon",
+   "name": "reset",
+   "cx": 318,
+   "cy": 135,
+   "size": 20,
+   "fill": "#14325C",
+   "rotate": "0 - 360 * easeOut(clamp(regatta_age / 0.6, 0, 1))"
+  }
+ ],
+ "taps": [
+  {
+   "do": "open:alarms",
+   "label": "Open alarms"
+  },
+  {
+   "area": [
+    172,
+    108,
+    118,
+    54
+   ],
+   "do": "toggle:regatta",
+   "label": "Start or hold"
+  },
+  {
+   "area": [
+    291,
+    108,
+    54,
+    54
+   ],
+   "do": "reset:regatta",
+   "label": "Back to five minutes"
+  }
+ ]
+}

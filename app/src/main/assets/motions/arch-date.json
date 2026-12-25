@@ -1,0 +1,153 @@
+{
+ "name": "Arch and date",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 12,
+ "let": {
+  "h": "hour % 12 * 30 + minute * 0.5",
+  "m": "minute * 6 + second * 0.1",
+  "s": "second * 6",
+  "panel": "dark ? '@third300' : '@third600'",
+  "face": "dark ? '@third900' : '@third50'",
+  "mark": "dark ? '@third600' : '@third300'",
+  "hourc": "dark ? '@third50' : '@third800'",
+  "minc": "dark ? '@third300' : '@third500'",
+  "sec": "dark ? '@primary300' : '@primary500'",
+  "hourc2": "dark ? '@third900' : '@third50'"
+ },
+ "draw": [
+  {
+   "type": "path",
+   "d": "M15 74 A70 70 0 0 1 155 74 L155 144 Q155 167 132 167 L38 167 Q15 167 15 144 Z",
+   "fill": "{panel}"
+  },
+  {
+   "type": "group",
+   "translate": [
+    85,
+    74
+   ],
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 58,
+     "fill": "{face}"
+    },
+    {
+     "type": "repeat",
+     "count": 12,
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": -50,
+       "x2": 0,
+       "y2": "i % 3 ? 0 - 47 : 0 - 42",
+       "stroke": "{mark}",
+       "strokeWidth": "i % 3 ? 3 : 4",
+       "cap": "round",
+       "rotate": [
+        "i * 30",
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "h",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 0,
+       "x2": 0,
+       "y2": -26,
+       "stroke": "{hourc}",
+       "strokeWidth": 10,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "m",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 0,
+       "x2": 0,
+       "y2": -40,
+       "stroke": "{minc}",
+       "strokeWidth": 6,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "s",
+     "if": "live",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 10,
+       "x2": 0,
+       "y2": -46,
+       "stroke": "{sec}",
+       "strokeWidth": 2,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 5,
+     "fill": "{sec}"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "x": 85,
+   "y": 155,
+   "text": "{date('EEE d')}",
+   "size": 20,
+   "weight": 800,
+   "anchor": "middle",
+   "fill": "{hourc2}",
+   "maxWidth": 110
+  }
+ ],
+ "taps": [
+  {
+   "area": [
+    15,
+    0,
+    140,
+    120
+   ],
+   "do": "open:alarms",
+   "label": "Open alarms"
+  },
+  {
+   "area": [
+    15,
+    120,
+    140,
+    50
+   ],
+   "do": "open:calendar",
+   "label": "Open calendar"
+  }
+ ]
+}

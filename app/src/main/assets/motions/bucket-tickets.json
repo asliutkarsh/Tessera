@@ -1,0 +1,33 @@
+{
+  "name": "Bucket list",
+  "size": [360, 360],
+  "loop": 6,
+  "data": {
+    "wish": {"type": "list", "label": "Things to do one day", "sample": ["See the northern lights", "Sleep on a night train", "Learn to make pasta", "Swim under a waterfall"]},
+    "last": {"type": "counter", "resets": "never"},
+    "page": {"type": "counter", "resets": "never"}
+  },
+  "let": {
+    "n": "has(wish.count) ? wish.count : 0",
+    "many": "n > 4",
+    "rows": "many ? 4 : 4",
+    "at": "many ? min(page.value * rows, n - rows) : 0",
+    "more": "max(n - at - rows, 0)",
+    "next": "more > 0 ? floor(at / rows) + 1 : 0"
+  },
+  "draw": [
+    {"type": "rect", "x": 6, "y": 5, "width": 348, "height": 42, "rx": 21, "fill": "#231A3A"},
+    {"type": "text", "x": 24, "y": 26, "text": "Bucket list", "size": 19, "weight": 800, "fill": "#FFF6E6", "valign": "middle"},
+    {"type": "icon", "name": "edit", "cx": 134, "cy": 25, "size": 16, "fill": "#FFC23D"},
+    {"type": "text", "x": 334, "y": 26, "text": "{n == 0 ? 'Dream big' : wish.done + ' of ' + n + ' done'}", "size": 15, "weight": 700, "fill": "#FFF6E6", "anchor": "end", "valign": "middle", "if": "!many"},
+    {"type": "group", "if": "many", "draw": [{"type": "rect", "x": 228, "y": 10, "width": 121, "height": 32, "rx": 16, "fill": "#FFC23D"}, {"type": "text", "x": 278, "y": 26, "text": "{more > 0 ? '+' + more + ' more' : 'To the top'}", "size": 15, "weight": 800, "fill": "#231A3A", "anchor": "middle", "valign": "middle"}, {"type": "icon", "name": "{more > 0 ? 'down' : 'up'}", "cx": 331, "cy": "26 + 1.2 * sin(t * pi / 1.5)", "size": 18, "fill": "#231A3A"}]},
+    {"type": "repeat", "count": "rows", "draw": [{"type": "group", "translate": ["6 + (1 - easeOut((page_age - i * 0.06) / 0.35)) * 60", "54 + i * 76"], "rotate": "0.35 * sin(t * pi / 3 + i * 1.6)", "pivot": [174, 35], "opacity": "easeOut((page_age - i * 0.06) / 0.3)", "if": "has(wish.items[at + i])", "draw": [{"type": "path", "d": "M16 0 H262 A9 9 0 0 0 271 9 V61 A9 9 0 0 0 262 70 H16 Q0 70 0 54 V16 Q0 0 16 0 Z", "fill": "{i % 4 == 0 ? '#FFC23D' : i % 4 == 1 ? '#FF8FA0' : i % 4 == 2 ? '#5FD3B0' : '#B3A5FF'}"}, {"type": "text", "x": 20, "y": 35, "text": "{wish.items[at + i].text}", "size": 18, "weight": 700, "fill": "#231A3A", "maxWidth": 238, "valign": "middle"}, {"type": "line", "x1": 17, "y1": 35, "x2": "17 + min(len(wish.items[at + i].text) * 8.5 + 8, 244) * (last.value == at + i + 1 ? easeOut(wish_age / 0.45) : 1)", "y2": 35, "stroke": "#231A3A", "strokeWidth": 3, "cap": "round", "if": "wish.items[at + i].done"}, {"type": "repeat", "count": 6, "index": "k", "if": "!wish.items[at + i].done", "draw": [{"type": "circle", "cx": 271, "cy": "15.5 + k * 7.8", "r": 1.5, "fill": "#231A3A", "opacity": 0.55}]}, {"type": "group", "pivot": [276, 66], "rotate": "5 * (wish.items[at + i].done ? (last.value == at + i + 1 ? spring(wish_age / 0.6) : 1) : 0)", "translate": ["3 * (wish.items[at + i].done ? (last.value == at + i + 1 ? spring(wish_age / 0.6) : 1) : 0)", "-1 * (wish.items[at + i].done ? (last.value == at + i + 1 ? spring(wish_age / 0.6) : 1) : 0)"], "draw": [{"type": "path", "d": "M271 9 A9 9 0 0 0 280 0 H332 Q348 0 348 16 V54 Q348 70 332 70 H280 A9 9 0 0 0 271 61 Z", "fill": "{i % 4 == 0 ? '#FFC23D' : i % 4 == 1 ? '#FF8FA0' : i % 4 == 2 ? '#5FD3B0' : '#B3A5FF'}"}, {"type": "text", "x": 311, "y": 35, "text": "{at + i + 1|00}", "size": 26, "weight": 900, "fill": "#231A3A", "anchor": "middle", "valign": "middle", "if": "!wish.items[at + i].done"}, {"type": "group", "translate": [311, 35], "if": "wish.items[at + i].done", "draw": [{"type": "circle", "cx": 0, "cy": 0, "r": 21, "fill": "#231A3A"}, {"type": "path", "d": "M-8 0.5 L-2.5 6.5 L9 -6", "stroke": "{i % 4 == 0 ? '#FFC23D' : i % 4 == 1 ? '#FF8FA0' : i % 4 == 2 ? '#5FD3B0' : '#B3A5FF'}", "strokeWidth": 4.5, "cap": "round", "join": "round", "trim": [0, "last.value == at + i + 1 ? ease((wish_age - 0.35) / 0.3) : 1"]}]}]}]}]},
+    {"type": "repeat", "count": "many ? 0 : 4", "draw": [{"type": "group", "translate": [6, "54 + i * 76"], "if": "i >= n", "draw": [{"type": "path", "d": "M16 0 H262 A9 9 0 0 0 271 9 V61 A9 9 0 0 0 262 70 H16 Q0 70 0 54 V16 Q0 0 16 0 Z", "fill": "#2F2450"}, {"type": "path", "d": "M271 9 A9 9 0 0 0 280 0 H332 Q348 0 348 16 V54 Q348 70 332 70 H280 A9 9 0 0 0 271 61 Z", "fill": "#2F2450"}, {"type": "repeat", "count": 6, "index": "k", "draw": [{"type": "circle", "cx": 271, "cy": "15.5 + k * 7.8", "r": 1.5, "fill": "{i % 4 == 0 ? '#FFC23D' : i % 4 == 1 ? '#FF8FA0' : i % 4 == 2 ? '#5FD3B0' : '#B3A5FF'}", "opacity": 0.6}]}, {"type": "icon", "name": "plus", "cx": 311, "cy": 35, "size": 28, "fill": "{i % 4 == 0 ? '#FFC23D' : i % 4 == 1 ? '#FF8FA0' : i % 4 == 2 ? '#5FD3B0' : '#B3A5FF'}"}, {"type": "text", "x": 20, "y": 35, "text": "{n == 0 && i == 0 ? 'Tap to write down a dream' : i == n ? 'One more dream' : ''}", "size": 18, "weight": 700, "fill": "{i % 4 == 0 ? '#FFC23D' : i % 4 == 1 ? '#FF8FA0' : i % 4 == 2 ? '#5FD3B0' : '#B3A5FF'}", "valign": "middle", "maxWidth": 238}]}]}
+  ],
+  "taps": [
+    {"area": [6, 0, 348, 52], "do": "edit:wish", "label": "Change the list"},
+    {"area": [222, 0, 132, 52], "do": "set:page:{next}", "label": "Turn the page", "if": "many"},
+    {"area": [6, "54 + n * 76", 348, "(4 - n) * 76"], "do": "edit:wish", "label": "Add a dream", "if": "n < 4"},
+    {"area": [6, "52 + i * 76", 348, 74], "do": ["tick:wish:{at + i}", "set:last:{at + i + 1}"], "label": "Tick off {wish.items[at + i].text}", "count": "rows", "if": "has(wish.items[at + i])"}
+  ]
+}

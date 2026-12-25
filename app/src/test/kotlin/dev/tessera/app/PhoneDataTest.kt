@@ -168,11 +168,11 @@ class PhoneDataTest {
         val connectivity = app.getSystemService(ConnectivityManager::class.java)
         val capabilities = ShadowNetworkCapabilities.newInstance()
         shadowOf(connectivity).setNetworkCapabilities(connectivity.activeNetwork, capabilities)
-        assertFalse(DeviceReader(app).isOnline())
+        assertFalse(DeviceReader(app) { false }.isOnline())
         shadowOf(capabilities).addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-        assertTrue(DeviceReader(app).isOnline())
+        assertTrue(DeviceReader(app) { false }.isOnline())
         shadowOf(connectivity).setActiveNetworkInfo(null)
-        assertFalse(DeviceReader(app).isOnline())
+        assertFalse(DeviceReader(app) { false }.isOnline())
     }
 
     private val everything = listOf(CalendarSource(), StepsSource(), DeviceSource)

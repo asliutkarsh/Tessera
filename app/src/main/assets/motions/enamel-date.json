@@ -1,0 +1,26 @@
+{
+  "name": "Enamel date plate",
+  "size": [170, 170],
+  "loop": 12,
+  "data": {"cal": {"type": "calendar", "days": 2}},
+  "let": {
+    "on": "has(cal.next) && time(cal.next.start, 'D') == date('D')",
+    "plate": "'M30 10 H140 A20 20 0 0 0 160 30 V140 A20 20 0 0 0 140 160 H30 A20 20 0 0 0 10 140 V30 A20 20 0 0 0 30 10 Z'"
+  },
+  "draw": [
+    {"type": "path", "d": "{plate}", "fill": "#FBF6E6"},
+    {"type": "path", "d": "M34 18 H136 A24 24 0 0 0 152 34 V136 A24 24 0 0 0 136 152 H34 A24 24 0 0 0 18 136 V34 A24 24 0 0 0 34 18 Z", "fill": "#14523F"},
+    {"type": "group", "clip": "M34 18 H136 A24 24 0 0 0 152 34 V136 A24 24 0 0 0 136 152 H34 A24 24 0 0 0 18 136 V34 A24 24 0 0 0 34 18 Z", "draw": [
+      {"type": "group", "translate": ["-60 + 330 * fract(t / 12)", 0], "draw": [
+        {"type": "path", "d": "M0 -20 H34 L-46 200 H-80 Z", "fill": "#FFFFFF", "opacity": 0.1},
+        {"type": "path", "d": "M46 -20 H56 L-24 200 H-34 Z", "fill": "#FFFFFF", "opacity": 0.1}
+      ] }
+    ] },
+    {"type": "text", "x": 85, "y": 45, "anchor": "middle", "text": "{upper(date('EEEE'))}", "size": 15, "weight": 800, "maxWidth": 104, "fill": "#FBF6E6"},
+    {"type": "text", "x": 85, "y": 107, "anchor": "middle", "text": "{day}", "size": 72, "weight": 800, "fill": "#FBF6E6"},
+    {"type": "text", "x": 85, "y": 134, "anchor": "middle", "text": "{on ? (has(cal.next.title) ? time(cal.next.start, 'time') + ' ' + cal.next.title : time(cal.next.start, 'time')) : (has(cal.events) ? 'Free day' : upper(date('MMMM')))}", "size": 15, "weight": 700, "maxWidth": 112, "fill": "#FBF6E6"}
+  ],
+  "taps": [
+    {"if": "has(cal.events)", "do": "open:calendar", "label": "Open the calendar"}
+  ]
+}

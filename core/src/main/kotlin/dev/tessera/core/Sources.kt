@@ -54,6 +54,8 @@ enum class Units {
 data class CounterSource(
     val goal: Double? = null,
     val resets: CounterReset = CounterReset.DAILY,
+    /** What an example of the widget shows, where most numbers would make no sense, such as in a game. */
+    val sample: Double? = null,
 ) : Source
 
 @Serializable
@@ -74,7 +76,55 @@ data class StepsSource(val goal: Double = 8000.0) : Source
 @SerialName("calendar")
 data class CalendarSource(val days: Int = 2) : Source
 
-/** Battery and next alarm, read on the device when the widget refreshes. */
+/** Something that belongs to one widget, because the person says it there or sets it going. See [Own] for the shape of the data. */
+@Serializable
+sealed interface OwnSource : Source
+
+/** Something only the person knows. It is asked for when the widget is added, and again by the tap `edit:name`. */
+@Serializable
+sealed interface AskedSource : OwnSource {
+    /** The question, such as "When is your trip?". */
+    val label: String?
+}
+
+/** A few words, such as a name or a note, read as `{ value }`. */
+@Serializable
+@SerialName("text")
+data class TextSource(override val label: String? = null, val sample: String? = null) : AskedSource
+
+/** Lines that can be ticked off, read as `{ items: [{ text, done }], count, done, left }`. */
+@Serializable
+@SerialName("list")
+data class ListSource(override val label: String? = null, val sample: List<String> = emptyList()) : AskedSource
+
+/** A day, read as `{ value, days, next, nextDays, years }`. */
+@Serializable
+@SerialName("date")
+data class DateSource(override val label: String? = null, val sample: String? = null) : AskedSource
+
+/** Pictures from the phone, read as `{ items, count }`. */
+@Serializable
+@SerialName("photos")
+data class PhotosSource(override val label: String? = null, val count: Int = 1) : AskedSource
+
+/** Apps that the widget opens, read as `{ items: [{ name, icon, glyph }], count }`. */
+@Serializable
+@SerialName("apps")
+data class AppsSource(override val label: String? = null, val count: Int = 4) : AskedSource
+
+/** People to call or write to, read as `{ items: [{ name, initials }], count }`. */
+@Serializable
+@SerialName("contacts")
+data class ContactsSource(override val label: String? = null, val count: Int = 1) : AskedSource
+
+/** Counts down from so many [minutes], or up if there are none. Read as `{ running, left, passed, total, end, done, rounds }`. */
+@Serializable
+@SerialName("timer")
+data class TimerSource(val minutes: Double? = null) : OwnSource {
+    val seconds: Double? get() = minutes?.takeIf { it.isFinite() }?.coerceIn(1.0 / 60, 24 * 60.0)?.times(60)
+}
+
+/** The battery, the next alarm, storage, sound and the like, read on the device when the widget refreshes. */
 @Serializable
 @SerialName("device")
 data object DeviceSource : Source

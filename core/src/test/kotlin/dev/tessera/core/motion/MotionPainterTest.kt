@@ -253,7 +253,7 @@ class MotionPainterTest {
         val german = paint(Locale.GERMANY)
         assertEquals(emptyList<Problem>(), german.problems)
         assertEquals(listOf("0,5"), Document(german.bytes).texts)
-        assertEquals(listOf(Tap.Add("cups", 0.5)), german.taps.map { it.tap })
+        assertEquals(listOf(Tap.Add("cups", 0.5)), german.taps.flatMap { it.taps })
         assertEquals("Add 0,5", german.taps.single().label)
         fun shapes(drawing: Drawing) = Document(drawing.bytes).lines.filter { it.startsWith("PathData") || it.startsWith("PaintData") || it.startsWith("PaintValues") }
         assertTrue(shapes(german).isNotEmpty())
@@ -409,12 +409,12 @@ class MotionPainterTest {
     private fun taps(vararg taps: String) = paint(widget(circle, more = """"data": { $counter, "steps": { "type": "steps" } }, "name": "Water", "taps": [ ${taps.joinToString()} ],"""))
 
     @Test fun `a tap without an area is the whole widget`() {
-        assertEquals(listOf(TapArea(0f, 0f, 1f, 1f, Tap.Add("cups", 1.0), "Add a glass")), taps("""{ "do": "add:cups", "label": "Add a glass" }""").taps)
+        assertEquals(listOf(TapArea(0f, 0f, 1f, 1f, listOf(Tap.Add("cups", 1.0)), "Add a glass")), taps("""{ "do": "add:cups", "label": "Add a glass" }""").taps)
     }
 
     @Test fun `every kind of tap is understood`() {
         val drawing = taps("""{ "do": "add:cups:-1" }""", """{ "do": "add:cups:0.25" }""", """{ "do": "reset:cups" }""", """{ "do": "refresh" }""", """{ "do": "https://example.com/a?b=c:d" }""")
-        assertEquals(listOf(Tap.Add("cups", -1.0), Tap.Add("cups", 0.25), Tap.Reset("cups"), Tap.Refresh, Tap.Open("https://example.com/a?b=c:d")), drawing.taps.map { it.tap })
+        assertEquals(listOf(Tap.Add("cups", -1.0), Tap.Add("cups", 0.25), Tap.Reset("cups"), Tap.Refresh, Tap.Open("https://example.com/a?b=c:d")), drawing.taps.flatMap { it.taps })
         assertEquals("the name of the widget stands in for a label", "Water", drawing.taps.first().label)
         assertEquals("the phone handles them, not the player", 0, Document(drawing.bytes).lines.count { it.startsWith("CLICK_AREA") })
     }
@@ -444,7 +444,7 @@ class MotionPainterTest {
         )
         for ((tap, message) in wrong) {
             val drawing = taps(tap, """{ "do": "refresh" }""")
-            assertEquals(tap, listOf(Tap.Refresh), drawing.taps.map { it.tap })
+            assertEquals(tap, listOf(Tap.Refresh), drawing.taps.flatMap { it.taps })
             assertEquals(tap, "taps[0]", drawing.problems.single().where)
             assertTrue(drawing.problems.single().message, message in drawing.problems.single().message)
         }

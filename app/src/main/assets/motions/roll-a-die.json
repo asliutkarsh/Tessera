@@ -1,0 +1,34 @@
+{
+  "name": "Roll a die",
+  "size": [170, 170],
+  "loop": 12,
+  "data": {
+    "die": { "type": "counter", "resets": "never", "sample": 5 },
+    "rolls": { "type": "counter", "resets": "never", "sample": 4 }
+  },
+  "let": {
+    "panel": "dark ? '@primary800' : '@primary100'",
+    "body": "dark ? '@primary200' : '@primary600'",
+    "pip": "dark ? '@primary900' : '@primary50'",
+    "x": "clamp(rolls_age / 1.1, 0, 1)",
+    "end": "die.value > 0 ? rnd(rolls.value, -9, 9) : -6",
+    "step": "floor(rolls_age / 0.12)",
+    "face": "rolls_age < 0.8 ? (step * 5 + die.value + 2) % 6 + 1 : die.value"
+  },
+  "draw": [
+    { "type": "flower", "cx": 85, "cy": 85, "r": 83, "petals": 12, "depth": 0.07, "rotate": "t * 2.5", "fill": "{panel}" },
+    { "type": "group", "translate": [85, "85 - 7 * abs(sin(x * pi * 3)) * (1 - x)"], "rotate": "end - 540 * (1 - easeOut(x)) + 1.5 * sin(t * pi / 3)", "scale": "1 - 0.22 * sin(x * pi) + 0.1 * pulse(clamp((rolls_age - 0.95) / 0.45, 0, 1))", "draw": [
+      { "type": "rect", "x": -51, "y": -51, "width": 102, "height": 102, "rx": 31, "fill": "{body}" },
+      { "type": "group", "if": "die.value > 0", "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": 10.5, "fill": "{pip}", "if": "face % 2 == 1" },
+        { "type": "repeat", "count": 2, "draw": [
+          { "type": "circle", "cx": "i * 52 - 26", "cy": "i * 52 - 26", "r": 10.5, "fill": "{pip}", "if": "face > 1.5" },
+          { "type": "circle", "cx": "26 - i * 52", "cy": "i * 52 - 26", "r": 10.5, "fill": "{pip}", "if": "face > 3.5" },
+          { "type": "circle", "cx": "i * 52 - 26", "cy": 0, "r": 10.5, "fill": "{pip}", "if": "face > 5.5" }
+        ] }
+      ] },
+      { "type": "text", "if": "die.value == 0", "x": 0, "y": 1, "text": "Roll", "size": 34, "weight": 800, "anchor": "middle", "valign": "middle", "fill": "{pip}" }
+    ] }
+  ],
+  "taps": [ { "do": ["roll:die:6", "add:rolls"], "label": "Roll the die" } ]
+}

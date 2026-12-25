@@ -1,0 +1,51 @@
+{
+  "name": "Spirit level",
+  "size": [360, 170],
+  "loop": 6,
+  "let": {
+    "angle": "deg(atan2(tiltX, sqrt(max(1 - tiltX * tiltX, 0.001))))",
+    "off": "live ? clamp(angle / 9, -1, 1) : 0",
+    "flat": "live ? 1 - smoothstep(0.4, 1.1, abs(angle)) : 0",
+    "reach": "max(sqrt(tiltX * tiltX + tiltY * tiltY), 0.0001)",
+    "far": "live ? min(reach * 60, 20) / reach : 0"
+  },
+  "draw": [
+    { "type": "rect", "x": 8, "y": 10, "width": 344, "height": 150, "rx": 24, "fill": {"linear": [0, 10, 0, 160], "colors": ["#EEF1F2", "#D3D9DC", "#C6CDD1"]} },
+    {"type": "repeat", "count": 9, "draw": [
+      { "type": "line", "x1": 30, "y1": "24 + i * 15.2", "x2": 330, "y2": "24 + i * 15.2", "stroke": "#FFFFFF", "strokeWidth": 1, "opacity": "0.16 + 0.2 * rnd(i + 3)" }
+    ] },
+    {"type": "repeat", "count": 2, "draw": [
+      {"type": "group", "translate": ["i ? 337 : 23", 25], "rotate": "30 + i * 80", "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": 6, "fill": "#9AA3A8" },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 4.6, "fill": "#C9D0D4" },
+        { "type": "line", "x1": -3.4, "y1": 0, "x2": 3.4, "y2": 0, "stroke": "#7C868C", "strokeWidth": 1.6 }
+      ] }
+    ] },
+    { "type": "rect", "x": 24, "y": 62, "width": 222, "height": 62, "rx": 31, "fill": "#20272B" },
+    { "type": "rect", "x": 30, "y": 68, "width": 210, "height": 50, "rx": 25, "fill": {"linear": [0, 68, 0, 118], "colors": ["#F1FA9A", "#C6E23C", "#94BB1B"]} },
+    {"type": "group", "translate": ["sin(t * 2 * pi / 3) * 0.7", 0], "clip": {"type": "rect", "x": 30, "y": 68, "width": 210, "height": 50, "rx": 25}, "draw": [
+      { "type": "rect", "x": "135 - 33 - off * 68", "y": 72, "width": 66, "height": 33, "rx": 16.5, "fill": {"linear": [0, 72, 0, 105], "colors": ["#FCFFE4", "#E3F28E", "#D3E95F"]}, "stroke": "#6F9110", "strokeWidth": 1.6 },
+      { "type": "rect", "x": "135 - 22 - off * 68", "y": 77, "width": 44, "height": 7, "rx": 3.5, "fill": "#FFFFFF", "opacity": 0.85 }
+    ] },
+    {"type": "repeat", "count": 2, "draw": [
+      { "type": "line", "x1": "135 + (i ? 38 : -38)", "y1": 68, "x2": "135 + (i ? 38 : -38)", "y2": 118, "stroke": "#20272B", "strokeWidth": 2.6, "cap": "butt" },
+      { "type": "line", "x1": "135 + (i ? 54 : -54)", "y1": 68, "x2": "135 + (i ? 54 : -54)", "y2": 118, "stroke": "#20272B", "strokeWidth": 1.2, "opacity": 0.6, "cap": "butt" }
+    ] },
+    { "type": "rect", "x": 44, "y": 71, "width": 182, "height": 5, "rx": 2.5, "fill": "#FFFFFF", "opacity": 0.45 },
+    {"type": "repeat", "count": 21, "draw": [
+      { "type": "line", "x1": "35 + i * 10", "y1": 134, "x2": "35 + i * 10", "y2": "i % 5 == 0 ? 146 : 141", "stroke": "#5D676D", "strokeWidth": "i % 5 == 0 ? 1.8 : 1.2", "cap": "butt" }
+    ] },
+    { "type": "circle", "cx": 299, "cy": 93, "r": 41, "fill": "#20272B" },
+    { "type": "circle", "cx": 299, "cy": 93, "r": 35, "fill": {"radial": [292, 84, 46], "colors": ["#EFF98E", "#C6E23C", "#94BB1B"]} },
+    { "type": "circle", "cx": "299 - tiltX * far", "cy": "93 - tiltY * far", "r": 12, "fill": "#F4FBC0", "stroke": "#6F9110", "strokeWidth": 1.6 },
+    { "type": "circle", "cx": "295.5 - tiltX * far", "cy": "89 - tiltY * far", "r": 3.4, "fill": "#FFFFFF" },
+    { "type": "circle", "cx": 299, "cy": 93, "r": 15.5, "stroke": "#20272B", "strokeWidth": 2 },
+    { "type": "circle", "cx": 299, "cy": 93, "r": 26, "stroke": "#20272B", "strokeWidth": 1, "opacity": 0.5 },
+    { "type": "text", "x": 42, "y": 49, "text": "{abs(angle)|0.0}°", "size": 29, "weight": 700, "anchor": "start", "fill": "#1B2226", "if": "live" },
+    { "type": "text", "x": 42, "y": 46, "text": "Needs Android 16", "size": 17, "weight": 700, "anchor": "start", "fill": "#1B2226", "if": "!live" },
+    {"type": "group", "if": "live", "opacity": "flat", "draw": [
+      { "type": "rect", "x": 180, "y": 27, "width": 66, "height": 26, "rx": 13, "fill": "#3E8E2F" },
+      { "type": "text", "x": 213, "y": 40, "text": "Level", "size": 14, "weight": 700, "anchor": "middle", "fill": "#FFFFFF", "valign": "middle" }
+    ] }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "name": "Phone rings",
+  "size": [360, 170],
+  "loop": 10,
+  "data": {
+    "phone": {"type": "device"}
+  },
+  "let": {
+    "battery": "phone.battery.level / 100",
+    "storage": "phone.storage.used / phone.storage.total",
+    "memory": "phone.memory.used / phone.memory.total",
+    "a": "dark ? '@primary700' : '@primary100'",
+    "aTrack": "dark ? '@primary900' : '@primary50'",
+    "aRing": "dark ? '@primary200' : '@primary600'",
+    "aInk": "dark ? '@primary50' : '@primary900'",
+    "b": "dark ? '@third700' : '@third100'",
+    "bTrack": "dark ? '@third900' : '@third50'",
+    "bRing": "dark ? '@third200' : '@third600'",
+    "bInk": "dark ? '@third50' : '@third900'",
+    "c": "dark ? '@second700' : '@second200'",
+    "cTrack": "dark ? '@second900' : '@second50'",
+    "cRing": "dark ? '@second200' : '@second600'",
+    "cInk": "dark ? '@second50' : '@second900'"
+  },
+  "draw": [
+    { "type": "flower", "cx": 62, "cy": 85, "r": 57, "petals": 9, "depth": 0.1, "fill": "{a}", "rotate": "t * 4" },
+    { "type": "circle", "cx": 62, "cy": 85, "r": 38, "stroke": "{aTrack}", "strokeWidth": 9 },
+    { "type": "arc", "cx": 62, "cy": 85, "r": 38, "from": 0, "sweep": "360 * max(battery, 0.004) * enter", "stroke": "{aRing}", "strokeWidth": 9, "cap": "round", "if": "battery" },
+    { "type": "text", "x": 62, "y": 82, "text": "{has(phone.battery) ? battery * 100 : phone.battery|0}", "size": 25, "weight": 800, "anchor": "middle", "fill": "{aInk}", "valign": "middle" },
+    { "type": "text", "x": 62, "y": 104, "text": "Battery", "size": 11, "weight": 600, "anchor": "middle", "fill": "{aInk}" },
+    { "type": "flower", "cx": 180, "cy": 85, "r": 57, "petals": 12, "depth": 0.1, "fill": "{b}", "rotate": "0 - t * 3" },
+    { "type": "circle", "cx": 180, "cy": 85, "r": 38, "stroke": "{bTrack}", "strokeWidth": 9 },
+    { "type": "arc", "cx": 180, "cy": 85, "r": 38, "from": 0, "sweep": "360 * max(storage, 0.004) * enter", "stroke": "{bRing}", "strokeWidth": 9, "cap": "round", "if": "storage" },
+    { "type": "text", "x": 180, "y": 82, "text": "{has(phone.battery) ? storage * 100 : phone.battery|0}", "size": 25, "weight": 800, "anchor": "middle", "fill": "{bInk}", "valign": "middle" },
+    { "type": "text", "x": 180, "y": 104, "text": "Storage", "size": 11, "weight": 600, "anchor": "middle", "fill": "{bInk}" },
+    { "type": "flower", "cx": 298, "cy": 85, "r": 57, "petals": 9, "depth": 0.1, "fill": "{c}", "rotate": "t * 4 + 20" },
+    { "type": "circle", "cx": 298, "cy": 85, "r": 38, "stroke": "{cTrack}", "strokeWidth": 9 },
+    { "type": "arc", "cx": 298, "cy": 85, "r": 38, "from": 0, "sweep": "360 * max(memory, 0.004) * enter", "stroke": "{cRing}", "strokeWidth": 9, "cap": "round", "if": "memory" },
+    { "type": "text", "x": 298, "y": 82, "text": "{has(phone.battery) ? memory * 100 : phone.battery|0}", "size": 25, "weight": 800, "anchor": "middle", "fill": "{cInk}", "valign": "middle" },
+    { "type": "text", "x": 298, "y": 104, "text": "Memory", "size": 11, "weight": 600, "anchor": "middle", "fill": "{cInk}" },
+    {"type": "group", "if": "phone.battery.charging", "translate": [62, 47], "scale": "1 + 0.07 * sin(t * 2 * pi / 2.5)", "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 13, "fill": "{aRing}" },
+      { "type": "icon", "name": "charging", "cx": 0, "cy": 0, "size": 17, "fill": "{a}" }
+    ] }
+  ],
+  "taps": [
+    { "area": [0, 20, 120, 130], "do": "open:battery", "label": "Battery" },
+    { "area": [120, 20, 120, 130], "do": "open:storage", "label": "Storage" },
+    { "area": [240, 20, 120, 130], "do": "open:settings", "label": "Memory" }
+  ]
+}

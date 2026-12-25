@@ -1,0 +1,28 @@
+{
+  "name": "Meeting dial",
+  "size": [170, 170],
+  "loop": 12,
+  "data": {"cal": {"type": "calendar", "days": 2}},
+  "let": {
+    "face": "'#EFEDE5'",
+    "pen": "'#23221F'",
+    "on": "has(cal.next)"
+  },
+  "draw": [
+    {"type": "circle", "cx": 85, "cy": 85, "r": 81, "fill": "{face}"},
+    {"type": "repeat", "count": 60, "draw": [
+      {"type": "line", "x1": 0, "y1": -76, "x2": 0, "y2": "i % 5 ? -73.5 : -70", "stroke": "{pen}", "strokeWidth": "i % 5 ? 1.2 : 3", "cap": "round", "rotate": "i * 6", "translate": [85, 85], "opacity": "i % 5 ? 0.5 : 1"}
+    ] },
+    {"type": "repeat", "over": "cal.events", "as": "e", "count": 8, "draw": [
+      {"type": "arc", "cx": 85, "cy": 85, "r": 59, "from": "(time(e.start, 'H') * 60 + time(e.start, 'm') * 1) / 2", "sweep": "max(4, ((time(e.end, 'H') * 60 + time(e.end, 'm') * 1) - (time(e.start, 'H') * 60 + time(e.start, 'm') * 1) + 1440) % 1440 / 2)", "stroke": "{i % 3 == 0 ? '#EE6C1B' : (i % 3 == 1 ? '#8C9A3C' : '#3F7E8C')}", "strokeWidth": 13, "cap": "butt", "if": "!e.allDay && until(e.start) < 39600"}
+    ] },
+    {"type": "text", "x": 85, "y": 122, "anchor": "middle", "text": "{on ? time(cal.next.start, 'time') : (has(cal.events) ? 'Free' : 'Allow calendar')}", "size": 15, "weight": 700, "maxWidth": 84, "fill": "{pen}"},
+    {"type": "group", "translate": [85, 85], "rotate": "minutes / 2", "draw": [{"type": "line", "x1": 0, "y1": 10, "x2": 0, "y2": -34, "stroke": "{pen}", "strokeWidth": 8, "cap": "round"}]},
+    {"type": "group", "translate": [85, 85], "rotate": "minutes * 6", "draw": [{"type": "line", "x1": 0, "y1": 12, "x2": 0, "y2": -60, "stroke": "{pen}", "strokeWidth": 5, "cap": "round"}]},
+    {"type": "group", "if": "live", "translate": [85, 85], "rotate": "second * 6", "draw": [{"type": "line", "x1": 0, "y1": 16, "x2": 0, "y2": -66, "stroke": "#EE6C1B", "strokeWidth": 2, "cap": "round"}]},
+    {"type": "circle", "cx": 85, "cy": 85, "r": 5.5, "fill": "#EE6C1B"}
+  ],
+  "taps": [
+    {"if": "has(cal.events)", "do": "open:calendar", "label": "Open the calendar"}
+  ]
+}

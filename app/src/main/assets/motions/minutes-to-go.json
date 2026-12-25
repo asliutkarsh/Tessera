@@ -1,0 +1,49 @@
+{
+  "name": "Minutes to go",
+  "size": [170, 170],
+  "loop": 12,
+  "data": {"cal": {"type": "calendar", "days": 7}},
+  "let": {
+    "on": "has(cal.next)",
+    "left": "until(cal.next.start)",
+    "face": "dark ? '@third800' : '@third100'",
+    "ink": "dark ? '@third50' : '@third900'",
+    "dot": "dark ? '@third200' : '@third600'"
+  },
+  "draw": [
+    {"type": "flower", "cx": 85, "cy": 85, "r": 81, "petals": 12, "depth": 0.1, "fill": "{face}", "rotate": "sin(t * pi / 6) * 1.5"},
+    {"type": "group", "rotate": ["sin(t * pi / 6) * 1.5", 85, 85], "draw": [
+      {"type": "group", "translate": [85, 85], "draw": [
+        {"type": "repeat", "count": 12, "draw": [
+          {"type": "group", "rotate": "i * 30", "draw": [
+            {"type": "circle", "cx": 0, "cy": -67, "r": 5, "fill": "{dot}", "opacity": 0.22},
+            {"type": "circle", "cx": 0, "cy": -67, "r": "5 + 0.6 * sin(t * pi / 3 - i * 0.52)", "fill": "{dot}", "opacity": "clamp(left / 300 - i, 0, 1)", "if": "on"}
+          ] }
+        ] }
+      ] }
+    ] },
+    {"type": "group", "if": "on", "draw": [
+      {"type": "text", "x": 85, "y": 48, "anchor": "middle", "text": "{cal.next.start|time}", "size": 14, "weight": 600, "fill": "{ink}"},
+      {"type": "text", "if": "left > 0 && left < 3600", "x": 85, "y": 96, "anchor": "middle", "text": "{ceil(left / 60)}", "size": 54, "weight": 800, "fill": "{ink}"},
+      {"type": "text", "if": "left > 0 && left < 3600", "x": 85, "y": 112, "anchor": "middle", "text": "minutes", "size": 13, "weight": 600, "fill": "{ink}"},
+      {"type": "text", "if": "left >= 3600 && left < 86400", "x": 85, "y": 91, "anchor": "middle", "text": "{floor(left / 3600)} h", "size": 42, "weight": 800, "fill": "{ink}"},
+      {"type": "text", "if": "left >= 3600 && left < 86400", "x": 85, "y": 111, "anchor": "middle", "text": "{floor(left / 60) % 60} min", "size": 15, "weight": 700, "fill": "{ink}"},
+      {"type": "text", "if": "left >= 86400", "x": 85, "y": 93, "anchor": "middle", "text": "{time(cal.next.start, 'EEE')}", "size": 42, "weight": 800, "fill": "{ink}"},
+      {"type": "text", "if": "left <= 0", "x": 85, "y": 90, "anchor": "middle", "text": "Now", "size": 42, "weight": 800, "fill": "{ink}"},
+      {"type": "text", "if": "left <= 0", "x": 85, "y": 111, "anchor": "middle", "text": "until {time(cal.next.end, 'time')}", "size": 13, "weight": 600, "fill": "{ink}"},
+      {"type": "text", "x": 85, "y": 131, "anchor": "middle", "text": "{has(cal.next.title) ? cal.next.title : 'Busy'}", "size": 15, "weight": 700, "maxWidth": 88, "fill": "{ink}"}
+    ] },
+    {"type": "group", "if": "!on && has(cal.events)", "draw": [
+      {"type": "text", "x": 85, "y": 90, "anchor": "middle", "text": "Free", "size": 42, "weight": 800, "fill": "{ink}"},
+      {"type": "text", "x": 85, "y": 111, "anchor": "middle", "text": "nothing planned", "size": 13, "weight": 600, "fill": "{ink}"}
+    ] },
+    {"type": "group", "if": "!has(cal.events)", "draw": [
+      {"type": "text", "x": 85, "y": 78, "anchor": "middle", "text": "Next event", "size": 18, "weight": 800, "fill": "{ink}"},
+      {"type": "text", "x": 85, "y": 99, "anchor": "middle", "text": "Allow the calendar", "size": 13, "weight": 600, "maxWidth": 112, "fill": "{ink}"},
+      {"type": "text", "x": 85, "y": 116, "anchor": "middle", "text": "in the app", "size": 13, "weight": 600, "fill": "{ink}"}
+    ] }
+  ],
+  "taps": [
+    {"if": "has(cal.events)", "do": "open:calendar", "label": "Open the calendar"}
+  ]
+}

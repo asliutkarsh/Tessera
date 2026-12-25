@@ -64,7 +64,7 @@ private val IDEAS = listOf(
 )
 
 @Composable
-fun HomeScreen(model: MakerModel, onSettings: () -> Unit) {
+fun HomeScreen(model: MakerModel, onStack: () -> Unit, onSettings: () -> Unit) {
     val widgets by model.widgets.collectAsStateWithLifecycle()
     val saved = remember(widgets) { widgets.orEmpty().map { it.toGridItem() } }
     val shelf = rememberShelf(model.gallery)
@@ -76,7 +76,7 @@ fun HomeScreen(model: MakerModel, onSettings: () -> Unit) {
             PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = padding.calculateBottomPadding() + 24.dp),
             state,
         ) {
-            wide("maker") { Maker(model, onSettings) }
+            wide("maker") { Maker(model, onStack, onSettings) }
             model.work?.takeIf { it.subject.isNew }?.let { work -> wide("work") { WorkCard(model, work) } }
             widgets("Yours", saved) { model.open(Subject(id = it.id)) }
             // It would jump down as soon as the others are there.
@@ -86,11 +86,12 @@ fun HomeScreen(model: MakerModel, onSettings: () -> Unit) {
 }
 
 @Composable
-private fun Maker(model: MakerModel, onSettings: () -> Unit) {
+private fun Maker(model: MakerModel, onStack: () -> Unit, onSettings: () -> Unit) {
     val focus = LocalFocusManager.current
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Tessera", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            IconButton(onClick = onStack) { Icon(painterResource(R.drawable.ic_layers), contentDescription = "Make a stack") }
             IconButton(onClick = onSettings) { Icon(painterResource(R.drawable.ic_settings), contentDescription = "Settings") }
         }
         Text(

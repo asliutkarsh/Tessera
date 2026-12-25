@@ -1,0 +1,232 @@
+{
+ "name": "Clock and apps",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 8,
+ "data": {
+  "mine": {
+   "type": "apps",
+   "label": "Apps",
+   "count": 4
+  }
+ },
+ "let": {
+  "n": "mine.count",
+  "panel": "dark ? '@primary200' : '@primary700'",
+  "onPanel": "dark ? '@primary900' : '@primary50'",
+  "dim": "dark ? '@primary400' : '@primary400'",
+  "accent": "dark ? '@third700' : '@third200'",
+  "pa": "dark ? '@primary800' : '@primary200'",
+  "oa": "dark ? '@primary100' : '@primary900'",
+  "pb": "dark ? '@third800' : '@third200'",
+  "ob": "dark ? '@third100' : '@third900'",
+  "pc": "dark ? '@second800' : '@second200'",
+  "oc": "dark ? '@second100' : '@second900'",
+  "pd": "dark ? '@neutral700' : '@neutral100'",
+  "od": "dark ? '@neutral100' : '@neutral900'"
+ },
+ "draw": [
+  {
+   "type": "rect",
+   "x": 8,
+   "y": 8,
+   "width": 344,
+   "height": 88,
+   "rx": 44,
+   "fill": "{panel}"
+  },
+  {
+   "type": "text",
+   "x": 36,
+   "y": 52,
+   "text": "{time}",
+   "size": 66,
+   "weight": 800,
+   "fill": "{onPanel}",
+   "anchor": "start",
+   "valign": "middle",
+   "maxWidth": 172
+  },
+  {
+   "type": "text",
+   "x": 222,
+   "y": 40,
+   "text": "{date('EEE d MMM')}",
+   "size": 17,
+   "weight": 700,
+   "fill": "{onPanel}",
+   "anchor": "start",
+   "maxWidth": 84
+  },
+  {
+   "type": "line",
+   "x1": "232 + 88 * second / 60",
+   "y1": 66,
+   "x2": 324,
+   "y2": 66,
+   "stroke": "{dim}",
+   "strokeWidth": 4,
+   "cap": "round",
+   "if": "live"
+  },
+  {
+   "type": "group",
+   "clip": {
+    "type": "rect",
+    "x": 222,
+    "y": 54,
+    "width": "10 + 88 * second / 60",
+    "height": 24
+   },
+   "if": "live",
+   "draw": [
+    {
+     "type": "group",
+     "translate": [
+      "224 - 16 * fract(t / 2)",
+      66
+     ],
+     "draw": [
+      {
+       "type": "path",
+       "d": "M0 0 Q4 -7 8 0 T16 0 T24 0 T32 0 T40 0 T48 0 T56 0 T64 0 T72 0 T80 0 T88 0 T96 0 T104 0 T112 0 T120 0 T128 0 T136 0 T144 0 T152 0 T160 0",
+       "stroke": "{accent}",
+       "strokeWidth": 4,
+       "cap": "round"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "line",
+   "x1": 224,
+   "y1": 66,
+   "x2": 324,
+   "y2": 66,
+   "stroke": "{dim}",
+   "strokeWidth": 4,
+   "cap": "round",
+   "if": "!live"
+  },
+  {
+   "type": "icon",
+   "name": "edit",
+   "cx": 318,
+   "cy": 39,
+   "size": 17,
+   "fill": "{onPanel}",
+   "opacity": 0.8
+  },
+  {
+   "type": "repeat",
+   "count": 4,
+   "if": "n > 0",
+   "draw": [
+    {
+     "type": "rect",
+     "x": "8 + i * 88",
+     "y": 104,
+     "width": 80,
+     "height": 58,
+     "rx": 29,
+     "fill": "{i == 0 ? pa : i == 1 ? pb : i == 2 ? pc : pd}"
+    },
+    {
+     "type": "group",
+     "translate": [
+      "48 + i * 88",
+      133
+     ],
+     "scale": "1 + 0.05 * sin(t * pi / 4 + i * 1.3)",
+     "if": "i < n",
+     "draw": [
+      {
+       "type": "image",
+       "src": "mine.items[i].glyph",
+       "x": -19,
+       "y": -19,
+       "width": 38,
+       "height": 38,
+       "tint": "{i == 0 ? oa : i == 1 ? ob : i == 2 ? oc : od}"
+      }
+     ]
+    },
+    {
+     "type": "icon",
+     "name": "plus",
+     "cx": "48 + i * 88",
+     "cy": 133,
+     "size": 28,
+     "fill": "{i == 0 ? oa : i == 1 ? ob : i == 2 ? oc : od}",
+     "if": "i >= n && n > 0"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "if": "!n",
+   "draw": [
+    {
+     "type": "rect",
+     "x": 8,
+     "y": 104,
+     "width": 344,
+     "height": 58,
+     "rx": 29,
+     "fill": "{pa}"
+    },
+    {
+     "type": "icon",
+     "name": "plus",
+     "cx": 42,
+     "cy": 133,
+     "size": 26,
+     "fill": "{oa}"
+    },
+    {
+     "type": "text",
+     "x": 66,
+     "y": 133,
+     "text": "Add the four apps you open most",
+     "size": 16,
+     "weight": 700,
+     "fill": "{oa}",
+     "anchor": "start",
+     "valign": "middle",
+     "maxWidth": 262
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "edit:mine",
+   "label": "Choose apps"
+  },
+  {
+   "area": [
+    8,
+    8,
+    200,
+    88
+   ],
+   "do": "open:alarms",
+   "label": "Alarms"
+  },
+  {
+   "count": 4,
+   "if": "has(mine.items[i])",
+   "area": [
+    "6 + i * 88",
+    100,
+    84,
+    66
+   ],
+   "do": "open:mine:{i}",
+   "label": "Open {mine.items[i].name}"
+  }
+ ]
+}

@@ -1,0 +1,121 @@
+{
+ "name": "Search bar",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 8,
+ "let": {
+  "panel": "dark ? '@primary800' : '@primary100'",
+  "ink": "dark ? '@primary50' : '@primary900'",
+  "strong": "dark ? '@primary200' : '@primary700'",
+  "onStrong": "dark ? '@primary900' : '@primary50'",
+  "accent": "dark ? '@third300' : '@third600'",
+  "onAccent": "dark ? '@third900' : '@third50'"
+ },
+ "draw": [
+  {
+   "type": "rect",
+   "x": 8,
+   "y": 43,
+   "width": 254,
+   "height": 84,
+   "rx": 42,
+   "fill": "{panel}"
+  },
+  {
+   "type": "circle",
+   "cx": 52,
+   "cy": 85,
+   "r": 30,
+   "fill": "{strong}"
+  },
+  {
+   "type": "group",
+   "translate": [
+    "52 + 2 * sin(t * pi / 4)",
+    "85 + 2 * cos(t * pi / 4)"
+   ],
+   "draw": [
+    {
+     "type": "icon",
+     "name": "search",
+     "cx": 0,
+     "cy": 0,
+     "size": 32,
+     "fill": "{onStrong}"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "x": 98,
+   "y": 86,
+   "text": "Search",
+   "size": 30,
+   "weight": 800,
+   "fill": "{ink}",
+   "anchor": "start",
+   "valign": "middle"
+  },
+  {
+   "type": "rect",
+   "x": 204,
+   "y": 69,
+   "width": 3.5,
+   "height": 32,
+   "rx": 1.7,
+   "fill": "{accent}",
+   "opacity": "smoothstep(0.1, 0.25, pulse(t))"
+  },
+  {
+   "type": "flower",
+   "cx": 308,
+   "cy": 85,
+   "r": 44,
+   "petals": 10,
+   "depth": 0.12,
+   "fill": "{accent}",
+   "rotate": "t * 4.5"
+  },
+  {
+   "type": "circle",
+   "cx": 308,
+   "cy": 85,
+   "r": "20 + 14 * fract(t / 4)",
+   "stroke": "{onAccent}",
+   "strokeWidth": 2,
+   "opacity": "0.5 * (1 - fract(t / 4)) * min(1, fract(t / 4) * 6)"
+  },
+  {
+   "type": "icon",
+   "name": "mic",
+   "cx": 308,
+   "cy": 85,
+   "size": 34,
+   "fill": "{onAccent}"
+  }
+ ],
+ "taps": [
+  {
+   "area": [
+    8,
+    35,
+    256,
+    100
+   ],
+   "do": "open:search",
+   "label": "Search"
+  },
+  {
+   "area": [
+    264,
+    41,
+    88,
+    88
+   ],
+   "do": "open:voice",
+   "label": "Search by voice"
+  }
+ ]
+}

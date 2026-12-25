@@ -1,0 +1,35 @@
+{
+  "name": "Five day drops",
+  "size": [360, 170],
+  "loop": 12,
+  "data": {"w": {"type": "weather", "place": "Bergen, Norway"}},
+  "let": {
+    "ed": "365 * (year - 1970) + floor((year - 1969) / 4) - floor((year - 1901) / 100) + floor((year - 1601) / 400) + yearday - 1",
+    "ok": "has(w.now)",
+    "drop": "'M0 -54 C10 -36 31 -10 31 18 A31 31 0 0 1 -31 18 C-31 -10 -10 -36 0 -54 Z'",
+    "deep": "'#0C3B40'",
+    "cream": "'#FBF4E4'",
+    "sand": "'#EFE2C6'"
+  },
+  "draw": [
+    {"type": "repeat", "count": 5, "draw": [
+      {"type": "group", "translate": ["40 + i * 70", 70], "draw": [
+        {"type": "path", "d": "{drop}", "fill": "{i ? sand : '#F6C9A0'}"},
+        {"type": "group", "if": "ok && w.days[i].rain >= 1", "clip": "{drop}", "draw": [
+          {"type": "wave", "x": -40, "width": 80, "y": "49 - w.days[i].rain * 0.97", "height": 4, "length": 40, "speed": "i % 2 ? 10 : -10", "depth": 120, "fill": "#A5DDD3"},
+          {"type": "wave", "x": -40, "width": 80, "y": "52 - w.days[i].rain * 0.97", "height": 4, "length": 40, "speed": "i % 2 ? -13.33 : 13.33", "depth": 120, "fill": "#5FC0B5"}
+        ] },
+        {"type": "text", "if": "ok", "x": 1, "y": 29, "anchor": "middle", "text": "{w.days[i].rain|0}%", "size": 21, "weight": 800, "fill": "{deep}"},
+        {"type": "rect", "x": -31, "y": 60, "width": 62, "height": 28, "rx": 14, "fill": "{i ? cream : '#E4662E'}"},
+        {"type": "text", "x": 0, "y": 79, "anchor": "middle", "text": "{(ed + i) * 86400 + 43200|EEE}", "size": 14, "weight": 700, "fill": "{i ? deep : cream}"}
+      ] }
+    ] },
+    {"type": "group", "if": "!ok", "scale": "1 + 0.02 * sin(t * pi / 3)", "pivot": [180, 89], "draw": [
+      {"type": "rect", "x": 112, "y": 72, "width": 136, "height": 34, "rx": 17, "fill": "{deep}"},
+      {"type": "text", "x": 180, "y": 94, "anchor": "middle", "text": "Tap to load", "size": 16, "weight": 700, "fill": "{cream}"}
+    ] }
+  ],
+  "taps": [
+    {"do": "refresh", "label": "Update the weather"}
+  ]
+}

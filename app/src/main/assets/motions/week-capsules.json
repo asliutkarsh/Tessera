@@ -1,0 +1,37 @@
+{
+  "name": "Week capsules",
+  "size": [360, 170],
+  "loop": 12,
+  "data": {"cal": {"type": "calendar", "days": 7}},
+  "let": {
+    "ed": "365 * (year - 1970) + floor((year - 1969) / 4) - floor((year - 1901) / 100) + floor((year - 1601) / 400) + yearday - 1",
+    "on": "has(cal.next)",
+    "soft": "dark ? '@primary800' : '@primary100'",
+    "ink": "dark ? '@primary50' : '@primary900'",
+    "block": "dark ? '@primary200' : '@primary600'",
+    "on1": "dark ? '@primary900' : '@primary50'",
+    "row": "dark ? '@third800' : '@third100'",
+    "rowInk": "dark ? '@third50' : '@third900'",
+    "mark": "dark ? '@third300' : '@third500'"
+  },
+  "draw": [
+    {"type": "repeat", "count": 7, "draw": [
+      {"type": "group", "translate": ["30 + i * 50", 8], "opacity": "i + 1 < weekday ? 0.8 : 1", "draw": [
+        {"type": "rect", "x": -22, "y": 0, "width": 44, "height": 102, "rx": 22, "fill": "{i + 1 == weekday ? block : soft}"},
+        {"type": "text", "x": 0, "y": 28, "anchor": "middle", "text": "{(ed + i + 1 - weekday) * 86400 + 43200|EEEEE}", "size": 14, "weight": 700, "fill": "{i + 1 == weekday ? on1 : ink}", "opacity": 0.85},
+        {"type": "text", "x": 0, "y": 58, "anchor": "middle", "text": "{(ed + i + 1 - weekday) * 86400 + 43200|d}", "size": 21, "weight": 800, "fill": "{i + 1 == weekday ? on1 : ink}"}
+      ] }
+    ] },
+    {"type": "repeat", "over": "cal.events", "as": "e", "draw": [
+      {"type": "circle", "cx": "30 + 50 * (weekday - 1 - yearday + time(e.start, 'D') * 1)", "cy": "88 + 1.5 * sin(t * pi / 3 + time(e.start, 'D') * 1)", "r": 5.5, "fill": "{time(e.start, 'D') == yearday ? on1 : mark}", "if": "time(e.start, 'D') >= yearday && weekday - 1 - yearday + time(e.start, 'D') * 1 < 7"}
+    ] },
+    {"type": "rect", "x": 8, "y": 118, "width": 344, "height": 44, "rx": 22, "fill": "{row}"},
+    {"type": "icon", "name": "{on ? 'clock' : 'calendar'}", "cx": 32, "cy": 140, "size": 20, "fill": "{rowInk}"},
+    {"type": "text", "if": "!on", "x": 50, "y": 146, "text": "{on ? '' : (has(cal.events) ? 'Nothing planned this week' : 'Allow the calendar in the app')}", "size": 16, "weight": 700, "maxWidth": 280, "fill": "{rowInk}"},
+    {"type": "text", "if": "on", "x": 50, "y": 146, "text": "{on ? (has(cal.next.title) ? cal.next.title : 'Busy') : ''}", "size": 17, "weight": 700, "maxWidth": 196, "fill": "{rowInk}"},
+    {"type": "text", "if": "on", "x": 334, "y": 146, "anchor": "end", "text": "{time(cal.next.start, 'D') == date('D') ? '' : time(cal.next.start, 'EEE')} {cal.next.start|time}", "size": 16, "weight": 800, "maxWidth": 90, "fill": "{rowInk}"}
+  ],
+  "taps": [
+    {"if": "has(cal.events)", "do": "open:calendar", "label": "Open the calendar"}
+  ]
+}

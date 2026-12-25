@@ -1,0 +1,44 @@
+{
+  "name": "Agenda blocks",
+  "size": [360, 360],
+  "loop": 12,
+  "data": {"cal": {"type": "calendar", "days": 1}},
+  "let": {
+    "n": "len(cal.events)",
+    "known": "has(cal.events)"
+  },
+  "background": "#F6F0E1",
+  "draw": [
+    {"type": "circle", "cx": "306 + 5 * sin(t * pi / 6)", "cy": 48, "r": 34, "fill": "#F4AEBB", "blend": "multiply"},
+    {"type": "circle", "cx": "276 + 4 * sin(t * pi / 6 + 2)", "cy": "66 + 3 * sin(t * pi / 6)", "r": 25, "fill": "#F2B632", "blend": "multiply"},
+    {"type": "circle", "cx": "318 - 3 * sin(t * pi / 6 + 1)", "cy": "86 + 3 * sin(t * pi / 6 + 2)", "r": 15, "fill": "#1D7F7B", "blend": "multiply"},
+    {"type": "text", "x": 18, "y": 98, "text": "{day}", "size": 96, "weight": 900, "maxWidth": 116, "fill": "#E8503A"},
+    {"type": "text", "x": 140, "y": 62, "text": "{date('EEEE')}", "size": 21, "weight": 800, "maxWidth": 112, "fill": "#221D33"},
+    {"type": "text", "x": 140, "y": 84, "text": "{date('MMMM')}", "size": 16, "weight": 600, "maxWidth": 112, "fill": "#221D33"},
+    {"type": "repeat", "over": "cal.events", "as": "e", "count": 4, "draw": [
+      {"type": "group", "translate": [0, "128 + i * 56"], "draw": [
+        {"type": "rect", "x": 16, "y": 0, "width": 328, "height": 50, "rx": 14, "fill": "{i == 0 ? '#F2B632' : (i == 1 ? '#F4AEBB' : (i == 2 ? '#1D7F7B' : '#E8503A'))}"},
+        {"type": "text", "x": 32, "y": 31, "text": "{e.allDay ? 'All day' : time(e.start, 'time')}", "size": 17, "weight": 800, "maxWidth": 62, "fill": "{i < 2 ? '#221D33' : '#FFF9EC'}"},
+        {"type": "text", "if": "len(e.title) <= 24", "x": 104, "y": 31, "text": "{has(e.title) ? e.title : 'Busy'}", "size": 18, "weight": 700, "maxWidth": 212, "fill": "{i < 2 ? '#221D33' : '#FFF9EC'}"},
+        {"type": "text", "if": "len(e.title) > 24", "x": 104, "y": 22, "text": "{e.title}", "size": 15, "weight": 700, "maxWidth": 212, "lines": 2, "fill": "{i < 2 ? '#221D33' : '#FFF9EC'}", "lineHeight": 1.2},
+        {"type": "group", "if": "!e.allDay && until(e.start) <= 0", "translate": [328, 25], "draw": [
+          {"type": "circle", "cx": 0, "cy": 0, "r": "5 + 5 * fract(t / 3)", "stroke": "{i < 2 ? '#221D33' : '#FFF9EC'}", "strokeWidth": 1.6, "opacity": "1 - fract(t / 3)"},
+          {"type": "circle", "cx": 0, "cy": 0, "r": 4.5, "fill": "{i < 2 ? '#221D33' : '#FFF9EC'}"}
+        ] }
+      ] }
+    ] },
+    {"type": "text", "if": "known && n > 0 && n < 4", "x": 20, "y": "128 + n * 56 + 31", "text": "Then the day is yours", "size": 17, "weight": 700, "fill": "#221D33", "opacity": 0.75},
+    {"type": "text", "if": "n > 4", "x": 140, "y": 104, "text": "+{n - 4} more", "size": 14, "weight": 700, "fill": "#E8503A"},
+    {"type": "group", "if": "n == 0", "draw": [
+      {"type": "path", "d": "M16 230 A82 82 0 0 1 180 230 Z", "fill": "#F2B632"},
+      {"type": "path", "d": "M180 230 A82 82 0 0 1 344 230 Z", "fill": "#1D7F7B"},
+      {"type": "circle", "cx": 98, "cy": "206 + 3 * sin(t * pi / 6)", "r": 26, "fill": "#E8503A"},
+      {"type": "rect", "x": 16, "y": 230, "width": 328, "height": 12, "fill": "#221D33"},
+      {"type": "text", "x": 18, "y": 288, "text": "{known ? 'Nothing planned' : 'Your day in blocks'}", "size": 27, "weight": 800, "maxWidth": 320, "fill": "#221D33"},
+      {"type": "text", "x": 19, "y": 314, "text": "{known ? 'The rest of the day is yours' : 'Allow the calendar in the app'}", "size": 16, "weight": 600, "maxWidth": 320, "fill": "#221D33"}
+    ] }
+  ],
+  "taps": [
+    {"if": "has(cal.events)", "do": "open:calendar", "label": "Open the calendar"}
+  ]
+}

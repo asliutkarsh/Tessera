@@ -1,0 +1,270 @@
+{
+ "name": "Day and night",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 12,
+ "let": {
+  "a": "minutes * 0.25 + 180",
+  "sun": "minutes >= 360 && minutes < 1080"
+ },
+ "draw": [
+  {
+   "type": "group",
+   "translate": [
+    85,
+    85
+   ],
+   "draw": [
+    {
+     "type": "group",
+     "clip": {
+      "type": "circle",
+      "cx": 0,
+      "cy": 0,
+      "r": 84
+     },
+     "draw": [
+      {
+       "type": "rect",
+       "x": -90,
+       "y": -90,
+       "width": 180,
+       "height": 90,
+       "rx": 0,
+       "fill": {
+        "linear": [
+         0,
+         -84,
+         0,
+         0
+        ],
+        "colors": [
+         "#8FD3E8",
+         "#FBE3B5",
+         "#FFB37A"
+        ],
+        "stops": [
+         0,
+         0.62,
+         1
+        ]
+       }
+      },
+      {
+       "type": "rect",
+       "x": -90,
+       "y": 0,
+       "width": 180,
+       "height": 90,
+       "rx": 0,
+       "fill": {
+        "linear": [
+         0,
+         0,
+         0,
+         84
+        ],
+        "colors": [
+         "#4B3B7C",
+         "#1D2456"
+        ]
+       }
+      },
+      {
+       "type": "repeat",
+       "count": 16,
+       "draw": [
+        {
+         "type": "circle",
+         "cx": "sin(1.75 + (i + rnd(i)) * 0.18) * (37 + rnd(i + 30) * 26)",
+         "cy": "0 - cos(1.75 + (i + rnd(i)) * 0.18) * (37 + rnd(i + 30) * 26)",
+         "r": "0.7 + rnd(i + 60) * 0.9",
+         "fill": "#FFFFFF",
+         "opacity": "0.35 + 0.55 * pulse(t / 6 + rnd(i + 90))"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "repeat",
+     "count": 24,
+     "draw": [
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": -77,
+       "r": "i % 6 ? 1.3 : 0",
+       "fill": "{i > 6 && i < 18 ? '#FFFFFF' : '#5C4A3A'}",
+       "rotate": [
+        "i * 15",
+        0,
+        0
+       ],
+       "opacity": 0.75
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "x": 0,
+     "y": -70,
+     "text": "12",
+     "size": 12,
+     "weight": 700,
+     "anchor": "middle",
+     "fill": "#4A3B34",
+     "valign": "middle"
+    },
+    {
+     "type": "text",
+     "x": 73,
+     "y": -8,
+     "text": "18",
+     "size": 12,
+     "weight": 700,
+     "anchor": "middle",
+     "fill": "#4A3B34",
+     "valign": "middle"
+    },
+    {
+     "type": "text",
+     "x": 0,
+     "y": 71,
+     "text": "24",
+     "size": 12,
+     "weight": 700,
+     "anchor": "middle",
+     "fill": "#E7E2FF",
+     "valign": "middle"
+    },
+    {
+     "type": "text",
+     "x": -73,
+     "y": -8,
+     "text": "6",
+     "size": 12,
+     "weight": 700,
+     "anchor": "middle",
+     "fill": "#4A3B34",
+     "valign": "middle"
+    },
+    {
+     "type": "group",
+     "rotate": "a",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 0,
+       "x2": 0,
+       "y2": -40,
+       "stroke": {
+        "mix": [
+         "#F2EEFF",
+         "#FFF6E0"
+        ],
+        "by": "sun"
+       },
+       "strokeWidth": 4,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "translate": [
+      "sin(a * pi / 180) * 50",
+      "0 - cos(a * pi / 180) * 50"
+     ],
+     "draw": [
+      {
+       "type": "group",
+       "if": "sun",
+       "draw": [
+        {
+         "type": "flower",
+         "cx": 0,
+         "cy": 0,
+         "r": 14,
+         "petals": 10,
+         "depth": 0.22,
+         "fill": "#FF8A2B",
+         "rotate": "t * 6"
+        },
+        {
+         "type": "circle",
+         "cx": 0,
+         "cy": 0,
+         "r": 9.5,
+         "fill": "#FFD84D"
+        }
+       ]
+      },
+      {
+       "type": "group",
+       "if": "!sun",
+       "draw": [
+        {
+         "type": "circle",
+         "cx": 0,
+         "cy": 0,
+         "r": 13,
+         "fill": "#F4F0FF"
+        },
+        {
+         "type": "circle",
+         "cx": -4,
+         "cy": -3,
+         "r": 2.6,
+         "fill": "#CFC6EE"
+        },
+        {
+         "type": "circle",
+         "cx": 4,
+         "cy": 3,
+         "r": 3.4,
+         "fill": "#CFC6EE"
+        },
+        {
+         "type": "circle",
+         "cx": 3,
+         "cy": -6,
+         "r": 1.6,
+         "fill": "#CFC6EE"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 31,
+     "fill": "#FFF8EA"
+    },
+    {
+     "type": "text",
+     "x": 0,
+     "y": 0.5,
+     "text": "{time}",
+     "size": 19,
+     "weight": 800,
+     "anchor": "middle",
+     "fill": "#2B2350",
+     "valign": "middle",
+     "maxWidth": 50
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "open:alarms",
+   "label": "Open alarms"
+  }
+ ]
+}

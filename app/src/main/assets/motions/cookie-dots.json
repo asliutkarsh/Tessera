@@ -1,0 +1,111 @@
+{
+ "name": "Cookie dots",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 12,
+ "let": {
+  "h": "hour % 12 * 30 + minute * 0.5",
+  "m": "minute * 6 + second * 0.1",
+  "s": "second * 6",
+  "panel": "dark ? '@primary900' : '@primary100'",
+  "dot": "dark ? '@primary400' : '@primary400'",
+  "hourc": "dark ? '@primary100' : '@primary700'",
+  "minc": "dark ? '@primary300' : '@primary500'",
+  "sec": "dark ? '@third300' : '@third500'"
+ },
+ "draw": [
+  {
+   "type": "group",
+   "translate": [
+    85,
+    85
+   ],
+   "draw": [
+    {
+     "type": "flower",
+     "cx": 0,
+     "cy": 0,
+     "r": 84,
+     "petals": 12,
+     "depth": 0.1,
+     "fill": "{panel}",
+     "rotate": "t * 2.5"
+    },
+    {
+     "type": "repeat",
+     "count": 12,
+     "draw": [
+      {
+       "type": "circle",
+       "cx": "sin(i * pi / 6) * 63",
+       "cy": "0 - cos(i * pi / 6) * 63",
+       "r": "(i % 3 ? 3.2 : 5) + 3 * max(0, 1 - abs((s - i * 30 + 540) % 360 - 180) / 24)",
+       "fill": "{dot}"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "h",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 0,
+       "x2": 0,
+       "y2": -34,
+       "stroke": "{hourc}",
+       "strokeWidth": 15,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "m",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 0,
+       "x2": 0,
+       "y2": -49,
+       "stroke": "{minc}",
+       "strokeWidth": 9,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 4,
+     "fill": "{panel}"
+    },
+    {
+     "type": "group",
+     "rotate": "s",
+     "if": "live",
+     "draw": [
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": -63,
+       "r": 5.5,
+       "fill": "{sec}"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "open:alarms",
+   "label": "Open alarms"
+  }
+ ]
+}

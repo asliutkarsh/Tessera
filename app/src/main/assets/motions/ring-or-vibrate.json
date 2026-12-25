@@ -1,0 +1,40 @@
+{
+  "name": "Ring or vibrate",
+  "size": [360, 170],
+  "loop": 8,
+  "data": {
+    "phone": {"type": "device"},
+    "press": {"type": "counter", "resets": "daily", "sample": 0}
+  },
+  "let": {
+    "vib": "phone.ringer == 'vibrate'",
+    "mid": "vib ? 220 : 140",
+    "other": "vib ? 52 : 308",
+    "panel": "dark ? '@primary900' : '@primary100'",
+    "on": "dark ? '@primary200' : '@primary600'",
+    "onText": "dark ? '@primary900' : '@primary50'",
+    "off": "dark ? '@third700' : '@third200'",
+    "offText": "dark ? '@third100' : '@third900'",
+    "hop": "0.88 + 0.12 * spring(clamp(press_age / 0.7, 0, 1))",
+    "swing": "sin(t * 11) * pulse(clamp(fract(t / 4) / 0.32, 0, 1))"
+  },
+  "draw": [
+    { "type": "rect", "x": 10, "y": 43, "width": 340, "height": 84, "rx": 42, "fill": "{panel}" },
+    { "type": "flower", "cx": "other", "cy": 85, "r": 34, "petals": 9, "depth": 0.12, "fill": "{off}", "rotate": "t * 45 / 4" },
+    { "type": "icon", "name": "{vib ? 'bell' : 'vibrate'}", "cx": "other", "cy": 85, "size": 28, "fill": "{offText}" },
+    {"type": "group", "scale": "hop", "pivot": ["mid", 85], "draw": [
+      { "type": "rect", "x": "mid - 122", "y": 51, "width": 244, "height": 68, "rx": 34, "fill": "{on}" },
+      {"type": "group", "if": "!vib", "translate": ["mid - 30", 85], "rotate": "swing * 14", "pivot": [0, -14], "draw": [
+        { "type": "icon", "name": "{phone.ringer == 'silent' ? 'bell-off' : 'bell'}", "cx": 0, "cy": 0, "size": 36, "fill": "{onText}" }
+      ] },
+      {"type": "group", "if": "vib", "translate": ["mid - 54 + swing * 0.5", 85], "rotate": "sin(t * 44) * 5 * pulse(clamp(fract(t / 4) / 0.32, 0, 1))", "draw": [
+        { "type": "icon", "name": "vibrate", "cx": 0, "cy": 0, "size": 38, "fill": "{onText}" }
+      ] },
+      { "type": "text", "x": "vib ? mid - 24 : mid - 3", "y": 94, "text": "{vib ? 'Vibrate' : phone.ringer == 'silent' ? 'Silent' : 'Ring'}", "size": 27, "weight": 700, "anchor": "start", "fill": "{onText}" }
+    ] }
+  ],
+  "taps": [
+    { "area": ["vib ? 10 : 268", 34, 82, 102], "do": ["{vib ? 'ringer:ring' : 'ringer:vibrate'}", "add:press"], "label": "{vib ? 'Ring' : 'Vibrate'}" },
+    { "area": ["vib ? 98 : 10", 34, 252, 102], "do": "{vib ? 'ringer:vibrate' : 'ringer:ring'}", "label": "{vib ? 'Vibrate' : 'Ring'}" }
+  ]
+}

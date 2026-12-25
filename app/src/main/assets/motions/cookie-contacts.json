@@ -1,0 +1,197 @@
+{
+ "name": "Cookie contacts",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "who": {
+   "type": "contacts",
+   "label": "People",
+   "count": 4
+  }
+ },
+ "let": {
+  "n": "who.count",
+  "a": "dark ? '@primary200' : '@primary600'",
+  "onA": "dark ? '@primary900' : '@primary50'",
+  "b": "dark ? '@third700' : '@third200'",
+  "onB": "dark ? '@third100' : '@third900'",
+  "c": "dark ? '@second200' : '@second700'",
+  "onC": "dark ? '@second900' : '@second50'",
+  "d": "dark ? '@primary700' : '@primary200'",
+  "onD": "dark ? '@primary50' : '@primary900'",
+  "badge": "dark ? '@neutral800' : '@neutral50'",
+  "onBadge": "dark ? '@neutral100' : '@neutral900'",
+  "soft": "dark ? '@primary900' : '@primary100'",
+  "onSoft": "dark ? '@primary200' : '@primary800'"
+ },
+ "draw": [
+  {
+   "type": "repeat",
+   "count": 4,
+   "draw": [
+    {
+     "type": "flower",
+     "cx": "47 + i * 80",
+     "cy": 50,
+     "r": 39.5,
+     "petals": "i == 0 ? 12 : i == 1 ? 8 : i == 2 ? 5 : 10",
+     "depth": "i == 0 ? 0.11 : i == 1 ? 0.17 : i == 2 ? 0.2 : 0.13",
+     "fill": "{i == 0 ? a : i == 1 ? b : i == 2 ? c : d}",
+     "rotate": "(i % 2 ? -1 : 1) * t * 360 / 12 / (i == 0 ? 12 : i == 1 ? 8 : i == 2 ? 5 : 10)"
+    },
+    {
+     "type": "text",
+     "x": "47 + i * 80",
+     "y": 51,
+     "text": "{who.items[i].initials}",
+     "size": 27,
+     "weight": 800,
+     "fill": "{i == 0 ? onA : i == 1 ? onB : i == 2 ? onC : onD}",
+     "anchor": "middle",
+     "valign": "middle",
+     "maxWidth": 54,
+     "if": "i < n"
+    },
+    {
+     "type": "icon",
+     "name": "plus",
+     "cx": "47 + i * 80",
+     "cy": 50,
+     "size": 30,
+     "fill": "{i == 0 ? onA : i == 1 ? onB : i == 2 ? onC : onD}",
+     "if": "i >= n"
+    },
+    {
+     "type": "group",
+     "translate": [
+      "47 + i * 80 + 26",
+      78
+     ],
+     "if": "i < n",
+     "draw": [
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": 13,
+       "fill": "{badge}"
+      },
+      {
+       "type": "icon",
+       "name": "phone",
+       "cx": 0,
+       "cy": 0,
+       "size": 15,
+       "fill": "{onBadge}"
+      }
+     ]
+    },
+    {
+     "type": "rect",
+     "x": "47 + i * 80 - 37",
+     "y": 98,
+     "width": 74,
+     "height": 62,
+     "rx": 26,
+     "fill": "{soft}",
+     "if": "n > 0"
+    },
+    {
+     "type": "icon",
+     "name": "message",
+     "cx": "47 + i * 80",
+     "cy": 129,
+     "size": 28,
+     "fill": "{onSoft}",
+     "if": "i < n"
+    },
+    {
+     "type": "icon",
+     "name": "message",
+     "cx": "47 + i * 80",
+     "cy": 129,
+     "size": 28,
+     "fill": "{onSoft}",
+     "opacity": 0.3,
+     "if": "i >= n && n > 0"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "if": "!n",
+   "draw": [
+    {
+     "type": "rect",
+     "x": 10,
+     "y": 98,
+     "width": 314,
+     "height": 62,
+     "rx": 26,
+     "fill": "{soft}"
+    },
+    {
+     "type": "text",
+     "x": 167,
+     "y": 129,
+     "text": "Add four people to call",
+     "size": 19,
+     "weight": 700,
+     "fill": "{onSoft}",
+     "anchor": "middle",
+     "valign": "middle"
+    }
+   ]
+  },
+  {
+   "type": "rect",
+   "x": 330,
+   "y": 10,
+   "width": 22,
+   "height": 150,
+   "rx": 11,
+   "fill": "{soft}"
+  },
+  {
+   "type": "icon",
+   "name": "edit",
+   "cx": 341,
+   "cy": 85,
+   "size": 18,
+   "fill": "{onSoft}"
+  }
+ ],
+ "taps": [
+  {
+   "do": "edit:who",
+   "label": "Choose people"
+  },
+  {
+   "count": 4,
+   "if": "i < n",
+   "area": [
+    "7 + i * 80",
+    6,
+    80,
+    88
+   ],
+   "do": "call:who:{i}",
+   "label": "Call {who.items[i].first}"
+  },
+  {
+   "count": 4,
+   "if": "i < n",
+   "area": [
+    "7 + i * 80",
+    95,
+    80,
+    70
+   ],
+   "do": "message:who:{i}",
+   "label": "Message {who.items[i].first}"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Reading time",
+  "size": [360, 170],
+  "loop": 6,
+  "data": {
+    "book": {"type": "text", "label": "What are you reading?", "sample": "The Summer Book"},
+    "read": {"type": "timer"}
+  },
+  "draw": [
+    {"type": "rect", "x": 4, "y": 14, "width": 352, "height": 150, "rx": 16, "fill": "#7A2E22"},
+    {"type": "path", "d": "M180 24 C150 7 60 6 13 12 V148 C60 142 150 143 180 157 Z", "fill": {"linear": [120, 0, 180, 0], "colors": ["#F3EFE3", "#F3EFE3", "#CFC7B3"], "stops": [0, 0.35, 1]}},
+    {"type": "path", "d": "M180 24 C210 7 300 6 347 12 V148 C300 142 210 143 180 157 Z", "fill": {"linear": [180, 0, 240, 0], "colors": ["#D9D2BF", "#F3EFE3", "#F3EFE3"], "stops": [0, 0.65, 1]}},
+    {"type": "path", "d": "M180 24 C210 7 300 6 347 12 V148 C300 142 210 143 180 157 Z", "fill": "#FBF8EF", "to": "M180 24 C208 5 290 1 331 6 V143 C288 137 208 139 180 157 Z", "by": "pulse(clamp((p - 0.55) / 0.4, 0, 1))", "opacity": "smoothstep(0.55, 0.7, p) * (1 - smoothstep(0.8, 0.95, p))", "if": "read.running"},
+    {"type": "text", "x": 34, "y": 46, "text": "{read.running ? 'Reading' : 'Now reading'}", "size": 14, "weight": 400, "fill": "#7A2E22", "font": "serif", "italic": true},
+    {"type": "text", "x": 33, "y": 78, "text": "{has(book.value) ? book.value : 'Tap to name your book'}", "size": 25, "weight": 700, "fill": "#26221C", "font": "serif", "maxWidth": 126, "lines": 3, "lineHeight": 1.12},
+    {"type": "text", "x": 265, "y": 76, "text": "{read_passed|m:ss}", "size": "read.passed > 5900 ? 41 : 50", "weight": 400, "fill": "#26221C", "anchor": "middle", "font": "serif"},
+    {"type": "circle", "cx": 236, "cy": 115, "r": 24, "fill": "#26221C", "scale": "1 + 0.12 * pulse(clamp(read_age / 0.45, 0, 1))"},
+    {"type": "icon", "name": "{read.running ? 'pause' : 'play'}", "cx": 236, "cy": 115, "size": 26, "fill": "#F3EFE3"},
+    {"type": "group", "if": "read.passed > 0 && !read.running", "draw": [{"type": "circle", "cx": 300, "cy": 115, "r": 22, "fill": "#E2DCCB"}, {"type": "icon", "name": "reset", "cx": 300, "cy": 115, "size": 25, "fill": "#26221C"}]},
+    {"type": "text", "x": 270, "y": 119, "text": "{read.running ? 'minutes' : 'Tap to start'}", "size": 13, "weight": 400, "fill": "#26221C", "font": "serif", "italic": true, "if": "read.running || read.passed == 0"},
+    {"type": "path", "d": "M172 14 H188 V70 L180 60 L172 70 Z", "fill": "#D9A441", "to": "M172 14 H188 V73 L181 62 L171 71 Z", "by": "pulse(t / 6)"}
+  ],
+  "taps": [
+    {"do": "toggle:read", "label": "{read.running ? 'Pause' : 'Start reading'}"},
+    {"area": [0, 0, 180, 170], "do": "edit:book", "label": "Change the book"},
+    {"area": [276, 91, 48, 48], "do": "reset:read", "label": "Start over", "if": "read.passed > 0 && !read.running"}
+  ]
+}

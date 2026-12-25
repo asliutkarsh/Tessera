@@ -126,5 +126,6 @@ fun AccessPrompt(asker: AccessAsker) {
 private fun reason(permission: String) = when (permission) {
     Manifest.permission.READ_CALENDAR -> "Calendar, to show your next events"
     Manifest.permission.ACTIVITY_RECOGNITION -> "Physical activity, to count your steps"
+    Manifest.permission.POST_NOTIFICATIONS -> "Notifications, to tell you when a timer is over"
     else -> permission.substringAfterLast('.').lowercase().replace('_', ' ')
 }

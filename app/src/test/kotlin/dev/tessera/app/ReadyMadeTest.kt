@@ -3,10 +3,12 @@ package dev.tessera.app
 import android.app.Application
 import dev.tessera.app.data.motionOf
 import dev.tessera.app.ui.Gallery
+import dev.tessera.core.AppsSource
 import dev.tessera.core.CalendarSource
 import dev.tessera.core.CounterSource
 import dev.tessera.core.Counters
 import dev.tessera.core.DeviceSource
+import dev.tessera.core.PhotosSource
 import dev.tessera.core.StepsSource
 import dev.tessera.core.WeatherSource
 import dev.tessera.core.motion.Motion
@@ -35,11 +37,13 @@ class ReadyMadeTest {
 
     private fun Motion.samples() = sources.mapValues { (name, source) -> checkNotNull(source.sampleData) { "${this.name} has no example for $name" } }
 
+    private val Motion.hasPictures get() = sources.values.any { it is AppsSource || it is PhotosSource }
+
     /** Mistakes would only show on the phone of somebody for whom it is night, or who has no meetings. */
     private fun mistakes(id: String, motion: Motion, data: Map<String, JsonElement>, hour: Int = 10, x: Float = 1f, y: Float = 1f): List<String> {
         val now = ZonedDateTime.now().withHour(hour)
         val drawing = MotionPainter(motion, app.graph.stages.stage(motion.width * x, motion.height * y, data, now = now)).paint()
-        return drawing.problems.map { "$id at $hour: $it" } + listOfNotNull("$id is ${drawing.bytes.size} bytes".takeIf { drawing.bytes.size > 100_000 })
+        return drawing.problems.map { "$id at $hour: $it" } + listOfNotNull("$id is ${drawing.bytes.size} bytes".takeIf { drawing.bytes.size > if (motion.hasPictures) 160_000 else 100_000 })
     }
 
     @Test fun `gallery_json lists all of them as they are`() {
@@ -103,7 +107,8 @@ class ReadyMadeTest {
         assertTrue("mumbai" in found("weather, ind"))
         assertEquals(gallery.all.size, found("").size)
         assertEquals(emptyList<String>(), found("fish xylophone"))
-        val themes = gallery.all.groupBy { it.theme }
-        assertTrue("$themes", themes.size in 4..12)
+        val themes = gallery.all.flatMap { it.themes }.groupingBy { it }.eachCount()
+        assertEquals(gallery.themes.toSet(), themes.keys)
+        assertTrue("A theme is no use for only a few: $themes", themes.values.min() >= 3 && themes.size in 4..24)
     }
 }

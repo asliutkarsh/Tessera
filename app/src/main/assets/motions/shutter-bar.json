@@ -1,0 +1,150 @@
+{
+ "name": "Shutter bar",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 8,
+ "let": {
+  "open": "0.5 - 0.5 * cos(t * pi / 4)",
+  "h": "13 + 17 * open",
+  "reach": "sqrt(2116 - 0.75 * h * h) - h / 2",
+  "panel": "dark ? '@primary900' : '@primary100'",
+  "left": "dark ? '@second700' : '@second200'",
+  "onLeft": "dark ? '@second100' : '@second900'",
+  "right": "dark ? '@third700' : '@third200'",
+  "onRight": "dark ? '@third100' : '@third900'",
+  "strong": "dark ? '@primary200' : '@primary600'",
+  "onStrong": "dark ? '@primary800' : '@primary900'",
+  "glow": "dark ? '@third200' : '@third200'"
+ },
+ "draw": [
+  {
+   "type": "rect",
+   "x": 8,
+   "y": 43,
+   "width": 344,
+   "height": 84,
+   "rx": 42,
+   "fill": "{panel}"
+  },
+  {
+   "type": "path",
+   "d": "M50 51 H112 V119 H50 A34 34 0 0 1 50 51 Z",
+   "fill": "{left}"
+  },
+  {
+   "type": "path",
+   "d": "M310 51 H248 V119 H310 A34 34 0 0 0 310 51 Z",
+   "fill": "{right}"
+  },
+  {
+   "type": "icon",
+   "name": "video",
+   "cx": 70,
+   "cy": 85,
+   "size": 36,
+   "fill": "{onLeft}"
+  },
+  {
+   "type": "icon",
+   "name": "gallery",
+   "cx": 290,
+   "cy": 85,
+   "size": 34,
+   "fill": "{onRight}"
+  },
+  {
+   "type": "circle",
+   "cx": 180,
+   "cy": 85,
+   "r": 69,
+   "fill": "{panel}"
+  },
+  {
+   "type": "circle",
+   "cx": 180,
+   "cy": 85,
+   "r": 60,
+   "fill": "{strong}"
+  },
+  {
+   "type": "circle",
+   "cx": 180,
+   "cy": 85,
+   "r": 47,
+   "fill": "{onStrong}"
+  },
+  {
+   "type": "group",
+   "translate": [
+    180,
+    85
+   ],
+   "rotate": "open * 40",
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 -13 L11.26 -6.5 L11.26 6.5 L0 13 L-11.26 6.5 L-11.26 -6.5 Z",
+     "to": "M0 -30 L25.98 -15 L25.98 15 L0 30 L-25.98 15 L-25.98 -15 Z",
+     "by": "open",
+     "fill": "{glow}"
+    },
+    {
+     "type": "repeat",
+     "count": 6,
+     "draw": [
+      {
+       "type": "group",
+       "rotate": "i * 60",
+       "draw": [
+        {
+         "type": "line",
+         "x1": 0,
+         "y1": "0 - h",
+         "x2": "0.866 * reach",
+         "y2": "0 - h - 0.5 * reach",
+         "stroke": "{strong}",
+         "strokeWidth": 2.6,
+         "cap": "round"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "area": [
+    0,
+    35,
+    116,
+    100
+   ],
+   "do": "open:video",
+   "label": "Record a video"
+  },
+  {
+   "area": [
+    244,
+    35,
+    116,
+    100
+   ],
+   "do": "open:gallery",
+   "label": "Photos"
+  },
+  {
+   "area": [
+    113,
+    18,
+    134,
+    134
+   ],
+   "do": "open:camera",
+   "label": "Take a photo"
+  }
+ ]
+}

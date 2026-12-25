@@ -1,0 +1,38 @@
+{
+  "name": "Pocket equaliser",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "phone": { "type": "device" } },
+  "let": { "on": "phone.playing", "w": "t * pi / 6" },
+  "draw": [
+    { "type": "path", "d": "M46 4 L124 4 C152 4 166 18 166 46 L166 124 C166 152 152 166 124 166 L46 166 C18 166 4 152 4 124 L4 46 C4 18 18 4 46 4 Z", "fill": "#5A4FCF" },
+    { "type": "rect", "x": 17, "y": 18, "width": 136, "height": 88, "rx": 18, "fill": "#2B2470" },
+    { "type": "rect", "x": 23, "y": 24, "width": 124, "height": 76, "rx": 12, "fill": "#C6DB9A" },
+    { "type": "repeat", "count": 9, "draw": [
+      { "type": "repeat", "count": 7, "index": "k", "draw": [
+        { "type": "rect", "x": "33.5 + i * 11.7", "y": "84 - k * 8.6", "width": 9.6, "height": 6.6, "rx": 1.2, "fill": "#A9C07C" }
+      ] },
+      { "type": "group", "clip": { "type": "rect", "x": 30, "y": "on ? 91 - 8.6 * (1 + round(5.8 * abs(sin(w * (3 + i * 5 % 4) + i * 1.9)) * (0.78 + 0.22 * sin(w * (2 + i * 3 % 5) + i)) * (1 - 0.045 * abs(i - 3)))) : 82", "width": 112, "height": 70 }, "draw": [
+        { "type": "repeat", "count": "on ? 7 : 1", "index": "k", "draw": [
+          { "type": "rect", "x": "33.5 + i * 11.7", "y": "84 - k * 8.6", "width": 9.6, "height": 6.6, "rx": 1.2, "fill": "#2C3B1B" }
+        ] }
+      ] }
+    ] },
+    { "type": "group", "if": "!on", "draw": [
+      { "type": "rect", "x": 40, "y": 40, "width": 90, "height": 26, "fill": "#C6DB9A" },
+      { "type": "text", "x": 85, "y": 59, "text": "PAUSED", "size": 18, "weight": 700, "font": "mono", "anchor": "middle", "fill": "#2C3B1B" }
+    ] },
+    { "type": "circle", "cx": 36, "cy": 134, "r": 20, "fill": "#8A80EE" },
+    { "type": "circle", "cx": 134, "cy": 134, "r": 20, "fill": "#8A80EE" },
+    { "type": "rect", "x": 60, "y": 112, "width": 50, "height": 44, "rx": 22, "fill": "#FF7A59" },
+    { "type": "icon", "name": "previous", "cx": 36, "cy": 134, "size": 28, "fill": "#1E1858" },
+    { "type": "icon", "name": "{on ? 'pause' : 'play'}", "cx": 85, "cy": 134, "size": 32, "fill": "#1E1858" },
+    { "type": "icon", "name": "next", "cx": 134, "cy": 134, "size": 28, "fill": "#1E1858" }
+  ],
+  "taps": [
+    { "area": [0, 0, 170, 108], "do": "media:play", "label": "Play or pause" },
+    { "area": [0, 108, 58, 62], "do": "media:previous", "label": "Previous song" },
+    { "area": [58, 108, 54, 62], "do": "media:play", "label": "Play or pause" },
+    { "area": [112, 108, 58, 62], "do": "media:next", "label": "Next song" }
+  ]
+}

@@ -6,6 +6,14 @@ import androidx.compose.remote.core.operations.TextFromFloat
 import androidx.compose.remote.core.operations.TimeAttribute
 import androidx.compose.remote.creation.Rc
 import androidx.compose.remote.creation.RemoteComposeWriter
+import dev.tessera.core.AppsSource
+import dev.tessera.core.AskedSource
+import dev.tessera.core.ContactsSource
+import dev.tessera.core.CounterSource
+import dev.tessera.core.ListSource
+import dev.tessera.core.Own
+import dev.tessera.core.Source
+import dev.tessera.core.TimerSource
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -23,7 +31,12 @@ import kotlin.math.min
  * Turns a [Motion] into a document for the animation player that is part of Android 16.
  * Everything that only depends on the time runs in the player, so nothing wakes the app while a widget moves.
  */
-class MotionPainter(private val motion: Motion, private val stage: Stage) {
+class MotionPainter private constructor(private val motion: Motion, private val stage: Stage, private val card: Card?) {
+    constructor(motion: Motion, stage: Stage) : this(motion, stage, null)
+
+    /** Which place in a stack the drawing has. */
+    private class Card(val index: Int, val count: Int, val name: String)
+
     private val writer = RemoteComposeWriter(
         RcPlatformServices.None, API_LEVEL,
         RemoteComposeWriter.hTag(Header.DOC_WIDTH, ceil(stage.width).toInt()),
@@ -38,6 +51,7 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
     private val taps = mutableListOf<TapArea>()
     private val missing = mutableSetOf<String>()
     private val clocks = mutableListOf<ClockText>()
+    private val pictures = mutableMapOf<Picture, Int>()
     private val paths = mutableMapOf<List<Int>, Int>()
     private val kept = mutableMapOf<List<Int>, Float>()
     private var parts = 0
@@ -118,15 +132,70 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         "month" -> Value.Num(stage.now.monthValue.toDouble())
         "year" -> Value.Num(stage.now.year.toDouble())
         "weekday" -> Value.Num(stage.now.dayOfWeek.value.toDouble())
+        "yearday" -> Value.Num(stage.now.dayOfYear.toDouble())
         "time" -> clock(texts.clock)
         "dark" -> Value.of(stage.dark)
+        "live" -> Value.of(isLive)
+        "tiltX" -> if (isLive) smooth(formula("clamp(0 - ax / 9.81, -1, 1)", sensors)) else Value.Num(0.0)
+        "tiltY" -> if (isLive) smooth(formula("clamp(ay / 9.81, -1, 1)", sensors)) else Value.Num(0.5)
+        "compass" -> if (isLive) formula("(deg(atan2(east, north)) + 360) % 360", sensors) else Value.Num(0.0)
         "width" -> Value.Num(motion.width.toDouble())
         "height" -> Value.Num(motion.height.toDouble())
         "left" -> Value.Num(-marginX.toDouble())
         "top" -> Value.Num(-marginY.toDouble())
         "right" -> Value.Num((motion.width + marginX).toDouble())
         "bottom" -> Value.Num((motion.height + marginY).toDouble())
-        else -> name.removeSuffix("_shown").takeIf { it != name && it in motion.sources }?.let(::shown)
+        else -> name.substringBeforeLast('_').takeIf { it in motion.sources }?.let { source ->
+            when (name.substringAfterLast('_')) {
+                "shown" -> shown(source)
+                // Long ago, unless this is drawn because of a tap.
+                "age" -> if (still == null && source in stage.before) live(Rc.Time.ANIMATION_TIME) else Value.Num(1000.0)
+                "left" -> ticking(source, "end")
+                "passed" -> ticking(source, "start")
+                else -> null
+            }
+        }
+    }
+
+    /** Whether numbers can come from the player at all, and the drawing is not turned into pictures. */
+    private val isLive get() = still == null && !stage.clocksApart
+
+    /** What the phone feels, and which way is north for it. This is how Android itself works it out. */
+    private val sensors by lazy {
+        Names(own).also { names ->
+            fun name(name: String, formula: String) { names[name] = formula(formula, names) }
+            names["ax"] = live(Rc.Sensor.ACCELERATION_X)
+            names["ay"] = live(Rc.Sensor.ACCELERATION_Y)
+            names["az"] = live(Rc.Sensor.ACCELERATION_Z)
+            names["mx"] = live(Rc.Sensor.MAGNETIC_X)
+            names["my"] = live(Rc.Sensor.MAGNETIC_Y)
+            names["mz"] = live(Rc.Sensor.MAGNETIC_Z)
+            name("hx", "my * az - mz * ay")
+            name("hz", "mx * ay - my * ax")
+            // Each of them glides by itself, because the angle jumps from 359 to 0.
+            names["east"] = smooth(formula("(mz * ax - mx * az) * sqrt(ax * ax + ay * ay + az * az)", names))
+            names["north"] = smooth(formula("az * hx - ax * hz", names))
+        }
+    }
+
+    /** Sensors speak a few times a second. In between, the number glides. */
+    private fun smooth(value: Value): Value {
+        val code = (value as? Value.Live)?.code ?: return value
+        return live(part { writer.floatExpression(code, writer.anim(GLIDE, Rc.Animate.CUBIC_LINEAR)) })
+    }
+
+    /** The seconds that a timer has left before its [edge], or has gone since then. */
+    private fun ticking(timer: String, edge: String): Value? {
+        if (motion.sources[timer] !is TimerSource) return null
+        val data = stage.data[timer] as? JsonObject
+        fun number(key: String) = Maths(names).number(Value.of(data?.get(key)))
+        val isDown = edge == "end"
+        val stands = number(if (isDown) "left" else "passed")
+        if (number("running") <= 0 || isDown && number("total") <= 0) return Value.Num(stands)
+        still?.let { return Value.Num(if (isDown) (stands - it).coerceAtLeast(0.0) else stands + it) }
+        val moment = part { writer.addLong(number(edge).toLong()) }
+        val away = live(part { writer.timeAttribute(moment, TimeAttribute.TIME_FROM_NOW_SEC) })
+        return formula(if (isDown) "max(away, 0)" else "max(0 - away, 0)", Names(own).also { it["away"] = away })
     }
 
     /** The value of a counter, on its way from what it was before the last tap, or from nothing when the widget appears. */
@@ -203,6 +272,7 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
     private fun textId(text: String): Int = part { writer.addText(text.cut(MAX_TEXT)) }
 
     fun paint(): Drawing {
+        if (motion.cards.isNotEmpty()) return onTop().paint()
         // Fills the widget, even if the launcher makes it a little larger than it said.
         writer.setRootContentBehavior(0, ALIGN_CENTER, SIZING_SCALE, SCALE_FILL_BOUNDS)
         writer.save()
@@ -217,21 +287,53 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
             val let = motion.root["let"] ?: return@attempt
             (let as? JsonObject ?: throw FormulaException("Expected an object with a formula for each name")).forEach { (name, value) -> attempt("let.$name") { names[name] = root.value(value) } }
         }
+        var isSeeThrough = true
         attempt("background") {
             motion.root["background"]?.let { fill ->
                 val whole = Box(-marginX - 1, -marginY - 1, motion.width + marginX + 1, motion.height + marginY + 1)
-                if (paint(root, fill, 1.0, isStroke = false)) writer.drawRect(whole.left, whole.top, whole.right, whole.bottom)
+                if (paint(root, fill, 1.0, isStroke = false)) {
+                    writer.drawRect(whole.left, whole.top, whole.right, whole.bottom)
+                    isSeeThrough = false
+                }
             }
         }
+        // The next card of a stack comes up from below.
+        if (card != null && still == null && Motion.CARD in stage.before) writer.translate(0f, Maths(own).float(formula("(1 - easeOut(age / 0.5)) * (bottom - top)")))
         val draw = motion.root["draw"] as? JsonArray
         if (draw == null) problems += Problem("draw", "Expected a list of things to draw")
         draw?.forEachIndexed { i, element -> draw(element, "draw[$i]", names, Value.Num(1.0)) }
         writer.restore()
         attempt("taps") { taps(root) }
+        card?.let(::dots)
 
         val bytes = writer.encodeToByteArray()
         if (bytes.size > MAX_BYTES) problems += Problem("", "This drawing is too large (${bytes.size / 1024} KB of at most ${MAX_BYTES / 1024} KB). Use fewer or simpler shapes")
-        return Drawing(bytes, taps, problems.distinct(), missing, clocks)
+        return Drawing(bytes, taps, problems.distinct(), missing, clocks, isSeeThrough, pictures.keys.sumOf { it.bytes.size })
+    }
+
+    /** The card of a stack that is on top, with what belongs to it. */
+    private fun onTop(): MotionPainter {
+        val turned = (((stage.data[Motion.CARD] as? JsonObject)?.get("value") as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 0.0).toLong()
+        val index = (turned % motion.cards.size).toInt()
+        fun <T> Map<String, T>.own() = filterKeys { it.startsWith("$index/") }.mapKeys { it.key.substringAfter('/') }
+        val before = stage.before.own() + stage.before.filterKeys { it == Motion.CARD }
+        return MotionPainter(motion.cards[index], stage.copy(data = stage.data.own(), before = before), Card(index, motion.cards.size, motion.name))
+    }
+
+    /** Shows how many cards there are, at the edge where a drawing has nothing important. A tap there turns to the next one. */
+    private fun dots(card: Card) {
+        if (card.count < 2) return
+        val x = stage.width - DOTS_EDGE
+        val length = card.count * DOTS_STEP
+        val top = (stage.height - length) / 2
+        writer.rcPaint.setShader(0).setBlendMode(SOURCE_OVER).setStyle(0).setColor(0x59000000).commit()
+        writer.drawRoundRect(x - DOTS_STEP / 2, top - 2, x + DOTS_STEP / 2, top + length + 2, DOTS_STEP / 2, DOTS_STEP / 2)
+        repeat(card.count) { i ->
+            writer.rcPaint.setColor(if (i == card.index) -1 else 0x80FFFFFF.toInt()).commit()
+            writer.drawCircle(x, top + (i + 0.5f) * DOTS_STEP, if (i == card.index) 2.6f else 1.9f)
+        }
+        val reach = ((length + 40) / 2).coerceAtMost(stage.height / 2) / stage.height
+        taps += TapArea(1 - 40 / stage.width, 0.5f - reach, 1f, 0.5f + reach, listOf(Tap.Add(Motion.CARD, 1.0)), "Next in ${card.name}")
     }
 
     private data class Box(val left: Float, val top: Float, val right: Float, val bottom: Float)
@@ -345,8 +447,8 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
     private fun middle(fields: Fields): List<Value> {
         fun plus(a: String, b: String) = fields.maths.call("+", listOf(fields.value(a, 0.0), fields.maths.call("/", listOf(fields.value(b, 0.0), Value.Num(2.0)))!!))!!
         return when (fields.text("type")) {
-            "circle", "ellipse", "arc" -> listOf(fields.value("cx", 0.0), fields.value("cy", 0.0))
-            "rect", "chart" -> listOf(plus("x", "width"), plus("y", "height"))
+            "circle", "ellipse", "arc", "flower", "icon" -> listOf(fields.value("cx", 0.0), fields.value("cy", 0.0))
+            "rect", "chart", "image" -> listOf(plus("x", "width"), plus("y", "height"))
             "text" -> listOf(fields.value("x", 0.0), fields.value("y", 0.0))
             else -> listOf(Value.Num(0.0), Value.Num(0.0))
         }
@@ -368,8 +470,9 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
                 if (edges.any(Float::isNaN)) return writer.clipRect(edges[0], edges[1], edges[2], edges[3])
                 builder.rectangle(edges[0], edges[1], edges[2], edges[3], of("rx"))
             }
+            "flower" -> flower(shape, builder)
             "path" -> return writer.addClipPath(path(SvgPath.parse(words(shape.text("d").orEmpty(), fields.names))))
-            else -> throw FormulaException("\"clip\" is a path, a circle or a rect")
+            else -> throw FormulaException("\"clip\" is a path, a circle, a rect or a flower")
         }
         writer.addClipPath(path(builder.build()))
     }
@@ -429,6 +532,13 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
                 if (to != null && commands(from) != commands(to)) throw FormulaException("\"to\" needs the same commands in the same order as \"d\"")
                 drawPath(fields, opacity, path(from), to?.let(::path))
             }
+            "flower" -> {
+                fields.known(*COMMON, "cx", "cy", "r", "petals", "depth", "trim")
+                fields.need("r")
+                drawPath(fields, opacity, path(PathBuilder().apply { flower(fields, this) }.build()), null)
+            }
+            "icon" -> icon(fields, opacity)
+            "image" -> image(fields, opacity)
             "wave" -> wave(fields, opacity)
             "chart" -> chart(fields, opacity)
             "text" -> text(fields, opacity)
@@ -441,6 +551,61 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
             null -> throw FormulaException("\"type\" is missing. Possible are $TYPES")
             else -> throw FormulaException("There is no type \"$type\". Possible are $TYPES")
         }
+    }
+
+    private fun flower(fields: Fields, builder: PathBuilder) = builder.flower(
+        fields.number("cx", 0.0).toFloat(), fields.number("cy", 0.0).toFloat(), fields.number("r", 0.0).toFloat(),
+        fields.number("petals", 9.0).toInt().coerceIn(2, 40), fields.number("depth", 0.12).toFloat().coerceIn(0f, 1f),
+    )
+
+    /** One of the [Icons], around its middle. */
+    private fun icon(fields: Fields, opacity: Value) {
+        fields.known(*COMMON, "name", "cx", "cy", "size")
+        fields.need("name")
+        val name = words(fields.text("name").orEmpty(), fields.names).trim()
+        val outline = Icons.find(name) ?: throw FormulaException("There is no icon \"${name.take(30)}\". Possible are ${Icons.names.joinToString(" ")}")
+        val x = fields.float("cx", 0.0)
+        val y = fields.float("cy", 0.0)
+        val scale = fields.number("size", 24.0).toFloat() / Icons.GRID
+        // The commands in between are no numbers.
+        val data = path(outline.map { if (it.isNaN()) it else (it - Icons.GRID / 2) * scale }.toFloatArray())
+        writer.save()
+        writer.translate(x, y)
+        moved = x to y
+        try {
+            paintBoth(fields, opacity) { writer.drawPath(data) }
+        } finally {
+            moved = null
+            writer.restore()
+        }
+    }
+
+    /** A photo of the person or the icon of an app. Nothing at all as long as there is none. */
+    private fun image(fields: Fields, opacity: Value) {
+        fields.known(*GROUP, "src", "x", "y", "width", "height", "rx", "tint")
+        fields.need("src", "width", "height")
+        val address = when (val found = fields.value(fields.json["src"])) {
+            is Value.Text -> found.value
+            Value.Missing -> return
+            else -> throw FormulaException("In \"src\": Expected a picture from \"data\", such as pics.items[0]")
+        }
+        val width = fields.number("width", 0.0).toFloat()
+        val height = fields.number("height", 0.0).toFloat()
+        if (width <= 0 || height <= 0) return
+        val tint = fields.text("tint")?.let { Colors.parse(words(it, fields.names), stage.palette) }
+        val picture = stage.pictures.find(address, width * scale, height * scale, tint) ?: return
+        val id = pictures.getOrPut(picture) { part { writer.addBitmap(picture.width, picture.height, picture.bytes) } }
+        val alpha = if (opacity is Value.Num) opacity.value.coerceIn(0.0, 1.0).toFloat() else fields.calculate("clamp(o, 0, 1)", "o" to opacity)
+        if (alpha == 0f) return
+        val x = fields.value("x", 0.0)
+        val y = fields.value("y", 0.0)
+        val radius = fields.number("rx", 0.0).toFloat()
+        writer.save()
+        writer.translate(fields.maths.float(x), fields.maths.float(y))
+        if (radius > 0) writer.addClipPath(path(PathBuilder().apply { rectangle(0f, 0f, width, height, radius) }.build()))
+        writer.rcPaint.setShader(0).setBlendMode(SOURCE_OVER).setStyle(0).setColor(0xFF000000.toInt()).setFilterBitmap(true).setAlpha(alpha).commit()
+        writer.drawBitmap(id, 0f, 0f, width, height, null)
+        writer.restore()
     }
 
     /** Commands are written as something that is no number. */
@@ -603,8 +768,8 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
 
         var shownSize = size
         var static: List<String>? = null
-        if (stage.clocksApart && content is Value.LiveText && content.clock != null) {
-            val clock = clockText(fields, content.clock, share, weight, font)
+        if (stage.clocksApart && content is Value.LiveText && (content.clock != null || content.ticker != null)) {
+            val clock = clockText(fields, content.clock.orEmpty(), share, weight, font)?.copy(ticker = content.ticker)
             if (clock != null) return run { clocks += clock }
         }
         val rows: List<Int> = when (content) {
@@ -630,8 +795,10 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         val x = fields.value("x", 0.0)
         val y = fields.value("y", 0.0)
         val drop = drop(fields)
+        // All lines together are in the middle, not just the first.
+        val above = if (drop == MIDDLE) (rows.size - 1) / 2.0 else 0.0
         rows.forEachIndexed { i, id ->
-            val baseline = fields.calculate("y + size * drop + step * i", "y" to y, "size" to shownSize, "drop" to Value.Num(drop), "step" to Value.of(step), "i" to Value.Num(i.toDouble()))
+            val baseline = fields.calculate("y + size * drop + step * i", "y" to y, "size" to shownSize, "drop" to Value.Num(drop), "step" to Value.of(step), "i" to Value.Num(i - above))
             when {
                 share == 0.0 -> writer.drawTextRun(id, 0, -1, 0, -1, fields.maths.float(x), baseline, false)
                 // The phone has the same fonts here and on the home screen.
@@ -716,7 +883,7 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
     /** How far below y the text stands, as a part of its size. A row of digits is about 0.72 of it high, in the fonts of Android. */
     private fun drop(fields: Fields): Double = when (fields.text("valign")) {
         null, "baseline" -> 0.0
-        "middle", "center" -> 0.36
+        "middle", "center" -> MIDDLE
         "top" -> 0.74
         else -> throw FormulaException("\"valign\" is baseline, middle or top")
     }
@@ -852,6 +1019,7 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         }
         if (at < text.length) parts += Value.Text(text.substring(at))
         if (parts.none { it is Value.LiveText }) return Value.Text(parts.joinToString("") { (it as Value.Text).value })
+        parts.singleOrNull()?.let { return it }
         // Two quotes in a row mean an apostrophe in a pattern, so pieces of text that follow each other become one first.
         val pieces = parts.fold(emptyList<Value>()) { all, piece ->
             val last = all.lastOrNull()
@@ -868,9 +1036,11 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         // A single bar starts a pattern, and two of them are part of a formula.
         val bar = Regex("""(?<!\|)\|(?!\|)""").findAll(hole).lastOrNull()?.range?.first
         val pattern = bar?.let { hole.substring(it + 1).trim() }?.ifEmpty { null }
-        val value = formula(if (bar == null) hole else hole.substring(0, bar), scope)
+        val formula = (if (bar == null) hole else hole.substring(0, bar)).trim()
+        val value = formula(formula, scope)
         return when {
             value is Value.LiveText -> value
+            pattern != null && DURATION.matches(pattern) && (value is Value.Live || value is Value.Num && value.isKnown) -> duration(value, pattern, ticker(formula))
             value == Value.Missing || value is Value.Num && !value.isKnown -> Value.Text(Texts.MISSING)
             value is Value.Live -> {
                 val decimals = pattern?.substringAfter('.', "")?.length ?: 0
@@ -888,43 +1058,110 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         }
     }
 
-    private fun taps(root: Fields) {
-        val taps = motion.root["taps"] ?: return
-        val list = taps as? JsonArray ?: throw FormulaException("Expected a list of taps")
-        list.forEachIndexed { i, json ->
-            attempt("taps[$i]") {
-                val fields = Fields(json as? JsonObject ?: throw FormulaException("Expected an object with \"do\""), "taps[$i]", root.names)
-                fields.known("area", "do", "label")
-                val area = fields.list("area").map { fields.maths.number(it).toFloat() }
-                if (area.isNotEmpty() && area.size != 4) throw FormulaException("\"area\" is [x, y, width, height]")
-                val x = area.getOrElse(0) { -marginX }
-                val y = area.getOrElse(1) { -marginY }
-                fun across(at: Float) = ((at + marginX) * scale / stage.width).coerceIn(0f, 1f)
-                fun down(at: Float) = ((at + marginY) * scale / stage.height).coerceIn(0f, 1f)
-                val found = TapArea(
-                    across(x), down(y),
-                    across(x + area.getOrElse(2) { motion.width + 2 * marginX }), down(y + area.getOrElse(3) { motion.height + 2 * marginY }),
-                    tap(words(fields.text("do") ?: throw FormulaException("\"do\" is missing"), fields.names)),
-                    fields.text("label")?.let { words(it, fields.names, texts).cut(MAX_LABEL) } ?: motion.name,
-                )
-                this.taps += found
-            }
+    /** So many seconds as `m:ss` or `h:mm:ss`. The first part goes on counting, so an hour and a half can be 90:00. */
+    private fun duration(value: Value, pattern: String, ticker: Ticker?): Value {
+        val scope = Names(own).also { it["x"] = value }
+        val parts = pattern.split(':')
+        val formulas = if (parts.size == 3) listOf("floor(x / 3600)", "floor(x / 60) % 60", "floor(x) % 60") else listOf("floor(x / 60)", "floor(x) % 60")
+        val numbers = formulas.map { formula(it, scope) }
+        if (value is Value.Num) return Value.Text(numbers.mapIndexed { i, number -> texts.number(Maths(own).number(number), "0".repeat(parts[i].length)) }.joinToString(":"))
+        val ids = numbers.mapIndexed { i, number -> digits(number, parts[i].length) }
+        val colon = textId(":")
+        return Value.LiveText(ids.reduce { all, id -> part { writer.textMerge(part { writer.textMerge(all, colon) }, id) } }, ticker = ticker)
+    }
+
+    /** What something else than the drawing can count, if [formula] is no more than the time of a running timer. */
+    private fun ticker(formula: String): Ticker? {
+        val timer = formula.substringBeforeLast('_')
+        val data = stage.data[timer].takeIf { motion.sources[timer] is TimerSource } as? JsonObject ?: return null
+        fun moment(key: String) = (data[key] as? JsonPrimitive)?.contentOrNull?.toLongOrNull()
+        return when (formula.substringAfterLast('_')) {
+            "left" -> moment("end")?.let { Ticker(it, down = true) }
+            "passed" -> moment("start")?.let { Ticker(it, down = false) }
+            else -> null
         }
     }
 
-    private fun tap(text: String): Tap {
-        val parts = text.split(':', limit = 2)
-        fun counter(name: String) = name.takeIf { motion.sources[it] is dev.tessera.core.CounterSource }
-            ?: throw FormulaException("There is no counter called \"$name\" in \"data\"")
-        return when {
-            text == "refresh" -> Tap.Refresh
-            text.startsWith("https://") -> Tap.Open(text)
-            parts[0] == "reset" && parts.size == 2 -> Tap.Reset(counter(parts[1]))
-            parts[0] == "add" && parts.size == 2 -> {
-                val amount = parts[1].substringAfter(':', "1").toDoubleOrNull()?.takeIf { it.isFinite() && it != 0.0 }
-                Tap.Add(counter(parts[1].substringBefore(':')), amount ?: throw FormulaException("\"$text\" does not say how much to add"))
+    private fun taps(root: Fields) {
+        val taps = motion.root["taps"] ?: return
+        val list = taps as? JsonArray ?: throw FormulaException("Expected a list of taps")
+        list.forEachIndexed { i, entry ->
+            attempt("taps[$i]") {
+                val json = entry as? JsonObject ?: throw FormulaException("Expected an object with \"do\"")
+                val all = Fields(json, "taps[$i]", root.names)
+                all.known("area", "do", "label", "if", "count", "index")
+                val count = if ("count" in all) all.number("count", 0.0).toInt().coerceIn(0, MAX_TAPS + 1) else 1
+                for (k in 0 until count) tap(Fields(json, all.where, Names(root.names).also { if ("count" in all) it[all.text("index") ?: "i"] = Value.Num(k.toDouble()) }))
             }
-            else -> throw FormulaException("\"do\" is add:name, add:name:-1, reset:name, refresh or an https:// address")
+        }
+        // A launcher gets one more view for each of them.
+        if (this.taps.size > MAX_TAPS) problems += Problem("taps", "There are ${this.taps.size} places to tap, and at most $MAX_TAPS are possible")
+    }
+
+    private fun tap(fields: Fields) {
+        if ("if" in fields && !fields.value(fields.json["if"]).also { if (it is Value.Live) throw FormulaException("In \"if\": This cannot change with time") }.isTrue) return
+        val orders = when (val order = fields.json["do"]) {
+            null, JsonNull -> throw FormulaException("\"do\" is missing")
+            is JsonArray -> order.map { (it as? JsonPrimitive)?.contentOrNull ?: throw FormulaException("\"do\" is a text or a list of texts") }
+            else -> listOf((order as? JsonPrimitive)?.contentOrNull ?: throw FormulaException("\"do\" is a text or a list of texts"))
+        }
+        // One that is empty leaves something out for now, such as a field of a game that is taken.
+        val taps = orders.map { words(it, fields.names).trim() }.filter { it.isNotEmpty() && it != "none" }.map(::tap)
+        if (taps.isEmpty()) return
+        if (taps.size > 1 && taps.any { it is Tap.Opens }) throw FormulaException("Something that opens cannot share its tap with anything else")
+        val area = fields.list("area").map { fields.maths.number(it).toFloat() }
+        if (area.isNotEmpty() && area.size != 4) throw FormulaException("\"area\" is [x, y, width, height]")
+        val x = area.getOrElse(0) { -marginX }
+        val y = area.getOrElse(1) { -marginY }
+        fun across(at: Float) = ((at + marginX) * scale / stage.width).coerceIn(0f, 1f)
+        fun down(at: Float) = ((at + marginY) * scale / stage.height).coerceIn(0f, 1f)
+        this.taps += TapArea(
+            across(x), down(y),
+            across(x + area.getOrElse(2) { motion.width + 2 * marginX }), down(y + area.getOrElse(3) { motion.height + 2 * marginY }),
+            taps,
+            fields.text("label")?.let { words(it, fields.names, texts).cut(MAX_LABEL) } ?: motion.name,
+        )
+    }
+
+    private fun tap(text: String): Tap {
+        if (text == "refresh") return Tap.Refresh
+        if (text.startsWith("https://")) return Tap.Open(text)
+        Control.entries.find { it.words == text }?.let { return Tap.Switch(it) }
+        val parts = text.split(':').map(String::trim)
+        val name = parts.getOrElse(1) { "" }
+        fun wrong(): Nothing = throw FormulaException("\"${text.take(60)}\" is not something a tap can do. Possible are $TAPS")
+        fun source(kind: String, isRight: (Source?) -> Boolean): String {
+            if (!isRight(motion.sources[name])) throw FormulaException("There is no $kind called \"$name\" in \"data\"")
+            // In a stack each drawing has its own.
+            return if (card == null) name else "${card.index}/$name"
+        }
+        fun counter() = source("counter") { it is CounterSource }
+        fun timer() = source("timer") { it is TimerSource }
+        fun people() = source("list of contacts") { it is ContactsSource }
+        fun number(at: Int, otherwise: Double? = null): Double =
+            (if (at < parts.size) parts[at].toDoubleOrNull()?.takeIf { it.isFinite() } else otherwise) ?: throw FormulaException("\"${text.take(60)}\" does not say how much, or which one")
+        fun index() = number(2, 0.0).toInt().coerceIn(0, 99)
+        if (parts.size > 3) wrong()
+        return when (parts[0]) {
+            "add" -> Tap.Add(counter(), number(2, 1.0).takeIf { it != 0.0 } ?: throw FormulaException("\"$text\" does not say how much to add"))
+            "set" -> Tap.Set(counter(), number(2))
+            "roll" -> Tap.Roll(counter(), number(2, 6.0).toInt().coerceIn(2, 1000))
+            "reset" -> if (motion.sources[name] is TimerSource) Tap.Timer(timer(), Own.TimerChange.RESET) else Tap.Reset(counter())
+            "start", "stop", "toggle" -> Tap.Timer(timer(), Own.TimerChange.valueOf(parts[0].uppercase()))
+            "tick" -> Tap.Tick(source("list") { it is ListSource }, index())
+            "edit" -> Tap.Edit(source("question") { it is AskedSource })
+            "call" -> Tap.Call(people(), index())
+            "message" -> Tap.Message(people(), index())
+            "open" -> {
+                val place = Place.entries.find { it.name.lowercase() == name }
+                when {
+                    // `open:apps` is where Android lists them, whatever a source is called.
+                    motion.sources[name] is AppsSource && (place == null || parts.size > 2) -> Tap.App(source("list of apps") { it is AppsSource }, index())
+                    place != null -> Tap.Go(place, if (parts.size > 2) number(2).toInt().coerceIn(1, 24 * 60) else null)
+                    else -> throw FormulaException("\"$name\" cannot be opened. Possible are ${Place.entries.joinToString { it.name.lowercase() }}, or a source of the type apps")
+                }
+            }
+            else -> wrong()
         }
     }
 
@@ -932,6 +1169,7 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         /** The version of the player in Android 16. */
         const val API_LEVEL = 6
         const val ALIGN_CENTER = 0x22
+        const val MIDDLE = 0.36
         const val SIZING_SCALE = 2
         const val SCALE_FILL_BOUNDS = 6
         const val SOURCE_OVER = 3
@@ -954,6 +1192,16 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         /** The player reads texts of up to 4000 bytes, and paths of up to 20000 numbers. */
         const val MAX_TEXT = 1000
         const val MAX_LABEL = 100
+        const val MAX_TAPS = 40
+
+        /** Seconds in which a number from a sensor becomes the next one. */
+        const val GLIDE = 0.22f
+
+        /** The dots of a stack, in dp. */
+        const val DOTS_STEP = 9f
+        const val DOTS_EDGE = 9f
+        const val TAPS = "add:name, add:name:-1, set:name:3, roll:name:6, reset:name, start:name, stop:name, toggle:name, tick:name:0, edit:name, " +
+            "open:name:0, open:camera, call:name:0, message:name:0, torch, ringer, volume:up, media:play, refresh and an https:// address"
         const val MAX_PATH = 20_000
         const val MAX_COLORS = 30
         const val MAX_WAVES = 200
@@ -966,9 +1214,10 @@ class MotionPainter(private val motion: Motion, private val stage: Stage) {
         val GROUP = arrayOf("type", "id", "comment", "if", "opacity", "translate", "rotate", "scale", "pivot", "clip")
         val COMMON = GROUP + arrayOf("fill", "stroke", "strokeWidth", "cap", "join", "blend")
         val MOVES = listOf("translate", "rotate", "scale", "clip")
-        const val TYPES = "rect, circle, ellipse, arc, line, path, wave, text, chart, group and repeat"
+        const val TYPES = "rect, circle, ellipse, arc, line, path, flower, wave, text, chart, icon, image, group and repeat"
         val BLENDS = mapOf("normal" to SOURCE_OVER, "add" to 12, "screen" to 14, "overlay" to 15, "multiply" to 24, "softlight" to 21)
         val HOLE = Regex("""\{([^{}]*)\}""")
+        val DURATION = Regex("""(h+:)?m+:ss""")
         val CLOCK = Regex("""HH|H|hh|h|mm|ss|a|'[^']*'|[^Hhmsa']+|.""")
     }
 }

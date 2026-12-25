@@ -37,7 +37,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** In order of depth. A [secure] screen takes keys, so it stays out of screenshots and the list of recent apps. */
-private enum class Screen(val secure: Boolean = false) { HOME, STUDIO, SETTINGS, PROVIDER(secure = true), LICENCES }
+private enum class Screen(val secure: Boolean = false) { HOME, STUDIO, STACK, SETTINGS, PROVIDER(secure = true), LICENCES }
 
 /** The studio is open whenever a widget is, so only what lies above it is kept here. */
 @Composable
@@ -78,8 +78,9 @@ fun Screens(model: MakerModel) {
     ) { shown ->
         kept.SaveableStateProvider(shown.name) {
             when (shown) {
-                Screen.HOME -> HomeScreen(model, onSettings = { open(Screen.SETTINGS) })
+                Screen.HOME -> HomeScreen(model, onStack = { open(Screen.STACK) }, onSettings = { open(Screen.SETTINGS) })
                 Screen.STUDIO -> StudioScreen(model, asker, onBack)
+                Screen.STACK -> StackScreen(model, onBack, onStack = { above = emptyList(); model.stack(it) })
                 Screen.SETTINGS -> SettingsScreen(
                     onBack = onBack,
                     onProvider = { provider = it; open(Screen.PROVIDER) },

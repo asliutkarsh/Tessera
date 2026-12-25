@@ -1,0 +1,280 @@
+{
+ "name": "Four orbits",
+ "size": [
+  360,
+  360
+ ],
+ "loop": 12,
+ "let": {
+  "h": "hour % 12 * 30 + minute * 0.5",
+  "m": "minute * 6 + second * 0.1",
+  "s": "second * 6"
+ },
+ "draw": [
+  {
+   "type": "group",
+   "translate": [
+    180,
+    180
+   ],
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 178,
+     "fill": "#F6F0E3"
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 160,
+     "fill": "#C5E6DC"
+    },
+    {
+     "type": "circle",
+     "cx": 3,
+     "cy": 3,
+     "r": 112,
+     "fill": "#FFC9CF"
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 112,
+     "fill": "#FFDCDD"
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 62,
+     "fill": "#F6F0E3"
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 169,
+     "stroke": "#22305E",
+     "strokeWidth": 1,
+     "opacity": 0.3
+    },
+    {
+     "type": "repeat",
+     "count": 12,
+     "draw": [
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": -136,
+       "r": "i % 3 ? 3.4 : 6",
+       "fill": "#22A6A1",
+       "rotate": [
+        "i * 30",
+        0,
+        0
+       ]
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": -86,
+       "r": "i % 3 ? 3.4 : 6",
+       "fill": "#FF5C8A",
+       "rotate": [
+        "i * 30",
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "type": "repeat",
+     "count": 7,
+     "draw": [
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": -48,
+       "r": 3,
+       "fill": "#22305E",
+       "rotate": [
+        "i * 360 / 7",
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 29,
+     "fill": "#FFCB3D"
+    },
+    {
+     "type": "text",
+     "x": 0,
+     "y": 6,
+     "text": "{date('d')}",
+     "size": 30,
+     "weight": 800,
+     "anchor": "middle",
+     "fill": "#22305E"
+    },
+    {
+     "type": "text",
+     "x": 0,
+     "y": 20,
+     "text": "{date('MMM')}",
+     "size": 13,
+     "weight": 700,
+     "anchor": "middle",
+     "fill": "#22305E"
+    },
+    {
+     "type": "group",
+     "translate": [
+      "sin(((weekday - 1) * 360 / 7) * pi / 180) * 47",
+      "0 - cos(((weekday - 1) * 360 / 7) * pi / 180) * 47"
+     ],
+     "draw": [
+      {
+       "type": "circle",
+       "cx": -3,
+       "cy": -3,
+       "r": 14.5,
+       "fill": "#FFCB3D"
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": 14.5,
+       "fill": "#22305E"
+      },
+      {
+       "type": "text",
+       "x": 0,
+       "y": 0.5,
+       "text": "{date('EEE')}",
+       "size": 11.5,
+       "weight": 800,
+       "anchor": "middle",
+       "fill": "#FFFFFF",
+       "valign": "middle",
+       "maxWidth": 24.65
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "translate": [
+      "sin(m * pi / 180) * 136",
+      "0 - cos(m * pi / 180) * 136"
+     ],
+     "draw": [
+      {
+       "type": "circle",
+       "cx": -3,
+       "cy": -3,
+       "r": 25,
+       "fill": "#FFCB3D"
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": 25,
+       "fill": "#12807C"
+      },
+      {
+       "type": "text",
+       "x": 0,
+       "y": 0.5,
+       "text": "{minute|00}",
+       "size": 26,
+       "weight": 800,
+       "anchor": "middle",
+       "fill": "#FFFFFF",
+       "valign": "middle",
+       "maxWidth": 42.5
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "translate": [
+      "sin(h * pi / 180) * 86",
+      "0 - cos(h * pi / 180) * 86"
+     ],
+     "draw": [
+      {
+       "type": "circle",
+       "cx": -3,
+       "cy": -3,
+       "r": 32,
+       "fill": "#22305E"
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": 32,
+       "fill": "#FF5C8A"
+      },
+      {
+       "type": "text",
+       "x": 0,
+       "y": 0.5,
+       "text": "{(hour + 11) % 12 + 1|0}",
+       "size": 36,
+       "weight": 800,
+       "anchor": "middle",
+       "fill": "#FFFFFF",
+       "valign": "middle",
+       "maxWidth": 54.4
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "s",
+     "if": "live",
+     "draw": [
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": -169,
+       "r": 7.5,
+       "fill": "#FFCB3D",
+       "stroke": "#22305E",
+       "strokeWidth": 2.4
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "open:alarms",
+   "label": "Open alarms"
+  },
+  {
+   "area": [
+    130,
+    130,
+    100,
+    100
+   ],
+   "do": "open:calendar",
+   "label": "Open calendar"
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+  "name": "Control centre",
+  "size": [360, 360],
+  "loop": 9,
+  "data": {
+    "phone": {"type": "device"},
+    "press": {"type": "counter", "resets": "daily", "sample": 0},
+    "louder": {"type": "counter", "resets": "daily", "sample": 0},
+    "softer": {"type": "counter", "resets": "daily", "sample": 0},
+    "song": {"type": "counter", "resets": "daily", "sample": 0}
+  },
+  "let": {
+    "vib": "phone.ringer == 'vibrate'",
+    "lit": "phone.torch",
+    "level": "phone.battery.level / 100",
+    "low": "phone.battery.level < 15 && !phone.battery.charging && has(phone.battery)",
+    "base": "dark ? '@primary900' : '@primary100'",
+    "ink": "dark ? '@primary50' : '@primary900'",
+    "soft": "dark ? '@primary200' : '@primary700'",
+    "on": "dark ? '@primary200' : '@primary600'",
+    "onText": "dark ? '@primary900' : '@primary50'",
+    "glow": "lit ? (dark ? '@third400' : '@third400') : (dark ? '@primary800' : '@primary200')",
+    "lamp": "lit ? '@third50' : (dark ? '@primary700' : '@primary700')",
+    "lampText": "lit ? '@third900' : '@primary50'",
+    "play": "dark ? '@third700' : '@third200'",
+    "playText": "dark ? '@third50' : '@third900'",
+    "juice": "low ? (dark ? '@third700' : '@third300') : (dark ? '@primary700' : '@primary300')",
+    "track": "dark ? '@primary700' : '@primary200'"
+  },
+  "draw": [
+    {"type": "group", "scale": "0.88 + 0.12 * spring(clamp(press_age / 0.7, 0, 1))", "pivot": [65, 65], "draw": [
+      { "type": "flower", "cx": 65, "cy": 65, "r": 57, "petals": 12, "depth": 0.13, "fill": "{glow}", "rotate": "t * 30 / 9" },
+      { "type": "circle", "cx": 65, "cy": 65, "r": 41, "fill": "{lamp}" },
+      { "type": "icon", "name": "torch", "cx": 65, "cy": 65, "size": 42, "fill": "{lampText}" }
+    ] },
+    { "type": "rect", "x": 130, "y": 10, "width": 220, "height": 110, "rx": 42, "fill": "{base}" },
+    { "type": "rect", "x": "vib ? 244 : 138", "y": 18, "width": 98, "height": 94, "rx": 34, "fill": "{on}" },
+    { "type": "icon", "name": "{phone.ringer == 'silent' ? 'bell-off' : 'bell'}", "cx": 187, "cy": 55, "size": 32, "fill": "{vib ? soft : onText}", "rotate": "vib ? 0 : 12 * sin(t * 11) * pulse(clamp(fract(t / 4.5) / 0.3, 0, 1))" },
+    { "type": "text", "x": 187, "y": 94, "text": "{phone.ringer == 'silent' ? 'Silent' : 'Ring'}", "size": 13, "weight": 700, "anchor": "middle", "fill": "{vib ? soft : onText}" },
+    { "type": "icon", "name": "vibrate", "cx": 293, "cy": 55, "size": 34, "fill": "{vib ? onText : soft}", "rotate": "vib ? 5 * sin(t * 44) * pulse(clamp(fract(t / 4.5) / 0.3, 0, 1)) : 0" },
+    { "type": "text", "x": 293, "y": 94, "text": "Vibrate", "size": 13, "weight": 700, "anchor": "middle", "fill": "{vib ? onText : soft}" },
+    { "type": "rect", "x": 10, "y": 130, "width": 340, "height": 84, "rx": 42, "fill": "{base}" },
+    { "type": "circle", "cx": 52, "cy": 172, "r": "33 * (1 - 0.13 * pulse(clamp(softer_age / 0.45, 0, 1)))", "fill": "{on}" },
+    { "type": "icon", "name": "minus", "cx": 52, "cy": 172, "size": 30, "fill": "{onText}" },
+    { "type": "circle", "cx": 308, "cy": 172, "r": "33 * (1 - 0.13 * pulse(clamp(louder_age / 0.45, 0, 1)))", "fill": "{on}" },
+    { "type": "icon", "name": "plus", "cx": 308, "cy": 172, "size": 30, "fill": "{onText}" },
+    { "type": "icon", "name": "{phone.volume > 0 ? 'volume' : 'mute'}", "cx": 113, "cy": 158, "size": 24, "fill": "{soft}" },
+    { "type": "text", "x": 256, "y": 166, "text": "{phone.volume|0}", "size": 24, "weight": 800, "anchor": "end", "fill": "{ink}" },
+    { "type": "text", "x": 131, "y": 163, "text": "Volume", "size": 13, "weight": 700, "anchor": "start", "fill": "{soft}" },
+    { "type": "rect", "x": 102, "y": 180, "width": 156, "height": 14, "rx": 7, "fill": "{track}" },
+    { "type": "rect", "x": 102, "y": 180, "width": "max(14, 156 * phone.volume / 100)", "height": 14, "rx": 7, "fill": "{on}", "if": "phone.volume > 0" },
+    { "type": "rect", "x": 10, "y": 224, "width": 214, "height": 126, "rx": 46, "fill": "{base}" },
+    { "type": "icon", "name": "previous", "cx": 44, "cy": 287, "size": 36, "fill": "{soft}" },
+    { "type": "icon", "name": "next", "cx": 190, "cy": 287, "size": 36, "fill": "{soft}" },
+    { "type": "flower", "cx": 117, "cy": 287, "r": 50, "petals": 9, "depth": 0.12, "fill": "{play}", "rotate": "phone.playing ? t * 40 / 9 * 2 : 0", "scale": "0.9 + 0.1 * spring(clamp(song_age / 0.7, 0, 1))" },
+    { "type": "icon", "name": "{phone.playing ? 'pause' : 'play'}", "cx": 117, "cy": 287, "size": 44, "fill": "{playText}" },
+    { "type": "rect", "x": 234, "y": 224, "width": 116, "height": 126, "rx": 42, "fill": "{base}" },
+    {"type": "group", "clip": {"type": "rect", "x": 234, "y": 224, "width": 116, "height": 126, "rx": 42}, "draw": [
+      { "type": "wave", "x": 234, "width": 116, "y": "350 - 126 * level * enter", "height": "level > 0 && level < 0.97 ? 3 : 0", "length": 58, "speed": "58 / 4.5", "depth": 140, "fill": "{juice}" }
+    ] },
+    { "type": "icon", "name": "{phone.battery.charging ? 'charging' : 'battery'}", "cx": 292, "cy": 262, "size": 28, "fill": "{ink}", "scale": "phone.battery.charging ? 1 + 0.08 * sin(t * 2 * pi / 3) : 1" },
+    { "type": "text", "x": 292, "y": 310, "text": "{has(phone.battery) ? phone.battery.level + '%' : '–'}", "size": 32, "weight": 800, "anchor": "middle", "fill": "{ink}" },
+    { "type": "text", "x": 292, "y": 330, "text": "{phone.battery.charging ? 'Charging' : low ? 'Low' : 'Battery'}", "size": 13, "weight": 700, "anchor": "middle", "fill": "{ink}" }
+  ],
+  "taps": [
+    { "area": [4, 4, 122, 122], "do": ["torch", "add:press"], "label": "{lit ? 'Switch the torch off' : 'Switch the torch on'}" },
+    { "area": [130, 10, 110, 110], "do": "ringer:ring", "label": "Ring" },
+    { "area": [240, 10, 110, 110], "do": "ringer:vibrate", "label": "Vibrate" },
+    { "area": [10, 130, 84, 84], "do": ["volume:down", "add:softer"], "label": "Quieter" },
+    { "area": [266, 130, 84, 84], "do": ["volume:up", "add:louder"], "label": "Louder" },
+    { "area": [94, 130, 172, 84], "do": "volume:mute", "label": "Mute" },
+    { "area": [10, 224, 62, 126], "do": "media:previous", "label": "Previous song" },
+    { "area": [72, 224, 90, 126], "do": ["media:play", "add:song"], "label": "{phone.playing ? 'Pause' : 'Play'}" },
+    { "area": [162, 224, 62, 126], "do": "media:next", "label": "Next song" },
+    { "area": [234, 224, 116, 126], "do": "open:battery", "label": "Battery" }
+  ]
+}

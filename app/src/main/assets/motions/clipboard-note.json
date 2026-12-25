@@ -1,0 +1,20 @@
+{
+  "name": "Clipboard note",
+  "size": [360, 360],
+  "loop": 6,
+  "data": {
+    "title": {"type": "text", "label": "Title", "sample": "Garden party"},
+    "note": {"type": "text", "label": "Your note", "sample": "Ask Ravi for the long table\nLanterns from the attic\nLemonade for twelve\nMusic off at ten"}
+  },
+  "let": {
+    "s": "len(note.value) < 110 ? 19 : 16",
+    "rows": "len(note.value) < 110 ? 7 : 9"
+  },
+  "draw": [
+    {"type": "group", "translate": [0, 6], "draw": [{"type": "rect", "x": 20, "y": 18, "width": 320, "height": 336, "rx": 26, "fill": "#8C5A34"}, {"type": "rect", "x": 20, "y": 18, "width": 320, "height": 330, "rx": 26, "fill": "#B87D4B"}, {"type": "path", "d": "M44 54 H316 V326 Q316 332 310 332 H50 Q44 332 44 326 Z", "fill": "#E4D9C3"}, {"type": "path", "d": "M40 46 H320 V312 Q320 322 310 322 C240 322 150 322 50 322 Q40 322 40 312 Z", "fill": "#FFFBF1", "to": "M40 46 H320 V306 Q321 315 311 315 C240 326 150 316 50 322 Q40 322 40 312 Z", "by": "0.5 + 0.5 * sin(t * pi / 3)"}, {"type": "text", "x": 60, "y": 108, "text": "{has(title.value) ? title.value : 'Title'}", "size": 25, "weight": 800, "fill": "#2A211A", "maxWidth": 240}, {"type": "line", "x1": 60, "y1": 122, "x2": 300, "y2": 122, "stroke": "#E2553D", "strokeWidth": 2.5, "cap": "round"}, {"type": "text", "x": 60, "y": "134 + s", "text": "{note.value}", "size": "s", "weight": 500, "fill": "#3F342A", "maxWidth": 240, "lines": "rows", "lineHeight": 1.3, "if": "has(note.value)"}, {"type": "text", "x": 60, "y": 155, "text": "Tap to write a note", "size": 20, "weight": 500, "fill": "#7C6C5B", "maxWidth": 240, "lines": 2, "if": "!has(note.value)"}, {"type": "repeat", "count": 3, "if": "!has(note.value)", "draw": [{"type": "line", "x1": 60, "y1": "188 + i * 34", "x2": "300 - i * 34", "y2": "188 + i * 34", "stroke": "#EADFCB", "strokeWidth": 5, "cap": "round"}]}, {"type": "path", "d": "M112 40 Q112 30 122 30 H146 C152 30 154 26 155 20 A25 22 0 0 1 205 20 C206 26 208 30 214 30 H238 Q248 30 248 40 V62 Q248 70 240 70 H120 Q112 70 112 62 Z M180 10 A9 9 0 0 0 180 28 A9 9 0 0 0 180 10 Z", "fill": "#5D6B78"}, {"type": "path", "d": "M112 40 Q112 30 122 30 H238 Q248 30 248 40 V58 Q248 64 242 64 H118 Q112 64 112 58 Z", "fill": "#AEBBC7"}, {"type": "group", "clip": {"type": "rect", "x": 112, "y": 30, "width": 136, "height": 34, "rx": 8}, "draw": [{"type": "rect", "x": -10, "y": 20, "width": 16, "height": 60, "fill": "#FFFFFF", "opacity": 0.55, "translate": ["100 + fract(t / 6) * 190", 0], "rotate": 18}]}, {"type": "text", "x": 180, "y": 47, "text": "{date('EEE d MMM')}", "size": 15, "weight": 700, "fill": "#26313B", "anchor": "middle", "valign": "middle"}]}
+  ],
+  "taps": [
+    {"do": "edit:note", "label": "Change the note"},
+    {"area": [40, 78, 280, 50], "do": "edit:title", "label": "Change the title"}
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "name": "Score for two",
+  "size": [360, 170],
+  "loop": 12,
+  "data": {
+    "one": { "type": "counter", "resets": "never", "sample": 14 },
+    "two": { "type": "counter", "resets": "never", "sample": 9 },
+    "left_team": { "type": "text", "label": "Left team", "sample": "Foxes" },
+    "right_team": { "type": "text", "label": "Right team", "sample": "Owls" }
+  },
+  "let": {
+    "a": "dark ? '@primary200' : '@primary600'",
+    "aInk": "dark ? '@primary900' : '@primary50'",
+    "aKey": "dark ? '@primary300' : '@primary500'",
+    "b": "dark ? '@third700' : '@third200'",
+    "bInk": "dark ? '@third100' : '@third900'",
+    "bKey": "dark ? '@third600' : '@third300'",
+    "knob": "dark ? '@neutral800' : '@neutral50'",
+    "knobInk": "dark ? '@neutral100' : '@neutral900'",
+    "edge": "180 + 44 * (one_shown - two_shown) / max(one_shown + two_shown, 4)",
+    "x": "(edge + 4) / 2",
+    "y": "(edge + 356) / 2",
+    "any": "one.value + two.value > 0"
+  },
+  "draw": [
+    { "type": "rect", "x": 8, "y": 10, "width": "edge - 12", "height": 150, "rx": 46, "fill": "{a}" },
+    { "type": "rect", "x": "edge + 4", "y": 10, "width": "348 - edge", "height": 150, "rx": 46, "fill": "{b}" },
+    { "type": "text", "x": "x", "y": 40, "text": "{has(left_team.value) ? left_team.value : 'Home'}", "size": 16, "weight": 700, "anchor": "middle", "maxWidth": 90, "fill": "{aInk}" },
+    { "type": "text", "x": "y", "y": 40, "text": "{has(right_team.value) ? right_team.value : 'Guests'}", "size": 16, "weight": 700, "anchor": "middle", "maxWidth": 90, "fill": "{bInk}" },
+    { "type": "group", "translate": ["x", 90], "scale": "1 + 0.16 * pulse(clamp(one_age / 0.45, 0, 1))", "draw": [
+      { "type": "text", "x": 0, "y": 0, "text": "{one.value}", "size": 80, "weight": 800, "anchor": "middle", "valign": "middle", "maxWidth": 98, "fill": "{aInk}" }
+    ] },
+    { "type": "group", "translate": ["y", 90], "scale": "1 + 0.16 * pulse(clamp(two_age / 0.45, 0, 1))", "draw": [
+      { "type": "text", "x": 0, "y": 0, "text": "{two.value}", "size": 80, "weight": 800, "anchor": "middle", "valign": "middle", "maxWidth": 98, "fill": "{bInk}" }
+    ] },
+    { "type": "group", "if": "one.value > 0", "draw": [
+      { "type": "circle", "cx": 34, "cy": 134, "r": 15, "fill": "{aKey}" },
+      { "type": "rect", "x": 27, "y": 132.2, "width": 13, "height": 3.6, "rx": 1.8, "fill": "{aInk}" }
+    ] },
+    { "type": "group", "if": "two.value > 0", "draw": [
+      { "type": "circle", "cx": 326, "cy": 134, "r": 15, "fill": "{bKey}" },
+      { "type": "rect", "x": 319, "y": 132.2, "width": 13, "height": 3.6, "rx": 1.8, "fill": "{bInk}" }
+    ] },
+    { "type": "group", "translate": ["edge", 85], "draw": [
+      { "type": "flower", "cx": 0, "cy": 0, "r": 23, "petals": 8, "depth": 0.1, "rotate": "t * 7.5", "fill": "{knob}" },
+      { "type": "icon", "if": "any", "name": "reset", "cx": 0, "cy": 0, "size": 22, "fill": "{knobInk}" },
+      { "type": "text", "if": "!any", "x": 0, "y": 0, "text": "vs", "size": 17, "weight": 800, "anchor": "middle", "valign": "middle", "fill": "{knobInk}" }
+    ] }
+  ],
+  "taps": [
+    { "area": [0, 0, 180, 170], "do": "add:one", "label": "A point for the left team" },
+    { "area": [180, 0, 180, 170], "do": "add:two", "label": "A point for the right team" },
+    { "area": [44, 2, 88, 48], "do": "edit:left_team", "label": "Name of the left team" },
+    { "area": [228, 2, 88, 48], "do": "edit:right_team", "label": "Name of the right team" },
+    { "if": "one.value > 0", "area": [4, 112, 54, 54], "do": "add:one:-1", "label": "One point less" },
+    { "if": "two.value > 0", "area": [302, 112, 54, 54], "do": "add:two:-1", "label": "One point less" },
+    { "if": "any", "area": ["180 + 44 * (one.value - two.value) / max(one.value + two.value, 4) - 25", 60, 50, 50], "do": ["set:one:0", "set:two:0"], "label": "Start again" }
+  ]
+}

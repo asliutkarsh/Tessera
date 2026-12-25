@@ -1,0 +1,35 @@
+{
+  "name": "Poster stopwatch",
+  "size": [360, 170],
+  "loop": 12,
+  "data": {
+    "run": {"type": "timer"}
+  },
+  "let": {
+    "on": "run.running",
+    "some": "on || run.passed > 0",
+    "paper": "on ? '#E5381F' : '#F3EDE0'",
+    "ink": "on ? '#FFF7EA' : '#17150F'",
+    "mark": "on ? '#17150F' : '#E5381F'",
+    "size": "run.passed >= 5900 ? 68 : 84",
+    "pop": "0.8 + 0.2 * spring(clamp(run_age / 0.7, 0, 1))"
+  },
+  "draw": [
+    { "type": "rect", "x": 10, "y": 10, "width": 254, "height": 150, "rx": 4, "fill": "{paper}" },
+    {"type": "group", "clip": {"type": "rect", "x": 10, "y": 10, "width": 254, "height": 150, "rx": 4}, "draw": [
+      { "type": "circle", "cx": 264, "cy": 10, "r": 70, "fill": "{mark}", "opacity": "on ? 0.12 : 1" },
+      { "type": "path", "d": "M0 0 L-420 -36 L-420 36 Z", "fill": "#17150F", "opacity": 0.1, "translate": [264, 10], "rotate": "8 - 106 * fract(t / 12)", "if": "on && live" }
+    ] },
+    { "type": "text", "x": 26, "y": 38, "text": "{on ? 'Running' : some ? 'Paused' : 'Stopwatch'}", "size": 15, "weight": 700, "anchor": "start", "fill": "{ink}" },
+    { "type": "text", "x": 22, "y": 140, "text": "{run_passed|m:ss}", "size": "size", "weight": 700, "anchor": "start", "fill": "{ink}" },
+    { "type": "rect", "x": 272, "y": 10, "width": 78, "height": 90, "rx": 4, "fill": "{on ? '#F3EDE0' : '#E5381F'}" },
+    { "type": "icon", "name": "{on ? 'pause' : 'play'}", "cx": 311, "cy": 55, "size": 54, "fill": "{on ? '#17150F' : '#FFF7EA'}", "scale": "pop" },
+    { "type": "rect", "x": 272, "y": 108, "width": 78, "height": 52, "rx": 4, "fill": "{some ? '#17150F' : '#8C8676'}" },
+    { "type": "icon", "name": "reset", "cx": 311, "cy": 134, "size": 30, "fill": "#F3EDE0", "rotate": "some ? 0 : 0 - 360 * easeOut(clamp(run_age / 0.7, 0, 1))" }
+  ],
+  "taps": [
+    { "area": [10, 10, 254, 150], "do": "toggle:run", "label": "{on ? 'Stop' : 'Start'}" },
+    { "area": [268, 6, 86, 96], "do": "toggle:run", "label": "{on ? 'Stop' : 'Start'}" },
+    { "area": [268, 104, 86, 60], "do": "reset:run", "label": "Back to zero" }
+  ]
+}

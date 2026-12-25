@@ -1,0 +1,50 @@
+{
+  "name": "Weather in words",
+  "size": [360, 170],
+  "loop": 12,
+  "data": {"w": {"type": "weather", "place": "Zurich, Switzerland"}},
+  "let": {
+    "sky": "has(w.now.sky) ? w.now.sky : 'partly'",
+    "n": "has(w.now) ? w.now.night : (date('H') < 6 || date('H') > 18)",
+    "ok": "has(w.now)",
+    "bg": "n ? '#15151A' : (sky == 'clear' ? '#FFC91A' : (sky == 'partly' ? '#8CC7E8' : (sky == 'cloudy' ? '#C9CDC6' : (sky == 'fog' ? '#DDD7C9' : (sky == 'drizzle' ? '#84CDB6' : (sky == 'rain' ? '#2B57D1' : (sky == 'snow' ? '#F2F0EA' : ('#E43D20'))))))))",
+    "white": "n || sky == 'rain' || sky == 'storm'",
+    "ink": "white ? '#FFFFFF' : '#15151A'",
+    "say": "!ok ? 'Tap to load it.' : (n ? (sky == 'clear' ? 'Look at the stars.' : (sky == 'partly' ? 'A quiet night.' : (sky == 'cloudy' ? 'A dark night.' : (sky == 'fog' ? 'Lights on.' : (sky == 'drizzle' ? 'Shut the window.' : (sky == 'rain' ? 'Take a coat.' : (sky == 'snow' ? 'Stay warm.' : ('Pull the plugs.')))))))) : (sky == 'clear' ? 'Sunglasses on.' : (sky == 'partly' ? 'Go for a walk.' : (sky == 'cloudy' ? 'Grey, but dry.' : (sky == 'fog' ? 'Take it slow.' : (sky == 'drizzle' ? 'A hood will do.' : (sky == 'rain' ? 'Take a coat.' : (sky == 'snow' ? 'Gloves and boots.' : ('Stay in for now.')))))))))"
+  },
+  "background": "{bg}",
+  "draw": [
+    {"type": "group", "if": "sky == 'clear' && !n", "translate": [326, 42], "draw": [{"type": "circle", "cx": 0, "cy": 0, "r": 62, "fill": "#E8401F", "scale": "1 + 0.025 * sin(t * pi / 3)"}]},
+    {"type": "group", "if": "sky == 'clear' && n", "translate": [306, 54], "draw": [
+      {"type": "circle", "cx": 0, "cy": 0, "r": 56, "fill": "#FFE9A8"},
+      {"type": "circle", "cx": "-26 + 3 * sin(t * pi / 6)", "cy": -14, "r": 48, "fill": "{bg}"}
+    ] },
+    {"type": "group", "if": "sky == 'partly'", "draw": [
+      {"type": "circle", "cx": 312, "cy": 40, "r": 46, "fill": "{n ? '#FFE9A8' : '#FFC91A'}"},
+      {"type": "rect", "x": 262, "y": 58, "width": 150, "height": 38, "rx": 19.0, "fill": "{n ? '#5A5F73' : '#FFFFFF'}", "translate": ["5 * sin(t * pi / 6)", 0]}
+    ] },
+    {"type": "group", "if": "sky == 'cloudy'", "draw": [
+      {"type": "rect", "x": 286, "y": 6, "width": 140, "height": 28, "rx": 14.0, "fill": "{n ? '#5A5F73' : '#FFFFFF'}", "translate": ["6 * sin(t * pi / 6)", 0]},
+      {"type": "rect", "x": 262, "y": 40, "width": 160, "height": 28, "rx": 14.0, "fill": "{n ? '#8D93A8' : '#15151A'}", "translate": ["0 - 5 * sin(t * pi / 6 + 1)", 0]},
+      {"type": "rect", "x": 300, "y": 74, "width": 120, "height": 28, "rx": 14.0, "fill": "{n ? '#5A5F73' : '#FFFFFF'}", "translate": ["5 * sin(t * pi / 6 + 2)", 0]}
+    ] },
+    {"type": "repeat", "count": 7, "if": "sky == 'fog'", "draw": [
+      {"type": "rect", "x": "262 + (i % 2) * 14", "y": "2 + i * 14", "width": 170, "height": "9 - i", "rx": "4.5 - i / 2", "fill": "{n ? '#8D93A8' : (i % 2 ? '#FFFFFF' : '#15151A')}", "translate": ["6 * sin(t * pi / 6 + i)", 0]}
+    ] },
+    {"type": "repeat", "count": "sky == 'drizzle' ? 8 : 14", "if": "sky == 'drizzle' || sky == 'rain'", "draw": [
+      {"type": "line", "x1": 0, "y1": 0, "x2": "sky == 'drizzle' ? -5 : -14", "y2": "sky == 'drizzle' ? 12 : 32", "stroke": "{n ? '#7FA2FF' : (sky == 'drizzle' ? '#FFFFFF' : '#FFC91A')}", "strokeWidth": "sky == 'drizzle' ? 7 : 6", "cap": "round", "translate": ["(sky == 'drizzle' ? 268 + i * 13 : 266 + i * 8) - 44 * fract(t / 12 * (sky == 'drizzle' ? 5 : 9) + i * 0.618) + 20", "-50 + 170 * fract(t / 12 * (sky == 'drizzle' ? 5 : 9) + i * 0.618)"], "opacity": "clamp(4.6 - 5 * fract(t / 12 * (sky == 'drizzle' ? 5 : 9) + i * 0.618), 0, 1)"}
+    ] },
+    {"type": "repeat", "count": 16, "if": "sky == 'snow'", "draw": [
+      {"type": "circle", "cx": 0, "cy": 0, "r": "4 + (i % 3) * 2.5", "fill": "{n ? '#FFFFFF' : (i % 4 ? '#2B57D1' : '#E8401F')}", "translate": ["264 + i * 7 + 5 * sin(t * pi / 3 + i)", "-20 + 132 * fract(t / 12 + i * 0.618)"], "opacity": "clamp((122 - (-20 + 132 * fract(t / 12 + i * 0.618))) / 24, 0, 1)"}
+    ] },
+    {"type": "group", "if": "sky == 'storm'", "draw": [
+      {"type": "path", "d": "M322 -20 L262 52 H296 L276 104 L356 30 H318 L352 -20 Z", "fill": "#FFC91A", "scale": "1 + 0.03 * pulse(t / 2)", "pivot": [310, 40]}
+    ] },
+    {"type": "text", "x": 22, "y": 45, "text": "{ok ? w.now.text : 'No weather yet'}.\n{say}", "size": 33, "weight": 800, "maxWidth": 236, "lines": 4, "fill": "{ink}", "lineHeight": 1.1},
+    {"type": "text", "if": "ok && len(w.now.text) <= 14", "x": 24, "y": 153, "text": "{w.place}", "size": 14, "weight": 700, "maxWidth": 200, "fill": "{ink}"},
+    {"type": "text", "if": "ok", "x": 338, "y": 153, "anchor": "end", "text": "{w.now.temp|0}°", "size": 33, "weight": 800, "fill": "{ink}"}
+  ],
+  "taps": [
+    {"do": "refresh", "label": "Update the weather"}
+  ]
+}

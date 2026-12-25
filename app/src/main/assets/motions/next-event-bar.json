@@ -1,0 +1,45 @@
+{
+  "name": "Next event bar",
+  "size": [360, 170],
+  "loop": 12,
+  "data": {"cal": {"type": "calendar", "days": 7}},
+  "let": {
+    "on": "has(cal.next)",
+    "left": "until(cal.next.start)",
+    "full": "on ? clamp(1 - left / 3600, 0, 1) : 0",
+    "edge": "102 + 264 * full",
+    "panel": "dark ? '@second900' : '@second100'",
+    "fill": "dark ? '@second800' : '@second200'",
+    "ink": "dark ? '@second50' : '@second900'",
+    "cookie": "dark ? '@third200' : '@third600'",
+    "on1": "dark ? '@third900' : '@third50'",
+    "block": "dark ? '@second200' : '@second700'",
+    "on2": "dark ? '@second900' : '@second50'"
+  },
+  "draw": [
+    {"type": "rect", "x": 8, "y": 42, "width": 344, "height": 86, "rx": 43, "fill": "{panel}"},
+    {"type": "group", "clip": {"type": "rect", "x": 8, "y": 42, "width": 344, "height": 86, "rx": 43}, "draw": [
+      {"type": "rect", "x": 8, "y": 42, "width": "edge - 18", "height": 86, "fill": "{fill}"},
+      {"type": "path", "d": "M0 -60 C9 -52 9 -38 0 -30 C-9 -22 -9 -8 0 0 C9 8 9 22 0 30 C-9 38 -9 52 0 60 C9 68 9 82 0 90 C-9 98 -9 112 0 120 H-20 V-60 Z", "fill": "{fill}", "translate": ["edge", "85 - fract(t / 6) * 60"]}
+    ] },
+    {"type": "flower", "cx": 51, "cy": 85, "r": 35, "petals": 9, "depth": 0.13, "fill": "{cookie}", "rotate": "t * 10 / 3"},
+    {"type": "text", "x": 51, "y": 77, "anchor": "middle", "text": "{date('EEE')}", "size": 13, "weight": 700, "maxWidth": 44, "fill": "{on1}"},
+    {"type": "text", "x": 51, "y": 101, "anchor": "middle", "text": "{day}", "size": 25, "weight": 800, "fill": "{on1}"},
+    {"type": "text", "x": 114, "y": 81, "text": "{on ? (has(cal.next.title) ? cal.next.title : 'Busy') : (has(cal.events) ? 'Nothing planned' : 'Your next event')}", "size": 20, "weight": 800, "maxWidth": "on ? 140 : 220", "fill": "{ink}"},
+    {"type": "text", "if": "!on", "x": 114, "y": 104, "text": "{on ? '' : (has(cal.events) ? 'The week is yours' : 'Allow the calendar in the app')}", "size": 14, "weight": 600, "maxWidth": 220, "fill": "{ink}"},
+    {"type": "text", "if": "on", "x": 114, "y": 104, "text": "{time(cal.next.start, 'D') == date('D') ? '' : time(cal.next.start, 'EEE')} {cal.next.start|time}{has(cal.next.location) ? ', ' : ''}{has(cal.next.location) ? cal.next.location : ''}", "size": 14, "weight": 600, "maxWidth": 140, "fill": "{ink}", "opacity": 0.85},
+    {"type": "group", "if": "on", "draw": [
+      {"type": "rect", "x": 262, "y": 52, "width": 80, "height": 66, "rx": 33, "fill": "{block}"},
+      {"type": "text", "if": "left > 0 && left < 3600", "x": 302, "y": 88, "anchor": "middle", "text": "{ceil(left / 60)}", "size": 29, "weight": 800, "fill": "{on2}"},
+      {"type": "text", "if": "left > 0 && left < 3600", "x": 302, "y": 105, "anchor": "middle", "text": "min", "size": 13, "weight": 700, "fill": "{on2}"},
+      {"type": "text", "if": "left >= 3600 && left < 86400", "x": 302, "y": 88, "anchor": "middle", "text": "{floor(left / 3600)}", "size": 29, "weight": 800, "fill": "{on2}"},
+      {"type": "text", "if": "left >= 7200 && left < 86400", "x": 302, "y": 105, "anchor": "middle", "text": "hours", "size": 13, "weight": 700, "fill": "{on2}"},
+      {"type": "text", "if": "left >= 3600 && left < 7200", "x": 302, "y": 105, "anchor": "middle", "text": "hour", "size": 13, "weight": 700, "fill": "{on2}"},
+      {"type": "text", "if": "left >= 86400", "x": 302, "y": 93, "anchor": "middle", "text": "{time(cal.next.start, 'EEE')}", "size": 22, "weight": 800, "maxWidth": 58, "fill": "{on2}"},
+      {"type": "text", "if": "left <= 0", "x": 302, "y": 93, "anchor": "middle", "text": "Now", "size": 22, "weight": 800, "fill": "{on2}"}
+    ] }
+  ],
+  "taps": [
+    {"if": "has(cal.events)", "do": "open:calendar", "label": "Open the calendar"}
+  ]
+}

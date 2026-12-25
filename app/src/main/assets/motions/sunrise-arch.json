@@ -1,0 +1,49 @@
+{
+  "name": "Sunrise arch",
+  "size": [170, 170],
+  "loop": 12,
+  "data": {"w": {"type": "weather", "place": "Marrakesh, Morocco"}},
+  "let": {
+    "ok": "has(w.today.sunrise)",
+    "rise": "ok ? time(w.today.sunrise, 'H') * 60 + time(w.today.sunrise, 'm') * 1 : 390",
+    "set": "ok ? time(w.today.sunset, 'H') * 60 + time(w.today.sunset, 'm') * 1 : 1110",
+    "up": "minutes >= rise && minutes < set",
+    "far": "up ? (minutes - rise) / (set - rise) : ((minutes - set + 1440) % 1440) / (1440 - set + rise)",
+    "a": "far * pi",
+    "x": "85 - 54 * cos(a)",
+    "y": "96 - 54 * sin(a)",
+    "arch": "'M10 82 A75 75 0 0 1 160 82 V142 A20 20 0 0 1 140 162 H30 A20 20 0 0 1 10 142 Z'"
+  },
+  "draw": [
+    {"type": "path", "d": "{arch}", "fill": "#F6E2BD", "if": "up"},
+    {"type": "path", "d": "{arch}", "fill": "#4A2529", "if": "!up"},
+    {"type": "repeat", "count": 17, "draw": [
+      {"type": "circle", "cx": "85 - 54 * cos(i * pi / 16)", "cy": "96 - 54 * sin(i * pi / 16)", "r": 1.7, "fill": "#4A2529", "opacity": "up ? 0.45 : 0"},
+      {"type": "circle", "cx": "85 - 54 * cos(i * pi / 16)", "cy": "96 - 54 * sin(i * pi / 16)", "r": 1.7, "fill": "#F6E2BD", "opacity": "up ? 0 : 0.45"}
+    ] },
+    {"type": "arc", "cx": 85, "cy": 96, "r": 54, "from": -90, "sweep": "180 * far", "stroke": "#4A2529", "strokeWidth": 4.5, "cap": "round", "if": "up"},
+    {"type": "arc", "cx": 85, "cy": 96, "r": 54, "from": -90, "sweep": "180 * far", "stroke": "#B9827A", "strokeWidth": 4.5, "cap": "round", "if": "!up"},
+    {"type": "group", "if": "up", "translate": ["x", "y"], "rotate": "t * 3.75", "draw": [
+      {"type": "repeat", "count": 8, "index": "k", "draw": [{"type": "rect", "x": -2.5, "y": -26, "width": 5, "height": 8, "rx": 2.5, "fill": "#F1542C", "rotate": ["k * 45", 0, 0]}]},
+      {"type": "circle", "cx": 0, "cy": 0, "r": 15, "fill": "#F1542C"}
+    ] },
+    {"type": "group", "if": "!up", "translate": ["x", "y"], "rotate": "sin(t * pi / 6) * 8", "draw": [
+      {"type": "circle", "cx": 0, "cy": 0, "r": 16, "fill": "#F6E2BD"},
+      {"type": "circle", "cx": -5, "cy": -4, "r": 3.6, "fill": "#D9BE93"},
+      {"type": "circle", "cx": 5, "cy": 3, "r": 2.6, "fill": "#D9BE93"},
+      {"type": "circle", "cx": -2, "cy": 7, "r": 1.9, "fill": "#D9BE93"}
+    ] },
+    {"type": "flower", "cx": "85 + 18", "cy": 72, "r": 6, "petals": 4, "depth": 0.62, "fill": "#F6E2BD", "scale": "0.72 + 0.28 * sin(t * pi / 3 + 0)", "if": "!up"},
+    {"type": "flower", "cx": 62, "cy": 84, "r": 4.5, "petals": 4, "depth": 0.62, "fill": "#F6E2BD", "scale": "0.72 + 0.28 * sin(t * pi / 3 + 2)", "if": "!up"},
+    {"type": "group", "clip": "{arch}", "draw": [{"type": "rect", "x": 0, "y": 96, "width": 170, "height": 80, "fill": "#0E8784"}]},
+    {"type": "text", "if": "ok && up", "x": 85, "y": 116, "anchor": "middle", "text": "Sunset", "size": 14, "weight": 600, "fill": "#F6E2BD"},
+    {"type": "text", "if": "ok && up", "x": 85, "y": 148, "anchor": "middle", "text": "{w.today.sunset|time}", "size": 32, "weight": 800, "maxWidth": 120, "fill": "#F6E2BD"},
+    {"type": "text", "if": "ok && !up", "x": 85, "y": 116, "anchor": "middle", "text": "Sunrise", "size": 14, "weight": 600, "fill": "#F6E2BD"},
+    {"type": "text", "if": "ok && !up", "x": 85, "y": 148, "anchor": "middle", "text": "{w.today.sunrise|time}", "size": 32, "weight": 800, "maxWidth": 120, "fill": "#F6E2BD"},
+    {"type": "text", "if": "!ok", "x": 85, "y": 124, "anchor": "middle", "text": "Tap to load", "size": 17, "weight": 700, "fill": "#F6E2BD"},
+    {"type": "text", "if": "!ok", "x": 85, "y": 144, "anchor": "middle", "text": "the sun times", "size": 14, "weight": 600, "fill": "#F6E2BD"}
+  ],
+  "taps": [
+    {"do": "refresh", "label": "Update the weather"}
+  ]
+}

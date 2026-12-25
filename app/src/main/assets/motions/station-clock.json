@@ -1,0 +1,172 @@
+{
+ "name": "Station clock",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 12,
+ "let": {
+  "h": "hour % 12 * 30 + minute * 0.5",
+  "m": "minute * 6 + second * 0.1",
+  "s": "second * 6"
+ },
+ "draw": [
+  {
+   "type": "group",
+   "translate": [
+    85,
+    85
+   ],
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 84,
+     "fill": "#F6EFDB"
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 77,
+     "fill": {
+      "radial": [
+       -20,
+       -30,
+       120
+      ],
+      "colors": [
+       "#1F6B54",
+       "#0F4A3A"
+      ]
+     }
+    },
+    {
+     "type": "repeat",
+     "count": 60,
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": -70,
+       "x2": 0,
+       "y2": -67,
+       "stroke": "#F6EFDB",
+       "strokeWidth": 1.4,
+       "cap": "butt",
+       "rotate": [
+        "i * 6",
+        0,
+        0
+       ],
+       "opacity": "i % 5 ? 0.75 : 0"
+      }
+     ]
+    },
+    {
+     "type": "repeat",
+     "count": 12,
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": -70,
+       "x2": 0,
+       "y2": "i % 3 ? 0 - 60 : 0 - 57",
+       "stroke": "#F6EFDB",
+       "strokeWidth": "i % 3 ? 5 : 7",
+       "cap": "butt",
+       "rotate": [
+        "i * 30",
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "h",
+     "draw": [
+      {
+       "type": "path",
+       "d": "M-3.2 12 L3.2 12 L1.6 -36 L-1.6 -36 Z",
+       "fill": "#F6EFDB",
+       "stroke": "#F6EFDB",
+       "strokeWidth": 6.5,
+       "join": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "m",
+     "draw": [
+      {
+       "type": "path",
+       "d": "M-1.8 14 L1.8 14 L0.6 -50 L-0.6 -50 Z",
+       "fill": "#F6EFDB",
+       "stroke": "#F6EFDB",
+       "strokeWidth": 5,
+       "join": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "min(second / 57.5, 1) * 360",
+     "if": "live",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 20,
+       "x2": 0,
+       "y2": -34,
+       "stroke": "#FFC23C",
+       "strokeWidth": 3,
+       "cap": "round"
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": -41,
+       "r": 7,
+       "stroke": "#FFC23C",
+       "strokeWidth": 3.4
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": -41,
+       "r": "5.6 * pulse(clamp((second - 57.5) / 2.5, 0, 1))",
+       "fill": "#FFC23C",
+       "if": "second > 57.5"
+      }
+     ]
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 6.5,
+     "fill": "#FFC23C"
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 2.2,
+     "fill": "#0F4A3A"
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "open:alarms",
+   "label": "Open alarms"
+  }
+ ]
+}

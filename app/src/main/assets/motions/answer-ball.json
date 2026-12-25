@@ -1,0 +1,35 @@
+{
+  "name": "Answer ball",
+  "size": [170, 170],
+  "loop": 12,
+  "data": {
+    "answer": { "type": "counter", "resets": "never", "sample": 3 },
+    "asked": { "type": "counter", "resets": "never", "sample": 5 }
+  },
+  "let": {
+    "a": "t * pi / 6",
+    "says": ["Yes", "No way", "Very likely", "Not today", "Ask again", "Trust it", "Sleep on it", "Go for it"],
+    "shake": "sin(asked_age * 34) * (1 - clamp(asked_age / 0.9, 0, 1))",
+    "rise": "ease((asked_age - 0.9) / 1.3)"
+  },
+  "draw": [
+    { "type": "group", "translate": ["85 + 4 * shake", "85 + 2 * shake"], "rotate": "5 * shake", "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 80, "fill": { "radial": [-24, -34, 128], "colors": ["#5D4FA0", "#2C2358", "#120D2B"], "stops": [0, 0.5, 1] } },
+      { "type": "path", "d": "M-60 -28 C-52 -50 -34 -64 -12 -68", "stroke": "#FFFFFF", "strokeWidth": 5, "cap": "round", "opacity": 0.35 },
+      { "type": "circle", "cx": 0, "cy": 4, "r": 54, "fill": "#0A0720" },
+      { "type": "circle", "cx": 0, "cy": 4, "r": 50, "fill": { "linear": [0, -46, 0, 54], "colors": ["#0E1440", "#1B2A86"] } },
+      { "type": "group", "clip": { "type": "circle", "cx": 0, "cy": 4, "r": 50 }, "draw": [
+        { "type": "repeat", "count": 7, "draw": [
+          { "type": "circle", "cx": "rnd(i, -40, 44)", "cy": "58 - fract(t / 12 * (1 + i % 2) + rnd(i + 9)) * 110", "r": "1 + rnd(i + 20) * 1.8", "fill": "#9FB4FF", "opacity": 0.5 }
+        ] },
+        { "type": "group", "translate": ["2 * sin(a)", "2 * sin(a * 2)"], "rotate": "4 * sin(a + 1)", "scale": "0.5 + 0.5 * rise", "opacity": "rise", "draw": [
+          { "type": "path", "d": "M-38 -26 C-43 -26 -45 -21 -42 -17 L-5 42 C-2 46 2 46 5 42 L42 -17 C45 -21 43 -26 38 -26 Z", "fill": "#6C8BFF" },
+          { "type": "text", "if": "answer.value > 0", "x": 0, "y": -1, "text": "{says[answer.value - 1]}", "size": 15, "weight": 800, "anchor": "middle", "valign": "middle", "maxWidth": 56, "lines": 2, "lineHeight": 1.05, "fill": "#FFFFFF" },
+          { "type": "text", "if": "answer.value == 0", "x": 0, "y": 8, "text": "?", "size": 42, "weight": 800, "anchor": "middle", "fill": "#FFFFFF" }
+        ] }
+      ] },
+      { "type": "text", "if": "answer.value == 0", "x": 2, "y": 71, "text": "Ask, then tap", "size": 12, "weight": 600, "anchor": "middle", "fill": "#CFC7F5" }
+    ] }
+  ],
+  "taps": [ { "do": ["roll:answer:8", "add:asked"], "label": "Ask the ball" } ]
+}

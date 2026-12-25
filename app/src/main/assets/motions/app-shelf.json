@@ -1,0 +1,618 @@
+{
+ "name": "App shelf",
+ "size": [
+  360,
+  360
+ ],
+ "loop": 10,
+ "data": {
+  "mine": {
+   "type": "apps",
+   "label": "Apps",
+   "count": 8
+  }
+ },
+ "let": {
+  "n": "mine.count",
+  "wood": "dark ? '#8A5638' : '#A9693F'",
+  "woodLow": "dark ? '#633A25' : '#7F4A2A'",
+  "text": "dark ? '#F2DDC8' : '#5B3524'",
+  "leafA": "dark ? '#4F9169' : '#3F7D58'",
+  "leafB": "dark ? '#3A7552' : '#2F6448'",
+  "box": "dark ? '#C39360' : '#D9A971'",
+  "boxLow": "dark ? '#A67845' : '#C08D55'"
+ },
+ "background": "{dark ? '#2C2A40' : '#F4D8BF'}",
+ "draw": [
+  {
+   "type": "text",
+   "x": 180,
+   "y": 36,
+   "text": "Tap a box to put an app on the shelf",
+   "size": 14,
+   "weight": 700,
+   "fill": "{text}",
+   "anchor": "middle",
+   "if": "!n"
+  },
+  {
+   "type": "rect",
+   "x": 20,
+   "y": 108,
+   "width": 320,
+   "height": 11,
+   "rx": 4,
+   "fill": "{wood}"
+  },
+  {
+   "type": "rect",
+   "x": 20,
+   "y": "108 + 7",
+   "width": 320,
+   "height": 4,
+   "rx": 2,
+   "fill": "{woodLow}"
+  },
+  {
+   "type": "path",
+   "d": "M52 119 H64 V132 Z",
+   "fill": "{woodLow}"
+  },
+  {
+   "type": "path",
+   "d": "M308 119 H296 V132 Z",
+   "fill": "{woodLow}"
+  },
+  {
+   "type": "rect",
+   "x": 20,
+   "y": 209,
+   "width": 320,
+   "height": 11,
+   "rx": 4,
+   "fill": "{wood}"
+  },
+  {
+   "type": "rect",
+   "x": 20,
+   "y": "209 + 7",
+   "width": 320,
+   "height": 4,
+   "rx": 2,
+   "fill": "{woodLow}"
+  },
+  {
+   "type": "path",
+   "d": "M52 220 H64 V233 Z",
+   "fill": "{woodLow}"
+  },
+  {
+   "type": "path",
+   "d": "M308 220 H296 V233 Z",
+   "fill": "{woodLow}"
+  },
+  {
+   "type": "rect",
+   "x": 20,
+   "y": 310,
+   "width": 320,
+   "height": 11,
+   "rx": 4,
+   "fill": "{wood}"
+  },
+  {
+   "type": "rect",
+   "x": 20,
+   "y": "310 + 7",
+   "width": 320,
+   "height": 4,
+   "rx": 2,
+   "fill": "{woodLow}"
+  },
+  {
+   "type": "path",
+   "d": "M52 321 H64 V334 Z",
+   "fill": "{woodLow}"
+  },
+  {
+   "type": "path",
+   "d": "M308 321 H296 V334 Z",
+   "fill": "{woodLow}"
+  },
+  {
+   "type": "line",
+   "x1": 48,
+   "y1": 98,
+   "x2": 43,
+   "y2": 107,
+   "stroke": "{woodLow}",
+   "strokeWidth": 4,
+   "cap": "round"
+  },
+  {
+   "type": "line",
+   "x1": 76,
+   "y1": 98,
+   "x2": 81,
+   "y2": 107,
+   "stroke": "{woodLow}",
+   "strokeWidth": 4,
+   "cap": "round"
+  },
+  {
+   "type": "circle",
+   "cx": 62,
+   "cy": 76,
+   "r": 30,
+   "fill": "#E0A030"
+  },
+  {
+   "type": "circle",
+   "cx": 62,
+   "cy": 76,
+   "r": 24,
+   "fill": "#FFF7E6"
+  },
+  {
+   "type": "repeat",
+   "count": 12,
+   "draw": [
+    {
+     "type": "line",
+     "x1": 62,
+     "y1": 55,
+     "x2": 62,
+     "y2": "i % 3 ? 57 : 59",
+     "stroke": "#3B2B3F",
+     "strokeWidth": 1.8,
+     "cap": "round",
+     "rotate": [
+      "i * 30",
+      62,
+      76
+     ]
+    }
+   ]
+  },
+  {
+   "type": "line",
+   "x1": 62,
+   "y1": 76,
+   "x2": 62,
+   "y2": 63,
+   "stroke": "#3B2B3F",
+   "strokeWidth": 3.6,
+   "cap": "round",
+   "rotate": [
+    "(hour + minute / 60) * 30",
+    62,
+    76
+   ]
+  },
+  {
+   "type": "line",
+   "x1": 62,
+   "y1": 76,
+   "x2": 62,
+   "y2": 57,
+   "stroke": "#3B2B3F",
+   "strokeWidth": 2.6,
+   "cap": "round",
+   "rotate": [
+    "minute * 6",
+    62,
+    76
+   ]
+  },
+  {
+   "type": "line",
+   "x1": 62,
+   "y1": 81,
+   "x2": 62,
+   "y2": 58,
+   "stroke": "#D9572B",
+   "strokeWidth": 1.4,
+   "cap": "round",
+   "rotate": [
+    "second * 6",
+    62,
+    76
+   ],
+   "if": "live"
+  },
+  {
+   "type": "circle",
+   "cx": 62,
+   "cy": 76,
+   "r": 2.8,
+   "fill": "#D9572B"
+  },
+  {
+   "type": "path",
+   "d": "M306 206 C322 214 316 236 326 252",
+   "stroke": "{leafB}",
+   "strokeWidth": 2.4,
+   "cap": "round"
+  },
+  {
+   "type": "group",
+   "translate": [
+    318,
+    222
+   ],
+   "rotate": "118 + 3 * sin(t * pi / 5 + 1)",
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 0 C-5.8 -5.1 -5.1 -13.6 0 -17 C5.1 -13.6 5.8 -5.1 0 0 Z",
+     "fill": "{leafA}"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    320,
+    238
+   ],
+   "rotate": "-100 + 3 * sin(t * pi / 5 + 2)",
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 0 C-5.4 -4.8 -4.8 -12.8 0 -16 C4.8 -12.8 5.4 -4.8 0 0 Z",
+     "fill": "{leafB}"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    326,
+    251
+   ],
+   "rotate": "165 + 3 * sin(t * pi / 5 + 3)",
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 0 C-6.1 -5.4 -5.4 -14.4 0 -18 C5.4 -14.4 6.1 -5.4 0 0 Z",
+     "fill": "{leafA}"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    298,
+    178
+   ],
+   "rotate": "-52 + 3 * sin(t * pi / 5 + 4)",
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 0 C-12.2 -10.8 -10.8 -28.8 0 -36 C10.8 -28.8 12.2 -10.8 0 0 Z",
+     "fill": "{leafB}"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    298,
+    178
+   ],
+   "rotate": "50 + 3 * sin(t * pi / 5 + 5)",
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 0 C-12.9 -11.4 -11.4 -30.4 0 -38 C11.4 -30.4 12.9 -11.4 0 0 Z",
+     "fill": "{leafA}"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    298,
+    178
+   ],
+   "rotate": "-24 + 3 * sin(t * pi / 5 + 6)",
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 0 C-15.0 -13.2 -13.2 -35.2 0 -44 C13.2 -35.2 15.0 -13.2 0 0 Z",
+     "fill": "{leafB}"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    298,
+    178
+   ],
+   "rotate": "22 + 3 * sin(t * pi / 5 + 7)",
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 0 C-15.6 -13.8 -13.8 -36.8 0 -46 C13.8 -36.8 15.6 -13.8 0 0 Z",
+     "fill": "{leafA}"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    298,
+    178
+   ],
+   "rotate": "0 + 3 * sin(t * pi / 5 + 9)",
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 0 C-13.6 -12.0 -12.0 -32.0 0 -40 C12.0 -32.0 13.6 -12.0 0 0 Z",
+     "fill": "{leafA}"
+    }
+   ]
+  },
+  {
+   "type": "path",
+   "d": "M276 176 H320 L314 206 Q313 209 310 209 H286 Q283 209 282 206 Z",
+   "fill": "#D9572B"
+  },
+  {
+   "type": "rect",
+   "x": 273,
+   "y": 172,
+   "width": 50,
+   "height": 9,
+   "rx": 3,
+   "fill": "#EC7445"
+  },
+  {
+   "type": "group",
+   "draw": [
+    {
+     "type": "rect",
+     "x": 44,
+     "y": 262,
+     "width": 6,
+     "height": 30,
+     "rx": 1,
+     "fill": "#E0A030",
+     "rotate": -9
+    },
+    {
+     "type": "path",
+     "d": "M42 259 L47 247 L51 258 Z",
+     "fill": "#FFF0D0",
+     "translate": [
+      1,
+      2
+     ]
+    },
+    {
+     "type": "rect",
+     "x": 58,
+     "y": 256,
+     "width": 6,
+     "height": 36,
+     "rx": 1,
+     "fill": "#2B7B76",
+     "rotate": 4
+    },
+    {
+     "type": "path",
+     "d": "M59 257 L64 245 L66 257 Z",
+     "fill": "#FFF0D0"
+    },
+    {
+     "type": "rect",
+     "x": 70,
+     "y": 262,
+     "width": 6,
+     "height": 30,
+     "rx": 1,
+     "fill": "#D9572B",
+     "rotate": 13
+    },
+    {
+     "type": "path",
+     "d": "M74 262 L82 251 L81 264 Z",
+     "fill": "#FFF0D0"
+    }
+   ]
+  },
+  {
+   "type": "path",
+   "d": "M40 278 H84 V302 Q84 310 76 310 H48 Q40 310 40 302 Z",
+   "fill": "#F7EBD8"
+  },
+  {
+   "type": "path",
+   "d": "M84 284 Q95 284 95 292 Q95 301 84 301",
+   "stroke": "#F7EBD8",
+   "strokeWidth": 4.5
+  },
+  {
+   "type": "icon",
+   "name": "edit",
+   "cx": 62,
+   "cy": 294,
+   "size": 17,
+   "fill": "#3B2B3F"
+  },
+  {
+   "type": "rect",
+   "x": 276,
+   "y": 262,
+   "width": 12,
+   "height": 48,
+   "rx": 2,
+   "fill": "#2B7B76"
+  },
+  {
+   "type": "rect",
+   "x": 276,
+   "y": 270,
+   "width": 12,
+   "height": 4,
+   "rx": 0,
+   "fill": "#F2D9A0"
+  },
+  {
+   "type": "rect",
+   "x": 289,
+   "y": 256,
+   "width": 14,
+   "height": 54,
+   "rx": 2,
+   "fill": "#8C3A49"
+  },
+  {
+   "type": "rect",
+   "x": 289,
+   "y": 294,
+   "width": 14,
+   "height": 5,
+   "rx": 0,
+   "fill": "#F2D9A0"
+  },
+  {
+   "type": "rect",
+   "x": 304,
+   "y": 266,
+   "width": 10,
+   "height": 44,
+   "rx": 2,
+   "fill": "#E0A030"
+  },
+  {
+   "type": "group",
+   "translate": [
+    326,
+    309
+   ],
+   "rotate": -13,
+   "draw": [
+    {
+     "type": "rect",
+     "x": -6,
+     "y": -46,
+     "width": 11,
+     "height": 46,
+     "rx": 2,
+     "fill": "#3E5C92"
+    }
+   ]
+  },
+  {
+   "type": "repeat",
+   "count": 8,
+   "draw": [
+    {
+     "type": "group",
+     "translate": [
+      "i == 0 ? 140 : i == 1 ? 219 : i == 2 ? 298 : i == 3 ? 62 : i == 4 ? 141 : i == 5 ? 220 : i == 6 ? 140 : 219",
+      "i == 0 ? 108 : i == 1 ? 108 : i == 2 ? 108 : i == 3 ? 209 : i == 4 ? 209 : i == 5 ? 209 : i == 6 ? 310 : 310"
+     ],
+     "rotate": "1.6 * sin(t * pi / 5 + i * 2)",
+     "if": "i < n",
+     "draw": [
+      {
+       "type": "rect",
+       "x": -15,
+       "y": -5,
+       "width": 30,
+       "height": 5,
+       "rx": 2,
+       "fill": "{woodLow}"
+      },
+      {
+       "type": "image",
+       "src": "mine.items[i].icon",
+       "x": -29,
+       "y": -61,
+       "width": 58,
+       "height": 58
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "translate": [
+      "i == 0 ? 140 : i == 1 ? 219 : i == 2 ? 298 : i == 3 ? 62 : i == 4 ? 141 : i == 5 ? 220 : i == 6 ? 140 : 219",
+      "i == 0 ? 108 : i == 1 ? 108 : i == 2 ? 108 : i == 3 ? 209 : i == 4 ? 209 : i == 5 ? 209 : i == 6 ? 310 : 310"
+     ],
+     "if": "i >= n",
+     "draw": [
+      {
+       "type": "path",
+       "d": "M-23 -34 L-32 -43 L-12 -43 L-4 -34 Z",
+       "fill": "{boxLow}"
+      },
+      {
+       "type": "path",
+       "d": "M23 -34 L32 -43 L12 -43 L4 -34 Z",
+       "fill": "{boxLow}"
+      },
+      {
+       "type": "rect",
+       "x": -23,
+       "y": -35,
+       "width": 46,
+       "height": 35,
+       "rx": 2,
+       "fill": "{box}"
+      },
+      {
+       "type": "icon",
+       "name": "plus",
+       "cx": 0,
+       "cy": -17,
+       "size": 24,
+       "fill": "#4A2F1D"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "edit:mine",
+   "label": "Choose apps"
+  },
+  {
+   "area": [
+    28,
+    40,
+    72,
+    70
+   ],
+   "do": "open:alarms",
+   "label": "Alarms"
+  },
+  {
+   "area": [
+    28,
+    240,
+    72,
+    74
+   ],
+   "do": "edit:mine",
+   "label": "Choose apps"
+  },
+  {
+   "count": 8,
+   "if": "has(mine.items[i])",
+   "area": [
+    "(i == 0 ? 140 : i == 1 ? 219 : i == 2 ? 298 : i == 3 ? 62 : i == 4 ? 141 : i == 5 ? 220 : i == 6 ? 140 : 219) - 38",
+    "(i == 0 ? 108 : i == 1 ? 108 : i == 2 ? 108 : i == 3 ? 209 : i == 4 ? 209 : i == 5 ? 209 : i == 6 ? 310 : 310) - 70",
+    76,
+    76
+   ],
+   "do": "open:mine:{i}",
+   "label": "Open {mine.items[i].name}"
+  }
+ ]
+}

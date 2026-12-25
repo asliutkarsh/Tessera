@@ -1,0 +1,37 @@
+{
+  "name": "Two notes",
+  "size": [360, 170],
+  "loop": 6,
+  "data": {
+    "one": {"type": "text", "label": "Pinned note", "sample": "Rent is due on Monday"},
+    "two": {"type": "text", "label": "Ideas", "sample": "A shelf made from the old door"}
+  },
+  "let": {
+    "strong": "dark ? '@primary200' : '@primary600'",
+    "onStrong": "dark ? '@primary900' : '@primary50'",
+    "accent": "dark ? '@third700' : '@third200'",
+    "onAccent": "dark ? '@third100' : '@third900'",
+    "sone": "len(one.value) < 34 ? 22 : 16",
+    "stwo": "len(two.value) < 34 ? 22 : 16"
+  },
+  "draw": [
+    {"type": "path", "d": "M52 6 H161 Q177 6 177 22 V148 Q177 164 161 164 H52 Q6 164 6 118 V52 Q6 6 52 6 Z", "fill": "{strong}"},
+    {"type": "flower", "cx": 38, "cy": 37, "r": 18, "petals": 8, "depth": 0.12, "fill": "{onStrong}", "rotate": "1 * t * 45 / 6"},
+    {"type": "icon", "name": "pin", "cx": 38, "cy": 37, "size": 19, "fill": "{strong}", "rotate": "6 * sin(t * pi / 3)"},
+    {"type": "text", "x": 64, "y": 37, "text": "Pinned", "size": 14, "weight": 700, "fill": "{onStrong}", "valign": "middle"},
+    {"type": "text", "x": 24, "y": "64 + sone * 0.74", "text": "{one.value}", "size": "sone", "weight": 600, "fill": "{onStrong}", "maxWidth": 136, "lines": "len(one.value) < 34 ? 3 : 5", "lineHeight": 1.13, "if": "has(one.value)"},
+    {"type": "text", "x": 24, "y": 82, "text": "Tap to write", "size": 19, "weight": 600, "fill": "{onStrong}", "if": "!has(one.value)"},
+    {"type": "repeat", "count": 3, "if": "!has(one.value)", "draw": [{"type": "rect", "x": 24, "y": "98 + i * 17", "width": "120 - i * 45", "height": 7, "rx": 3.5, "fill": "{onStrong}", "opacity": 0.18}]},
+    {"type": "path", "d": "M199 6 H308 Q354 6 354 52 V118 Q354 164 308 164 H199 Q183 164 183 148 V22 Q183 6 199 6 Z", "fill": "{accent}"},
+    {"type": "flower", "cx": 215, "cy": 37, "r": 18, "petals": 8, "depth": 0.12, "fill": "{onAccent}", "rotate": "-1 * t * 45 / 6"},
+    {"type": "icon", "name": "bulb", "cx": 215, "cy": 37, "size": 19, "fill": "{accent}", "rotate": "6 * sin(t * pi / 3)"},
+    {"type": "text", "x": 241, "y": 37, "text": "Ideas", "size": 14, "weight": 700, "fill": "{onAccent}", "valign": "middle"},
+    {"type": "text", "x": 201, "y": "64 + stwo * 0.74", "text": "{two.value}", "size": "stwo", "weight": 600, "fill": "{onAccent}", "maxWidth": 136, "lines": "len(two.value) < 34 ? 3 : 5", "lineHeight": 1.13, "if": "has(two.value)"},
+    {"type": "text", "x": 201, "y": 82, "text": "Tap to write", "size": 19, "weight": 600, "fill": "{onAccent}", "if": "!has(two.value)"},
+    {"type": "repeat", "count": 3, "if": "!has(two.value)", "draw": [{"type": "rect", "x": 201, "y": "98 + i * 17", "width": "120 - i * 45", "height": 7, "rx": 3.5, "fill": "{onAccent}", "opacity": 0.18}]}
+  ],
+  "taps": [
+    {"area": [6, 6, 171, 158], "do": "edit:one", "label": "Change the pinned note"},
+    {"area": [183, 6, 171, 158], "do": "edit:two", "label": "Change the ideas"}
+  ]
+}

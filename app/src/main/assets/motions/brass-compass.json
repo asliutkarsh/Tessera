@@ -1,0 +1,45 @@
+{
+  "name": "Brass compass",
+  "size": [170, 170],
+  "loop": 8,
+  "let": {
+    "turn": "0 - compass + (live ? 0.7 * sin(t * 2 * pi / 4) : 0)"
+  },
+  "draw": [
+    { "type": "circle", "cx": 85, "cy": 85, "r": 83, "fill": {"sweep": [85, 85], "colors": ["#B98A35", "#E8CB80", "#B07F2C", "#F1DC9E", "#A87726", "#E2C071", "#B98A35"]} },
+    { "type": "repeat", "count": 60, "draw": [{"type": "line", "x1": 85, "y1": 2.6, "x2": 85, "y2": 8, "stroke": "#7A5517", "strokeWidth": 1.6, "cap": "butt", "rotate": ["i * 6", 85, 85]}] },
+    { "type": "circle", "cx": 85, "cy": 85, "r": 74.5, "fill": "#6B4A12" },
+    { "type": "circle", "cx": 85, "cy": 85, "r": 72.5, "fill": "#D9B765" },
+    { "type": "circle", "cx": 85, "cy": 85, "r": 70, "fill": {"radial": [85, 80, 74], "colors": ["#FFF9E8", "#F8EED3", "#E3D2A6"]} },
+    {"type": "group", "translate": [85, 85], "rotate": "turn", "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 66.5, "stroke": "#1C2B3A", "strokeWidth": 1 },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 50.5, "stroke": "#B9A574", "strokeWidth": 1 },
+      {"type": "repeat", "count": 72, "draw": [
+        { "type": "line", "x1": 0, "y1": -66.5, "x2": 0, "y2": "i % 18 == 0 ? -58 : i % 6 == 0 ? -59 : i % 2 == 0 ? -61.5 : -63.5", "stroke": "#1C2B3A", "strokeWidth": "i % 6 == 0 ? 2 : 1", "cap": "butt", "rotate": "i * 5" }
+      ] },
+      { "type": "path", "d": "M0 0 L24.75 -24.75 L9 -0 Z M0 0 L24.75 24.75 L0 9 Z M0 0 L-24.75 24.75 L-9 0 Z M0 0 L-24.75 -24.75 L-0 -9 Z", "fill": "#8E7B4E" },
+      { "type": "path", "d": "M0 0 L24.75 -24.75 L0 -9 Z M0 0 L24.75 24.75 L9 -0 Z M0 0 L-24.75 24.75 L0 9 Z M0 0 L-24.75 -24.75 L-9 0 Z", "fill": "#D6C493" },
+      { "type": "path", "d": "M0 0 L0 -46 L7.78 -7.78 Z M0 0 L46 -0 L7.78 7.78 Z M0 0 L0 46 L-7.78 7.78 Z M0 0 L-46 0 L-7.78 -7.78 Z", "fill": "#1C2B3A" },
+      { "type": "path", "d": "M0 0 L0 -46 L-7.78 -7.78 Z M0 0 L46 -0 L7.78 -7.78 Z M0 0 L0 46 L7.78 7.78 Z M0 0 L-46 0 L-7.78 7.78 Z", "fill": "#6C7E8E" },
+      { "type": "path", "d": "M0 0 L0 -46 L7.78 -7.78 Z", "fill": "#B3261E" },
+      { "type": "path", "d": "M0 0 L0 -46 L-7.78 -7.78 Z", "fill": "#E2695F" },
+      {"type": "repeat", "count": 3, "draw": [
+        { "type": "text", "x": 0, "y": 0, "text": "{i == 0 ? 'E' : i == 1 ? 'S' : 'W'}", "size": 17, "weight": 700, "anchor": "middle", "fill": "#1C2B3A", "valign": "middle", "font": "serif", "translate": ["i == 0 ? 53 : i == 2 ? -53 : 0", "i == 1 ? 53 : 0"], "rotate": "90 + i * 90" }
+      ] },
+      { "type": "text", "x": 0, "y": -46.5, "text": "N", "size": 18, "weight": 800, "anchor": "middle", "fill": "#B3261E", "font": "serif" }
+    ] },
+    { "type": "circle", "cx": 85, "cy": 85, "r": 20, "fill": "#8A6420" },
+    { "type": "circle", "cx": 85, "cy": 85, "r": 18, "fill": "#1C2B3A" },
+    { "type": "text", "x": 85, "y": 85.5, "text": "{compass|0}°", "size": 14, "weight": 700, "anchor": "middle", "fill": "#FFF6DD", "valign": "middle", "if": "live" },
+    { "type": "path", "d": "M85 17 L78.5 4 L91.5 4 Z", "fill": "#B3261E", "stroke": "#FFF6DD", "strokeWidth": 1.5 },
+    {"type": "group", "if": "!live", "draw": [
+      { "type": "rect", "x": 20, "y": 71, "width": 130, "height": 28, "rx": 14, "fill": "#D9B765" },
+      { "type": "rect", "x": 21.5, "y": 72.5, "width": 127, "height": 25, "rx": 12.5, "fill": "#1C2B3A" },
+      { "type": "text", "x": 85, "y": 85, "text": "Needs Android 16", "size": 13, "weight": 600, "anchor": "middle", "fill": "#FFF6DD", "valign": "middle" }
+    ] },
+    { "type": "path", "d": "M34 62 A56 56 0 0 1 72 30 A70 70 0 0 0 34 62 Z", "fill": "#FFFFFF", "opacity": 0.5, "translate": ["tiltX * 3", 0] }
+  ],
+  "taps": [
+    { "do": "open:maps", "label": "Open maps" }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+ "name": "Halftone dial",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "flip": {
+   "type": "counter",
+   "resets": "never",
+   "sample": 0
+  }
+ },
+ "let": {
+  "h": "hour % 12 * 30 + minute * 0.5",
+  "m": "minute * 6 + second * 0.1",
+  "s": "second * 6",
+  "wave": "min(flip_age, 2) * 130",
+  "hx": "sin(h * pi / 180)",
+  "hy": "0 - cos(h * pi / 180)",
+  "mx": "sin(m * pi / 180)",
+  "my": "0 - cos(m * pi / 180)",
+  "paper": "flip.value % 2 ? '#ECE8DF' : '#121214'",
+  "ink": "flip.value % 2 ? '#1A1A1C' : '#F2EEE6'"
+ },
+ "draw": [
+  {
+   "type": "rect",
+   "x": 3,
+   "y": 3,
+   "width": 164,
+   "height": 164,
+   "rx": 48,
+   "fill": "{paper}"
+  },
+  {
+   "type": "repeat",
+   "count": 13,
+   "index": "k",
+   "draw": [
+    {
+     "type": "repeat",
+     "count": 13,
+     "draw": [
+      {
+       "type": "circle",
+       "cx": "13 + i * 12",
+       "cy": "13 + k * 12",
+       "r": "(i == 6 || k == 6) && (i % 12 == 0 || k % 12 == 0) ? 3.4 : 1.4",
+       "fill": "{ink}",
+       "opacity": "(i == 6 || k == 6) && (i % 12 == 0 || k % 12 == 0) ? 0.8 : 0.4",
+       "if": "pow(i - 6, 2) + pow(k - 6, 2) < 41"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "repeat",
+   "count": 13,
+   "index": "k",
+   "draw": [
+    {
+     "type": "repeat",
+     "count": 13,
+     "draw": [
+      {
+       "type": "circle",
+       "cx": "13 + i * 12",
+       "cy": "13 + k * 12",
+       "r": "5.7 * clamp(max(max(1.45 - max(abs((i - 6) * hy - (k - 6) * hx), abs((i - 6) * hx + (k - 6) * hy - 1.5) - 1.5) * 1.05, 1.2 - max(abs((i - 6) * my - (k - 6) * mx), abs((i - 6) * mx + (k - 6) * my - 2.58333) - 2.58333) * 1.35), 0.8 * pulse(clamp((wave - sqrt(pow(i - 6, 2) + pow(k - 6, 2)) * 12) / 45, 0, 1))), 0, 1)",
+       "fill": "{ink}",
+       "if": "pow(i - 6, 2) + pow(k - 6, 2) < 41"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "circle",
+   "cx": "85 + sin(s * pi / 180) * 72",
+   "cy": "85 - cos(s * pi / 180) * 72",
+   "r": 5,
+   "fill": "#FF5A3C",
+   "if": "live"
+  },
+  {
+   "type": "circle",
+   "cx": 85,
+   "cy": 85,
+   "r": 3,
+   "fill": "#FF5A3C"
+  }
+ ],
+ "taps": [
+  {
+   "do": "add:flip",
+   "label": "Black or white"
+  }
+ ]
+}

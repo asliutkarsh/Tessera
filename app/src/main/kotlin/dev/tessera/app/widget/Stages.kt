@@ -7,6 +7,8 @@ import android.graphics.Typeface
 import android.os.Build
 import android.text.format.DateFormat
 import androidx.annotation.ColorRes
+import androidx.annotation.RequiresApi
+import dev.tessera.core.motion.Colors
 import dev.tessera.core.motion.Font
 import dev.tessera.core.motion.Stage
 import dev.tessera.core.motion.TextRuler
@@ -25,6 +27,8 @@ class Stages(private val context: Context) {
         }.measureText(text)
     }
 
+    val pictures = PhonePictures(context)
+
     fun stage(
         width: Float,
         height: Float,
@@ -35,17 +39,23 @@ class Stages(private val context: Context) {
         now: ZonedDateTime = ZonedDateTime.now(),
         corner: Float = this.corner,
         clocksApart: Boolean = false,
+        dark: Boolean = isDark,
+        sharpness: Float = 1f,
     ) = Stage(
         width, height, now, locale, ruler, data,
         corner = corner,
         hours24 = DateFormat.is24HourFormat(context),
-        dark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES,
+        dark = dark,
         palette = palette(),
         before = before,
         entering = entering,
         still = still,
         clocksApart = clocksApart,
+        pictures = pictures.sharp(sharpness),
     )
+
+    val isDark: Boolean
+        get() = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
     /** How round Android wants a widget to be, in dp. */
     val corner: Float
@@ -62,7 +72,35 @@ class Stages(private val context: Context) {
             "second" to android.R.color.system_accent2_600, "secondSoft" to android.R.color.system_accent2_100, "secondDeep" to android.R.color.system_accent2_800,
             "third" to android.R.color.system_accent3_600, "thirdSoft" to android.R.color.system_accent3_100, "thirdDeep" to android.R.color.system_accent3_800,
             "paper" to android.R.color.system_neutral1_10, "ink" to android.R.color.system_neutral1_900,
-        ).mapValues { (_, id) -> color(id) }
+        ).mapValues { (_, id) -> color(id) } + shades()
+    }
+
+    /** All of them, from light to dark. */
+    @RequiresApi(Build.VERSION_CODES.S)
+    private fun shades(): Map<String, Int> {
+        val shades = mapOf(
+            "primary" to listOf(
+                android.R.color.system_accent1_10, android.R.color.system_accent1_50, android.R.color.system_accent1_100, android.R.color.system_accent1_200,
+                android.R.color.system_accent1_300, android.R.color.system_accent1_400, android.R.color.system_accent1_500, android.R.color.system_accent1_600,
+                android.R.color.system_accent1_700, android.R.color.system_accent1_800, android.R.color.system_accent1_900,
+            ),
+            "second" to listOf(
+                android.R.color.system_accent2_10, android.R.color.system_accent2_50, android.R.color.system_accent2_100, android.R.color.system_accent2_200,
+                android.R.color.system_accent2_300, android.R.color.system_accent2_400, android.R.color.system_accent2_500, android.R.color.system_accent2_600,
+                android.R.color.system_accent2_700, android.R.color.system_accent2_800, android.R.color.system_accent2_900,
+            ),
+            "third" to listOf(
+                android.R.color.system_accent3_10, android.R.color.system_accent3_50, android.R.color.system_accent3_100, android.R.color.system_accent3_200,
+                android.R.color.system_accent3_300, android.R.color.system_accent3_400, android.R.color.system_accent3_500, android.R.color.system_accent3_600,
+                android.R.color.system_accent3_700, android.R.color.system_accent3_800, android.R.color.system_accent3_900,
+            ),
+            "neutral" to listOf(
+                android.R.color.system_neutral1_10, android.R.color.system_neutral1_50, android.R.color.system_neutral1_100, android.R.color.system_neutral1_200,
+                android.R.color.system_neutral1_300, android.R.color.system_neutral1_400, android.R.color.system_neutral1_500, android.R.color.system_neutral1_600,
+                android.R.color.system_neutral1_700, android.R.color.system_neutral1_800, android.R.color.system_neutral1_900,
+            ),
+        )
+        return shades.flatMap { (name, ids) -> ids.mapIndexed { i, id -> "$name${Colors.TONES[i]}" to color(id) } }.toMap()
     }
 
     private fun color(@ColorRes id: Int) = context.getColor(id)

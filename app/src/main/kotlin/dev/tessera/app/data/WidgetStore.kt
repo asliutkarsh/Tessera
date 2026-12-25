@@ -7,17 +7,26 @@ import dev.tessera.core.CounterSource
 import dev.tessera.core.Counters
 import dev.tessera.core.DeviceSource
 import dev.tessera.core.FetchResult
+import dev.tessera.core.ListSource
 import dev.tessera.core.NetworkSource
+import dev.tessera.core.Own
+import dev.tessera.core.OwnSource
 import dev.tessera.core.RefreshPlanner
 import dev.tessera.core.Source
 import dev.tessera.core.StepReading
 import dev.tessera.core.Steps
 import dev.tessera.core.StepsSource
+import dev.tessera.core.TimerSource
 import dev.tessera.core.WeatherSource
 import dev.tessera.core.cacheKey
 import dev.tessera.core.motion.Motion
 import dev.tessera.core.motion.Parsed
+import dev.tessera.core.motion.Tap
 import dev.tessera.core.sampleData
+import java.time.LocalDate
+import java.time.ZonedDateTime
+import java.util.UUID
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -37,12 +46,12 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
-import java.time.LocalDate
-import java.time.ZonedDateTime
-import java.util.UUID
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 
 /** What there is to show in a drawing. */
 data class Contents(
@@ -102,6 +111,10 @@ class WidgetStore(
     /** The sources of everything on the home screen. */
     suspend fun placedSources(): List<Source> = db.widgets().placed().flatMap { motionOf(it.json)?.sources?.values.orEmpty() }
 
+    /** The widgets on the home screen with such a source. */
+    suspend fun placed(has: (Source) -> Boolean): List<String> =
+        db.widgets().placed().filter { saved -> motionOf(saved.json)?.sources?.values.orEmpty().any(has) }.map { it.id }
+
     /** Whether anything on the home screen draws hands of a clock, a countdown or the like. */
     suspend fun showsTime(): Boolean = db.widgets().placed().any { TIME.containsMatchIn(it.json) }
 
@@ -112,7 +125,8 @@ class WidgetStore(
     fun contents(id: String?, motion: Motion, samples: Boolean = false): Flow<Contents> {
         val keys = motion.sources.mapNotNull { (name, source) -> source.key?.let { name to it } }.toMap()
         val counters = motion.sources.mapNotNull { (name, source) -> countId(id, name, source)?.let { name to it } }.toMap()
-        return combine(responses(keys.values), counts(counters.values)) { responses, counts ->
+        val asked = motion.sources.filterValues { it is OwnSource && id != null }.keys.associateWith { "$id/$it" }
+        return combine(responses(keys.values), counts(counters.values), answers(asked.values)) { responses, counts, answers ->
             val today = now().toLocalDate()
             val rows = keys.mapNotNull { (name, key) -> responses[key]?.let { name to it } }.toMap()
             val data = motion.sources.mapNotNull { (name, source) ->
@@ -120,6 +134,7 @@ class WidgetStore(
                 val known = when (source) {
                     is CounterSource -> if (samples && id == null) null else Counters.data(source.goal, source.resets, count.orEmpty(), today)
                     is StepsSource -> if (rows[name]?.body == null) null else Counters.data(source.goal, CounterReset.DAILY, count.orEmpty(), today)
+                    is OwnSource -> if (id == null) null else Own.data(source, answers[asked[name]], now())
                     else -> rows[name]?.body?.let(Json::parseToJsonElement)
                 }
                 (known ?: if (samples) source.sampleData else null)?.let { name to it }
@@ -138,12 +153,74 @@ class WidgetStore(
             rows.groupBy { it.id }.mapValues { (_, counts) -> counts.associate { LocalDate.parse(it.period) to it.count } }
         }
 
-    /** Adds to a counter, or sets it back to zero when [amount] is null. Returns what it stood at before. */
-    suspend fun count(widgetId: String, name: String, amount: Double?): Double? {
-        val source = get(widgetId)?.let { motionOf(it.json) }?.sources?.get(name) as? CounterSource ?: return null
-        val period = Counters.period(source.resets, now().toLocalDate())
+    private fun answers(ids: Collection<String>): Flow<Map<String, JsonElement>> =
+        if (ids.isEmpty()) flowOf(emptyMap())
+        else db.answers().observe(ids.toList()).distinctUntilChanged().map { rows -> rows.associate { it.id to Json.parseToJsonElement(it.body) } }
+
+    /** Does what [taps] change in the widget itself. Returns the names of what has changed, with what a counter stood at before. */
+    suspend fun act(widgetId: String, taps: List<Tap>): Map<String, Double> {
+        val sources = get(widgetId)?.let { motionOf(it.json) }?.sources ?: return emptyMap()
+        val before = mutableMapOf<String, Double>()
+        suspend fun count(name: String, by: (Double) -> Double) {
+            val source = sources[name] as? CounterSource ?: return
+            val current = change(countId(widgetId, name, source)!!, Counters.period(source.resets, now().toLocalDate()), by)
+            before.putIfAbsent(name, current)
+        }
+        suspend fun answer(name: String, by: (JsonElement?) -> JsonElement) {
+            db.answers().upsert(StoredAnswer("$widgetId/$name", by(answer(widgetId, name)).toString()))
+            before.putIfAbsent(name, 0.0)
+        }
         // One transaction, so that quick taps are all counted.
-        return db.withTransaction { change(countId(widgetId, name, source)!!, period) { Counters.apply(it, amount) } }
+        db.withTransaction {
+            taps.forEach { tap ->
+                when (tap) {
+                    is Tap.Add -> count(tap.counter) { Counters.apply(it, tap.amount) }
+                    is Tap.Set -> count(tap.counter) { tap.value.coerceAtLeast(0.0) }
+                    is Tap.Roll -> count(tap.counter) { Random.nextInt(1, tap.sides + 1).toDouble() }
+                    is Tap.Reset -> count(tap.counter) { 0.0 }
+                    is Tap.Tick -> if (sources[tap.list] is ListSource && answer(widgetId, tap.list) != null) answer(tap.list) { Own.tick(it, tap.index) }
+                    is Tap.Timer -> (sources[tap.timer] as? TimerSource)?.let { source ->
+                        answer(tap.timer) { Own.change(source, it, tap.change, now().toInstant().toEpochMilli()) }
+                    }
+                    is Tap.Switch, is Tap.Opens, Tap.Refresh -> {}
+                }
+            }
+        }
+        return before
+    }
+
+    /** What is stored for a source that asks, or for a timer. */
+    suspend fun answer(widgetId: String, name: String): JsonElement? = db.answers().get("$widgetId/$name")?.let(Json::parseToJsonElement)
+
+    /** The same for all of them, by the name of the source. */
+    fun observeAnswers(widgetId: String): Flow<Map<String, JsonElement>> = db.answers().observe(widgetId).distinctUntilChanged().map { rows ->
+        rows.associate { it.id.substringAfter('/') to Json.parseToJsonElement(it.body) }
+    }
+
+    suspend fun setAnswer(widgetId: String, name: String, answer: JsonElement) = db.answers().upsert(StoredAnswer("$widgetId/$name", answer.toString()))
+
+    /** Everything that was ever filled in, to see which photos are still in use. */
+    suspend fun answers(): List<JsonElement> = db.answers().all().map { Json.parseToJsonElement(it.body) }
+
+    /** When each timer of a widget will have run out, in milliseconds. Null for one that stands still. */
+    suspend fun timerEnds(widgetId: String): Map<String, Long?> = get(widgetId)?.let { motionOf(it.json) }?.sources.orEmpty()
+        .mapNotNull { (name, source) -> (source as? TimerSource)?.let { name to Own.end(it, answer(widgetId, name)) } }.toMap()
+
+    /** Puts drawings on top of each other as one new widget and returns its id. One that is saved, with an id, brings along what was counted and filled in. */
+    suspend fun stack(cards: List<Pair<String?, String>>): String {
+        val json = buildJsonObject {
+            put("name", STACK)
+            putJsonArray("stack") { cards.forEach { (_, json) -> add(motionOf(json)!!.root) } }
+        }
+        val id = add(json.toString())
+        db.withTransaction {
+            cards.forEachIndexed { i, (card, _) ->
+                if (card == null) return@forEachIndexed
+                db.counts().of(card).forEach { db.counts().upsert(it.copy(id = "$id/$i/${it.id.substringAfter('/')}")) }
+                db.answers().all().filter { it.id.startsWith("$card/") }.forEach { db.answers().upsert(it.copy(id = "$id/$i/${it.id.substringAfter('/')}")) }
+            }
+        }
+        return id
     }
 
     private suspend fun change(countId: String, period: LocalDate, by: (Double) -> Double): Double {
@@ -169,7 +246,7 @@ class WidgetStore(
                         is DeviceSource -> read(source.key!!) { readDevice() }
                         is CalendarSource -> read(source.key!!) { readCalendar(source.days, now()) }
                         is StepsSource -> countSteps()
-                        is CounterSource -> Outcome.DONE
+                        is CounterSource, is OwnSource -> Outcome.DONE
                     }
                 }
             }.awaitAll()
@@ -250,7 +327,7 @@ class WidgetStore(
             is DeviceSource -> "device"
             is CalendarSource -> "calendar:$days"
             is StepsSource -> STEPS
-            is CounterSource -> null
+            is CounterSource, is OwnSource -> null
         }
 
     private fun countId(widgetId: String?, name: String, source: Source): String? = when (source) {
@@ -262,7 +339,8 @@ class WidgetStore(
     private companion object {
         /** Not the name of a counter, so no widget can add to the steps. */
         const val STEPS = "@steps"
-        val TIME = Regex("""\b(hour|minutes?|second|until|clock|time)\b""")
+        const val STACK = "Stack"
+        val TIME = Regex("""\b(hour|minutes?|second|until|clock|time)\b|_(left|passed)\b""")
     }
 }
 

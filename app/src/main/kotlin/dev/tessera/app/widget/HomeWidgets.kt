@@ -82,15 +82,39 @@ class HomeWidgets(private val context: Context, private val store: WidgetStore, 
         if (canPlay) layer(motion, contents, size, null, emptyMap(), entering = false) else flipbook(motion, contents, size, null, isStill = true)
     }
 
-    /** One drawing for each size that the launcher may show the widget in, such as upright and on its side. */
+    /**
+     * One drawing for each size that the launcher may show the widget in, such as upright and on its side. If its colours
+     * follow the phone, there is one for the day and one for the night. All of them go to the launcher in one piece, which
+     * must not be too large. If it is, photos become less sharp, and then there are fewer drawings.
+     */
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
-    private fun moving(motion: Motion, contents: Contents, sizes: List<SizeF>, widgetId: String, before: Map<String, Double>, entering: Boolean): RemoteViews =
-        RemoteViews(sizes.associateWith { layer(motion, contents, it, widgetId, before, entering) })
+    private fun moving(motion: Motion, contents: Contents, sizes: List<SizeF>, widgetId: String, before: Map<String, Double>, entering: Boolean): RemoteViews {
+        val plans = listOf(Triple(1f, sizes, true), Triple(0.6f, sizes, true), Triple(0.6f, sizes.take(1), true), Triple(0.4f, sizes.take(1), false))
+        plans.forEachIndexed { i, (sharpness, some, bothModes) ->
+            var bytes = 0
+            fun one(size: SizeF, dark: Boolean) = layer(motion, contents, size, widgetId, before, entering, dark, sharpness) { bytes += it }
+            val views = some.associateWith { size ->
+                if (!motion.followsDark || !bothModes) one(size, stages.isDark)
+                else RemoteViews(context.packageName, R.layout.widget_day_night).apply {
+                    removeAllViews(R.id.day)
+                    addView(R.id.day, one(size, dark = false))
+                    removeAllViews(R.id.night)
+                    addView(R.id.night, one(size, dark = true))
+                }
+            }
+            if (bytes <= MAX_BYTES || i == plans.lastIndex) return RemoteViews(views)
+        }
+        error("The last plan is always taken")
+    }
 
     /** The player sits inside an ordinary layout, because some launchers only accept that as the outermost part. */
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
-    private fun layer(motion: Motion, contents: Contents, size: SizeF, widgetId: String?, before: Map<String, Double>, entering: Boolean): RemoteViews {
-        val drawing = MotionPainter(motion, stages.stage(size.width, size.height, contents.data, before, entering)).paint()
+    private fun layer(
+        motion: Motion, contents: Contents, size: SizeF, widgetId: String?, before: Map<String, Double>, entering: Boolean,
+        dark: Boolean = stages.isDark, sharpness: Float = 1f, count: (bytes: Int) -> Unit = {},
+    ): RemoteViews {
+        val drawing = MotionPainter(motion, stages.stage(size.width, size.height, contents.data, before, entering, dark = dark, sharpness = sharpness)).paint()
+        count(drawing.bytes.size)
         return RemoteViews(context.packageName, R.layout.widget_moving).apply {
             removeAllViews(R.id.stage)
             addView(R.id.stage, RemoteViews(RemoteViews.DrawInstructions.Builder(listOf(drawing.bytes)).build()))
@@ -112,23 +136,23 @@ class HomeWidgets(private val context: Context, private val store: WidgetStore, 
         setOnClickPendingIntent(android.R.id.background, MainActivity.open(context, widgetId))
         val density = context.resources.displayMetrics.density
         drawing.taps.forEach { area ->
-            val intent = intent(area, widgetId) ?: return@forEach
             val layer = RemoteViews(context.packageName, R.layout.widget_tap)
             fun px(share: Float, length: Float) = (share * length * density).roundToInt()
             layer.setViewPadding(
                 R.id.tap_area, px(area.left, size.width), px(area.top, size.height), px(1 - area.right, size.width), px(1 - area.bottom, size.height),
             )
-            layer.setOnClickPendingIntent(R.id.tap, intent)
+            layer.setOnClickPendingIntent(R.id.tap, intent(area, widgetId))
             layer.setContentDescription(R.id.tap, area.label)
             addView(R.id.taps, layer)
         }
     }
 
-    private fun intent(area: TapArea, widgetId: String): PendingIntent? = when (val tap = area.tap) {
+    private fun intent(area: TapArea, widgetId: String): PendingIntent = when (val tap = area.taps.singleOrNull()) {
         is Tap.Open -> PendingIntent.getActivity(
             context, 0, Intent(Intent.ACTION_VIEW, Uri.parse(tap.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE,
         )
-        else -> TapReceiver.intent(context, widgetId, tap)
+        is Tap.Opens -> TapActivity.intent(context, widgetId, tap)
+        else -> TapReceiver.intent(context, widgetId, area.taps)
     }
 
     private fun empty(appWidgetId: Int) = RemoteViews(context.packageName, R.layout.widget_empty).apply {
@@ -156,6 +180,9 @@ class HomeWidgets(private val context: Context, private val store: WidgetStore, 
         /** The version of the drawing format that is used here. */
         private const val PLAYER_VERSION = 6
         private const val MAX_SIZES = 4
+
+        /** Android takes no more than a megabyte in one piece, and other things need some of it too. */
+        private const val MAX_BYTES = 450_000
 
         /** One for each size that a new widget can have. */
         val PROVIDERS = listOf(SmallWidgetReceiver::class.java, TesseraWidgetReceiver::class.java, LargeWidgetReceiver::class.java)

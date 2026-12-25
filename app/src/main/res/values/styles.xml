@@ -2,4 +2,10 @@
 <resources>
     <!-- Before Android 12 the pictures have round corners themselves. -->
     <style name="Widget.Rounded" parent="" />
+    <style name="Widget.Day" parent="">
+        <item name="android:visibility">visible</item>
+    </style>
+    <style name="Widget.Night" parent="">
+        <item name="android:visibility">gone</item>
+    </style>
 </resources>

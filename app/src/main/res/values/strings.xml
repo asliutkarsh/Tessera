@@ -7,4 +7,6 @@
     <string name="widget_large">Large</string>
     <string name="widget_description">A moving widget that you describe in words</string>
     <string name="widget_choose">Tap to choose a widget</string>
+    <string name="timers">Timers</string>
+    <string name="timer_over">Time is up</string>
 </resources>
