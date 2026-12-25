@@ -288,7 +288,9 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         root.known("name", "size", "loop", "data", "let", "background", "draw", "taps", "description", "version", "author")
         attempt("let") {
             val let = motion.root["let"] ?: return@attempt
-            (let as? JsonObject ?: throw FormulaException("Expected an object with a formula for each name")).forEach { (name, value) -> attempt("let.$name") { names[name] = root.value(value) } }
+            val all = let as? JsonObject ?: throw FormulaException("Expected an object with a formula for each name")
+            if (all.size > MAX_NAMES) throw FormulaException("There are more than $MAX_NAMES names")
+            all.forEach { (name, value) -> attempt("let.$name") { names[name] = root.value(value) } }
         }
         var isSeeThrough = true
         attempt("background") {
@@ -1021,6 +1023,7 @@ class MotionPainter private constructor(private val motion: Motion, private val 
             parts += filled(hole.groupValues[1], scope, language)
         }
         if (at < text.length) parts += Value.Text(text.substring(at))
+        if (parts.sumOf { ((it as? Value.Text)?.value?.length ?: 0).toLong() } > Motion.MAX_LENGTH) throw FormulaException("This text is too long")
         if (parts.none { it is Value.LiveText }) return Value.Text(parts.joinToString("") { (it as Value.Text).value })
         parts.singleOrNull()?.let { return it }
         // Two quotes in a row mean an apostrophe in a pattern, so pieces of text that follow each other become one first.
@@ -1089,6 +1092,7 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         val taps = motion.root["taps"] ?: return
         val list = taps as? JsonArray ?: throw FormulaException("Expected a list of taps")
         list.forEachIndexed { i, entry ->
+            if (this.taps.size > MAX_TAPS) return@forEachIndexed
             attempt("taps[$i]") {
                 val json = entry as? JsonObject ?: throw FormulaException("Expected an object with \"do\"")
                 val all = Fields(json, "taps[$i]", root.names)
@@ -1098,7 +1102,7 @@ class MotionPainter private constructor(private val motion: Motion, private val 
             }
         }
         // A launcher gets one more view for each of them.
-        if (this.taps.size > MAX_TAPS) problems += Problem("taps", "There are ${this.taps.size} places to tap, and at most $MAX_TAPS are possible")
+        if (this.taps.size > MAX_TAPS) problems += Problem("taps", "There are more than $MAX_TAPS places to tap, which is as many as are possible")
     }
 
     private fun tap(fields: Fields) {
@@ -1196,6 +1200,7 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         const val MAX_TEXT = 1000
         const val MAX_LABEL = 100
         const val MAX_TAPS = 40
+        const val MAX_NAMES = 500
 
         /** Seconds in which a number from a sensor becomes the next one. */
         const val GLIDE = 0.22f

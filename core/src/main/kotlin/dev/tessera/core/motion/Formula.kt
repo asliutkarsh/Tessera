@@ -341,7 +341,8 @@ internal class Maths(private val scope: Scope) {
         return when (name) {
             "==" -> Value.of(left == right)
             "!=" -> Value.of(left != right)
-            else -> Value.Text(left + right)
+            // Twice as long, thirty times over, would fill the memory of any phone.
+            else -> if (left.length + right.length > MAX_TEXT) throw FormulaException("This text is too long") else Value.Text(left + right)
         }
     }
 
@@ -383,6 +384,7 @@ internal class Maths(private val scope: Scope) {
     companion object {
         /** Well below the 32 that one formula may have, so that two parts and what joins them always fit. */
         private const val MAX_PART = 9
+        private const val MAX_TEXT = 20_000
 
         private val LISTS = listOf("min", "max", "sum", "average")
 
