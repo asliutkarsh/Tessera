@@ -10,6 +10,7 @@ tools=$ANDROID_HOME/cmdline-tools/latest/bin
 export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
 # Without it, the two tools for emulators look in different folders on the machines of GitHub.
 export ANDROID_AVD_HOME=$HOME/.android/avd
+command -v convert > /dev/null || sudo apt-get install -y -qq imagemagick > /dev/null
 mkdir -p "$pictures" "$ANDROID_AVD_HOME"
 
 [ -w /dev/kvm ] || sudo chmod 666 /dev/kvm
@@ -47,7 +48,6 @@ done
 echo "Android $android started within $SECONDS seconds"
 # A slow emulator makes other apps stop answering, and their messages would cover this one.
 adb shell settings put global hide_error_dialogs 1
-adb root > /dev/null; sleep 3; adb wait-for-device
 adb install "$apk"
 
 fail() {
@@ -110,9 +110,7 @@ check() {
 
 # Opens the app for the first time, several times over, and records what it is doing while the screen stays black.
 black() { adb exec-out screencap -p > "$pictures/$1.png"; [ "$(convert "$pictures/$1.png" -gravity center -crop 60%x60%+0+0 -colorspace gray -format '%[fx:mean<0.03?1:0]' info:)" = 1 ]; }
-command -v convert > /dev/null || sudo apt-get install -y -qq imagemagick > /dev/null
-for round in 1 2 3; do
-  adb logcat -c || true
+for round in 1 2 3 4 5; do
   adb shell am start -W -n "$app/.ui.MainActivity" | grep -E 'State|TotalTime' | tr '\n' ' '
   start=$SECONDS
   seen=no
@@ -120,6 +118,7 @@ for round in 1 2 3; do
     if black "r$round"; then
       if [ "$seen" = no ] && [ $((SECONDS - start)) -gt 6 ]; then
         seen=yes
+        adb root > /dev/null 2>&1; sleep 2; adb wait-for-device
         pid=$(process)
         echo "BLACK after $((SECONDS - start)) s, process $pid"
         adb shell "dumpsys window | grep -E 'mCurrentFocus|mFocusedApp|mFocusedWindow'" || true
@@ -137,6 +136,12 @@ for round in 1 2 3; do
     sleep 1
   done
   if [ "$seen" = yes ]; then adb logcat -d | grep -E "tessera|Tessera|ActivityTaskManager|WindowManager|HWUI|OpenGLRenderer|BLAST|gralloc|goldfish|EGL|Vulkan|vulkan" | cut -c1-230 | head -120; fi
-  adb shell am force-stop "$app"; adb shell pm clear "$app" > /dev/null
-  sleep 3
+  adb shell pm clear "$app" > /dev/null || true
+  adb reboot; sleep 8
+  SECONDS=0
+  until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do
+    if [ "$SECONDS" -gt 200 ]; then echo "NOT BACK after a restart"; exit 0; fi
+    sleep 1
+  done
+  adb shell settings put global hide_error_dialogs 1
 done
