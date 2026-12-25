@@ -35,7 +35,9 @@ import kotlin.math.roundToInt
  * Draws the widgets on the home screen. Since Android 16 the launcher has a player that runs a drawing by itself, 60 times
  * a second. For older phones it is turned into a [Flipbook].
  */
-class HomeWidgets(private val context: Context, private val store: WidgetStore, private val stages: Stages) {
+class HomeWidgets(
+    private val context: Context, private val store: WidgetStore, private val stages: Stages, private val standsAlone: Boolean = canPlay && !canNest(context),
+) {
     private val manager get() = AppWidgetManager.getInstance(context)
 
     /** Two drawings of the same widget sent in the wrong order would leave the older one there. */
@@ -79,7 +81,7 @@ class HomeWidgets(private val context: Context, private val store: WidgetStore, 
         val motion = motionOf(json) ?: return@withContext null
         val contents = store.contents(null, motion, samples = true).first()
         val size = SizeF(motion.width, motion.height)
-        if (canPlay) layer(motion, contents, size, null, emptyMap(), entering = false) else flipbook(motion, contents, size, null, isStill = true)
+        if (canPlay) moving(motion, contents, listOf(size), null, emptyMap(), entering = false) else flipbook(motion, contents, size, null, isStill = true)
     }
 
     /**
@@ -88,13 +90,14 @@ class HomeWidgets(private val context: Context, private val store: WidgetStore, 
      * must not be too large. If it is, photos become less sharp, and then there are fewer drawings.
      */
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
-    private fun moving(motion: Motion, contents: Contents, sizes: List<SizeF>, widgetId: String, before: Map<String, Double>, entering: Boolean): RemoteViews {
+    private fun moving(motion: Motion, contents: Contents, sizes: List<SizeF>, widgetId: String?, before: Map<String, Double>, entering: Boolean): RemoteViews {
         val plans = listOf(Triple(1f, sizes, true), Triple(0.6f, sizes, true), Triple(0.6f, sizes.take(1), true), Triple(0.4f, sizes.take(1), false))
         plans.forEachIndexed { i, (sharpness, some, bothModes) ->
             var bytes = 0
             fun one(size: SizeF, dark: Boolean) = layer(motion, contents, size, widgetId, before, entering, dark, sharpness) { bytes += it }
             val views = some.associateWith { size ->
-                if (!motion.followsDark || !bothModes) one(size, stages.isDark)
+                if (standsAlone) alone(motion, contents, size, widgetId, before, entering, bothModes, sharpness) { bytes += it }
+                else if (!motion.followsDark || !bothModes) one(size, stages.isDark)
                 else RemoteViews(context.packageName, R.layout.widget_day_night).apply {
                     removeAllViews(R.id.day)
                     addView(R.id.day, one(size, dark = false))
@@ -107,7 +110,7 @@ class HomeWidgets(private val context: Context, private val store: WidgetStore, 
         error("The last plan is always taken")
     }
 
-    /** The player sits inside an ordinary layout, because some launchers only accept that as the outermost part. */
+    /** The player sits inside an ordinary layout, because some launchers of Android 16 only accept that as the outermost part. */
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
     private fun layer(
         motion: Motion, contents: Contents, size: SizeF, widgetId: String?, before: Map<String, Double>, entering: Boolean,
@@ -119,6 +122,24 @@ class HomeWidgets(private val context: Context, private val store: WidgetStore, 
             removeAllViews(R.id.stage)
             addView(R.id.stage, RemoteViews(RemoteViews.DrawInstructions.Builder(listOf(drawing.bytes)).build()))
             taps(drawing, size, motion, widgetId)
+        }
+    }
+
+    /** The same for a phone where nothing may be around or on top of the player. The places to tap are in the drawing, and so is its look by night. */
+    @RequiresApi(Build.VERSION_CODES.BAKLAVA)
+    private fun alone(
+        motion: Motion, contents: Contents, size: SizeF, widgetId: String?, before: Map<String, Double>, entering: Boolean,
+        bothModes: Boolean, sharpness: Float, count: (bytes: Int) -> Unit,
+    ): RemoteViews {
+        val density = if (widgetId != null) context.resources.displayMetrics.density else null
+        fun stage(dark: Boolean) = stages.stage(size.width, size.height, contents.data, before, entering, dark = dark, sharpness = sharpness)
+        val drawing = (if (motion.followsDark && bothModes) MotionPainter(motion, stage(dark = false)).paint(stage(dark = true), density).takeIf { !it.isCut } else null)
+            ?: MotionPainter(motion, stage(stages.isDark)).paint(density = density)
+        count(drawing.bytes.size)
+        return RemoteViews(RemoteViews.DrawInstructions.Builder(listOf(drawing.bytes)).build()).apply {
+            if (widgetId == null) return@apply
+            setOnClickPendingIntent(MotionPainter.ELSEWHERE, MainActivity.open(context, widgetId))
+            drawing.taps.forEachIndexed { i, area -> setOnClickPendingIntent(MotionPainter.tapId(i), intent(area, widgetId)) }
         }
     }
 
@@ -186,6 +207,19 @@ class HomeWidgets(private val context: Context, private val store: WidgetStore, 
 
         /** One for each size that a new widget can have. */
         val PROVIDERS = listOf(SmallWidgetReceiver::class.java, TesseraWidgetReceiver::class.java, LargeWidgetReceiver::class.java)
+
+        /** Whether the player may be a part of a layout. Android 17 refuses that since version 37.2, and the way to find out is to try. */
+        @RequiresApi(Build.VERSION_CODES.BAKLAVA)
+        private fun canNest(context: Context): Boolean {
+            val layout = RemoteViews(context.packageName, R.layout.widget_moving)
+            val player = RemoteViews(RemoteViews.DrawInstructions.Builder(listOf(ByteArray(0))).build())
+            return try {
+                layout.addView(R.id.stage, player)
+                true
+            } catch (_: IllegalArgumentException) {
+                false
+            }
+        }
 
         val canPlay: Boolean
             get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && RemoteViews.DrawInstructions.getSupportedVersion() >= PLAYER_VERSION

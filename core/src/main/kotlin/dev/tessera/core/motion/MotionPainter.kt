@@ -3,6 +3,7 @@ package dev.tessera.core.motion
 import androidx.compose.remote.core.RcPlatformServices
 import androidx.compose.remote.core.operations.Header
 import androidx.compose.remote.core.operations.TextFromFloat
+import androidx.compose.remote.core.operations.Theme
 import androidx.compose.remote.core.operations.TimeAttribute
 import androidx.compose.remote.creation.Rc
 import androidx.compose.remote.creation.RemoteComposeWriter
@@ -32,18 +33,46 @@ import kotlin.math.min
  * Turns a [Motion] into a document for the animation player that is part of Android 16.
  * Everything that only depends on the time runs in the player, so nothing wakes the app while a widget moves.
  */
-class MotionPainter private constructor(private val motion: Motion, private val stage: Stage, private val card: Card?) {
-    constructor(motion: Motion, stage: Stage) : this(motion, stage, null)
+class MotionPainter private constructor(private val motion: Motion, private val stage: Stage, private val card: Card?, private val paper: Paper) {
+    constructor(motion: Motion, stage: Stage) : this(motion, stage, null, Paper(motion, stage))
 
     /** Which place in a stack the drawing has. */
     private class Card(val index: Int, val count: Int, val name: String)
 
-    private val writer = RemoteComposeWriter(
-        RcPlatformServices.None, API_LEVEL,
-        RemoteComposeWriter.hTag(Header.DOC_WIDTH, ceil(stage.width).toInt()),
-        RemoteComposeWriter.hTag(Header.DOC_HEIGHT, ceil(stage.height).toInt()),
-        RemoteComposeWriter.hTag(Header.DOC_CONTENT_DESCRIPTION, motion.name),
-    )
+    /** What the player is going to read, and what is in it already. The drawings for the day and for the night can share one. */
+    private class Paper(motion: Motion, stage: Stage) {
+        val writer = RemoteComposeWriter(
+            RcPlatformServices.None, API_LEVEL,
+            RemoteComposeWriter.hTag(Header.DOC_WIDTH, ceil(stage.width).toInt()),
+            RemoteComposeWriter.hTag(Header.DOC_HEIGHT, ceil(stage.height).toInt()),
+            RemoteComposeWriter.hTag(Header.DOC_CONTENT_DESCRIPTION, motion.name),
+        )
+        val pictures = mutableMapOf<Picture, Int>()
+        val paths = mutableMapOf<List<Int>, Int>()
+        val kept = mutableMapOf<List<Int>, Float>()
+        var parts = 0
+
+        /** When the player shows what is written from here on: by day, by night or always. */
+        var theme = Theme.UNSPECIFIED
+            set(value) {
+                field = value
+                writer.setTheme(value)
+            }
+
+        /** For what both drawings use, which the player has to keep up to date at any time. */
+        inline fun <T> always(write: () -> T): T {
+            if (theme == Theme.UNSPECIFIED) return write()
+            val before = theme
+            theme = Theme.UNSPECIFIED
+            return try {
+                write()
+            } finally {
+                theme = before
+            }
+        }
+    }
+
+    private val writer get() = paper.writer
     private val texts = Texts(stage.locale, stage.now.zone, stage.hours24)
 
     /** For what is not meant for people. In German a half is 0,5, and in a path that is two numbers. */
@@ -52,10 +81,6 @@ class MotionPainter private constructor(private val motion: Motion, private val 
     private val taps = mutableListOf<TapArea>()
     private val missing = mutableSetOf<String>()
     private val clocks = mutableListOf<ClockText>()
-    private val pictures = mutableMapOf<Picture, Int>()
-    private val paths = mutableMapOf<List<Int>, Int>()
-    private val kept = mutableMapOf<List<Int>, Float>()
-    private var parts = 0
     private var isFull = false
     private var drawn = 0
 
@@ -99,8 +124,8 @@ class MotionPainter private constructor(private val motion: Motion, private val 
             else -> null
         }
 
-        override fun keep(code: FloatArray): Float = kept.getOrPut(code.map(Float::toRawBits)) {
-            if (parts > MAX_MOVING) throw TooMuch()
+        override fun keep(code: FloatArray): Float = paper.kept.getOrPut(code.map(Float::toRawBits)) {
+            if (paper.parts > MAX_MOVING) throw TooMuch()
             part { writer.floatExpression(code, null) }
         }
 
@@ -113,8 +138,8 @@ class MotionPainter private constructor(private val motion: Motion, private val 
 
     /** Everything that the player has to remember goes through here, because it can only remember so much. */
     private inline fun <T> part(make: () -> T): T {
-        if (++parts > MAX_PARTS) throw TooMuch()
-        return make()
+        if (++paper.parts > MAX_PARTS) throw TooMuch()
+        return paper.always(make)
     }
 
     private fun live(vararg code: Float) = Value.Live(code)
@@ -280,10 +305,30 @@ class MotionPainter private constructor(private val motion: Motion, private val 
 
     private fun textId(text: String): Int = part { writer.addText(text.cut(MAX_TEXT)) }
 
-    fun paint(): Drawing {
-        if (motion.cards.isNotEmpty()) return onTop().paint()
+    /**
+     * With [night], the drawing for the dark is in the same document, and the player shows the one that suits the phone.
+     * With [density], the places to tap are in it too, for a player that nothing can lie on top of. When one is tapped, it
+     * tells the number from [tapId], or [ELSEWHERE].
+     */
+    fun paint(night: Stage? = null, density: Float? = null): Drawing {
         // Fills the widget, even if the launcher makes it a little larger than it said.
         writer.setRootContentBehavior(0, ALIGN_CENTER, SIZING_SCALE, SCALE_FILL_BOUNDS)
+        if (night != null) paper.theme = Theme.LIGHT
+        val day = onTop()
+        val isSeeThrough = day.draw()
+        if (night != null) {
+            paper.theme = Theme.DARK
+            val dark = MotionPainter(motion, night, null, paper).onTop()
+            dark.draw()
+            day.isFull = day.isFull || dark.isFull
+            paper.theme = Theme.UNSPECIFIED
+        }
+        if (density != null) day.attempt("taps") { day.places(motion.name, density) }
+        return day.finish(isSeeThrough)
+    }
+
+    /** Returns whether the wallpaper can be seen around or through it. */
+    private fun draw(): Boolean {
         writer.save()
         writer.addClipPath(path(PathBuilder().apply { rectangle(0f, 0f, stage.width, stage.height, stage.corner) }.build()))
         writer.scale(scale, scale)
@@ -314,19 +359,23 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         writer.restore()
         attempt("taps") { taps(root) }
         card?.let(::dots)
+        return isSeeThrough
+    }
 
+    private fun finish(isSeeThrough: Boolean): Drawing {
         val bytes = writer.encodeToByteArray()
         if (bytes.size > MAX_BYTES) problems += Problem("", "This drawing is too large (${bytes.size / 1024} KB of at most ${MAX_BYTES / 1024} KB). Use fewer or simpler shapes")
-        return Drawing(bytes, taps, problems.distinct(), missing, clocks, isSeeThrough, pictures.keys.sumOf { it.bytes.size })
+        return Drawing(bytes, taps, problems.distinct(), missing, clocks, isSeeThrough, paper.pictures.keys.sumOf { it.bytes.size }, isFull)
     }
 
     /** The card of a stack that is on top, with what belongs to it. */
     private fun onTop(): MotionPainter {
+        if (motion.cards.isEmpty()) return this
         val turned = (((stage.data[Motion.CARD] as? JsonObject)?.get("value") as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 0.0).toLong()
         val index = (turned % motion.cards.size).toInt()
         fun <T> Map<String, T>.own() = filterKeys { it.startsWith("$index/") }.mapKeys { it.key.substringAfter('/') }
         val before = stage.before.own() + stage.before.filterKeys { it == Motion.CARD }
-        return MotionPainter(motion.cards[index], stage.copy(data = stage.data.own(), before = before), Card(index, motion.cards.size, motion.name))
+        return MotionPainter(motion.cards[index], stage.copy(data = stage.data.own(), before = before), Card(index, motion.cards.size, motion.name), paper)
     }
 
     /** Shows how many cards there are, at the edge where a drawing has nothing important. A tap there turns to the next one. */
@@ -603,7 +652,7 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         if (width <= 0 || height <= 0) return
         val tint = fields.text("tint")?.let { Colors.parse(words(it, fields.names), stage.palette) }
         val picture = stage.pictures.find(address, width * scale, height * scale, tint) ?: return
-        val id = pictures.getOrPut(picture) { part { writer.addBitmap(picture.width, picture.height, picture.bytes) } }
+        val id = paper.pictures.getOrPut(picture) { part { writer.addBitmap(picture.width, picture.height, picture.bytes) } }
         val alpha = if (opacity is Value.Num) opacity.value.coerceIn(0.0, 1.0).toFloat() else fields.calculate("clamp(o, 0, 1)", "o" to opacity)
         if (alpha == 0f) return
         val x = fields.value("x", 0.0)
@@ -998,7 +1047,7 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         Colors.parse(words((it as? JsonPrimitive)?.contentOrNull ?: throw FormulaException("\"$key\" is a list of colours"), fields.names), stage.palette)
     }
 
-    private fun path(data: FloatArray): Int = paths.getOrPut(data.map(Float::toRawBits)) {
+    private fun path(data: FloatArray): Int = paper.paths.getOrPut(data.map(Float::toRawBits)) {
         if (data.size > MAX_PATH) throw FormulaException("This path is too long. Draw it with fewer points")
         part { writer.addPathData(data) }
     }
@@ -1107,6 +1156,29 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         if (this.taps.size > MAX_TAPS) problems += Problem("taps", "There are ${this.taps.size} places to tap, and at most $MAX_TAPS are possible")
     }
 
+    /** Writes the places to tap into the document. A player says nothing about which of two goes first, so none may cover another. */
+    private fun places(name: String, density: Float) {
+        val places = listOf(TapArea(0f, 0f, 1f, 1f, emptyList(), name)) + taps
+        places.forEachIndexed { i, place ->
+            fun box(area: TapArea) = Box(area.left * stage.width, area.top * stage.height, area.right * stage.width, area.bottom * stage.height)
+            // The later ones lie on top.
+            val pieces = places.drop(i + 1).fold(listOf(box(place))) { left, above -> left.flatMap { it.without(box(above)) } }
+            pieces.filter { i > 0 || min(it.right - it.left, it.bottom - it.top) >= MIN_ELSEWHERE }.forEachIndexed { n, piece ->
+                part { writer.addClickArea(if (i == 0) ELSEWHERE else tapId(i - 1), place.label, piece.left * density, piece.top * density, piece.right * density, piece.bottom * density, "$n") }
+            }
+        }
+    }
+
+    /** What is left of a box around another one. */
+    private fun Box.without(other: Box): List<Box> {
+        val inside = Box(maxOf(left, other.left), maxOf(top, other.top), minOf(right, other.right), minOf(bottom, other.bottom))
+        if (inside.left >= inside.right || inside.top >= inside.bottom) return listOf(this)
+        return listOf(
+            Box(left, top, right, inside.top), Box(left, inside.bottom, right, bottom),
+            Box(left, inside.top, inside.left, inside.bottom), Box(inside.right, inside.top, right, inside.bottom),
+        ).filter { it.left < it.right && it.top < it.bottom }
+    }
+
     private fun tap(fields: Fields) {
         if ("if" in fields && !fields.value(fields.json["if"]).also { if (it is Value.Live) throw FormulaException("In \"if\": This cannot change with time") }.isTrue) return
         val orders = when (val order = fields.json["do"]) {
@@ -1174,59 +1246,68 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         }
     }
 
-    private companion object {
+    companion object {
+        /** The number of a tap on anything that is not one of [Drawing.taps]. */
+        const val ELSEWHERE = 1
+
+        /** The number of a tap on one of [Drawing.taps]. */
+        fun tapId(index: Int): Int = ELSEWHERE + 1 + index
+
         /** The version of the player in Android 16. */
-        const val API_LEVEL = 6
-        const val ALIGN_CENTER = 0x22
-        const val MIDDLE = 0.36
-        const val SIZING_SCALE = 2
-        const val SCALE_FILL_BOUNDS = 6
-        const val SOURCE_OVER = 3
-        const val FAR = 10_000f
-        const val RULER_SIZE = 100f
-        const val MEASURE_ALWAYS = 4
-        const val LOW_LETTERS = "gjpqy()"
+        private const val API_LEVEL = 6
+        private const val ALIGN_CENTER = 0x22
+        private const val MIDDLE = 0.36
+        private const val SIZING_SCALE = 2
+        private const val SCALE_FILL_BOUNDS = 6
+        private const val SOURCE_OVER = 3
+        private const val FAR = 10_000f
+        private const val RULER_SIZE = 100f
+        private const val MEASURE_ALWAYS = 4
+        private const val LOW_LETTERS = "gjpqy()"
 
         /** Widgets travel to the launcher in one message, which holds less than 1 MB. */
-        const val MAX_BYTES = 300 * 1024
-        const val MAX_SHAPES = 700
+        private const val MAX_BYTES = 300 * 1024
+        private const val MAX_SHAPES = 700
 
         /**
          * The player in Android 16 keeps numbers, texts and paths in lists of 1000, of which a few are its own, and shows nothing
          * at all when there are more. What moves gets most of them, and the rest is left for the text and shapes that are drawn on top.
          */
-        const val MAX_PARTS = 940
-        const val MAX_MOVING = 860
+        private const val MAX_PARTS = 940
+        private const val MAX_MOVING = 860
 
         /** The player reads texts of up to 4000 bytes, and paths of up to 20000 numbers. */
-        const val MAX_TEXT = 1000
-        const val MAX_LABEL = 100
-        const val MAX_TAPS = 40
+        private const val MAX_TEXT = 1000
+        private const val MAX_LABEL = 100
+        private const val MAX_TAPS = 40
+
+        /** Gaps between places to tap that are narrower than this, in dp, do nothing. */
+        private const val MIN_ELSEWHERE = 10f
 
         /** Seconds in which a number from a sensor becomes the next one. */
-        const val GLIDE = 0.22f
+        private const val GLIDE = 0.22f
 
         /** The dots of a stack, in dp. */
-        const val DOTS_STEP = 9f
-        const val DOTS_EDGE = 9f
-        const val TAPS = "add:name, add:name:-1, set:name:3, roll:name:6, reset:name, start:name, stop:name, toggle:name, tick:name:0, edit:name, " +
+        private const val DOTS_STEP = 9f
+        private const val DOTS_EDGE = 9f
+        private const val TAPS = "add:name, add:name:-1, set:name:3, roll:name:6, reset:name, start:name, stop:name, toggle:name, tick:name:0, edit:name, " +
             "open:name:0, open:camera, call:name:0, message:name:0, torch, ringer, volume:up, media:play, refresh and an https:// address"
-        const val MAX_PATH = 20_000
-        const val MAX_COLORS = 30
-        const val MAX_WAVES = 200
+        private const val MAX_PATH = 20_000
+        private const val MAX_COLORS = 30
+        private const val MAX_WAVES = 200
 
         /** How often a clock is looked at to find out where it is. */
-        const val LOOKS = 8
-        const val MAX_REPEAT = 200
-        const val MAX_POINTS = 120
+        private const val LOOKS = 8
+        private const val MAX_REPEAT = 200
+        private const val MAX_POINTS = 120
 
-        val GROUP = arrayOf("type", "id", "comment", "if", "opacity", "translate", "rotate", "scale", "pivot", "clip")
-        val COMMON = GROUP + arrayOf("fill", "stroke", "strokeWidth", "cap", "join", "blend")
-        val MOVES = listOf("translate", "rotate", "scale", "clip")
-        const val TYPES = "rect, circle, ellipse, arc, line, path, flower, wave, text, chart, icon, image, group and repeat"
-        val BLENDS = mapOf("normal" to SOURCE_OVER, "add" to 12, "screen" to 14, "overlay" to 15, "multiply" to 24, "softlight" to 21)
-        val HOLE = Regex("""\{([^{}]*)\}""")
-        val DURATION = Regex("""(h+:)?m+:ss""")
-        val CLOCK = Regex("""HH|H|hh|h|mm|ss|a|'[^']*'|[^Hhmsa']+|.""")
+        private val GROUP = arrayOf("type", "id", "comment", "if", "opacity", "translate", "rotate", "scale", "pivot", "clip")
+        private val COMMON = GROUP + arrayOf("fill", "stroke", "strokeWidth", "cap", "join", "blend")
+        private val MOVES = listOf("translate", "rotate", "scale", "clip")
+        private const val TYPES = "rect, circle, ellipse, arc, line, path, flower, wave, text, chart, icon, image, group and repeat"
+        private val BLENDS = mapOf("normal" to SOURCE_OVER, "add" to 12, "screen" to 14, "overlay" to 15, "multiply" to 24, "softlight" to 21)
+        private val HOLE = Regex("""\{([^{}]*)\}""")
+        private val DURATION = Regex("""(h+:)?m+:ss""")
+        private val CLOCK = Regex("""HH|H|hh|h|mm|ss|a|'[^']*'|[^Hhmsa']+|.""")
     }
 }

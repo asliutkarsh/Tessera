@@ -68,10 +68,10 @@ class HomeWidgetsTest {
         store.add(json).also { store.place(appWidgetId, it) }
     }
 
-    private fun show(appWidgetId: Int, size: SizeF): View {
+    private fun show(appWidgetId: Int, size: SizeF, home: HomeWidgets = app.graph.home): View {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val parent = FrameLayout(activity)
-        val views = runBlocking { app.graph.home.run { views(store.placed(appWidgetId)!!, appWidgetId) } }
+        val views = runBlocking { home.run { views(store.placed(appWidgetId)!!, appWidgetId) } }
         val view = views.apply(activity, parent)
         parent.addView(view)
         activity.setContentView(parent)
@@ -191,6 +191,54 @@ class HomeWidgetsTest {
         val (day, night) = view.findViewById<ViewGroup>(R.id.day) to view.findViewById<ViewGroup>(R.id.night)
         assertEquals(listOf(View.VISIBLE, View.GONE), listOf(day.visibility, night.visibility))
         assertEquals(listOf(1, 1), listOf(day.childCount, night.childCount))
+    }
+
+    /** Android 17 has this since version 37.2, and so far there is no such phone here. The player of the others can do the same. */
+    @Test @Config(sdk = [36, 37]) fun `a drawing can go to the launcher by itself`() = runBlocking {
+        val home = HomeWidgets(app, store, app.graph.stages, standsAlone = true)
+        val size = SizeF(371f, 182f)
+        val id = place(1, gallery.json("scoreboard")!!, size)
+        // The window of Robolectric's Android 17 waits for a drawing to stop moving, so there is only one of them at a time.
+        val before = if (sdk == 36) picture(show(1, size), "scoreboard-nested") else null
+        val view = show(1, size, home)
+        val picture = picture(view, "scoreboard-alone")
+        if (before != null) {
+            val same = (0 until 2000).count { i -> (i * 7919 % picture.width to i * 104729 % picture.height).let { (x, y) -> abs(Color.green(picture.getPixel(x, y)) - Color.green(before.getPixel(x, y))) < 12 } }
+            assertTrue("$same of 2000 points look the same, and only some of it moves", same > 1700)
+        }
+
+        val win = all(view).single { it.contentDescription == "Add a win" }
+        assertTrue("${win.width} x ${win.height}", win.width in 200..300 && win.height > 200)
+        repeat(3) { win.performClick() }
+        assertEquals(3, shadowOf(app).broadcastIntents.count { it.component?.className == TapReceiver::class.java.name })
+        val name = dev.tessera.app.data.motionOf(store.get(id)!!.json)!!.name
+        all(view).first { it !== view && it.contentDescription == name && it.hasOnClickListeners() }.performClick()
+        assertEquals(dev.tessera.app.ui.MainActivity::class.java.name, shadowOf(app).nextStartedActivity.component?.className)
+
+        val places = all(view).filter { it.hasOnClickListeners() }.map { android.graphics.Rect(it.left, it.top, it.right, it.bottom) }
+        places.forEachIndexed { i, a -> places.drop(i + 1).forEach { b -> assertTrue("$a and $b", !android.graphics.Rect.intersects(a, b)) } }
+        assertNotNull(home.preview(gallery.json("scoreboard")!!))
+    }
+
+    @Test @Config(sdk = [37]) fun `a drawing by itself knows day and night`() = runBlocking {
+        val home = HomeWidgets(app, store, app.graph.stages, standsAlone = true)
+        val size = SizeF(170f, 170f)
+        place(1, """{ "name": "Mode", "size": [170, 170], "background": "{dark ? '#000080' : '#ffff00'}", "draw": [ { "type": "circle", "cx": 85, "cy": 85, "r": 20 } ] }""", size)
+        assertEquals("by day", Color.YELLOW, picture(show(1, size, home), "alone-day").getPixel(85, 30))
+        RuntimeEnvironment.setQualifiers("+night")
+        val views = home.run { views(store.placed(1)!!, 1) }
+        RuntimeEnvironment.setQualifiers("+notnight")
+        fun color(isNight: Boolean): Int {
+            RuntimeEnvironment.setQualifiers(if (isNight) "+night" else "+notnight")
+            val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+            val view = views.apply(activity, FrameLayout(activity))
+            activity.setContentView(view)
+            view.measure(View.MeasureSpec.makeMeasureSpec(340, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(340, View.MeasureSpec.EXACTLY))
+            view.layout(0, 0, 340, 340)
+            return picture(view, "alone-$isNight").getPixel(170, 60)
+        }
+        assertEquals("by day, although it was made at night", Color.YELLOW, color(isNight = false))
+        assertEquals("by night", 0xFF000080.toInt(), color(isNight = true))
     }
 
     @Test fun `photos are in the drawing, and never too much for the launcher`() = runBlocking {

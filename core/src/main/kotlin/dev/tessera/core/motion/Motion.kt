@@ -180,6 +180,8 @@ class Drawing(
     val isSeeThrough: Boolean = false,
     /** How many bytes of it are photos and icons. */
     val pictureBytes: Int = 0,
+    /** Whether parts are left out because the player could not remember them all. */
+    val isCut: Boolean = false,
 )
 
 /** A clock that is not part of the drawing. All lengths are in dp of the widget, and [pattern] is one of Android's TextClock. */
