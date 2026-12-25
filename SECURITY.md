@@ -23,7 +23,7 @@ Every release is built by [a workflow in this repository](.github/workflows/rele
 there:
 
 ```
-gh attestation verify tessera-0.4.0.apk --repo asliutkarsh/Tessera
+gh attestation verify tessera-0.4.1.apk --repo asliutkarsh/Tessera
 ```
 
 Releases are signed with a certificate that has this SHA-256 fingerprint, which `apksigner verify --print-certs` shows:
