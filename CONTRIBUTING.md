@@ -111,15 +111,17 @@ keys that declare the same permission.
 Widgets that people publish come as issues with the label `widget`. [A workflow](.github/workflows/community.yml) draws each one as the
 app would and writes what it found into a comment: its name, what it reads, all addresses and words in it, and a link to see it move.
 
-Four labels have to exist, under **Issues > Labels**: `widget` and `report`, which the forms set, and `approved` and `removed`, which
-only work for somebody with write access.
+Two labels have to exist, under **Issues > Labels**: `widget` and `report`, which the forms set.
 
 1. Open the link in the comment and look at the widget. Read its words and addresses, too, because some may only show up later.
    Do not approve logos or characters of others, names of private people, or addresses you would not open yourself.
-2. Set `approved`. The widget then goes to the branch `community`, which the page and the app read, and the issue is closed. If
-   the author changed the text after the check, nothing is published and a comment says so.
-3. To take a widget down, set `removed` on its issue, also when that is closed. The number at the end of its address, such as 12 in
-   `sleepy-fox-12`, is the number of the issue. Reports come as issues with the label `report`.
+2. Write the line from that comment as a comment of your own, such as `/approve 1a2b3c4d`. The widget then goes to the branch
+   `community`, which the page and the app read, and the issue is closed. Copy it from the page you looked at: every drawing has
+   its own code, so if the author changes the widget in the meantime, nothing is published and a comment says so.
+3. To take a widget down, write `/remove` on its issue, also when that is closed. The number at the end of its address, such as 12
+   in `sleepy-fox-12`, is the number of the issue. Reports come as issues with the label `report`.
+
+Both only work for somebody with write access.
 
 What was removed can still be found in the history of the branch, and phones keep what people have added. If something private was
 published, also delete the branch and make it again without that commit, and ask GitHub to clear its copies.

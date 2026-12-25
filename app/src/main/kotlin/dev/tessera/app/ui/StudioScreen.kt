@@ -143,7 +143,7 @@ fun StudioScreen(model: MakerModel, asker: AccessAsker, onBack: () -> Unit) {
                 }
                 Canvas(
                     json, width, height, Modifier.widthIn(max = width.dp).fillMaxWidth(),
-                    id = subject.id, enters = !isWorking, trial = trial.takeIf { subject.id == null }, onTap = onTap.takeIf { !isWorking },
+                    id = subject.id, enters = !isWorking, trial = trial.takeIf { subject.id == null }, isForeign = subject.shared != null, onTap = onTap.takeIf { !isWorking },
                 )
             }
             if (isWorking) {
@@ -279,9 +279,9 @@ private fun Wallpaper(content: @Composable () -> Unit) {
 @Composable
 fun Canvas(
     json: String?, width: Int, height: Int, modifier: Modifier,
-    id: String? = null, enters: Boolean = false, trial: Trial? = null, onTap: ((List<Tap>) -> Unit)? = null,
+    id: String? = null, enters: Boolean = false, trial: Trial? = null, isForeign: Boolean = false, onTap: ((List<Tap>) -> Unit)? = null,
 ) {
-    if (json != null) return LiveWidget(json, id, modifier.aspectRatio(width.toFloat() / height), enters, trial, onTap)
+    if (json != null) return LiveWidget(json, id, modifier.aspectRatio(width.toFloat() / height), enters, trial, isForeign, onTap)
     val glow by rememberInfiniteTransition(label = "glow").animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Reverse), label = "glow")
     val from = MaterialTheme.colorScheme.tertiary
     Box(

@@ -1,5 +1,6 @@
 package dev.tessera.core.community
 
+import dev.tessera.core.share.SharedWidget
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,7 +37,7 @@ class CheckTest {
         assertEquals(1, mistakes(""""url": "https://a.example/v1", "headers": { "X-Key": "1" }""").size)
         listOf("https://a.example/?appid=1", "https://a.example/?q=1&apiKey=2", "https://a.example/?access_token=1", "https://me:pw@a.example/", "https://a.example/#sig=1").forEach {
             assertEquals(it, listOf("The address at a.example seems to carry a key or a name"), mistakes(""""url": "$it""""))
-            assertEquals(it, 1, report(more = """"taps": [{ "area": [0, 0, 9, 9], "do": "$it" }],""").mistakes.size)
+            assertTrue(it, "The address at a.example seems to carry a key or a name" in report(more = """"taps": [{ "area": [0, 0, 9, 9], "do": "$it" }],""").mistakes)
         }
     }
 
@@ -50,5 +51,11 @@ class CheckTest {
         val report = report(""""r": { "type": "rest", "url": "https://a.example/" }""", text("r.price"))
         assertEquals(emptyList<String>(), report.mistakes)
         assertEquals(1, report.notes.size)
+    }
+
+    @Test fun `what comes with the app can be shared`() {
+        val texts = File("../app/src/main/assets/motions").listFiles()!!.sorted().associateWith(File::readText).filterValues { "\"stack\"" !in it }
+        val refused = texts.filterValues { SharedWidget.open(it) !is SharedWidget }.keys
+        assertEquals(emptyList<String>(), refused.map { it.name })
     }
 }

@@ -99,13 +99,17 @@ for y in 900 1300; do
   adb shell input tap 300 $y
   check "opening a widget" "4-widget-at-$y"
   adb shell input keyevent KEYCODE_BACK
-  sleep 1
+  # A slow emulator still shows the widget for a while, and the next tap would be one on that.
+  sleep 4
 done
 # Going back from the first screen leaves the app, which is no crash.
 adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
 # From the heading, because the field below it would open the keyboard.
 swipe 340 1900 45
 check "scrolling up" 5-back-up
+# From the top again and without the keyboard, which a swipe may have opened.
+adb shell am start -W -n "$app/.ui.MainActivity" --activity-clear-task > /dev/null
+sleep 4
 
 # What the launcher takes is stricter than what the app itself shows.
 if [ "$android" = 26 ]; then
@@ -115,8 +119,16 @@ if [ "$android" = 26 ]; then
   adb shell input tap 300 900
 else
   press '^Search$'
-  sleep 2
-  adb shell input text Tenn
+  # The field may not listen yet when it is there. What is typed then gets lost, and Enter presses something else.
+  for _ in 1 2 3; do
+    press '^Search widgets$'
+    sleep 2
+    adb shell input text Tenn
+    sleep 2
+    if [ -n "$(place '^Tenn$')" ]; then break; fi
+    adb shell input keyevent KEYCODE_MOVE_END
+    for _ in $(seq 8); do adb shell input keyevent KEYCODE_DEL; done
+  done
   adb shell input keyevent KEYCODE_ENTER
   sleep 3
   press '^Table Tennis$'
@@ -178,7 +190,7 @@ settings() {
   says '^Your widgets$'
 }
 link=$(cat "$(dirname "$0")/../core/src/test/resources/share/widget.packed.txt")
-adb shell am start -W -a android.intent.action.VIEW -d "'tessera://w#$link'" "$app" > /dev/null
+adb shell am start -W -a android.intent.action.VIEW -d "'https://tessera-5hf.pages.dev/w/#$link'" "$app" > /dev/null
 says '^Keep it$'
 check "opening a widget from a link" 10-received
 press '^Keep it$'

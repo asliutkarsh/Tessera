@@ -36,14 +36,19 @@ export async function submission(body) {
   }
 }
 
+/** Whether a pattern has more letters than those for dates and a unit. Any word can stand in one, such as `0 words`. */
+const hasWords = (pattern) => /\p{L}{3}/u.test(pattern.replace(/'[^']*'/g, '').replace(/(\p{L})\1*/gu, (run, one) => ('yMdEHhmsaLcQqwDkK'.includes(one) ? '' : run)))
+
 /** Everything that somebody can read in it, with what is only shown now and then, and what nobody sees but is published too. */
-function texts(json, key = '') {
-  if (Array.isArray(json)) return json.flatMap((it) => texts(it, key))
-  if (typeof json === 'object' && json !== null) return Object.entries(json).flatMap(([name, it]) => texts(it, name))
+function texts(json, key = '', isRaw = false) {
+  if (Array.isArray(json)) return json.flatMap((it) => texts(it, key, isRaw || key === 'let'))
+  // In an example of an answer, and in a list of names, every text is one that can be shown.
+  if (typeof json === 'object' && json !== null) return Object.entries(json).flatMap(([name, it]) => texts(it, name, isRaw || name === 'sample' || (key === 'let' && typeof it === 'object')))
   if (typeof json !== 'string') return []
   const quoted = [...json.matchAll(/'([^']*)'|"([^"]*)"/g)].map(([, one, other]) => one ?? other)
-  const written = /^(text|label|sample|name|description|author|comment|version|id)$/.test(key) ? [json.replace(/\{[^{}]*\}/g, '…')] : []
-  return [...written, ...quoted].filter((it) => /\p{L}/u.test(it) && !/^#[0-9a-f]+$/i.test(it))
+  const patterns = [...json.matchAll(/(?<!\|)\|([^{}|]*)\}/g)].map(([, it]) => it).filter(hasWords)
+  const written = isRaw || /^(text|label|name|description|author|comment|version|id)$/.test(key) ? [json.replace(/\{[^{}]*\}/g, '…')] : []
+  return [...written, ...quoted, ...patterns].filter((it) => /\p{L}/u.test(it) && !/^#[0-9a-f]+$/i.test(it))
 }
 
 const addresses = (json) => [...JSON.stringify(json).matchAll(/https?:\/\/[^\s'"\\]+/gi)].map(([it]) => it)
@@ -55,14 +60,20 @@ export async function check(body, paint) {
   if (problem) return { mistakes: [problem] }
   const { mistakes, notes } = await paint(json)
   const opened = pages(drawing)
-  const all = short(texts(drawing))
+  // Taps and notes come first, because there may be any number of addresses.
+  const look = short([...opened.map((it) => `Tapped${it.when === null ? '' : `, if ${it.when}`}: ${it.order}`), ...notes, ...addresses(drawing)])
+  // Whole addresses are above already, so they come after the words.
+  const words = texts(drawing)
+  const isAddress = (it) => /^https?:\/\/\S*$/i.test(it)
+  const all = short([...words.filter((it) => !isAddress(it)), ...words.filter(isAddress)])
   return {
     sha256,
     name: clean(nameOf(drawing)),
     size: drawing.size,
-    mistakes: short([...mistakes, ...opened.filter((it) => it.isPrivate).map((it) => `A tap would tell a web page something that only the phone knows: ${it.order}`)]),
+    mistakes: short([...mistakes, ...opened.filter((it) => it.isPrivate).map((it) => `A tap could tell a web page something that only the phone knows: ${it.order}`)]),
     uses: short(uses(drawing)),
-    look: short([...addresses(drawing), ...opened.map((it) => `Tapped: ${it.order}`), ...notes]).slice(0, MAX_LINES),
+    look: look.slice(0, MAX_LINES),
+    moreToLook: Math.max(look.length - MAX_LINES, 0),
     texts: all.slice(0, MAX_LINES),
     more: Math.max(all.length - MAX_LINES, 0),
   }

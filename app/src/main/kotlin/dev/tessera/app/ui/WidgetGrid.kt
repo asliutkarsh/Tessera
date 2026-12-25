@@ -144,11 +144,12 @@ private const val SHELF = "shelf"
 
 @Composable
 private fun ShelfHeader(title: String, shelf: Shelf, state: LazyGridState) {
-    // Others are there now, so begin at the first of them, but do not move what the user sees otherwise.
+    // Others are there now, so begin at the first of them, but do not move what the user sees otherwise. The keyboard would cover what
+    // is found, and maybe the field too, so for a search it goes to the top.
     LaunchedEffect(shelf, state) {
-        snapshotFlow { shelf.theme to shelf.search?.trim().orEmpty() }.drop(1).collect {
+        snapshotFlow { shelf.theme to shelf.search?.trim() }.drop(1).collect { (_, search) ->
             val header = state.layoutInfo.visibleItemsInfo.find { it.key == SHELF } ?: return@collect
-            if (state.firstVisibleItemIndex > header.index) state.scrollToItem(header.index)
+            if (search != null || state.firstVisibleItemIndex > header.index) state.scrollToItem(header.index)
         }
     }
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(top = 4.dp)) {
@@ -201,7 +202,7 @@ fun LazyGridScope.widgets(list: List<GridItem>, picked: List<String> = emptyList
             // It has its place before it is there, so that nothing moves while scrolling.
             val waiting = if (json == null) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent
             Box(Modifier.fillMaxWidth().aspectRatio(item.width / item.height).background(waiting, RoundedCornerShape(24.dp))) {
-                json?.let { LiveWidget(it, item.id, Modifier.fillMaxWidth()) }
+                json?.let { LiveWidget(it, item.id, Modifier.fillMaxWidth(), isForeign = item.by != null) }
                 if (place >= 0) {
                     Box(Modifier.matchParentSize().border(4.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(24.dp)))
                     Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(28.dp).background(MaterialTheme.colorScheme.primary, CircleShape), contentAlignment = Alignment.Center) {

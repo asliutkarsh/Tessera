@@ -58,14 +58,13 @@ class HealthReader(
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (_: SecurityException) {
-            null
         } catch (_: RemoteException) {
             null
         } catch (_: IOException) {
             null
-        } catch (_: IllegalStateException) {
-            // Also when it was asked too often.
+        } catch (_: RuntimeException) {
+            // It may not read now, has asked too often, or another app wrote something that the library does not accept, such as a
+            // night without any length. None of that may keep the other widgets from getting their data.
             null
         }
     }

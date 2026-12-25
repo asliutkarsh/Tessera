@@ -8,6 +8,7 @@ import dev.tessera.core.RestSource
 import dev.tessera.core.Source
 import dev.tessera.core.WeatherSource
 import dev.tessera.core.motion.Motion
+import dev.tessera.core.motion.MotionPainter
 import dev.tessera.core.motion.Parsed
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -16,6 +17,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /** What came of reading a widget that goes from one person to another. */
 sealed interface Opened
@@ -44,6 +46,9 @@ class SharedWidget private constructor(val json: String, val motion: Motion) : O
     /** The hosts of the pages that a tap can open, as far as they are written in the drawing. */
     val pages: List<String> = cards.flatMap { card -> addresses(card.root["taps"]) + addresses(card.root["let"]) }.mapNotNull(::host).distinct()
 
+    /** Whether a tap can open a page that is only known when it is tapped. */
+    val opensUnknown: Boolean = cards.any { card -> card.sources.filterValues { it is NetworkSource }.keys.let { sent -> reaches(card).any { it.opensUnknown(sent) } } }
+
     /** The hosts of addresses that seem to carry a key or a name. Whoever gets the widget could use it. */
     val secrets: List<String> = (motion.sources.values.mapNotNull { it.address } + addresses(motion.root)).filter(::carriesKey).mapNotNull(::host).distinct()
 
@@ -57,9 +62,6 @@ class SharedWidget private constructor(val json: String, val motion: Motion) : O
         private val SECRET = Regex("""(^|[-_.])(auth|authorization|sig|signature|pwd|passwd|jwt)\d*$|(key|token|secret|password|appid)s?\d*$""")
         private val NEW_WORD = Regex("""(?<=[a-z])(?=[A-Z])""")
         private val NUMBER = Regex("""-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?""")
-        private val HOLE = Regex("""\{([^{}]*)\}""")
-        private val QUOTED = Regex("""'([^']*)'|"([^"]*)"""")
-        private val NAME = Regex("""[A-Za-z_$][A-Za-z0-9_]*""")
 
         /** Reads a drawing that came from somebody else, or that is about to go to somebody else. */
         fun open(text: String): Opened {
@@ -110,37 +112,86 @@ class SharedWidget private constructor(val json: String, val motion: Motion) : O
 
         private fun authority(address: String) = address.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#')
 
-        /** Null when a formula in it decides. */
-        private fun host(address: String): String? = authority(address).substringAfterLast('@').substringBefore(':').lowercase().takeIf { it.isNotEmpty() && '{' !in it }
+        /** The one that is really asked, however the address is written. Null when it has none, or when a formula in it decides. */
+        private fun host(address: String): String? = address.toHttpUrlOrNull()?.host?.takeIf { '{' !in it }
 
         internal fun carriesKey(address: String): Boolean =
             '@' in authority(address) || PARAMETER.findAll(address).any { SECRET.containsMatchIn(it.groupValues[1].replace(NEW_WORD, "-").lowercase()) }
 
         /**
-         * Whether a tap could open a page with something in its address that only this phone knows, such as the next appointment.
-         * That is so if what it does is worked out from such a source, and there is a part of an address to put it in.
+         * Whether a tap could tell a web page something that only this phone knows, such as the next appointment. It does so in the
+         * address, and also when it is only there, or only in that place, because of it. Rather one too many than one too few.
          */
         private fun tells(card: Motion): Boolean {
-            // How often something was tapped is how a widget remembers which page it shows.
-            val own = card.sources.filterValues { it !is NetworkSource && (it as? CounterSource)?.resets != CounterReset.NEVER }.keys
             val sent = card.sources.filterValues { it is NetworkSource }.keys
+            // How often something was tapped is how a widget remembers which page it shows. That tells nothing, unless a tap puts it there.
+            val counters = card.sources.filterValues { (it as? CounterSource)?.resets == CounterReset.NEVER }.keys
+            val own = (card.sources.keys - sent - counters).toMutableSet()
+            val taps = reaches(card)
+            do {
+                val told = counters.filter { counter -> counter !in own && taps.any { it.changes(counter) && it.uses(own) } }
+            } while (own.addAll(told))
+            return taps.any { it.uses(own) && it.opensPage(sent) }
+        }
+
+        private fun reaches(card: Motion): List<Reach> {
             val names = card.root["let"] as? JsonObject ?: JsonObject(emptyMap())
-            return (card.root["taps"] as? JsonArray).orEmpty().any { tap ->
-                val order = (tap as? JsonObject)?.get("do")
-                val texts = (order as? JsonArray ?: listOf(order)).mapNotNull { (it as? JsonPrimitive)?.content }
-                val used = mutableSetOf<String>()
-                var hasSlash = texts.any { '/' in it.replace(HOLE, "") }
-                val open = ArrayDeque(texts.flatMap { text -> HOLE.findAll(text).map { it.groupValues[1] } })
-                while (open.isNotEmpty()) {
-                    val formula = open.removeFirst()
-                    hasSlash = hasSlash || QUOTED.findAll(formula).any { '/' in it.value }
-                    NAME.findAll(formula.replace(QUOTED, " ")).map { it.value }.filter(used::add).forEach { name ->
-                        val value = names[name]
-                        if (value is JsonPrimitive && value.isString) open += value.content else if (value != null) hasSlash = hasSlash || '/' in value.toString()
-                    }
-                }
-                fun isUsed(source: String) = used.any { it == source || it.substringBeforeLast('_') == source }
-                own.any(::isUsed) && (hasSlash || sent.any(::isUsed))
+            return (card.root["taps"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>().map { Reach(it, names) }
+        }
+    }
+
+    /** What a [tap] is worked out from, with everything that the names in it stand for. */
+    private class Reach(tap: JsonObject, private val names: JsonObject) {
+        private val orders = texts(tap["do"])
+        private val inOrders = used(orders.map { it.substringAfter('{', "") })
+        private val inAll = inOrders + used(texts(JsonObject(tap - "do" - "label")))
+
+        /** All that is written in the orders, other than formulas: a page can only be opened if there is a part of its address in it. */
+        private val written = orders.map { order -> MotionPainter.HOLE.replace(order) { hole -> hole.groupValues[1].let { quoted(MotionPainter.formulaIn(it)) + MotionPainter.patternIn(it).orEmpty() } } } +
+            inOrders.mapNotNull { names[it] }.flatMap { if (it is JsonPrimitive) texts(it).map(::quoted) else texts(it) }
+
+        fun uses(sources: Set<String>) = inAll.isAny(sources)
+
+        /** Whether it may set this counter. */
+        fun changes(counter: String) = orders.any { order -> order.split(':').let { parts -> parts.take(2).any { '{' in it } || parts.getOrNull(1)?.trim() == counter } }
+
+        /** Whether it can open a page of the web. What comes from the network, one of the sources in [sent], may be an address. */
+        fun opensPage(sent: Set<String>) = orders.any { order ->
+            val start = order.substringBefore('{').trimStart()
+            when {
+                '{' !in order || start.length >= HTTPS.length -> start.startsWith(HTTPS, ignoreCase = true)
+                start.isNotEmpty() -> HTTPS.startsWith(start, ignoreCase = true)
+                else -> written.any { '/' in it } || inOrders.isAny(sent)
+            }
+        }
+
+        /** Whether it opens one that nobody can name before it is tapped. */
+        fun opensUnknown(sent: Set<String>) = opensPage(sent) && orders.any { !PLAIN.containsMatchIn(it.trimStart()) }
+
+        private fun Set<String>.isAny(sources: Set<String>) = any { it in sources || it.substringBeforeLast('_') in sources }
+
+        private fun used(texts: List<String>): Set<String> {
+            val used = mutableSetOf<String>()
+            val open = ArrayDeque(texts)
+            while (open.isNotEmpty()) NAME.findAll(open.removeFirst()).map { it.value }.filter(used::add).forEach { open += texts(names[it]) }
+            return used
+        }
+
+        private companion object {
+            const val HTTPS = "https://"
+            val NAME = Regex("""[A-Za-z_$][A-Za-z0-9_]*""")
+            val QUOTED = Regex("""'([^']*)'|"([^"]*)"""")
+
+            /** The host is written down, and it is the end of it. */
+            val PLAIN = Regex("""^https://[^/?#{}\\@]+([/?#]|$)""", RegexOption.IGNORE_CASE)
+
+            fun quoted(formula: String) = QUOTED.findAll(formula).joinToString(" ") { it.value }
+
+            fun texts(json: JsonElement?): List<String> = when (json) {
+                is JsonObject -> json.values.flatMap(::texts)
+                is JsonArray -> json.flatMap(::texts)
+                is JsonPrimitive -> if (json.isString) listOf(json.content) else emptyList()
+                null -> emptyList()
             }
         }
     }

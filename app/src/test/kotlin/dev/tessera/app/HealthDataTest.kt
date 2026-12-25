@@ -158,8 +158,8 @@ class HealthDataTest {
     @Test fun `no answer is not the same as no data`() {
         FakeHealth.install(app)
         health.allowed = setOf(HealthAccess.SLEEP)
-        // The app is closed and may not read in the background, or it has asked too often.
-        listOf(SecurityException(), IllegalStateException("Quota"), java.io.IOException()).forEach {
+        // The app is closed and may not read in the background, it has asked too often, or some app wrote a night without any length.
+        listOf(SecurityException(), IllegalStateException("Quota"), java.io.IOException(), IllegalArgumentException(), UnsupportedOperationException()).forEach {
             health.failure = it
             assertNull(read(SleepSource()))
         }

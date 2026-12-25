@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { answer } from './answer.mjs'
 import { check } from './check.mjs'
-import { labelled } from './gallery.mjs'
+import { decided } from './gallery.mjs'
 
 const { GITHUB_API_URL, GITHUB_EVENT_PATH, GITHUB_OUTPUT, GITHUB_REPOSITORY, GITHUB_TOKEN, RESULT } = process.env
 const event = JSON.parse(readFileSync(GITHUB_EVENT_PATH, 'utf8'))
@@ -33,6 +33,6 @@ const jobs = {
   // One line, because JSON has no line breaks of its own.
   check: async () => appendFileSync(GITHUB_OUTPUT, `result=${JSON.stringify(await check(event.issue.body, paint))}\n`),
   answer: () => answer(github, event, JSON.parse(RESULT)),
-  gallery: () => labelled(github, event),
+  gallery: () => decided(github, event),
 }
 await jobs[process.argv[2]]()

@@ -133,6 +133,9 @@ class WidgetStore(
     /** Whether anything on the home screen draws hands of a clock, a countdown or the like. */
     suspend fun showsTime(): Boolean = db.widgets().placed().any { TIME.containsMatchIn(it.json) }
 
+    /** What a widget shows that somebody else made, before it is kept: nothing of what is known here. */
+    fun examples(motion: Motion): Flow<Contents> = flowOf(Contents(motion.sources.mapNotNull { (name, source) -> source.sampleData?.let { name to it } }.toMap(), emptyMap()))
+
     /**
      * What the widget with this [id] shows, as it is stored now. With [samples], whatever is not there yet is made up.
      * So are the counters when there is no [id], because empty ones say little about how a widget will look.
