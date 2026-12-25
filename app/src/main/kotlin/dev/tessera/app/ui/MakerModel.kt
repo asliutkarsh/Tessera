@@ -1,6 +1,7 @@
 package dev.tessera.app.ui
 
 import android.content.Context
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,6 +11,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.tessera.app.data.AiAccounts
 import dev.tessera.app.data.AiSettings
+import dev.tessera.app.data.PictureSlot
 import dev.tessera.app.data.SavedWidget
 import dev.tessera.app.data.WidgetStore
 import dev.tessera.app.data.motionOf
@@ -58,15 +60,14 @@ class MakerModel(
     private val accounts: AiAccounts,
     private val home: HomeWidgets,
     private val saved: SavedStateHandle,
-) : ViewModel() {
+) : ViewModel(), AiUser {
     /** What is being drawn now. [width] and [height] are known before there is anything to see. */
     class Work(val subject: Subject, val width: Int, val height: Int, val order: Order)
 
     val gallery = Gallery(context)
     val widgets: StateFlow<List<SavedWidget>?> = store.widgets.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** Null until it has been read. */
-    val ai: StateFlow<AiSettings?> = accounts.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    override val ai: StateFlow<AiSettings?> = accounts.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     var request by mutableStateOf(saved["request"] ?: "")
         private set
@@ -77,13 +78,19 @@ class MakerModel(
     var change by mutableStateOf(saved["change"] ?: "")
         private set
 
+    private val newPicture = PictureSlot(context, saved, "picture")
+    private val changePicture = PictureSlot(context, saved, "changePicture")
+
     var subject by mutableStateOf(savedSubject())
         private set
     var work by mutableStateOf<Work?>(null)
         private set
     var step by mutableStateOf<MotionWriter.Step?>(null)
         private set
-    var notice by mutableStateOf<Notice?>(null)
+    override var notice by mutableStateOf<Notice?>(null)
+
+    /** Whether something has arrived from another app that has to be seen, whatever is open. */
+    var hasArrival by mutableStateOf(false)
 
     /** Whether the user is asked which AI should draw. */
     var isChoosingAi by mutableStateOf(saved["choosing"] ?: false)
@@ -125,6 +132,27 @@ class MakerModel(
         saved["change"] = change
     }
 
+    private val slot get() = if (subject?.isNew != false) newPicture else changePicture
+
+    /** What the open widget, or else a new one, should look like. */
+    val picture get() = slot.file
+    override val hasPicture get() = picture != null
+
+    fun addPicture(picture: Uri) {
+        val slot = slot
+        notice = null
+        viewModelScope.launch { if (!slot.put(picture)) notice = Notice("This picture could not be opened. Pick another one.", isError = true) }
+    }
+
+    fun removePicture() = slot.clear()
+
+    /** Takes a picture that another app has shared, for a new widget. */
+    fun receive(picture: Uri) {
+        open(null)
+        hasArrival = true
+        addPicture(picture)
+    }
+
     private fun savedSubject(): Subject? {
         val id: String? = saved["id"]
         val readyMade: String? = saved["readyMade"]
@@ -139,6 +167,7 @@ class MakerModel(
         saved["readyMade"] = subject?.readyMade
         notice = null
         describeChange("")
+        changePicture.clear()
         refresh(force = false)
     }
 
@@ -151,26 +180,26 @@ class MakerModel(
         }
     }
 
-    fun chooseAi(isChoosing: Boolean) {
+    override fun chooseAi(isChoosing: Boolean) {
         isChoosingAi = isChoosing
         saved["choosing"] = isChoosing
     }
 
-    fun use(provider: AiProvider) {
+    override fun use(provider: AiProvider) {
         notice = null
         viewModelScope.launch { accounts.select(provider) }
     }
 
-    private fun newOrder() = Order(request.trim(), size.width, size.height)
+    private suspend fun newOrder() = Order(request.trim(), size.width, size.height, picture = newPicture.bytes())
 
     /** What is asked for now: a change to the open widget, or a new one. */
     private suspend fun order(): Order {
         val json = subject?.takeIf { !it.isNew }?.let { drawing.first { json -> json != null } } ?: return newOrder()
         val motion = motionOf(json)!!
-        return Order(change.trim(), motion.width.toInt(), motion.height.toInt(), json)
+        return Order(change.trim(), motion.width.toInt(), motion.height.toInt(), json, changePicture.bytes())
     }
 
-    val hasRequest get() = (if (subject?.isNew != false) request else change).isNotBlank()
+    override val hasRequest get() = hasPicture || (if (subject?.isNew != false) request else change).isNotBlank()
 
     /** Has the described widget drawn, or the described change made. */
     fun draw() {
@@ -184,14 +213,26 @@ class MakerModel(
                 chooseAi(true)
                 return@launch
             }
+            val slot = slot
+            val picture = slot.file
             val order = order()
+            if (picture != null && order.picture == null) {
+                // Android and the user can empty the cache at any time.
+                slot.clear()
+                notice = Notice("The picture is not there any more. Add it again.", isError = true)
+                return@launch
+            }
             if (subject == null) open(Subject())
             val work = Work(subject!!, order.width, order.height, order)
             this@MakerModel.work = work
             step = MotionWriter.Step.READING
             try {
                 when (val written = writer.write(connection, order, onStep = { step = it }, onDraft = { draft.value = it })) {
-                    is Written.Ready -> finish(work.subject, written.json)
+                    is Written.Ready -> {
+                        finish(work.subject, written.json)
+                        // Another one may be there by now.
+                        if (slot.file == picture) slot.clear()
+                    }
                     is Written.Failed -> notice = Notice(written.message, written.link, isError = true)
                 }
             } finally {
@@ -213,22 +254,12 @@ class MakerModel(
         val isOpen = this.subject == subject
         if (isOpen) describeChange("")
         // Opening it reads its data.
-        if (isOpen && subject.id == null) open(Subject(id)) else show(id, json)
+        if (isOpen && subject.id == null) open(Subject(id)) else bringHome(context, store, home, id, json)
     }
 
-    /** Brings a changed drawing to the home screen, with its data. */
-    private suspend fun show(id: String, json: String) {
-        motionOf(json)?.let { store.refresh(it.sources.values, force = false) }
-        if (store.places(id).isEmpty()) return
-        home.updateAll(id)
-        RefreshWorker.reschedule(context)
-    }
+    override suspend fun prompt(): String = writer.prompt(order())
 
-    /** The whole job, for an AI app that Tessera has no connection with. */
-    suspend fun prompt(): String = writer.prompt(order())
-
-    /** Takes the answer of another AI app. */
-    fun paste(text: String) {
+    override fun paste(text: String) {
         val json = MotionWriter.find(text)?.takeIf { motionOf(it) != null }
         if (json == null) {
             notice = Notice("There is no widget in what you copied. Copy the whole answer and try again.", isError = true)
@@ -236,9 +267,11 @@ class MakerModel(
         }
         notice = null
         chooseAi(false)
+        val slot = slot
         viewModelScope.launch {
             if (subject == null) open(Subject())
             finish(subject!!, json)
+            slot.clear()
         }
     }
 
@@ -246,7 +279,7 @@ class MakerModel(
         val id = subject?.id ?: return
         viewModelScope.launch {
             store.undo(id)
-            store.get(id)?.let { show(id, it.json) }
+            store.get(id)?.let { bringHome(context, store, home, id, it.json) }
         }
     }
 
@@ -303,9 +336,7 @@ class MakerModel(
         val subject = subject ?: return
         viewModelScope.launch {
             val id = subject.id ?: store.add(drawing.value ?: return@launch).also { open(Subject(it)) }
-            if (!requestPin(context, id)) {
-                notice = Notice("This launcher does not let apps add widgets. Hold an empty spot on your home screen, tap Widgets, and find Tessera.")
-            }
+            if (!requestPin(context, id)) notice = NO_PINNING
         }
     }
 
@@ -313,4 +344,14 @@ class MakerModel(
         /** Plenty for a description, and small enough to keep while the app is away. */
         const val MAX_REQUEST = 8_000
     }
+}
+
+internal val NO_PINNING = Notice("This launcher does not let apps add widgets. Hold an empty spot on your home screen, tap Widgets, and find Tessera.")
+
+/** Brings a changed drawing to the home screen, with its data. */
+internal suspend fun bringHome(context: Context, store: WidgetStore, home: HomeWidgets, id: String, json: String) {
+    motionOf(json)?.let { store.refresh(it.sources.values, force = false) }
+    if (store.places(id).isEmpty()) return
+    home.updateAll(id)
+    RefreshWorker.reschedule(context)
 }

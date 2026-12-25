@@ -40,54 +40,66 @@ class AiClient(
         }
     }
 
+    /** Whether the model can look at pictures, or null where the provider does not say. */
+    suspend fun canLook(connection: AiConnection): Boolean? {
+        if (connection.provider != AiProvider.OPENCODE && connection.provider != AiProvider.OPENCODE_GO) return null
+        return try {
+            models(connection).find { it.id == connection.model.trim() }?.canLook
+        } catch (_: AiException) {
+            null
+        }
+    }
+
     /**
      * One question, one answer. Throws [AiException]. Questions that belong together share a [conversation].
-     * [onText] gets the answer as far as it has come, on a thread of the network.
+     * [picture] is a JPEG to look at. [onText] gets the answer as far as it has come, on a thread of the network.
      */
     suspend fun ask(
         connection: AiConnection,
         system: String,
         user: String,
         conversation: String = UUID.randomUUID().toString(),
+        picture: ByteArray? = null,
         onText: (String) -> Unit = {},
     ): String {
         val model = connection.model.trim()
         if (model.isEmpty()) throw AiException("Choose a model in settings first.")
         val ready = connection.ready()
         val key = ready.credential
+        val question = Question(user, picture?.let(::Jpeg))
         return when (connection.provider) {
             AiProvider.OPENCODE_GO, AiProvider.OPENCODE -> {
                 val plan = if (connection.provider == AiProvider.OPENCODE_GO) "go/" else ""
                 val url = "https://opencode.ai/inference/${plan}openai/v1/chat/completions".toHttpUrl()
                 val headers = headersOf("Authorization", "Bearer $key", "x-opencode-session", conversation)
-                post(ready, url, headers, ChatCompletions.body(model, system, user)) { ChatCompletions.read(ready, it.body.source(), onText) }
+                post(ready, url, headers, ChatCompletions.body(model, system, question)) { ChatCompletions.read(ready, it.body.source(), onText) }
             }
             AiProvider.GEMINI -> {
                 val url = "$GEMINI/models".toHttpUrl().newBuilder().addPathSegment("${model.removePrefix("models/")}:streamGenerateContent")
                     .addQueryParameter("alt", "sse").build()
-                post(ready, url, headersOf("x-goog-api-key", key), GenerateContent.body(system, user)) { GenerateContent.read(ready, it.body.source(), onText) }
+                post(ready, url, headersOf("x-goog-api-key", key), GenerateContent.body(system, question)) { GenerateContent.read(ready, it.body.source(), onText) }
             }
             AiProvider.ANTHROPIC -> {
                 val fallback = Messages.hasFallback(model)
                 val headers = anthropic(key, ANTHROPIC_VERSION).newBuilder()
                     .apply { if (fallback) add("anthropic-beta", Messages.FALLBACK_BETA) }
                     .build()
-                val body = Messages.body(model, system, user, fallback)
+                val body = Messages.body(model, system, question, fallback)
                 post(ready, "$ANTHROPIC/messages".toHttpUrl(), headers, body) { Messages.read(ready, it.body.source(), onText) }
             }
             AiProvider.AZURE -> {
                 val address = AzureAddress.parse(connection.endpoint)
                 if (address.isClaude) {
-                    val body = Messages.body(model, system, user, fallback = false)
+                    val body = Messages.body(model, system, question, fallback = false)
                     post(ready, address.url, anthropic(key, AZURE_ANTHROPIC_VERSION), body) { Messages.read(ready, it.body.source(), onText) }
                 } else {
-                    val body = ChatCompletions.body(model, system, user)
+                    val body = ChatCompletions.body(model, system, question)
                     post(ready, address.url, headersOf("api-key", key), body) { ChatCompletions.read(ready, it.body.source(), onText) }
                 }
             }
             AiProvider.CHATGPT, AiProvider.OPENAI -> {
                 val headers = bearer(key).newBuilder().add("Accept", "text/event-stream").build()
-                post(ready, "$OPENAI/responses".toHttpUrl(), headers, Responses.body(model, system, user)) { Responses.read(ready, it.body.source(), onText) }
+                post(ready, "$OPENAI/responses".toHttpUrl(), headers, Responses.body(model, system, question)) { Responses.read(ready, it.body.source(), onText) }
             }
         }
     }

@@ -37,14 +37,14 @@ import kotlinx.coroutines.launch
 /** Which AI draws: one that is connected, or any other app by copying the request there and the answer back. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AiSheet(model: MakerModel, onConnect: () -> Unit) {
+fun AiSheet(model: AiUser, onConnect: () -> Unit) {
     ModalBottomSheet(onDismissRequest = { model.chooseAi(false) }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         AiChoices(model, onConnect)
     }
 }
 
 @Composable
-internal fun AiChoices(model: MakerModel, onConnect: () -> Unit) {
+internal fun AiChoices(model: AiUser, onConnect: () -> Unit) {
     val ai by model.ai.collectAsStateWithLifecycle()
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Which AI should draw?", style = MaterialTheme.typography.titleLarge)
@@ -70,15 +70,15 @@ internal fun AiChoices(model: MakerModel, onConnect: () -> Unit) {
 }
 
 @Composable
-private fun AnyApp(model: MakerModel) {
+private fun AnyApp(model: AiUser) {
     val context = LocalContext.current
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     val scope = rememberCoroutineScope()
     var isCopied by rememberSaveable { mutableStateOf(false) }
     Text("Or use any AI app", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
     Hint(
-        if (!model.hasRequest) "Describe your widget first. Then you can copy the request for any AI app here."
-        else "Free, without a key. Copy the request, send it in the app of your choice, copy its whole answer, and come back.",
+        if (!model.hasRequest) "Describe what you want first. Then you can copy the request for any AI app here."
+        else "Free, without a key. Copy the request, send it in the app of your choice${if (model.hasPicture) " together with your picture" else ""}, copy its whole answer, and come back.",
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(

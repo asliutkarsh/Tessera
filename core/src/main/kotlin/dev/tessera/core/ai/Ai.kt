@@ -23,8 +23,8 @@ data class AiConnection(
     override fun toString() = "AiConnection($provider, $model)"
 }
 
-/** [note] is a short remark such as "may train on your prompts", or null. */
-data class AiModel(val id: String, val name: String, val note: String? = null)
+/** [note] is a short remark such as "may train on your prompts", or null. So is [canLook], where nobody says whether it takes pictures. */
+data class AiModel(val id: String, val name: String, val note: String? = null, val canLook: Boolean? = null)
 
 /** [link] is a page where the user can sort the problem out, such as their usage settings. */
 class AiException(message: String, val link: String? = null) : Exception(message)

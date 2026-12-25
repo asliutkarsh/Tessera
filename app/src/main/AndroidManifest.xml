@@ -57,6 +57,12 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="tessera" android:host="signed-in" />
             </intent-filter>
+            <!-- A screenshot or photo from another app, for a widget that looks like it. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
         </activity>
 
         <activity

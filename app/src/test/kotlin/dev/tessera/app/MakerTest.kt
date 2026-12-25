@@ -1,6 +1,9 @@
 package dev.tessera.app
 
 import android.app.Application
+import android.graphics.BitmapFactory
+import android.media.ExifInterface
+import android.net.Uri
 import android.os.Looper
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
@@ -53,12 +56,16 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.util.Base64
 import java.util.concurrent.CopyOnWriteArrayList
 import javax.crypto.spec.SecretKeySpec
 
 /** From a description to a widget. The AI is made up here, so nothing reaches the network. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MakerTest {
     @get:Rule val phone = PhoneRule()
     private val app: Application = RuntimeEnvironment.getApplication()
@@ -255,6 +262,56 @@ class MakerTest {
         assertFalse(model.isChoosingAi)
         assertEquals(store.widgets.first().single().id, model.subject!!.id)
         assertTrue(requests.isEmpty())
+    }
+
+    private val pictures get() = File(app.cacheDir, "pictures").walk().filter { it.isFile }.toList()
+
+    /** The picture in a request, as the AI gets it. */
+    private fun Request.picture() = Base64.getDecoder().decode(text().substringAfter("\"mimeType\":\"image/jpeg\",\"data\":\"").substringBefore('"'))
+
+    @Test fun `a picture goes to the AI without the place where it was taken, and is gone afterwards`() = runBlocking<Unit> {
+        connect()
+        assertFalse(model.hasRequest)
+        model.receive(OtherApp.photo())
+        waitUntil("the picture is there") { model.picture != null }
+        assertTrue("a picture says enough", model.hasRequest)
+        assertEquals("it is still there when Android has stopped the app", model.picture, model(state).picture)
+
+        drawTea()
+        val sent = File(app.cacheDir, "sent.jpg").apply { writeBytes(requests.single().picture()) }
+        val size = BitmapFactory.Options().apply { inJustDecodeBounds = true; BitmapFactory.decodeFile(sent.path, this) }
+        assertEquals(1536 to 1024, size.outWidth to size.outHeight)
+        assertNull(ExifInterface(sent.path).getAttribute(ExifInterface.TAG_GPS_LATITUDE))
+        assertTrue("Make a widget that looks like this picture." in requests.single().text())
+        assertNull(model.picture)
+        assertEquals(emptyList<File>(), pictures)
+    }
+
+    @Test fun `a picture stays while it is needed, and belongs to what it was added to`() = runBlocking<Unit> {
+        connect()
+        val photo = OtherApp.photo(300, 200)
+        model.addPicture(photo)
+        waitUntil("the picture is there") { model.picture != null }
+        status = 500
+        answer.sink.close()
+        model.draw()
+        waitUntil("there is a message") { model.notice != null && model.work == null }
+        assertNotNull("for trying again", model.picture)
+
+        model.open(Subject(readyMade = "water"))
+        assertNull("this one has none", model.picture)
+        model.addPicture(photo)
+        waitUntil("the other picture is there") { model.picture != null }
+        assertEquals(2, pictures.size)
+        model.open(null)
+        assertEquals("only the change is given up", listOf(model.picture), pictures)
+
+        model.removePicture()
+        assertTrue(pictures.isEmpty() && !model.hasRequest)
+        model.receive(Uri.parse("content://other.app/nothing"))
+        waitUntil("it says so") { model.notice?.isError == true }
+        model.receive(Uri.fromFile(app.getDatabasePath("tessera.db")))
+        assertNull(model.picture)
     }
 
     @Test fun `what was typed and open survives a restart of the app`() = runBlocking<Unit> {

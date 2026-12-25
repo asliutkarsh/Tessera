@@ -192,6 +192,66 @@ class MotionWriterTest {
         assertTrue(task, "keep everything else as it is" in task && "Design the widget" !in task)
     }
 
+    private val picture = byteArrayOf(-1, -40, -1, 0)
+
+    private fun writeLike(request: String, current: String? = null, provider: AiProvider = AiProvider.AZURE) = runBlocking {
+        writer.write(AiConnection(provider, "sk-very-secret", "some-model", "acme.openai.azure.com"), Order(request, 170, 170, current, picture))
+    }
+
+    /** The picture and the words of the next request. */
+    private fun question(): Pair<String?, String> {
+        val (picture, text) = internet.request().json.at("messages").items.last().at("content").items
+        return picture.at("image_url").at("url").string to text.at("text").string!!
+    }
+
+    @Test fun `a picture goes along with corrections too, and says what it is for`() {
+        answer(widget("#FFFFFF", "blueish"))
+        answer(widget("#FFFFFF"))
+        assertEquals(Written.Ready(widget("#FFFFFF")), writeLike("Like this, but with my battery"))
+        repeat(2) {
+            val (sent, task) = question()
+            assertEquals("data:image/jpeg;base64,/9j/AA==", sent)
+            assertEquals("Like this, but with my battery", section(task, "request"))
+            assertTrue(task, "The picture shows the look that is wanted." in task && "Do not copy logos" in task && "the request is right" in task)
+        }
+    }
+
+    @Test fun `with a picture nothing has to be said`() {
+        answer(widget("#FFFFFF"))
+        writeLike(" ")
+        val (_, task) = question()
+        assertEquals("Make a widget that looks like this picture.", section(task, "request"))
+        assertTrue("nobody has written in a language", "Texts in the widget are in English." in task)
+
+        answer(widget("#000000"))
+        writeLike("", current = widget("#FFFFFF"))
+        val (sent, change) = question()
+        assertEquals("a change can have a picture as well", "data:image/jpeg;base64,/9j/AA==", sent)
+        assertEquals("Make the widget look like this picture.", section(change, "request"))
+        assertTrue(change, "<current_widget>" in change && "the same names in \"data\"" in change)
+    }
+
+    @Test fun `nobody pays for a drawing by a model that never saw the picture`() {
+        internet.answer("""{"data":[{"id":"some-model","type":"chat","modalities":{"input":["text"]}}]}""")
+        assertEquals(Written.Failed("This model cannot look at pictures. Pick another one in the settings."), writeLike("Like this", provider = AiProvider.OPENCODE))
+        assertEquals(listOf("https://opencode.ai/inference/v1/models"), internet.addresses)
+    }
+
+    @Test fun `a text for another app asks for the picture`() {
+        val prompt = writer.prompt(Order("Like this", 170, 170, picture = picture))
+        assertTrue(prompt.startsWith("Attach the picture to this message before you send it.") && "The picture shows the look that is wanted." in prompt)
+        assertFalse("Attach" in writer.prompt(Order("A calm dot", 170, 170)))
+    }
+
+    @Test fun `a mistake that only shows at night is found as well`() {
+        val night = """{"size":[360,170],"draw":[{"type":"circle","r":5,"fill":"{dark ? 'blueish' : '#FFFFFF'}"}]}"""
+        answer(night)
+        answer(widget("#FFFFFF"))
+        assertEquals(Written.Ready(widget("#FFFFFF")), write())
+        message()
+        assertTrue("- draw[0].fill: \"blueish\" is not a colour" in section(message(), "problems"))
+    }
+
     @Test fun `the drawing is found between other words`() {
         val json = widget("#FFFFFF")
         assertEquals(json, MotionWriter.find("I used {braces} and [lists].\n```json\n$json\n```\nEnjoy {it}!"))

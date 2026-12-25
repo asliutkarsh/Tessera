@@ -26,7 +26,7 @@ class PhotoShelf(private val context: Context) {
     /** Returns the address of the copy for a drawing, or null for a file that is no picture. */
     suspend fun add(photo: Uri): String? = withContext(Dispatchers.IO) {
         try {
-            val bitmap = read(photo) ?: return@withContext null
+            val bitmap = read(photo, LARGEST) ?: return@withContext null
             folder.mkdirs()
             val name = "${UUID.randomUUID()}.jpg"
             File(folder, name).outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
@@ -36,7 +36,10 @@ class PhotoShelf(private val context: Context) {
         }
     }
 
-    private fun read(photo: Uri): Bitmap? {
+    /** The longer side of what it returns has at most as many pixels as [largest]. */
+    @Throws(IOException::class)
+    fun read(photo: Uri, largest: Float): Bitmap? {
+        fun scale(width: Int, height: Int) = (largest / max(width, height)).coerceAtMost(1f)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             return ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, photo)) { decoder, info, _ ->
                 val scale = scale(info.size.width, info.size.height)
@@ -60,8 +63,6 @@ class PhotoShelf(private val context: Context) {
         val place = Matrix().apply { scale(bitmap.width, bitmap.height).let { postScale(it, it) }; postRotate(turn) }
         return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, place, true)
     }
-
-    private fun scale(width: Int, height: Int) = (LARGEST / max(width, height)).coerceAtMost(1f)
 
     /** Deletes the copies that are in none of the [answers] any more. A new one may be waiting for its answer to be saved. */
     suspend fun keepOnly(answers: List<JsonElement>) = withContext(Dispatchers.IO) {

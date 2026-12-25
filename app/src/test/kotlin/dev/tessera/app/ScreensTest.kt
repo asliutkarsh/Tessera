@@ -240,6 +240,30 @@ class ScreensTest {
         rule.onNodeWithText("Other app").assertIsDisplayed()
     }
 
+    @Test fun `a picture from another app is ready to be described`() {
+        waitForText("What should your widget show?")
+        capture("picture-none")
+        rule.onNodeWithContentDescription("Settings").performClick()
+        waitForText("AI providers")
+        val share = android.content.Intent(android.content.Intent.ACTION_SEND).setType("image/jpeg").putExtra(android.content.Intent.EXTRA_STREAM, OtherApp.photo())
+        rule.runOnUiThread { androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(rule.activity, share) }
+        waitForContent("Your picture")
+        rule.onNodeWithText("What should your widget show?").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Create").assertIsEnabled()
+        rule.onNodeWithContentDescription("Describe your widget").performTextInput("Like this, but with my battery")
+        capture("picture-shared")
+        rule.onNodeWithContentDescription("Remove the picture").performClick()
+        rule.onNodeWithText("Make it look like a picture").assertIsDisplayed()
+
+        open("Halftone dial")
+        capture("picture-change-none")
+        rule.runOnUiThread { model.addPicture(OtherApp.photo()) }
+        waitForContent("Your picture")
+        rule.onNodeWithContentDescription("Your picture").performScrollTo()
+        capture("picture-change")
+        rule.onNodeWithContentDescription("Change").assertIsEnabled()
+    }
+
     @Test fun `without an AI it asks which one to use`() {
         waitForText("What should your widget show?")
         rule.onNodeWithContentDescription("Describe your widget").performTextInput("A sleepy cat")
@@ -255,6 +279,54 @@ class ScreensTest {
         // The sheet has a window of its own, which cannot be captured, so this shows what is in it.
         rule.runOnUiThread { rule.activity.setContent { TesseraTheme { Box(Modifier.fillMaxSize(), Alignment.BottomCenter) { dev.tessera.app.ui.AiChoices(model, onConnect = {}) } } } }
         capture("ai-sheet")
+    }
+
+    @Test fun `a matching set appears one by one`() {
+        val graph = org.robolectric.RuntimeEnvironment.getApplication().graph
+        val gallery = dev.tessera.app.ui.Gallery(rule.activity)
+        val painter = SetPainter { gallery.json(mapOf("clock" to "fish", "weather" to "weather-frog", "battery" to "fox-tail", "calendar" to "meeting").getValue(it))!! }
+        val ai = dev.tessera.core.ai.AiClient(okhttp3.OkHttpClient.Builder().addInterceptor(painter).build(), graph.aiAccounts::saveCredential)
+        val writer = dev.tessera.core.ai.MotionWriter(ai, { dev.tessera.core.FetchResult.Success("{}".encodeToByteArray()) }, graph.stages.ruler) { graph.stages.locale }
+        val sets = dev.tessera.app.ui.SetModel(rule.activity.application, graph.store, dev.tessera.core.ai.SetWriter(ai, writer), graph.aiAccounts, graph.home, androidx.lifecycle.SavedStateHandle())
+        rule.runOnUiThread { rule.activity.setContent { TesseraTheme { dev.tessera.app.ui.Screens(model, sets) } } }
+        waitForText("Make a matching set")
+        rule.onNodeWithText("Make a matching set").performClick()
+        waitForText("What should they look like?")
+        capture("set-empty")
+        waitForText("only one if you copy it", substring = true)
+        kotlinx.coroutines.runBlocking {
+            graph.aiAccounts.save(dev.tessera.core.ai.AiConnection(dev.tessera.core.ai.AiProvider.GEMINI, "not-a-real-key", "gemini-flash-latest"))
+        }
+        rule.onNodeWithText("Misty mountains").performClick()
+        rule.onNodeWithText("Make these 4 widgets").performScrollTo().assertIsNotEnabled()
+        rule.onNodeWithText("City for the weather").performScrollTo().performTextInput("Pune, India")
+        waitForText("5 requests to Gemini", substring = true)
+        capture("set-described")
+        painter.held = "weather"
+        rule.onNodeWithText("Make these 4 widgets").performScrollTo().performClick()
+        waitForText("Stop")
+        val list = { rule.onAllNodes(hasScrollAction()).onFirst() }
+        rule.waitUntil(30_000) { rule.waitForIdle(); sets.set.missing.size == 1 }
+        capture("set-drawing")
+        back()
+        waitForText("3 of 4 widgets are ready", substring = true)
+        capture("set-home")
+        rule.onNodeWithText("Being drawn", substring = true).performClick()
+        painter.goOn()
+        rule.waitUntil(30_000) { rule.waitForIdle(); sets.set.missing.isEmpty() && !sets.isWorking }
+        capture("set-done")
+        list().performScrollToNode(hasText("Make another set"))
+        rule.onNodeWithText("Warmer colours").performClick()
+        capture("set-done-further")
+        list().performScrollToNode(hasContentDescription("Add Fish tank clock to the home screen"))
+        rule.onNodeWithContentDescription("Add Fish tank clock to the home screen").assertIsDisplayed()
+        rule.onAllNodesWithText("Fish tank clock").onFirst().assertIsDisplayed()
+        rule.runOnUiThread { model.open(dev.tessera.app.ui.Subject(id = sets.set.members.first().id)) }
+        waitForText("Add to home screen")
+        back()
+        waitForContent("Add Fish tank clock to the home screen")
+        back()
+        waitForText("What should your widget show?")
     }
 
     @Test fun `it can be watched while it is drawn`() {

@@ -145,7 +145,7 @@ fun StudioScreen(model: MakerModel, asker: AccessAsker, onBack: () -> Unit) {
             }
             if (isWorking) {
                 model.step?.let { StepLine(it) }
-                if (work != null) Hint("“${work.order.request}”")
+                if (work != null) Hint(if (work.order.request.isEmpty()) "Like your picture" else "“${work.order.request}”")
                 OutlinedButton(onClick = model::stop, Modifier.align(Alignment.CenterHorizontally)) { Text("Stop") }
                 return@Column
             }
@@ -207,11 +207,16 @@ private fun Ready(model: MakerModel, motion: Motion, asker: AccessAsker, answers
 
     val focus = LocalFocusManager.current
     Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 2.dp) {
-        Row(Modifier.padding(8.dp), verticalAlignment = Alignment.Bottom) {
-            PromptField(model.change, model::describeChange, "What should be different?", "Describe a change", minLines = 1, modifier = Modifier.weight(1f))
-            SendButton("Change", enabled = model.change.isNotBlank() && model.work == null) {
-                focus.clearFocus()
-                model.draw()
+        Column(Modifier.padding(8.dp)) {
+            val pick = rememberPicturePicker(model::addPicture)
+            model.picture?.let { PictureRow(model, it, Modifier.padding(start = 8.dp, top = 8.dp)) }
+            Row(verticalAlignment = Alignment.Bottom) {
+                PromptField(model.change, model::describeChange, "What should be different?", "Describe a change", minLines = 1, modifier = Modifier.weight(1f))
+                if (!model.hasPicture) IconButton(onClick = pick) { Icon(painterResource(R.drawable.ic_picture), contentDescription = "Make it look like a picture") }
+                SendButton("Change", enabled = model.hasRequest && model.work == null) {
+                    focus.clearFocus()
+                    model.draw()
+                }
             }
         }
     }
@@ -302,7 +307,7 @@ fun StepLine(step: MotionWriter.Step) {
 }
 
 @Composable
-private fun KeepScreenOn() {
+fun KeepScreenOn() {
     val view = LocalView.current
     DisposableEffect(view) {
         view.keepScreenOn = true

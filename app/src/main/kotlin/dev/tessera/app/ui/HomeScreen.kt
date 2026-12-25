@@ -64,7 +64,7 @@ private val IDEAS = listOf(
 )
 
 @Composable
-fun HomeScreen(model: MakerModel, onStack: () -> Unit, onSettings: () -> Unit) {
+fun HomeScreen(model: MakerModel, sets: SetModel, onSet: () -> Unit, onStack: () -> Unit, onSettings: () -> Unit) {
     val widgets by model.widgets.collectAsStateWithLifecycle()
     val saved = remember(widgets) { widgets.orEmpty().map { it.toGridItem() } }
     val shelf = rememberShelf(model.gallery)
@@ -77,6 +77,7 @@ fun HomeScreen(model: MakerModel, onStack: () -> Unit, onSettings: () -> Unit) {
             state,
         ) {
             wide("maker") { Maker(model, onStack, onSettings) }
+            wide("set") { SetEntry(sets, onSet) }
             model.work?.takeIf { it.subject.isNew }?.let { work -> wide("work") { WorkCard(model, work) } }
             widgets("Yours", saved) { model.open(Subject(id = it.id)) }
             // It would jump down as soon as the others are there.
@@ -102,6 +103,13 @@ private fun Maker(model: MakerModel, onStack: () -> Unit, onSettings: () -> Unit
         Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 2.dp) {
             Column(Modifier.padding(8.dp)) {
                 PromptField(model.request, model::describe, "A cat that gets sleepier as my battery runs down", "Describe your widget", minLines = 3)
+                val pick = rememberPicturePicker(model::addPicture)
+                val picture = model.picture
+                if (picture != null) PictureRow(model, picture, Modifier.padding(start = 12.dp, end = 4.dp))
+                else TextButton(onClick = pick, contentPadding = PaddingValues(horizontal = 12.dp)) {
+                    Icon(painterResource(R.drawable.ic_picture), contentDescription = null)
+                    Text("Make it look like a picture", Modifier.padding(start = 8.dp))
+                }
                 Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
                         WidgetSize.entries.forEachIndexed { i, size ->
@@ -114,7 +122,7 @@ private fun Maker(model: MakerModel, onStack: () -> Unit, onSettings: () -> Unit
                             )
                         }
                     }
-                    SendButton("Create", enabled = model.request.isNotBlank() && model.work == null) {
+                    SendButton("Create", enabled = (model.request.isNotBlank() || picture != null) && model.work == null) {
                         focus.clearFocus()
                         model.draw()
                     }
@@ -131,7 +139,7 @@ private fun Maker(model: MakerModel, onStack: () -> Unit, onSettings: () -> Unit
 
 /** Says which AI draws, and lets the user take another one. */
 @Composable
-fun AiLine(model: MakerModel) {
+fun AiLine(model: AiUser) {
     val ai by model.ai.collectAsStateWithLifecycle()
     val account = ai?.run { accounts.find { it.provider == selected } }
     if (ai == null) return
