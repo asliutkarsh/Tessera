@@ -9,7 +9,7 @@ plugins {
 }
 
 /** The one place to change for a new version. The version code follows from it: 1.4.2 becomes 10402. */
-val appVersion = "0.4.1"
+val appVersion = "0.4.2"
 
 /** Where the release key is. It stays out of the source: see "Release" in the README. */
 val signing = Properties().apply {
@@ -65,6 +65,8 @@ android {
             isIncludeAndroidResources = true
             all {
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+                // Robolectric downloads each version of Android by itself. See settings.gradle.kts.
+                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
                 it.timeout = Duration.ofMinutes(5)
                 it.maxHeapSize = "1536m"
                 it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3)

@@ -4,6 +4,12 @@ All notable changes to Tessera, newest first. Versions follow [Semantic Versioni
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-25
+
+### Fixed
+
+- **The app closed as soon as you scrolled down.** Every widget with an icon in it ended the app, because the version that is installed on phones looked for the icons in the wrong place. The same mistake kept those widgets from being drawn on the home screen.
+
 ## [0.4.1] - 2026-12-25
 
 The same app, built with up-to-date parts.
@@ -84,7 +90,8 @@ Tessera starts over: you describe a widget, and an AI draws it.
 - Widgets from JSON templates: `metric`, `list`, `photo`, `text` and `deck`, with bindings to `rest`, `device` and `static` sources.
 - An editor with a live preview, themes, import and sharing.
 
-[Unreleased]: https://github.com/asliutkarsh/Tessera/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/asliutkarsh/Tessera/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/asliutkarsh/Tessera/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/asliutkarsh/Tessera/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/asliutkarsh/Tessera/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/asliutkarsh/Tessera/compare/v0.1.1...v0.3.0
