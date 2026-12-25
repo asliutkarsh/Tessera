@@ -5,6 +5,7 @@
 [![Licence](https://img.shields.io/github/license/asliutkarsh/Tessera)](LICENSE)
 
 Describe a widget, watch an AI draw it, and put it on your home screen, where it moves.
+**[Try the widgets in your browser](https://tessera-5hf.pages.dev)**
 
 ![Widgets made with Tessera, moving](docs/widgets.gif)
 

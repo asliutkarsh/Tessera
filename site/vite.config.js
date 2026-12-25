@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
+import { KINDS, KNOWS, MOSAIC, REPLAYS } from './src/picks.js'
 
 /** The widgets of the app itself. The page plays the same files. */
 const ASSETS = process.env.WIDGETS ?? fileURLToPath(new URL('../app/src/main/assets', import.meta.url))
@@ -12,10 +13,19 @@ const icons = Object.fromEntries(
     .split('\n').filter(Boolean).map((line) => [line.slice(0, line.indexOf(' ')), line.slice(line.indexOf(' ') + 1)]),
 )
 
+/** The widgets that every visitor sees come with the page. The others are fetched one by one. */
+const first = {}
+function add(id) {
+  if (first[id]) return
+  first[id] = read(`motions/${id}.json`)
+  first[id].stack?.forEach(add)
+}
+for (const { id } of [...REPLAYS, ...KINDS, ...KNOWS, ...MOSAIC.map((id) => ({ id }))]) add(id)
+
 const widgets = {
   name: 'widgets',
   resolveId: (id) => (id === 'virtual:gallery' ? '\0gallery' : null),
-  load: (id) => (id === '\0gallery' ? `export const themes = ${JSON.stringify(themes)}, widgets = ${JSON.stringify(all)}` : null),
+  load: (id) => (id === '\0gallery' ? `export const themes = ${JSON.stringify(themes)}, widgets = ${JSON.stringify(all)}, first = JSON.parse(${JSON.stringify(JSON.stringify(first))})` : null),
   transformIndexHtml: (html) => html.replaceAll('%COUNT%', all.length),
   configureServer: ({ middlewares }) => {
     middlewares.use('/icons.json', (_, response) => response.end(JSON.stringify(icons)))

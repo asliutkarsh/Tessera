@@ -43,6 +43,9 @@ npm ci
 npm run dev
 ```
 
+`npm run build` puts the finished page into `dist`. It is at [tessera-5hf.pages.dev](https://tessera-5hf.pages.dev), on Cloudflare
+Pages, and changes there only when somebody uploads it.
+
 ### Branches
 
 - `main` always works and can be released at any time. Changes get there through a pull request, never directly.

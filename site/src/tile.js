@@ -5,6 +5,7 @@ import { Painter } from './player/painter.js'
 import { pictures } from './player/pictures.js'
 import { counted, sampleData } from './player/samples.js'
 import { world } from './world.js'
+import { first } from 'virtual:gallery'
 
 const FRAME = 1000 / 60
 /** What all widgets together may take of a frame, in milliseconds, so that scrolling stays smooth. */
@@ -34,15 +35,19 @@ export function load(id) {
 }
 
 async function read(id) {
-  const response = await fetch(`/widgets/${id}.json`)
-  if (!response.ok) throw new Error(`No widget ${id}`)
-  const design = await response.json()
+  const design = first[id] ?? (await fetched(id))
   if (design.stack) {
     const cards = await Promise.all(design.stack.map(load))
     return { size: cards[0].size, ...design, stack: cards }
   }
   await pictures(design)
   return design
+}
+
+async function fetched(id) {
+  const response = await fetch(`/widgets/${id}.json`)
+  if (!response.ok) throw new Error(`No widget ${id}`)
+  return response.json()
 }
 
 /** Taps that change something on the phone itself. Here all widgets share one that is made up. */
