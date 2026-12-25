@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # scroll.sh <version of Android> <apk> <folder for pictures>
-# Installs a finished app in an emulator, scrolls through it, puts a widget on the home screen and taps on it. Fails if the app closes.
+# Installs a finished app in an emulator, scrolls through it, puts a widget on the home screen and taps on it. Then it opens a
+# widget from a link, shares it, and takes all widgets to a new phone in a file. Fails if the app closes or does not say so.
 # The other tests run on the code before it is shrunk for a release, so they cannot see what breaks after that.
 set -euo pipefail
 android=$1 apk=$2 pictures=$3
@@ -161,5 +162,48 @@ else
   check "opening it from the home screen" 9-from-home
 fi
 
+# Links and backups are read and written with names from the code, which are not there any more after shrinking.
+says() {
+  for _ in $(seq 8); do
+    if [ -n "$(place "$1")" ]; then return; fi
+    sleep 2
+  done
+  fail "The app does not say \"$1\""
+}
+settings() {
+  adb shell am start -W -n "$app/.ui.MainActivity" --activity-clear-task > /dev/null
+  sleep 4
+  # The first page cannot be read on Android 8, see above.
+  if [ "$android" = 26 ]; then adb shell input tap 963 147; else press '^Settings$'; fi
+  says '^Your widgets$'
+}
+link=$(cat "$(dirname "$0")/../core/src/test/resources/share/widget.packed.txt")
+adb shell am start -W -a android.intent.action.VIEW -d "'tessera://w#$link'" "$app" > /dev/null
+says '^Keep it$'
+check "opening a widget from a link" 10-received
+press '^Keep it$'
+press '^Share$'
+press '^Send a link$'
+sleep 4
+adb exec-out screencap -p > "$pictures/$android-11-sharing.png"
+adb shell input keyevent KEYCODE_BACK
+settings
+press '^Save all widgets to a file$'
+press '^Choose a place$'
+sleep 3
+adb exec-out screencap -p > "$pictures/$android-12-saving.png"
+press '^save$' others
+says '^Saved, with [0-9]+ widget'
+check "saving all widgets" 13-saved
+adb shell pm clear "$app" > /dev/null
+settings
+started=$(process)
+press '^Restore from a file$'
+sleep 3
+adb exec-out screencap -p > "$pictures/$android-14-restoring.png"
+press '^tessera-backup' others
+says 'widgets? (is|are) back'
+check "restoring all widgets" 15-restored
+
 if adb logcat -d -b crash | has "$app\|launcher"; then fail "The app or the home screen crashed somewhere on the way"; fi
-echo "Android $android: scrolled through the app and put a widget on the home screen, without a crash"
+echo "Android $android: scrolled through the app, put a widget on the home screen, shared one and took all to a new phone, without a crash"
