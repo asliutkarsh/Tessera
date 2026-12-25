@@ -106,6 +106,9 @@ adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
 # From the heading, because the field below it would open the keyboard.
 swipe 340 1900 45
 check "scrolling up" 5-back-up
+# From the top again and without the keyboard, which a swipe may have opened.
+adb shell am start -W -n "$app/.ui.MainActivity" --activity-clear-task > /dev/null
+sleep 4
 
 # What the launcher takes is stricter than what the app itself shows.
 if [ "$android" = 26 ]; then
