@@ -1,0 +1,43 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from 'vite'
+
+/** The widgets of the app itself. The page plays the same files. */
+const ASSETS = process.env.WIDGETS ?? fileURLToPath(new URL('../app/src/main/assets', import.meta.url))
+const read = (path) => JSON.parse(readFileSync(`${ASSETS}/${path}`, 'utf8'))
+const { themes, widgets: all } = read('gallery.json')
+/** The signs that drawings can use, by name. */
+const icons = Object.fromEntries(
+  readFileSync(fileURLToPath(new URL('../core/src/main/resources/dev/tessera/core/motion/icons.txt', import.meta.url)), 'utf8')
+    .split('\n').filter(Boolean).map((line) => [line.slice(0, line.indexOf(' ')), line.slice(line.indexOf(' ') + 1)]),
+)
+
+const widgets = {
+  name: 'widgets',
+  resolveId: (id) => (id === 'virtual:gallery' ? '\0gallery' : null),
+  load: (id) => (id === '\0gallery' ? `export const themes = ${JSON.stringify(themes)}, widgets = ${JSON.stringify(all)}` : null),
+  transformIndexHtml: (html) => html.replaceAll('%COUNT%', all.length),
+  configureServer: ({ middlewares }) => {
+    middlewares.use('/icons.json', (_, response) => response.end(JSON.stringify(icons)))
+    middlewares.use('/samples/', (request, response, next) => {
+      const name = request.url.slice(1)
+      if (!/^photo\d\.webp$/.test(name)) return next()
+      response.end(readFileSync(`${ASSETS}/samples/${name}`))
+    })
+    middlewares.use('/widgets/', (request, response, next) => {
+      const name = request.url.slice(1).split('?')[0]
+      if (!/^[a-z0-9-]+\.json$/.test(name)) return next()
+      response.setHeader('content-type', 'application/json')
+      response.end(JSON.stringify(read(`motions/${name}`)))
+    })
+  },
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'icons.json', source: JSON.stringify(icons) })
+    for (const name of readdirSync(`${ASSETS}/samples`)) this.emitFile({ type: 'asset', fileName: `samples/${name}`, source: readFileSync(`${ASSETS}/samples/${name}`) })
+    for (const name of readdirSync(`${ASSETS}/motions`).filter((it) => it.endsWith('.json'))) {
+      this.emitFile({ type: 'asset', fileName: `widgets/${name}`, source: JSON.stringify(read(`motions/${name}`)) })
+    }
+  },
+}
+
+export default defineConfig({ plugins: [widgets], build: { target: 'es2022', assetsInlineLimit: 0 } })

@@ -1,0 +1,5 @@
+/* The fonts of an Android phone, for what is written in widgets. */
+@font-face { font-family: Roboto; font-weight: 100 900; font-display: swap; src: url('@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2'); }
+@font-face { font-family: Roboto; font-weight: 100 900; font-style: italic; font-display: swap; src: url('@fontsource-variable/roboto/files/roboto-latin-wght-italic.woff2'); }
+@font-face { font-family: 'Noto Serif'; font-weight: 100 900; font-display: swap; src: url('@fontsource-variable/noto-serif/files/noto-serif-latin-wght-normal.woff2'); }
+@font-face { font-family: 'Roboto Mono'; font-weight: 100 700; font-display: swap; src: url('@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-normal.woff2'); }
