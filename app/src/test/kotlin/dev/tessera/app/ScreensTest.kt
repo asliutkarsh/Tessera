@@ -213,6 +213,39 @@ class ScreensTest {
         capture("day-mine")
     }
 
+    @Test @Config(sdk = [26, 28, 36]) fun `walk the first screen`() {
+        waitForText("What should your widget show?")
+        fun walk(): String {
+            fun owners(view: android.view.View): List<android.view.View> = (if (view.accessibilityNodeProvider != null) listOf(view) else emptyList()) +
+                if (view is android.view.ViewGroup) (0 until view.childCount).flatMap { owners(view.getChildAt(it)) } else emptyList()
+            val lines = mutableListOf<String>()
+            for (owner in owners(rule.activity.window.decorView)) {
+                val provider = owner.accessibilityNodeProvider
+                val field = android.view.accessibility.AccessibilityNodeInfo::class.java.getDeclaredField("mChildNodeIds").apply { isAccessible = true }
+                var count = 0
+                fun go(id: Int, path: List<Int>) {
+                    if (++count > 3000 || path.size > 60) { lines += "TOO MUCH at $path"; return }
+                    val info = provider.createAccessibilityNodeInfo(id) ?: run { lines += "MISSING $id in $path"; return }
+                    val ids = field.get(info)
+                    val size = ids?.let { it.javaClass.getMethod("size").invoke(it) as Int } ?: 0
+                    val children = (0 until size).map { ids!!.javaClass.getMethod("get", Int::class.java).invoke(ids, it) as Long }
+                    lines += "  ".repeat(path.size) + "$id ${info.className} '${info.text ?: info.contentDescription ?: ""}' visible=${info.isVisibleToUser} -> ${children.map { "${it shr 32}/${it.toInt()}" }}"
+                    for (child in children) {
+                        val next = (child shr 32).toInt()
+                        if (child.toInt() != owner.let { android.view.View::class.java.getMethod("getAccessibilityViewId").invoke(it) as Int }) { lines += "  ".repeat(path.size + 1) + "OTHER VIEW ${child.toInt()}"; continue }
+                        if (next in path || next == id) { lines += "CYCLE $next from $id in $path"; continue }
+                        go(next, path + id)
+                    }
+                }
+                lines += "OWNER $owner"
+                go(-1, emptyList())
+            }
+            return lines.joinToString("\n")
+        }
+        val text = kotlin.runCatching { walk() }.getOrElse { it.stackTraceToString() }
+        File(output, "walk-${android.os.Build.VERSION.SDK_INT}.txt").writeText(text)
+    }
+
     @Test fun `without an AI it asks which one to use`() {
         waitForText("What should your widget show?")
         rule.onNodeWithContentDescription("Describe your widget").performTextInput("A sleepy cat")
