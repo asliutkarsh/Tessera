@@ -101,8 +101,11 @@ class SharingTest {
         }
     }
 
+    /** The app gets no turn on its main thread while only the condition is looked at again and again. */
+    private fun waitFor(condition: () -> Boolean) = rule.waitUntil(30_000) { rule.waitForIdle(); condition() }
+
     private fun waitForText(text: String, substring: Boolean = false) =
-        rule.waitUntil(30_000) { rule.onAllNodesWithText(text, substring).fetchSemanticsNodes().isNotEmpty() }
+        waitFor { rule.onAllNodesWithText(text, substring).fetchSemanticsNodes().isNotEmpty() }
 
     private fun show(content: @Composable () -> Unit) = rule.runOnUiThread { rule.activity.setContent { TesseraTheme(content) } }
 
@@ -131,7 +134,7 @@ class SharingTest {
         waitForText("Keep it")
         rule.onNodeWithText("Once you keep it, it reads the weather in Pune, India from Open-Meteo and data from prices.invalid.").assertIsDisplayed()
         rule.onNodeWithText("A tap on it can open coins.example.").assertIsDisplayed()
-        rule.waitUntil(30_000) { rule.onAllNodes(hasContentDescription("Refresh")).fetchSemanticsNodes().isNotEmpty() }
+        waitFor { rule.onAllNodes(hasContentDescription("Refresh")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Refresh").performClick()
         rule.onNodeWithContentDescription("Write").performClick()
         waitForText("Keep the widget first. Then you can fill in what belongs here.")
@@ -142,7 +145,7 @@ class SharingTest {
         waitForText("Change place")
         val json = saved().single().json
         assertTrue(json, "hidden" !in json)
-        rule.waitUntil(30_000) { wasRead(json) }
+        waitFor { wasRead(json) }
         back()
         waitForText("Yours")
         rule.onAllNodesWithText("AI providers").assertCountEquals(0)
@@ -187,7 +190,7 @@ class SharingTest {
         capture("share")
         rule.onNodeWithText("Send a link").performClick()
         var sent: Intent? = null
-        rule.waitUntil(10_000) { shadowOf(rule.activity).nextStartedActivity?.also { sent = it } != null }
+        waitFor { shadowOf(rule.activity).nextStartedActivity?.also { sent = it } != null }
         val message = sent!!.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!
         val text = message.getStringExtra(Intent.EXTRA_TEXT)!!
         assertEquals("text/plain", message.type)
@@ -195,7 +198,7 @@ class SharingTest {
         assertEquals((SharedWidget.open(weather) as SharedWidget).json, ShareLink.unpack(packed))
 
         rule.onNodeWithText("Publish to the community").performClick()
-        rule.waitUntil(10_000) { shadowOf(rule.activity).nextStartedActivity?.also { sent = it } != null }
+        waitFor { shadowOf(rule.activity).nextStartedActivity?.also { sent = it } != null }
         assertEquals("github.com", sent!!.data!!.host)
         assertEquals("https://tessera-5hf.pages.dev/w/#$packed", sent!!.data!!.getQueryParameter("link"))
 
@@ -213,7 +216,7 @@ class SharingTest {
         show { ShareChoices(large, canPublish = true) {} }
         rule.onNodeWithText("Send it").performClick()
         var sent: Intent? = null
-        rule.waitUntil(10_000) { shadowOf(rule.activity).nextStartedActivity?.also { sent = it } != null }
+        waitFor { shadowOf(rule.activity).nextStartedActivity?.also { sent = it } != null }
         val message = sent!!.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!
         val file = message.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)!!
         assertEquals("application/json" to "Coin.tessera.json", message.type to file.lastPathSegment)
@@ -222,7 +225,7 @@ class SharingTest {
         assertTrue("hidden" !in json && SharedWidget.open(json) is SharedWidget)
 
         rule.onNodeWithText("Publish to the community").performClick()
-        rule.waitUntil(10_000) { shadowOf(rule.activity).nextStartedActivity?.also { sent = it } != null }
+        waitFor { shadowOf(rule.activity).nextStartedActivity?.also { sent = it } != null }
         assertEquals("it does not fit into the form", null, sent!!.data!!.getQueryParameter("link"))
         val copied = rule.activity.getSystemService(ClipboardManager::class.java).primaryClip!!.getItemAt(0).text.toString()
         assertEquals(json, ShareLink.unpack(copied.substringAfter('#')))
@@ -260,16 +263,16 @@ class SharingTest {
         var opened: Shared? = null
         community { opened = it }
         waitForText("Fish tank clock")
-        rule.waitUntil(30_000) { asked.count { "lava-lamp" in it } == 2 && listOf("missing one", "broken one", "wrong size").all { rule.onAllNodesWithText(it).fetchSemanticsNodes().isEmpty() } }
+        waitFor { asked.count { "lava-lamp" in it } == 2 && listOf("missing one", "broken one", "wrong size").all { rule.onAllNodesWithText(it).fetchSemanticsNodes().isEmpty() } }
         capture("community")
         assertTrue("only what is in view is loaded: ${asked.size}", asked.size < 25)
         rule.onAllNodesWithText("by octocat").onFirst().assertIsDisplayed()
         rule.onNodeWithContentDescription("Search").performClick()
         rule.onNodeWithContentDescription("Search widgets").performTextInput("lav")
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("Fish tank clock").fetchSemanticsNodes().isEmpty() }
+        waitFor { rule.onAllNodesWithText("Fish tank clock").fetchSemanticsNodes().isEmpty() }
         val name = gallery.all.first { it.id == "lava-lamp" }.name
         rule.onNodeWithText(name).performClick()
-        rule.waitUntil(10_000) { opened != null }
+        waitFor { opened != null }
         assertEquals("lava-lamp" to "octocat", opened!!.id to opened!!.by)
         assertEquals(name, motionOf(ShareLink.unpack(opened!!.packed)!!)!!.name)
         rule.onNodeWithContentDescription("Search widgets").performTextInput("xyz")
