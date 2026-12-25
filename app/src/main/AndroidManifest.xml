@@ -12,8 +12,17 @@
     <!-- Lets a widget start a timer in the clock app. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
+    <!-- For what is playing, which Tessera Now Playing knows, the add-on in the module "music". It declares the same, so it is
+         there whichever of the two is installed first, and Android gives it only to apps with the signature of the one that
+         declared it. Tessera itself must never declare a notification listener: Play Protect would block its APK. -->
+    <permission
+        android:name="dev.tessera.permission.MUSIC"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="dev.tessera.permission.MUSIC" />
+
     <!-- To list the apps that a widget can open. -->
     <queries>
+        <package android:name="dev.tessera.music" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
@@ -113,6 +122,15 @@
         <receiver
             android:name=".widget.TimerReceiver"
             android:exported="false" />
+
+        <receiver
+            android:name=".widget.MusicReceiver"
+            android:exported="true"
+            android:permission="dev.tessera.permission.MUSIC">
+            <intent-filter>
+                <action android:name="dev.tessera.action.MUSIC_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name=".work.ClockReceiver"

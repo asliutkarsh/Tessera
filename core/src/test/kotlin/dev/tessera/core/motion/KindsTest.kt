@@ -201,6 +201,15 @@ class KindsTest {
         assertEquals(emptyList<Problem>(), paused.problems + paint(song).problems + paint(song, data(true)).problems)
     }
 
+    @Test fun `a talk that plays twice as fast goes by twice as fast`() {
+        val talk = motion("""{ "size": [100, 100], "data": { "talk": { "type": "music" } }, "draw": [{ "type": "text", "text": "{talk_passed|m:ss} of {talk_left|m:ss}", "fill": "#ffffff" }] }""")
+        val data = mapOf("talk" to buildJsonObject {
+            put("playing", true); put("passed", 60); put("total", 600); put("left", 540); put("start", millis - 60_000); put("end", millis + 540_000); put("speed", 2)
+        })
+        assertEquals(listOf("1:20 of 8:40"), Document(paint(talk, data, still = 10.0).bytes).texts)
+        assertEquals(emptyList<Problem>(), paint(talk, data).problems)
+    }
+
     @Test fun `the examples have everything that the guide promises`() {
         val shapes = """
             { "size": [100, 100], "data": { "song": { "type": "music" }, "night": { "type": "sleep" }, "pulse": { "type": "heart" }, "sport": { "type": "workouts" } }, "draw": [

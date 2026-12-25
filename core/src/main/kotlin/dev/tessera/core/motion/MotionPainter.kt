@@ -194,10 +194,13 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         val isDown = edge == "end"
         val stands = number(if (isDown) "left" else "passed")
         if (number("running") + number("playing") <= 0 || isDown && number("total") <= 0) return Value.Num(stands)
-        still?.let { return Value.Num(if (isDown) (stands - it).coerceAtLeast(0.0) else stands + it) }
+        // The seconds of a talk that plays faster than it was held go by faster too, from where it was when the data was read.
+        val speed = number("speed").takeIf { it > 0 } ?: 1.0
+        still?.let { return Value.Num(if (isDown) (stands - it * speed).coerceAtLeast(0.0) else stands + it * speed) }
         val moment = part { writer.addLong(number(edge).toLong()) }
         val away = live(part { writer.timeAttribute(moment, TimeAttribute.TIME_FROM_NOW_SEC) })
-        return formula(if (isDown) "max(away, 0)" else "max(0 - away, 0)", Names(own).also { it["away"] = away })
+        val seconds = if (isDown) "away" else "(0 - away)"
+        return formula("max(${if (speed == 1.0) seconds else "mix($stands, $seconds, $speed)"}, 0)", Names(own).also { it["away"] = away })
     }
 
     private fun isTimed(source: String) = motion.sources[source].let { it is TimerSource || it is MusicSource }

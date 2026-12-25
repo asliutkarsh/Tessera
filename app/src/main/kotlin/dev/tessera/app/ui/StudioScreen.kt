@@ -65,6 +65,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.tessera.app.R
 import dev.tessera.app.data.Access
+import dev.tessera.app.data.AddOn
+import dev.tessera.app.data.MusicReader
 import dev.tessera.app.data.motionOf
 import dev.tessera.app.graph
 import dev.tessera.app.ui.settings.ConfirmDialog
@@ -72,6 +74,7 @@ import dev.tessera.app.widget.open
 import dev.tessera.app.widget.source
 import dev.tessera.core.AskedSource
 import dev.tessera.core.FeedSource
+import dev.tessera.core.MusicSource
 import dev.tessera.core.RestSource
 import dev.tessera.core.WeatherSource
 import dev.tessera.core.ai.MotionWriter
@@ -175,6 +178,7 @@ private fun Ready(model: MakerModel, motion: Motion, asker: AccessAsker, answers
     val sources = motion.sources.values
     // Reading the version makes this look again after an answer.
     val missing = asker.version.let { Access.missing(context, sources) }
+    val addOn = asker.version.let { if (MusicSource in sources) MusicReader.addOn(context) else AddOn.ON }
     Button(
         onClick = { asker.ask(sources, explain = true) { model.addToHome() } },
         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
@@ -191,9 +195,9 @@ private fun Ready(model: MakerModel, motion: Motion, asker: AccessAsker, answers
         val isAboutData = missing.any { it != Manifest.permission.POST_NOTIFICATIONS }
         Hint(if (isAboutData) "The numbers are examples until you allow Tessera to read yours." else "Tessera can tell you when the timer is over, if you allow notifications.")
         OutlinedButton(onClick = { asker.ask(sources, explain = false, insist = true) }) { Text("Allow") }
-    } else {
-        Errors(model, motion)
     }
+    if (addOn != AddOn.ON) AddOnNote(addOn)
+    if (missing.isEmpty() && addOn == AddOn.ON) Errors(model, motion)
     sources.filterIsInstance<WeatherSource>().firstOrNull()?.let { Place(it.place, model::setPlace) }
     // The AI may have chosen the address, so it should be plain to see.
     val hosts = sources.mapNotNull { source -> ((source as? RestSource)?.url ?: (source as? FeedSource)?.url)?.let { Uri.parse(it).host } }.distinct()
