@@ -14,11 +14,12 @@ Describe a widget, watch an AI draw it, and put it on your home screen, where it
 words and pick a size. The widget appears while the AI is still drawing it. Not quite right? Say what should be different.
 
 - **It moves on the home screen**, not only in the app: waves, rain, a tail that wags, numbers that count up.
-- **It shows real things**: the time, a countdown, the weather, your battery, steps and next meeting, prices and other
-  numbers from the web, or something you count by tapping.
+- **It shows real things**: the time, a countdown, the weather, your battery, steps, sleep and next meeting, prices and
+  other numbers from the web, or something you count by tapping.
 - **From a picture**: pick or share a screenshot or photo, and say "like this, but with my battery". It needs a model that
   can look at pictures.
 - **Matching sets**: describe one style and get a clock, weather, battery, calendar and more that belong together.
+- **Share and keep them**: send a widget to a friend as a link or a file, and save all of yours to a file for your next phone.
 - **You choose the AI**: OpenCode, OpenCode Go, Gemini, Anthropic, Azure Foundry, OpenAI, a ChatGPT plan, or any other AI
   app by copy and paste.
 - **More than 400 widgets are ready to use**, without any AI. Search them, or change them to your liking.
@@ -96,6 +97,17 @@ request, paste it into the app you like, and paste the answer back.
 
 A stronger model draws a better widget. Expect to wait from half a minute to a few minutes, most of which you can watch.
 
+## Sleep, pulse and sport
+
+They come from Health Connect, if you allow it. Tessera only reads what a widget shows, and never changes or adds anything.
+Health Connect is part of Android since version 14. Before that it is a free app by Google.
+
+## On the lock screen
+
+Some phones and tablets show widgets there too. Turn on "Widgets on lock screen" in the settings, lock the phone, swipe left,
+and add one from Tessera. Anybody who picks up your phone can see it, and can use those that act at once, such as the torch or
+a counter.
+
 ## What moves where
 
 | Android | How it moves |
@@ -109,15 +121,17 @@ Launchers differ, and some stop widgets from moving to save battery.
 
 - **To the AI you chose**: your description, a picture if you add one to it, the widget you are changing, and what the
   addresses in your description send. For a matching set also its style and the city for the weather. Never your keys,
-  calendar, steps or counts, nor what you filled in: notes, lists, photos, apps and people.
+  calendar, steps, sleep, pulse, sport, music or counts, nor what you filled in: notes, lists, photos, apps and people.
 - **To Open-Meteo**: the place whose weather a widget shows.
 - **To other addresses**: a widget with numbers from the web reads them from there. The address comes from your description
   or from the AI, and is contacted once while the widget is being made, to check it. Below the widget you can see which
   hosts it uses.
 - **To GitHub**: only when you open the community, whose widgets are read from there. If you publish one, everybody can see
   it with your GitHub name.
-- **To people you share with**: a link or a file has the drawing in it, with the place of its weather and the addresses it
-  reads from, but nothing you filled in, counted or picked.
+- **To people you share with**: a link or a file has the drawing in it, with every word that is drawn in it, the place of its
+  weather and the addresses it reads from, but nothing you filled in, counted or picked.
+- **Into a file, if you save one**: under Settings, "Save all widgets to a file" writes your widgets with everything you
+  filled in and counted, photos and people included, to the place you pick. The file is not encrypted. Keys are not in it.
 
 The website has [the same on a page of its own](https://tessera-5hf.pages.dev/privacy/).
 

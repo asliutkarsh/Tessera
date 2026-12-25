@@ -3,7 +3,6 @@ package dev.tessera.core.community
 import dev.tessera.core.CounterSource
 import dev.tessera.core.Counters
 import dev.tessera.core.RestSource
-
 import dev.tessera.core.WeatherSource
 import dev.tessera.core.motion.Motion
 import dev.tessera.core.motion.MotionPainter
@@ -11,11 +10,12 @@ import dev.tessera.core.motion.Parsed
 import dev.tessera.core.motion.Stage
 import dev.tessera.core.motion.TextRuler
 import dev.tessera.core.sampleData
+import dev.tessera.core.share.SharedWidget
+import dev.tessera.core.share.Unreadable
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -52,25 +52,23 @@ object Check {
     /** About as wide as the letters of the phone. */
     private val RULER = TextRuler { text, size, _, _, _ -> text.length * size * 0.55f }
 
-    private val ADDRESS = Regex("""https?://[^\s"'<>]+""", RegexOption.IGNORE_CASE)
-    private val PARAMETER = Regex("""[?&;#]([^=&;#?/]+)=[^&;#]""")
-    private val SECRET = Regex("""(^|[-_.])(auth|authorization|sig|signature|pwd|passwd|jwt)\d*$|(key|token|secret|password|appid)s?\d*$""")
-    private val NEW_WORD = Regex("""(?<=[a-z])(?=[A-Z])""")
-
     fun report(text: String): Report {
         val motion = when (val parsed = Motion.parse(text)) {
             is Parsed.Right -> parsed.motion
             is Parsed.Wrong -> return Report(parsed.problems.map { "$it" }.short())
         }
         val (mistakes, notes) = drawn(motion)
-        return Report((carried(motion) + mistakes).short(), notes.short(), motion.name, motion.width, motion.height)
+        return Report((carried(text, motion) + mistakes).short(), notes.short(), motion.name, motion.width, motion.height)
     }
 
-    /** Keys and names that whoever gets the widget could use. */
-    private fun carried(motion: Motion): List<String> {
-        val rest = motion.sources.values.filterIsInstance<RestSource>()
-        val headers = if (rest.any { it.headers.isNotEmpty() }) listOf("A request has headers, which may hold a key. Take them out") else emptyList()
-        return headers + addresses(motion.root).filter(::carriesKey).map { "The address at ${authority(it).substringAfterLast('@').substringBefore(':')} seems to carry a key or a name" }
+    /** Keys and names that whoever gets the widget could use, and taps that would tell a page something about them. */
+    private fun carried(text: String, motion: Motion): List<String> {
+        val headers = motion.sources.values.filterIsInstance<RestSource>().any { it.headers.isNotEmpty() }
+        return listOfNotNull("A request has headers, which may hold a key. Take them out".takeIf { headers }) + when (val opened = SharedWidget.open(text)) {
+            is SharedWidget -> opened.secrets.map { "The address at $it seems to carry a key or a name" }
+            Unreadable.TELLS_TOO_MUCH -> listOf("A tap would pass on something from the phone to a web page")
+            Unreadable.TOO_NEW, Unreadable.DAMAGED -> listOf("The app would not open it")
+        }
     }
 
     private fun drawn(motion: Motion): Pair<List<String>, List<String>> {
@@ -106,18 +104,6 @@ object Check {
             }
         }
     }
-
-    /** Every address in it, other than those in examples of an answer. */
-    private fun addresses(json: JsonElement): List<String> = when (json) {
-        is JsonObject -> json.filterKeys { it != "sample" }.values.flatMap(::addresses)
-        is JsonArray -> json.flatMap(::addresses)
-        is JsonPrimitive -> if (json.isString) ADDRESS.findAll(json.content).map { it.value }.toList() else emptyList()
-    }
-
-    private fun authority(address: String) = address.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#')
-
-    private fun carriesKey(address: String) =
-        '@' in authority(address) || PARAMETER.findAll(address).any { SECRET.containsMatchIn(it.groupValues[1].replace(NEW_WORD, "-").lowercase()) }
 
     private fun List<String>.short() = distinct().take(MAX_MESSAGES).map { it.take(200) }
 }

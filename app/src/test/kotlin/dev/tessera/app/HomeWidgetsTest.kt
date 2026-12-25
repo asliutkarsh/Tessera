@@ -8,12 +8,15 @@ import android.content.ComponentName
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Rect
 import android.os.Bundle
 import android.util.SizeF
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Chronometer
 import android.widget.FrameLayout
+import android.widget.RemoteViews
 import android.widget.TextClock
 import android.widget.ViewFlipper
 import dev.tessera.app.ui.Gallery
@@ -22,11 +25,8 @@ import dev.tessera.app.widget.TapActivity
 import dev.tessera.app.widget.TapReceiver
 import dev.tessera.app.widget.TesseraWidgetReceiver
 import dev.tessera.app.widget.perform
+import dev.tessera.core.motion.MotionPainter
 import dev.tessera.core.motion.Tap
-import java.io.File
-import java.time.Duration
-import java.time.Instant
-import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -42,6 +42,10 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowSystemClock
+import java.io.File
+import java.time.Duration
+import java.time.Instant
+import kotlin.math.abs
 
 /** What the launcher gets, drawn as it would. The pictures end up in `app/build/widgets`. */
 @RunWith(RobolectricTestRunner::class)
@@ -68,10 +72,12 @@ class HomeWidgetsTest {
         store.add(json).also { store.place(appWidgetId, it) }
     }
 
-    private fun show(appWidgetId: Int, size: SizeF, home: HomeWidgets = app.graph.home): View {
+    private fun show(appWidgetId: Int, size: SizeF, home: HomeWidgets = app.graph.home): View =
+        show(runBlocking { home.run { views(store.placed(appWidgetId)!!, appWidgetId) } }, size)
+
+    private fun show(views: RemoteViews, size: SizeF): View {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val parent = FrameLayout(activity)
-        val views = runBlocking { home.run { views(store.placed(appWidgetId)!!, appWidgetId) } }
         val view = views.apply(activity, parent)
         parent.addView(view)
         activity.setContentView(parent)
@@ -229,6 +235,12 @@ class HomeWidgetsTest {
         assertTrue(views.any { it.contentDescription == "Add a win" })
     }
 
+    @Test fun `the window that asks where to put a widget shows it`() {
+        val picture = picture(show(runBlocking { app.graph.home.preview(gallery.json("scoreboard")!!)!! }, SizeF(371f, 160f)), "asking")
+        val colours = (0 until 500).map { picture.getPixel(it * 7919 % picture.width, it * 104729 % picture.height) }.toSet()
+        assertTrue("${colours.size} colours", colours.size > 50)
+    }
+
     /** Android 17 has this since version 37.2, and so far there is no such phone here. The player of the others can do the same. */
     @Test @Config(sdk = [36, 37]) fun `a drawing can go to the launcher by itself`() = runBlocking {
         val home = HomeWidgets(app, store, app.graph.stages, standsAlone = true)
@@ -251,9 +263,32 @@ class HomeWidgetsTest {
         all(view).first { it !== view && it.contentDescription == name && it.hasOnClickListeners() }.performClick()
         assertEquals(dev.tessera.app.ui.MainActivity::class.java.name, shadowOf(app).nextStartedActivity.component?.className)
 
-        val places = all(view).filter { it.hasOnClickListeners() }.map { android.graphics.Rect(it.left, it.top, it.right, it.bottom) }
-        places.forEachIndexed { i, a -> places.drop(i + 1).forEach { b -> assertTrue("$a and $b", !android.graphics.Rect.intersects(a, b)) } }
+        val places = all(view).filter { it.hasOnClickListeners() }.map { Rect(it.left, it.top, it.right, it.bottom) }
+        places.forEachIndexed { i, a -> places.drop(i + 1).forEach { b -> assertTrue("$a and $b", !Rect.intersects(a, b)) } }
         assertNotNull(home.preview(gallery.json("scoreboard")!!))
+    }
+
+    /** It sees neither the drawing nor the views on top of it, but only what the document says. */
+    @Test @Config(sdk = [37]) fun `a screen reader finds what can be tapped in a drawing by itself`() = runBlocking {
+        val home = HomeWidgets(app, store, app.graph.stages, standsAlone = true)
+        val size = SizeF(371f, 182f)
+        place(1, gallery.json("scoreboard")!!, size)
+        val view = show(1, size, home)
+        picture(view, "scoreboard-read")
+        val nodes = all(view).firstNotNullOf { it.accessibilityNodeProvider }
+        val places = all(view).filter { it.hasOnClickListeners() }.groupBy { "${it.contentDescription}" }
+        val read = (MotionPainter.ELSEWHERE..MotionPainter.tapId(places.size - 2)).map { nodes.createAccessibilityNodeInfo(it)!! }
+        assertEquals(places.keys, read.map { "${it.contentDescription}" }.toSet())
+        assertTrue(read.all { it.isClickable })
+        read.drop(1).forEach { node ->
+            val (said, real) = Rect().also(node::getBoundsInParent) to places.getValue("${node.contentDescription}").single()
+            assertTrue("${node.contentDescription}: $said", listOf(said.left - real.left, said.top - real.top, said.width() - real.width, said.height() - real.height).all { abs(it) <= 1 })
+        }
+        val win = MotionPainter.ELSEWHERE + read.indexOfFirst { it.contentDescription == "Add a win" }
+        assertTrue(nodes.performAction(win, AccessibilityNodeInfo.ACTION_CLICK, null))
+        assertEquals("counted once", 1, shadowOf(app).broadcastIntents.count { it.component?.className == TapReceiver::class.java.name })
+        assertTrue(nodes.performAction(MotionPainter.ELSEWHERE, AccessibilityNodeInfo.ACTION_CLICK, null))
+        assertEquals(dev.tessera.app.ui.MainActivity::class.java.name, shadowOf(app).nextStartedActivity.component?.className)
     }
 
     @Test @Config(sdk = [37]) fun `a drawing by itself knows day and night`() = runBlocking {

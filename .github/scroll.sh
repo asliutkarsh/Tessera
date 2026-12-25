@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # scroll.sh <version of Android> <apk> <folder for pictures>
-# Installs a finished app in an emulator, scrolls through it, puts a widget on the home screen and taps on it. Fails if the app closes.
+# Installs a finished app in an emulator, scrolls through it, puts a widget on the home screen and taps on it. Then it opens a
+# widget from a link, shares it, and takes all widgets to a new phone in a file. Fails if the app closes or does not say so.
 # The other tests run on the code before it is shrunk for a release, so they cannot see what breaks after that.
 set -euo pipefail
 android=$1 apk=$2 pictures=$3
@@ -43,8 +44,8 @@ fail() {
 # Reads to the end. "grep -q" stops at the first find, and the command before it would then count as failed.
 has() { [ "$(grep -c "$1")" -gt 0 ]; }
 process() { adb shell pidof "$app" | tr -d '\r' || true; }
-# Where the first thing on the screen is that says this: in what belongs to Tessera, which includes its widgets on the home
-# screen, or in what belongs to "others". That is its middle, or so many percent of its width and height into it.
+# Where the first thing on the screen is that says this: in what belongs to Tessera, in what belongs to "others", or in "all".
+# That is its middle, or so many percent of its width and height into it.
 place() {
   adb shell uiautomator dump /sdcard/screen.xml > /dev/null 2>&1 || true
   adb exec-out cat /sdcard/screen.xml 2> /dev/null | python3 -c '
@@ -55,7 +56,7 @@ try:
 except tree.ParseError:
     sys.exit()
 for node in screen.iter("node"):
-    if (node.get("package") == sys.argv[3]) == (sys.argv[2] == "others"):
+    if sys.argv[2] != "all" and (node.get("package") == sys.argv[3]) == (sys.argv[2] == "others"):
         continue
     if any(re.search(sys.argv[1], node.get(key) or "", re.I) for key in ("text", "content-desc")):
         left, top, right, bottom = map(int, re.findall(r"-?[0-9]+", node.get("bounds")))
@@ -71,6 +72,8 @@ press() {
     if [ -n "$at" ]; then adb shell input tap $at; return; fi
     sleep 2
   done
+  echo "What is on the screen:"
+  adb exec-out cat /sdcard/screen.xml 2> /dev/null | grep -o '<node [^>]*' | sed -E 's/.* text="([^"]*)".* class="([^"]*)" package="([^"]*)" content-desc="([^"]*)".* bounds="([^"]*)".*/\3 \2 "\1" "\4" \5/' || true
   echo "What the phone knows of the widgets:"
   adb shell dumpsys appwidget | grep -A60 '^Widgets' || true
   fail "There is no \"$1\" on the screen"
@@ -100,7 +103,8 @@ for y in 900 1300; do
 done
 # Going back from the first screen leaves the app, which is no crash.
 adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
-swipe 500 1900 45
+# From the heading, because the field below it would open the keyboard.
+swipe 340 1900 45
 check "scrolling up" 5-back-up
 
 # What the launcher takes is stricter than what the app itself shows.
@@ -128,7 +132,8 @@ press '^Add to home screen$'
 sleep 8
 [ "$(process)" = "$started" ] || fail "The app closed while a widget was put on the home screen"
 adb exec-out screencap -p > "$pictures/$android-6-asking.png"
-press '^add( automatically| to home screen)?$' others
+# On Android 8, "Add to Home screen" is only the title.
+if [ "$android" = 26 ]; then press '^add automatically$' others; else press '^add( to home screen)?$' others; fi
 sleep 5
 [ "$(process)" = "$started" ] || fail "The app closed after a widget was put on the home screen"
 adb shell input keyevent KEYCODE_HOME
@@ -139,22 +144,66 @@ if [ "$android" = 26 ]; then
   adb exec-out screencap -p > "$pictures/$android-8-home.png"
   adb shell dumpsys appwidget | grep -A40 '^Widgets' | has "$app" || fail "There is no widget on the home screen"
 else
+  # A widget belongs to Tessera here, but to the launcher since Android 37.2.
   for _ in 1 2 3; do
-    if [ -n "$(place '^Table Tennis$')" ]; then break; fi
+    if [ -n "$(place '^Table Tennis$' all)" ]; then break; fi
     adb exec-out screencap -p > "$pictures/$android-7-page.png"
     adb shell input swipe 950 1200 100 1200 200
     sleep 2
   done
   # Android 16.0 does not tell what can be tapped inside a widget, but it can be tapped.
-  if [ "$android" = 36 ]; then press '^Table Tennis$' app 23 45; else press '^Add a win$'; fi
+  if [ "$android" = 36 ]; then press '^Table Tennis$' all 23 45; else press '^Add a win$' all; fi
   sleep 4
   adb exec-out screencap -p > "$pictures/$android-8-home.png"
   [ -z "$(place '(can.t|couldn.t|problem) .*(load|add|show)' others)" ] || fail "The launcher cannot show the widget"
   # On the right, where a tap does not count anything.
-  press '^Table Tennis$' app 88
+  press '^Table Tennis$' all 88
   sleep 5
   check "opening it from the home screen" 9-from-home
 fi
 
-if adb logcat -d -b crash | has "$app"; then fail "The app crashed somewhere on the way"; fi
-echo "Android $android: scrolled through the app and put a widget on the home screen, without a crash"
+# Links and backups are read and written with names from the code, which are not there any more after shrinking.
+says() {
+  for _ in $(seq 8); do
+    if [ -n "$(place "$1")" ]; then return; fi
+    sleep 2
+  done
+  fail "The app does not say \"$1\""
+}
+settings() {
+  adb shell am start -W -n "$app/.ui.MainActivity" --activity-clear-task > /dev/null
+  sleep 4
+  # The first page cannot be read on Android 8, see above.
+  if [ "$android" = 26 ]; then adb shell input tap 963 147; else press '^Settings$'; fi
+  says '^Your widgets$'
+}
+link=$(cat "$(dirname "$0")/../core/src/test/resources/share/widget.packed.txt")
+adb shell am start -W -a android.intent.action.VIEW -d "'tessera://w#$link'" "$app" > /dev/null
+says '^Keep it$'
+check "opening a widget from a link" 10-received
+press '^Keep it$'
+press '^Share$'
+press '^Send a link$'
+sleep 4
+adb exec-out screencap -p > "$pictures/$android-11-sharing.png"
+adb shell input keyevent KEYCODE_BACK
+settings
+press '^Save all widgets to a file$'
+press '^Choose a place$'
+sleep 3
+adb exec-out screencap -p > "$pictures/$android-12-saving.png"
+press '^save$' others
+says '^Saved, with [0-9]+ widget'
+check "saving all widgets" 13-saved
+adb shell pm clear "$app" > /dev/null
+settings
+started=$(process)
+press '^Restore from a file$'
+sleep 3
+adb exec-out screencap -p > "$pictures/$android-14-restoring.png"
+press '^tessera-backup' others
+says 'widgets? (is|are) back'
+check "restoring all widgets" 15-restored
+
+if adb logcat -d -b crash | has "$app\|launcher"; then fail "The app or the home screen crashed somewhere on the way"; fi
+echo "Android $android: scrolled through the app, put a widget on the home screen, shared one and took all to a new phone, without a crash"
