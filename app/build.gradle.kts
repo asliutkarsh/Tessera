@@ -57,6 +57,9 @@ android {
 
     buildFeatures { compose = true }
 
+    // Or a check of the app would first download all of Robolectric.
+    lint { ignoreTestSources = true }
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true

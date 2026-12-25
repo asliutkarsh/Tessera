@@ -23,10 +23,13 @@ jobs:
         include:
           - name: Core tests
             tasks: :core:test
+            cache: core/build.gradle.kts
           - name: App tests
             tasks: :app:testDebugUnitTest
+            cache: app/build.gradle.kts
           - name: Lint and build
             tasks: :app:lintDebug :app:assembleDebug
+            cache: "*/build.gradle.kts"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,6 +39,11 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
+          # The files here make the name of the cache. They differ, because each job needs other libraries, and the first to
+          # finish would otherwise save its own for all.
+          cache-dependency-path: |
+            gradle/libs.versions.toml
+            ${{ matrix.cache }}
       - run: ./gradlew ${{ matrix.tasks }} --stacktrace
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
