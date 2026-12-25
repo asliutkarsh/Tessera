@@ -89,6 +89,12 @@ press() {
     if [ -n "$at" ]; then adb shell input tap $at; return; fi
     sleep 2
   done
+  # The tool that reads the screen waits for things to stand still, and gives up when a widget there keeps moving.
+  if [ -n "${OTHERWISE:-}" ] && adb shell '[ ! -s /sdcard/screen.xml ]'; then
+    # shellcheck disable=SC2086 # These are two numbers.
+    adb shell input tap $OTHERWISE
+    return
+  fi
   echo "What is on the screen:"
   adb exec-out cat /sdcard/screen.xml 2> /dev/null | grep -o '<node [^>]*' | sed -E 's/.* text="([^"]*)".* class="([^"]*)" package="([^"]*)" content-desc="([^"]*)".* bounds="([^"]*)".*/\3 \2 "\1" "\4" \5/' || true
   echo "What the phone knows of the widgets:"
@@ -176,7 +182,7 @@ sleep 8
 [ "$(process)" = "$started" ] || fail "The app closed while a widget was put on the home screen"
 adb exec-out screencap -p > "$pictures/$android-6-asking.png"
 # On Android 8, "Add to Home screen" is only the title.
-if [ "$android" = 26 ]; then press '^add automatically$' others; else press '^add( to home screen)?$' others; fi
+if [ "$android" = 26 ]; then press '^add automatically$' others; else OTHERWISE="844 2253" press '^add( to home screen)?$' others; fi
 sleep 5
 [ "$(process)" = "$started" ] || fail "The app closed after a widget was put on the home screen"
 adb shell input keyevent KEYCODE_HOME
