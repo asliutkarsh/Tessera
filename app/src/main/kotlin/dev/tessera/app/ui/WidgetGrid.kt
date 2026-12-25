@@ -113,7 +113,7 @@ fun rememberShelf(gallery: Gallery, hasStacks: Boolean = true): Shelf {
 
 /** Rows of moving widgets, as wide as they are on the home screen or half as wide. [isReady] says whether all of them are there. */
 @Composable
-fun WidgetGrid(modifier: Modifier = Modifier, contentPadding: PaddingValues, state: LazyGridState, isReady: Boolean, content: LazyGridScope.() -> Unit) {
+fun WidgetGrid(modifier: Modifier = Modifier, contentPadding: PaddingValues, state: LazyGridState = rememberLazyGridState(), isReady: Boolean = true, content: LazyGridScope.() -> Unit) {
     // Back from a widget, it was scrolled to a place that is not there yet. Shown now, it would forget that and begin at the top.
     val waits = remember(state) { state.firstVisibleItemIndex > 0 }
     if (isReady || !waits) LazyVerticalGrid(
