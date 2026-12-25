@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ripple
+import androidx.compose.remote.player.view.RemoteComposePlayer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,16 +27,22 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.remote.player.view.RemoteComposePlayer
 import dev.tessera.app.data.Contents
 import dev.tessera.app.data.motionOf
 import dev.tessera.app.graph
 import dev.tessera.core.CounterSource
 import dev.tessera.core.Counters
+import dev.tessera.core.ListSource
+import dev.tessera.core.Own
+import dev.tessera.core.OwnSource
+import dev.tessera.core.TimerSource
 import dev.tessera.core.motion.Drawing
 import dev.tessera.core.motion.Motion
 import dev.tessera.core.motion.MotionPainter
 import dev.tessera.core.motion.Tap
+import java.time.LocalDate
+import java.time.ZonedDateTime
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -48,28 +55,56 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
-import java.time.LocalDate
 
 /** Taps on a widget that is not saved, so that it can be tried out. Nothing of it is kept. */
 class Trial {
-    /** Counter to what was added, and whether that is after starting again from zero. */
-    var changes by mutableStateOf(emptyMap<String, List<Double?>>())
-        private set
+    /** What was done so far to each counter and list, in that order. */
+    private var changes by mutableStateOf(emptyMap<String, List<Tap>>())
+    private var timers by mutableStateOf(emptyMap<String, JsonElement>())
 
-    fun count(name: String, amount: Double?) {
-        changes = changes + (name to changes[name].orEmpty() + amount)
+    /** Changes with every tap. */
+    internal val state get() = changes to timers
+
+    fun act(motion: Motion, taps: List<Tap>) = taps.forEach { tap ->
+        fun change(name: String, change: Tap = tap) { changes = changes + (name to changes[name].orEmpty() + change) }
+        when (tap) {
+            is Tap.Add -> change(tap.counter)
+            is Tap.Set -> change(tap.counter)
+            is Tap.Reset -> change(tap.counter)
+            is Tap.Roll -> change(tap.counter, Tap.Set(tap.counter, Random.nextInt(1, tap.sides + 1).toDouble()))
+            is Tap.Tick -> change(tap.list)
+            is Tap.Timer -> (motion.sources[tap.timer] as? TimerSource)?.let { source ->
+                val before = timers[tap.timer] ?: Own.sample(source, LocalDate.now())
+                timers = timers + (tap.timer to Own.change(source, before, tap.change, System.currentTimeMillis()))
+            }
+            is Tap.Switch, is Tap.Opens, Tap.Refresh -> {}
+        }
     }
 
     internal fun on(motion: Motion, contents: Contents): Contents {
-        if (changes.isEmpty()) return contents
         val today = LocalDate.now()
         return contents.copy(data = contents.data.mapValues { (name, data) ->
-            val source = motion.sources[name] as? CounterSource
-            val amounts = changes[name]
-            if (source == null || amounts == null || data !is JsonObject) return@mapValues data
-            val counts = Counters.entries(data, source.resets, today)
-            val period = Counters.period(source.resets, today)
-            Counters.data(source.goal, source.resets, counts + (period to amounts.fold(counts[period] ?: 0.0, Counters::apply)), today)
+            val taps = changes[name].orEmpty()
+            when (val source = motion.sources[name]) {
+                is CounterSource -> if (taps.isEmpty() || data !is JsonObject) data else {
+                    val counts = Counters.entries(data, source.resets, today)
+                    val period = Counters.period(source.resets, today)
+                    val count = taps.fold(counts[period] ?: 0.0) { count, tap ->
+                        when (tap) {
+                            is Tap.Add -> Counters.apply(count, tap.amount)
+                            is Tap.Set -> tap.value
+                            else -> 0.0
+                        }
+                    }
+                    Counters.data(source.goal, source.resets, counts + (period to count), today)
+                }
+                is ListSource -> {
+                    val lines = taps.fold((data as? JsonObject)?.get("items")) { lines, tap -> Own.tick(lines, (tap as Tap.Tick).index) }
+                    Own.data(source, lines, ZonedDateTime.now()) ?: data
+                }
+                is TimerSource -> timers[name]?.let { Own.data(source, it, ZonedDateTime.now()) } ?: data
+                else -> data
+            }
         })
     }
 }
@@ -81,26 +116,27 @@ class Trial {
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @SuppressLint("RestrictedApi")
 @Composable
-fun LiveWidget(json: String, id: String?, modifier: Modifier = Modifier, enters: Boolean = false, trial: Trial? = null, onTap: ((Tap) -> Unit)? = null) {
+fun LiveWidget(json: String, id: String?, modifier: Modifier = Modifier, enters: Boolean = false, trial: Trial? = null, onTap: ((List<Tap>) -> Unit)? = null) {
     val graph = LocalContext.current.graph
     val wanted by rememberUpdatedState(json)
     var shown by remember(id) { mutableStateOf<Pair<Motion, Drawing>?>(null) }
     // Colours and the way of writing times come from there.
     val configuration = LocalConfiguration.current
     LaunchedEffect(id, trial, configuration) {
-        var counts = emptyMap<String, Double>()
+        var shownData = emptyMap<String, JsonElement>()
         var isFirst = enters
         snapshotFlow { wanted }.map { motionOf(it) }.filterNotNull()
             .flatMapLatest { motion ->
-                combine(graph.store.contents(id, motion, samples = true), snapshotFlow { trial?.changes }) { contents, _ -> motion to (trial?.on(motion, contents) ?: contents) }
+                combine(graph.store.contents(id, motion, samples = true), snapshotFlow { trial?.state }) { contents, _ -> motion to (trial?.on(motion, contents) ?: contents) }
             }
             // While one is drawn there may be several newer ones, of which only the last matters.
             .conflate()
             .collect { (motion, contents) ->
                 shown = withContext(Dispatchers.Default) {
-                    val now = motion.sources.filterValues { it is CounterSource }.keys.mapNotNull { name -> contents.data[name].count?.let { name to it } }.toMap()
-                    val before = counts.filter { (name, count) -> name in now && now[name] != count }
-                    counts = now
+                    // What somebody can change, so that it moves from what it was.
+                    val now = motion.sources.filterValues { it is CounterSource || it is OwnSource }.keys.mapNotNull { name -> contents.data[name]?.let { name to it.still } }.toMap()
+                    val before = shownData.filter { (name, data) -> name in now && now[name] != data }.mapValues { (_, data) -> data.count ?: 0.0 }
+                    shownData = now
                     motion to MotionPainter(motion, graph.stages.stage(motion.width, motion.height, contents.data, before, entering = isFirst)).paint()
                 }
                 isFirst = false
@@ -125,10 +161,13 @@ fun LiveWidget(json: String, id: String?, modifier: Modifier = Modifier, enters:
                 Modifier.offset(maxWidth * area.left, maxHeight * area.top)
                     .size(maxWidth * (area.right - area.left), maxHeight * (area.bottom - area.top))
                     .semantics { contentDescription = area.label }
-                    .clickable(remember { MutableInteractionSource() }, ripple(), role = Role.Button) { onTap(area.tap) },
+                    .clickable(remember { MutableInteractionSource() }, ripple(), role = Role.Button) { onTap(area.taps) },
             )
         }
     }
 }
+
+/** Without what time alone changes. */
+private val JsonElement.still: JsonElement get() = if (this is JsonObject && "running" in this) JsonObject(this - "passed" - "left") else this
 
 private val JsonElement?.count: Double? get() = ((this as? JsonObject)?.get("value") as? JsonPrimitive)?.doubleOrNull

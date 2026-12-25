@@ -54,7 +54,7 @@ fun SettingsScreen(
         val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
         Text("Tessera $version")
         LinkButton("Weather data by Open-Meteo.com", "https://open-meteo.com/")
-        PageRow("Open-source licences", "The libraries inside Tessera", onClick = onLicences)
+        PageRow("Open-source licences", "The libraries and icons inside Tessera", onClick = onLicences)
     }
 }
 

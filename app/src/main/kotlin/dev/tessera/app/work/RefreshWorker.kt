@@ -42,6 +42,7 @@ class RefreshWorker(context: Context, parameters: WorkerParameters) : CoroutineW
         }
         home.forgetRemoved()
         val ok = store.refreshPlaced()
+        applicationContext.graph.photos.keepOnly(store.answers())
         home.updateAll()
         // A few quick retries cover a phone that was briefly offline. After that the next period will do.
         return if (ok || runAttemptCount >= MAX_RETRIES) Result.success() else Result.retry()

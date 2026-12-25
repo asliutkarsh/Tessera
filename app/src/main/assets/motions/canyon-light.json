@@ -1,0 +1,66 @@
+{
+  "name": "Light in the canyon",
+  "size": [360, 360],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "h": "minutes / 60",
+    "night": "1 - smoothstep(5.5, 7.5, h) * (1 - smoothstep(19.6, 21.4, h))",
+    "sun": "smoothstep(7, 11, h) * (1 - smoothstep(15, 19, h))",
+    "lean": "clamp((13 - h) * 5, -26, 26)"
+  },
+  "background": { "linear": [0, -60, 0, 380], "colors": ["#FFE9B8", "#FFC27A", "#F58F4E", "#D9623F"] },
+  "draw": [
+    { "type": "path", "d": "M 140 -90 L 280 -90 L 256 258 L 170 258 Z", "fill": { "linear": [0, -60, 0, 256], "colors": ["#7EC4E8", "#CDEBF0", "#FFF3D2", "#FFC98A"] }, "opacity": "0.85 * (1 - night)" },
+    { "type": "path", "d": "M 140 -90 L 280 -90 L 256 258 L 170 258 Z", "fill": { "linear": [0, -60, 0, 256], "colors": ["#7A5BA8", "#E07E95", "#FFC38A"] }, "opacity": "clamp(1 - abs(h - 19.6) / 1.6, 0, 1) + clamp(1 - abs(h - 6.5) / 1.3, 0, 1)" },
+    { "type": "path", "d": "M 140 -90 L 280 -90 L 256 258 L 170 258 Z", "fill": { "linear": [0, -60, 0, 256], "colors": ["#0C1440", "#2C3A80", "#7A528C", "#C0705E"] }, "opacity": "night" },
+    { "type": "repeat", "count": 14, "draw": [
+      { "type": "circle", "cx": "rnd(i, 186, 242)", "cy": "rnd(i + 20, top, 110)", "r": "0.8 + rnd(i + 40)", "fill": "#FFFFFF", "opacity": "night * (0.35 + 0.65 * pulse(t / 6 + rnd(i + 60)))" }
+    ] },
+    { "type": "path", "d": "M -90 440 L -90 268 C 60 262 140 252 210 252 C 280 252 360 264 450 270 L 450 440 Z", "fill": { "linear": [0, 250, 0, 360], "colors": ["#FFD08A", "#E88A4C", "#A8483A"] } },
+
+    { "type": "path", "d": "M -90 -90 L 150 -90 C 196 -30 158 20 184 70 C 206 112 164 160 190 206 C 200 226 196 244 206 256 L -90 300 Z", "fill": { "linear": [60, 0, 206, 60], "colors": ["#D9623F", "#F08A4A", "#FFC079"] } },
+    { "type": "path", "d": "M 450 -90 L 268 -90 C 236 -40 262 20 240 66 C 220 108 252 150 234 200 C 228 224 236 242 226 256 L 450 300 Z", "fill": { "linear": [340, 0, 232, 60], "colors": ["#C2503C", "#E67844", "#FFB56C"] } },
+    { "type": "repeat", "count": 6, "draw": [
+      { "type": "path", "d": "M 150 -90 C 196 -30 158 20 184 70 C 206 112 164 160 190 206 C 200 226 196 244 206 256", "translate": ["-7 - i * 9", "3 * i"], "stroke": { "mix": ["#FFE2AC", "#A83F33"], "by": "i % 2" }, "strokeWidth": 2, "opacity": 0.4 },
+      { "type": "path", "d": "M 268 -90 C 236 -40 262 20 240 66 C 220 108 252 150 234 200 C 228 224 236 242 226 256", "translate": ["7 + i * 9", "3 * i"], "stroke": { "mix": ["#FFD79C", "#96352F"], "by": "i % 2" }, "strokeWidth": 2, "opacity": 0.4 }
+    ] },
+
+    { "type": "group", "translate": [214, -70], "rotate": "lean", "opacity": "sun * (0.85 + 0.15 * sin(a * 2))", "draw": [
+      { "type": "path", "d": "M -12 0 L 12 0 L 62 350 L -46 350 Z", "fill": { "linear": [0, 0, 0, 350], "colors": ["#FFFBE0D9", "#FFF0B499", "#FFE39A40"] } },
+      { "type": "path", "d": "M -4 0 L 8 0 L 34 350 L -14 350 Z", "fill": { "linear": [0, 0, 0, 350], "colors": ["#FFFFFFB0", "#FFFBE020"] } }
+    ] },
+    { "type": "ellipse", "cx": "216 - lean * 5.2", "cy": 280, "rx": 60, "ry": 11, "fill": { "radial": ["216 - lean * 5.2", 280, 60], "colors": ["#FFFBE0", "#FFF0B400"] }, "opacity": "0.9 * sun" },
+    { "type": "repeat", "count": 26, "draw": [
+      { "type": "circle", "cx": "214 - lean * 2.6 + rnd(i, -60, 60) + 8 * sin(a + i * 2)", "cy": "270 - 250 * fract(t / 12 + rnd(i + 30))", "r": "0.7 + 1.3 * rnd(i + 60)", "fill": "#FFF9DC", "opacity": "0.85 * pulse(fract(t / 12 + rnd(i + 30))) * (0.25 + 0.75 * sun)" }
+    ] },
+
+    { "type": "group", "translate": [236, 286], "draw": [
+      { "type": "path", "d": "M -4 0 L 30 9 L 26 12 L -6 3 Z", "fill": "#7A2A33", "opacity": 0.3 },
+      { "type": "path", "d": "M -4 1 L -3 -13 L 3 -13 L 5 1 L 2 1 L 0 -8 L -1.6 1 Z", "fill": "#2B2C54" },
+      { "type": "path", "d": "M -5 -12 C -6 -20 -4 -25 0 -25 C 4 -25 6 -20 5 -12 Z", "fill": "#2A8C94" },
+      { "type": "rect", "x": -8.5, "y": -24, "width": 5, "height": 10, "rx": 2, "fill": "#F2C14E" },
+      { "type": "circle", "cx": 0.6, "cy": -28.6, "r": 3.4, "fill": "#8A5238" },
+      { "type": "path", "d": "M -6 -29.5 C -3 -31 4 -31 7 -29.5 C 5 -28.6 -4 -28.6 -6 -29.5 Z M -3 -30 C -3 -34 4 -34 4 -30 Z", "fill": "#F7E3BC" }
+    ] },
+
+    { "type": "path", "d": "M -90 -90 L 92 -90 C 130 -40 96 10 128 60 C 156 104 104 150 138 206 C 156 238 140 270 164 306 C 176 326 190 350 196 440 L -90 440 Z", "fill": { "linear": [0, 100, 160, 130], "colors": ["#7E2B3B", "#B4473B", "#DC6E42"] } },
+    { "type": "repeat", "count": 7, "draw": [
+      { "type": "path", "d": "M 92 -90 C 130 -40 96 10 128 60 C 156 104 104 150 138 206 C 156 238 140 270 164 306 C 176 326 190 350 196 440", "translate": ["-8 - i * 11 - i * i", "2 * i"], "stroke": { "mix": ["#F0935A", "#6B2238"], "by": "i % 2" }, "strokeWidth": 2.4, "opacity": "0.5 - i * 0.04" }
+    ] },
+    { "type": "path", "d": "M 450 -90 L 312 -90 C 276 -40 318 20 290 74 C 266 120 312 170 284 220 C 268 252 288 280 270 312 C 262 336 262 360 256 440 L 450 440 Z", "fill": { "linear": [380, 100, 276, 130], "colors": ["#6E2339", "#A03C3A", "#CC5D40"] } },
+    { "type": "repeat", "count": 7, "draw": [
+      { "type": "path", "d": "M 312 -90 C 276 -40 318 20 290 74 C 266 120 312 170 284 220 C 268 252 288 280 270 312 C 262 336 262 360 256 440", "translate": ["8 + i * 11 + i * i", "2 * i"], "stroke": { "mix": ["#E68452", "#561A34"], "by": "i % 2" }, "strokeWidth": 2.4, "opacity": "0.5 - i * 0.04" }
+    ] },
+
+    { "type": "path", "d": "M -90 -90 L 14 -90 C 50 -30 16 20 44 80 C 64 126 26 160 54 206 C 74 236 150 240 198 276 C 216 292 220 350 224 440 L -90 440 Z", "fill": { "linear": [0, 120, 90, 360], "colors": ["#5E1D38", "#45152F", "#2B0D26"] } },
+    { "type": "repeat", "count": 5, "draw": [
+      { "type": "path", "d": "M 14 -90 C 50 -30 16 20 44 80 C 64 126 26 160 54 206 C 74 236 150 240 198 276", "translate": ["-7 - i * 11", "6 + i * 5"], "stroke": "#A03F42", "strokeWidth": 2, "opacity": "0.42 - i * 0.07" }
+    ] },
+    { "type": "path", "d": "M 450 -90 L 352 -90 C 326 -30 356 40 334 96 C 318 140 350 190 330 240 C 316 280 330 330 318 440 L 450 440 Z", "fill": { "linear": [330, 0, 400, 0], "colors": ["#5E1D38", "#2B0D26"] } },
+    { "type": "rect", "x": -90, "y": -90, "width": 540, "height": 540, "fill": "#23205E", "blend": "multiply", "opacity": "0.6 * night" },
+
+    { "type": "text", "x": 28, "y": 314, "text": "{time}", "size": 56, "weight": 700, "maxWidth": 164, "fill": "#FFE8C2" },
+    { "type": "text", "x": 30, "y": 336, "text": "{date('EEEE d MMMM')}", "size": 14, "weight": 600, "maxWidth": 164, "fill": "#F3B98C" }
+  ]
+}

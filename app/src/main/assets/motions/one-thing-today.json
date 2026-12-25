@@ -1,0 +1,29 @@
+{
+  "name": "One thing today",
+  "size": [360, 170],
+  "loop": 6,
+  "data": {
+    "task": {"type": "text", "label": "The one thing for today", "sample": "Finish the letter"},
+    "did": {"type": "counter", "goal": 1, "resets": "daily", "sample": 0}
+  },
+  "let": {
+    "is": "did.value > 0",
+    "long": "has(task.value) ? len(task.value) : 18",
+    "s": "long < 12 ? 50 : long < 26 ? 42 : long < 44 ? 32 : 25",
+    "rows": "long < 26 ? 2 : long < 44 ? 3 : 4",
+    "late": "is ? smoothstep(0.2, 0.45, did_age) : 1 - smoothstep(0.1, 0.35, did_age)"
+  },
+  "background": "#F5F1E6",
+  "draw": [
+    {"type": "circle", "cx": 292, "cy": 85, "r": "is ? 60 + ease(did_age / 0.6) * 380 : did_age < 0.5 ? 440 - easeOut(did_age / 0.45) * 380 : 60 + 1.6 * sin(t * pi / 3)", "fill": "#E8341C"},
+    {"type": "circle", "cx": 292, "cy": 85, "r": 38, "fill": "{is ? '#F5F1E6' : '#E8341C'}", "stroke": "#F5F1E6", "strokeWidth": 5, "scale": "is ? 1 + 0.03 * sin(t * pi / 3) : 1"},
+    {"type": "group", "translate": [292, 85], "draw": [{"type": "path", "d": "M-17 1 L-6 13 L18 -13", "stroke": "{is ? '#E8341C' : '#F5F1E6'}", "strokeWidth": 9, "cap": "butt", "join": "miter", "trim": [0, "is ? ease((did_age - 0.1) / 0.35) : 1"], "opacity": "is ? 1 : 0.38"}]},
+    {"type": "text", "x": 22, "y": 36, "text": "{is ? (did.streak > 1 ? 'Done, ' + did.streak + ' days in a row' : 'Done for today') : 'Today'}", "size": 15, "weight": 700, "fill": {"mix": ["#17130F", "#F5F1E6"], "by": "late"}},
+    {"type": "text", "x": 20, "y": "46 + s * 0.86", "text": "{has(task.value) ? task.value : 'What matters most?'}", "size": "s", "weight": 900, "fill": {"mix": ["#17130F", "#F5F1E6"], "by": "late"}, "maxWidth": 200, "lines": "rows", "lineHeight": 1.0},
+    {"type": "text", "x": 22, "y": 150, "text": "Tap to write it down", "size": 15, "weight": 700, "fill": {"mix": ["#17130F", "#F5F1E6"], "by": "late"}, "if": "!has(task.value)"}
+  ],
+  "taps": [
+    {"area": [0, 0, 224, 170], "do": "edit:task", "label": "Change the task"},
+    {"area": [226, 0, 134, 170], "do": "{is ? 'reset:did' : 'add:did'}", "label": "Done"}
+  ]
+}

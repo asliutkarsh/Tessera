@@ -1,0 +1,56 @@
+{
+  "name": "Little blob",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "food": { "type": "counter", "resets": "daily", "sample": 1 } },
+  "let": {
+    "body": "dark ? '@primary300' : '@primary400'",
+    "belly": "'@primary100'",
+    "ink": "'@primary900'",
+    "leaf": "'@third300'",
+    "rosy": "'@third300'",
+    "need": "hour < 7 ? 0 : hour < 11 ? 1 : hour < 17 ? 2 : 3",
+    "eats": "food_age < 2",
+    "sleeps": "!eats && (hour < 7 || hour >= 22)",
+    "hungry": "!eats && !sleeps && food.value < need",
+    "calm": "!eats && !sleeps && !hungry",
+    "e": "eats ? 1 : 0",
+    "blink": "1 - 0.92 * pulse(clamp((fract(t / 6) - 0.95) / 0.05, 0, 1))",
+    "lookX": "eats ? 0 : hungry ? 1.5 * sin(t * pi) : 4 * sin(t * pi / 6) * abs(sin(t * pi / 6))",
+    "lookY": "eats ? (food_age < 0.5 ? -4 : 1) : hungry ? -4 : 1",
+    "chew": "abs(sin(food_age * 9))",
+    "open": "food_age < 0.55 ? ease(food_age / 0.3) : 0.2 + 0.4 * chew * clamp((2 - food_age) * 3, 0, 1)"
+  },
+  "draw": [
+    { "type": "group", "translate": [85, 165], "scale": ["0.94 + 0.012 * sin(t * pi / 1.5) + 0.05 * e * pulse(clamp((food_age - 0.45) / 0.5, 0, 1)) + 0.012 * min(food.value, 4)", "0.94 - 0.014 * sin(t * pi / 1.5) - 0.05 * e * pulse(clamp((food_age - 0.45) / 0.5, 0, 1))"], "draw": [
+      { "type": "group", "translate": [0, -141], "rotate": "(hungry ? 22 : 0) + 6 * sin(t * pi / 3)", "draw": [
+        { "type": "path", "d": "M0 4 L0 -8", "stroke": "{leaf}", "strokeWidth": 5, "cap": "round" },
+        { "type": "path", "d": "M0 -6 C-4 -20 -18 -22 -27 -18 C-24 -7 -12 -1 0 -6 Z M0 -6 C2 -19 14 -24 25 -20 C24 -8 12 -1 0 -6 Z", "fill": "{leaf}" }
+      ] },
+      { "type": "path", "d": "M0 -141 C42 -141 66 -106 68 -62 C70 -22 64 0 42 0 C26 0 20 -7 0 -7 C-20 -7 -26 0 -42 0 C-64 0 -70 -22 -68 -62 C-66 -106 -42 -141 0 -141 Z", "fill": "{body}" },
+      { "type": "repeat", "count": 2, "draw": [
+        { "type": "ellipse", "cx": "i * 88 - 44", "cy": -72, "rx": 9, "ry": 6, "fill": "{rosy}" },
+        { "type": "group", "if": "!sleeps", "translate": ["i * 52 - 26", -95], "scale": [1, "blink"], "draw": [
+          { "type": "circle", "cx": 0, "cy": 0, "r": 16, "fill": "#FFFFFF" },
+          { "type": "circle", "cx": "lookX", "cy": "lookY", "r": 8.5, "fill": "{ink}" },
+          { "type": "circle", "cx": "lookX + 3", "cy": "lookY - 3", "r": 2.8, "fill": "#FFFFFF" }
+        ] },
+        { "type": "path", "if": "sleeps", "d": "M-12 0 C-8 9 8 9 12 0", "translate": ["i * 52 - 26", -94], "stroke": "{ink}", "strokeWidth": 5, "cap": "round" }
+      ] },
+      { "type": "path", "if": "calm", "d": "M-13 0 C-8 11 8 11 13 0", "translate": [0, -73], "stroke": "{ink}", "strokeWidth": 5, "cap": "round" },
+      { "type": "path", "if": "hungry", "d": "M-10 5 C-6 -3 6 -3 10 5", "translate": [0, -71], "stroke": "{ink}", "strokeWidth": 5, "cap": "round" },
+      { "type": "circle", "if": "sleeps", "cx": 0, "cy": -69, "r": "4.5 + 1.5 * sin(t * pi / 3)", "fill": "{ink}" },
+      { "type": "group", "if": "eats", "translate": [0, -67], "scale": [1, "max(open, 0.15)"], "draw": [ { "type": "circle", "cx": 0, "cy": 0, "r": 14, "fill": "{ink}" } ] },
+      { "type": "rect", "x": -42, "y": -45, "width": 84, "height": 30, "rx": 15, "fill": "{belly}" },
+      { "type": "text", "if": "calm", "x": 0, "y": -29.5, "text": "Happy", "size": 16, "weight": 700, "anchor": "middle", "valign": "middle", "fill": "{ink}" },
+      { "type": "text", "if": "hungry", "x": 0, "y": -29.5, "text": "Feed me", "size": 16, "weight": 700, "anchor": "middle", "valign": "middle", "fill": "{ink}" },
+      { "type": "text", "if": "sleeps", "x": 0, "y": -29.5, "text": "Asleep", "size": 16, "weight": 700, "anchor": "middle", "valign": "middle", "fill": "{ink}" },
+      { "type": "text", "if": "eats", "x": 0, "y": -29.5, "text": "Yum", "size": 16, "weight": 700, "anchor": "middle", "valign": "middle", "fill": "{ink}" },
+      { "type": "group", "if": "food_age < 0.55", "translate": [0, "-170 + 102 * easeIn(food_age / 0.5)"], "rotate": "food_age * 300", "scale": "1 - 0.45 * easeIn(food_age / 0.5)", "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": 17, "fill": "@third100" },
+        { "type": "repeat", "count": 5, "draw": [ { "type": "circle", "cx": "9 * sin(i * 1.26)", "cy": "9 * cos(i * 1.26)", "r": 2.6, "fill": "{ink}" } ] }
+      ] }
+    ] }
+  ],
+  "taps": [ { "do": "add:food", "label": "Feed the little blob" } ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "Pocket counter",
+  "size": [170, 170],
+  "loop": 10,
+  "data": {
+    "n": {"type": "counter", "resets": "daily", "sample": 3},
+    "what": {"type": "text", "label": "What do you count?", "sample": "Coffee"}
+  },
+  "let": {
+    "face": "dark ? '@primary800' : '@primary100'",
+    "ink": "dark ? '@primary50' : '@primary900'",
+    "soft": "dark ? '@primary200' : '@primary700'",
+    "plus": "dark ? '@primary200' : '@primary600'",
+    "plusText": "dark ? '@primary900' : '@primary50'",
+    "minus": "dark ? '@third700' : '@third200'",
+    "minusText": "dark ? '@third100' : '@third900'",
+    "press": "pulse(clamp(n_age / 0.45, 0, 1))",
+    "up": "(n_shown < n.value) * press",
+    "down": "(n_shown > n.value) * press"
+  },
+  "draw": [
+    { "type": "flower", "cx": 85, "cy": 57, "r": 55, "petals": 9, "depth": 0.12, "fill": "{face}", "rotate": "n_shown * 20 + sin(t * 2 * pi / 10) * 3" },
+    { "type": "text", "x": 85, "y": 35, "text": "{has(what.value) ? what.value : 'Name it'}", "size": 13, "weight": 600, "anchor": "middle", "fill": "{soft}", "maxWidth": 66 },
+    { "type": "text", "x": 85, "y": 59, "text": "{n.value}", "size": 48, "weight": 800, "anchor": "middle", "fill": "{ink}", "valign": "middle", "maxWidth": 84, "scale": "1 + 0.16 * press" },
+    { "type": "text", "x": 85, "y": 94, "text": "today", "size": 12, "weight": 600, "anchor": "middle", "fill": "{soft}" },
+    { "type": "rect", "x": 8, "y": 116, "width": 62, "height": 50, "rx": 25, "fill": "{minus}", "scale": "1 - 0.14 * down" },
+    { "type": "icon", "name": "minus", "cx": 39, "cy": 141, "size": 26, "fill": "{minusText}", "opacity": "n.value > 0 ? 1 : 0.45" },
+    { "type": "rect", "x": 78, "y": 116, "width": 84, "height": 50, "rx": 25, "fill": "{plus}", "scale": "1 - 0.12 * up" },
+    { "type": "icon", "name": "plus", "cx": 120, "cy": 141, "size": 30, "fill": "{plusText}", "rotate": "90 * easeOut(clamp(n_age / 0.5, 0, 1)) * (n_age < 5)" }
+  ],
+  "taps": [
+    { "area": [0, 48, 170, 64], "do": "add:n", "label": "Count one" },
+    { "area": [25, 0, 120, 48], "do": "edit:what", "label": "What do you count?" },
+    { "area": [0, 112, 74, 58], "do": "add:n:-1", "label": "Take one back" },
+    { "area": [74, 112, 96, 58], "do": "add:n", "label": "Count one" }
+  ]
+}

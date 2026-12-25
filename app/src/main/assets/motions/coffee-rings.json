@@ -1,0 +1,49 @@
+{
+  "name": "Coffee rings",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "cups": { "type": "counter", "goal": 5, "resets": "daily" } },
+  "let": { "a": "t * pi / 6" },
+  "background": { "linear": [0, 0, 170, 170], "colors": ["#FBF4E6", "#F0DFC3"] },
+  "draw": [
+    { "type": "repeat", "count": "min(cups.value, 7)", "draw": [
+      { "type": "group", "translate": ["i == 0 ? 56 : i == 1 ? 112 : i == 2 ? 160 : i == 3 ? 78 : i == 4 ? 12 : i == 5 ? 26 : 60", "i == 0 ? 131 : i == 1 ? 42 : i == 2 ? 14 : i == 3 ? 62 : i == 4 ? 152 : i == 5 ? 86 : 14"], "rotate": "rnd(i + 2) * 360", "opacity": "clamp(cups_shown - i, 0, 1)", "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": 29, "fill": "#A8703A14" },
+        { "type": "circle", "cx": 0.8, "cy": 0, "r": 27.5, "stroke": "#A8703A3D", "strokeWidth": 5 },
+        { "type": "circle", "cx": 0, "cy": 0.6, "r": 29.4, "stroke": "#8A522688", "strokeWidth": 1.5 },
+        { "type": "arc", "cx": 0, "cy": 0, "r": 28, "from": 20, "sweep": "90 + rnd(i) * 90", "stroke": "#7B451D80", "strokeWidth": 3.6, "cap": "round" },
+        { "type": "arc", "cx": -0.6, "cy": 0.4, "r": 26, "from": 220, "sweep": 70, "stroke": "#7B451D66", "strokeWidth": 2, "cap": "round" },
+        { "type": "ellipse", "cx": 31, "cy": 14, "rx": 3.4, "ry": 2.6, "fill": "#8A522670" },
+        { "type": "circle", "cx": 36, "cy": 21, "r": 1.4, "fill": "#8A522690" }
+      ] }
+    ] },
+    { "type": "group", "translate": [126, 124], "draw": [
+      { "type": "circle", "cx": 5, "cy": 9, "r": 62, "fill": { "radial": [5, 9, 62], "colors": ["#5B34187F", "#5B34185C", "#5B341800"], "stops": [0, 0.78, 1] } },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 52, "fill": { "linear": [-36, -40, 36, 44], "colors": ["#3F86A5", "#1E5673"] } },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 47.5, "stroke": "#EAF6F5", "strokeWidth": 1.6, "opacity": 0.7 },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 39, "fill": { "linear": [30, 34, -30, -34], "colors": ["#3B7F9D", "#1C4F69"] } },
+      { "type": "path", "d": "M20 -21 L37 -39 C41 -43 48 -36 44 -32 L27 -14 Z", "fill": { "linear": [28, -36, 42, -22], "colors": ["#FFFFFF", "#BFD3D6"] }, "stroke": "#A9C2C8", "strokeWidth": 0.8 },
+      { "type": "circle", "cx": 2, "cy": 4, "r": 35, "fill": "#0E3447", "opacity": 0.4 },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 34, "fill": { "linear": [-24, -24, 24, 26], "colors": ["#FFFFFF", "#D3E1E1"] } },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 29.5, "fill": { "radial": [5, 7, 36], "colors": ["#8A4E27", "#5B2E17", "#2F150B"] } },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 27.5, "stroke": "#D49A5B", "strokeWidth": 2.4, "opacity": 0.75 },
+      { "type": "repeat", "count": 2, "draw": [
+        { "type": "path", "d": "M2 0 C4 -8 14 -9 18 -2 C22 7 14 19 1 21 C-8 22 -15 18 -19 12 C-13 15 -4 16 3 12 C10 8 12 1 8 -1 C5 -2 3 0 2 0 Z", "rotate": "i * 180 + p * 180", "fill": "#F3D9AE", "opacity": 0.92 }
+      ] },
+      { "type": "path", "d": "M-22 -9 C-19 -17 -13 -21 -6 -23", "stroke": "#FFFFFF", "strokeWidth": 2.2, "cap": "round", "opacity": 0.45 },
+      { "type": "repeat", "count": 5, "draw": [
+        { "type": "ellipse", "cx": "rnd(i, -16, 14) + sin(a * 2 + i * 2) * 5", "cy": "8 - fract(t / 6 + i / 5) * 66", "rx": "9 + 9 * fract(t / 6 + i / 5)", "ry": "13 + 8 * fract(t / 6 + i / 5)", "fill": { "radial": ["rnd(i, -16, 14) + sin(a * 2 + i * 2) * 5", "8 - fract(t / 6 + i / 5) * 66", "14 + 8 * fract(t / 6 + i / 5)"], "colors": ["#FFFFFF9E", "#FFFFFF00"] }, "opacity": "pulse(fract(t / 6 + i / 5))" }
+      ] }
+    ] },
+    { "type": "text", "x": 22, "y": 74, "text": "{cups.value}", "size": 68, "weight": 700, "font": "serif", "maxWidth": 84, "fill": "#43220F" },
+    { "type": "text", "x": 24, "y": 94, "text": "{cups.value == 1 ? 'coffee' : 'coffees'}", "size": 14, "weight": 700, "fill": "#6B4023" },
+    { "type": "group", "if": "cups.value > 0", "translate": [51, 131], "opacity": 0.55, "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 8, "stroke": "#6B4023", "strokeWidth": 1.4 },
+      { "type": "line", "x1": -3.6, "y1": 0, "x2": 3.6, "y2": 0, "stroke": "#6B4023", "strokeWidth": 1.8, "cap": "round" }
+    ] }
+  ],
+  "taps": [
+    { "do": "add:cups", "label": "Add a coffee" },
+    { "area": [-60, 104, 132, 126], "do": "{cups.value > 0 ? 'add:cups:-1' : 'add:cups'}", "label": "Take one back" }
+  ]
+}

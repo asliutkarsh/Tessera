@@ -1,0 +1,25 @@
+{
+  "name": "Temperature cookie",
+  "size": [170, 170],
+  "loop": 12,
+  "data": {"w": {"type": "weather", "place": "Oslo, Norway"}, "spin": {"type": "counter", "resets": "never"}},
+  "let": {
+    "sky": "has(w.now.sky) ? w.now.sky : 'partly'",
+    "petals": "sky == 'clear' ? 12 : (sky == 'partly' ? 9 : (sky == 'cloudy' ? 5 : (sky == 'fog' ? 4 : (sky == 'snow' ? 6 : (sky == 'storm' ? 16 : (sky == 'rain' ? 7 : 8))))))",
+    "bump": "sky == 'clear' ? 0.13 : (sky == 'snow' ? 0.24 : (sky == 'storm' ? 0.12 : 0.16))",
+    "turn": "360 / petals / 12 * t + 360 / petals * easeOut(spin_age / 1.2)",
+    "back": "dark ? '@primary700' : '@primary300'",
+    "front": "dark ? '@primary200' : '@primary600'",
+    "on": "dark ? '@primary900' : '@primary50'"
+  },
+  "draw": [
+    {"type": "flower", "cx": 85, "cy": 85, "r": 81, "petals": "petals", "depth": "bump", "fill": "{back}", "rotate": "0 - turn"},
+    {"type": "flower", "cx": 85, "cy": 85, "r": 75, "petals": "petals", "depth": "bump", "fill": "{front}", "rotate": "turn"},
+    {"type": "text", "if": "has(w.now)", "x": 90, "y": 87, "anchor": "middle", "text": "{w.now.temp|0}°", "size": 62, "weight": 800, "maxWidth": 122, "fill": "{on}", "valign": "middle", "scale": "1 + 0.08 * pulse(clamp(spin_age / 0.7, 0, 1))"},
+    {"type": "text", "if": "!has(w.now)", "x": 85, "y": 83, "anchor": "middle", "text": "Tap to load", "size": 17, "weight": 700, "fill": "{on}"},
+    {"type": "text", "if": "!has(w.now)", "x": 85, "y": 104, "anchor": "middle", "text": "the weather", "size": 14, "weight": 600, "fill": "{on}"}
+  ],
+  "taps": [
+    {"do": ["refresh", "add:spin"], "label": "Update the weather"}
+  ]
+}

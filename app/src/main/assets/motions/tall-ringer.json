@@ -1,0 +1,35 @@
+{
+  "name": "Tall ringer switch",
+  "size": [170, 170],
+  "loop": 8,
+  "data": {
+    "phone": {"type": "device"},
+    "press": {"type": "counter", "resets": "daily", "sample": 0}
+  },
+  "let": {
+    "vib": "phone.ringer == 'vibrate'",
+    "panel": "dark ? '@primary100' : '@primary800'",
+    "knob": "dark ? '@primary700' : '@primary100'",
+    "knobText": "dark ? '@primary50' : '@primary900'",
+    "rest": "dark ? '@primary800' : '@primary200'",
+    "mid": "vib ? 113 : 57",
+    "hop": "0.88 + 0.12 * spring(clamp(press_age / 0.7, 0, 1))",
+    "beat": "pulse(clamp(fract(t / 4) / 0.32, 0, 1))"
+  },
+  "draw": [
+    { "type": "rect", "x": 33, "y": 5, "width": 104, "height": 160, "rx": 52, "fill": "{panel}" },
+    { "type": "icon", "name": "{vib ? 'bell' : 'vibrate'}", "cx": 85, "cy": "vib ? 35 : 135", "size": 27, "fill": "{rest}" },
+    {"type": "group", "scale": "hop", "pivot": [85, "mid"], "draw": [
+      { "type": "rect", "x": 41, "y": "mid - 44", "width": 88, "height": 88, "rx": 44, "fill": "{knob}" },
+      {"type": "group", "if": "!vib", "translate": [85, "mid - 9"], "rotate": "sin(t * 11) * beat * 14", "pivot": [0, -15], "draw": [
+        { "type": "icon", "name": "{phone.ringer == 'silent' ? 'bell-off' : 'bell'}", "cx": 0, "cy": 0, "size": 38, "fill": "{knobText}" }
+      ] },
+      { "type": "group", "if": "vib", "translate": [85, "mid - 9"], "rotate": "sin(t * 44) * beat * 5", "draw": [{"type": "icon", "name": "vibrate", "cx": 0, "cy": 0, "size": 40, "fill": "{knobText}"}] },
+      { "type": "text", "x": 85, "y": "mid + 26", "text": "{vib ? 'Vibrate' : phone.ringer == 'silent' ? 'Silent' : 'Ring'}", "size": 14, "weight": 700, "anchor": "middle", "fill": "{knobText}" }
+    ] }
+  ],
+  "taps": [
+    { "area": [33, "vib ? 0 : 106", 104, 64], "do": ["{vib ? 'ringer:ring' : 'ringer:vibrate'}", "add:press"], "label": "{vib ? 'Ring' : 'Vibrate'}" },
+    { "area": [33, "vib ? 64 : 0", 104, 106], "do": "{vib ? 'ringer:vibrate' : 'ringer:ring'}", "label": "{vib ? 'Vibrate' : 'Ring'}" }
+  ]
+}

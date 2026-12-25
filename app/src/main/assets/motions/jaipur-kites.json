@@ -1,0 +1,54 @@
+{
+  "name": "Pink palace kites",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "w": { "type": "weather", "place": "Jaipur, India" } },
+  "let": {
+    "a": "t * pi / 6",
+    "night": "has(w.now.temp) ? w.now.night : (hour < 6 || hour > 18)",
+    "sky": "w.now.sky",
+    "wet": "sky == 'rain' || sky == 'drizzle' || sky == 'storm'",
+    "dull": "wet || sky == 'cloudy' || sky == 'fog' || sky == 'snow'",
+    "gust": "2 + min(w.now.wind, 40) / 8"
+  },
+  "background": { "linear": [0, -10, 0, 130], "colors": ["#1597AE", "#74CEC6", "#FDEBC0"] },
+  "draw": [
+    { "type": "rect", "x": -80, "y": -80, "width": 330, "height": 330, "fill": { "linear": [0, -10, 0, 130], "colors": ["#7C96A6", "#B4C2C4", "#E4DDCF"] }, "opacity": "dull * 0.9" },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "path", "d": "M-24 0C-28 -9 -16 -14 -11 -8C-8 -19 10 -18 11 -7C18 -11 26 -5 22 0Z", "translate": ["(i == 1 ? 160 : i * 86 - 16) + sin(a + i * 2) * 8", "i == 1 ? 58 : 100"], "scale": "0.8 + i * 0.1", "fill": "#FFFFFF", "opacity": "sky == 'clear' ? 0.35 : 0.75" }
+    ] },
+    { "type": "group", "translate": [17, 16], "draw": [
+      { "type": "path", "d": "M-120 260V136H6V118H18V97H36V79H54V65H70Q71 53 85 46Q99 53 100 65H116V79H134V97H152V118H164V136H250V260Z", "fill": { "linear": [0, 44, 0, 170], "colors": ["#F79A86", "#E4686A", "#C4475A"] } },
+      { "type": "path", "d": "M6 118H164M18 97.500H152M36 79H134M54 65H116M-120 136H250", "stroke": "#FFE6CF", "strokeWidth": 2 },
+      { "type": "path", "d": "M85 46V38M20 97V91M150 97V91M38 79V73M132 79V73M8 118V112M162 118V112M56 65V59M114 65V59", "stroke": "#FFD27A", "strokeWidth": 1.8, "cap": "round" }
+    ] },
+    { "type": "rect", "x": -80, "y": -80, "width": 330, "height": 330, "fill": { "linear": [0, 0, 0, 170], "colors": ["#1B2262", "#4A3C86", "#7A4C8C"] }, "blend": "multiply", "opacity": "night * 0.82" },
+    { "type": "repeat", "count": 22, "draw": [
+      { "type": "group", "translate": ["102 + (i - (i < 7 ? 3 : (i < 13 ? 9.5 : (i < 18 ? 15 : (i < 21 ? 19 : 21))))) * 20", "i < 7 ? 171 : (i < 13 ? 150 : (i < 18 ? 129 : (i < 21 ? 109 : 91.5)))"], "scale": "i == 21 ? 0.85 : 0.92", "draw": [
+        { "type": "path", "d": "M-8 9V-3C-8 -8 -4 -9 0 -13C4 -9 8 -8 8 -3V9Z", "fill": { "mix": ["#FBB5A0", "#7C4683"], "by": "night" }, "stroke": { "mix": ["#FFF2DE", "#D59AA8"], "by": "night" }, "strokeWidth": 1 },
+        { "type": "path", "d": "M-5 7V-2C-5 -5 -3 -6 0 -8C3 -6 5 -5 5 -2V7Z", "fill": { "mix": ["#8E2F48", "#FFD27A"], "by": "night" }, "opacity": "1 - night * 0.25 * pulse(t / 4 + rnd(i))" },
+        { "type": "path", "d": "M0 -8V7M-5 0H5", "stroke": { "mix": ["#FBB5A0", "#B0603F"], "by": "night" }, "strokeWidth": 0.9 }
+      ] }
+    ] },
+    { "type": "repeat", "if": "!wet", "count": 3, "draw": [
+      { "type": "group", "translate": ["(i == 0 ? 136 : (i == 1 ? 96 : 163)) + sin(a * 2 + i * 2) * gust", "(i == 0 ? 34 : (i == 1 ? 24 : 72)) + sin(a * 3 + i * 1.6) * gust * 0.7"], "draw": [
+        { "type": "path", "d": "M0 6Q-14 40 -30 86", "stroke": "#FFFFFF", "strokeWidth": 0.7, "opacity": 0.65 },
+        { "type": "circle", "if": "night", "cx": 0, "cy": 0, "r": 26, "fill": { "radial": [0, 0, 26], "colors": ["#FFC86AAA", "#FFC86A00"] } },
+        { "type": "group", "rotate": "18 - i * 16 + sin(a * 3 + i) * gust * 1.6", "scale": "i == 0 ? 1.15 : 0.62", "draw": [
+          { "type": "path", "d": "M0 14C6 22 -6 28 0 36S6 44 0 50", "to": "M0 14C-6 22 6 28 0 36S-6 44 0 50", "by": "0.5 + 0.5 * sin(a * 5 + i)", "stroke": { "mix": ["#FBD34D", "#E23F5C"], "by": "i == 1" }, "strokeWidth": 2, "cap": "round" },
+          { "type": "path", "d": "M0 -17L15 0L0 17L-15 0Z", "fill": { "mix": ["#F2762B", "#FBD34D"], "by": "i == 1" } },
+          { "type": "path", "d": "M0 -17L15 0L0 0ZM0 17L-15 0L0 0Z", "fill": { "mix": ["#C42E55", "#1F6FA8"], "by": "i == 1" } },
+          { "type": "path", "d": "M0 -17V17M-15 0Q0 -9 15 0", "stroke": "#FFF2DE", "strokeWidth": 1 }
+        ] }
+      ] }
+    ] },
+    { "type": "repeat", "if": "wet", "count": 26, "draw": [
+      { "type": "line", "x1": 0, "y1": 0, "x2": -2, "y2": 10, "translate": ["left + rnd(i) * (right - left + 24) - fract(t * (1 + i % 2 * 0.5) + rnd(i + 50)) * 24", "top - 12 + fract(t * (1 + i % 2 * 0.5) + rnd(i + 50)) * (bottom - top + 16)"], "stroke": "#EAF5FF", "strokeWidth": 1.1, "cap": "round", "opacity": "0.3 + rnd(i + 80) * 0.4" }
+    ] },
+    { "type": "repeat", "if": "sky == 'snow'", "count": 34, "draw": [
+      { "type": "circle", "cx": "left + rnd(i) * (right - left) + sin(a * 2 + i) * 7", "cy": "top - 6 + fract(t / 12 * (1 + i % 2) + rnd(i + 50)) * (bottom - top + 12)", "r": "0.8 + rnd(i + 80) * 1.4", "fill": "#FFFFFF", "opacity": 0.9 }
+    ] },
+    { "type": "text", "x": 20, "y": 34, "text": "Jaipur", "size": 14, "weight": 700, "fill": "#FFFFFF" },
+    { "type": "text", "x": 18, "y": 70, "text": "{w.now.temp|0}°", "size": 38, "weight": 700, "maxWidth": 66, "fill": "#FFFFFF" }
+  ]
+}

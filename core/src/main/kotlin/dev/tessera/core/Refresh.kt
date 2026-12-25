@@ -9,7 +9,7 @@ object RefreshPlanner {
     fun periodMinutes(sources: Collection<Source>): Long? = sources.mapNotNull { source ->
         when (source) {
             is NetworkSource -> source.refreshMinutes
-            is CounterSource -> null
+            is CounterSource, is OwnSource -> null
             is StepsSource, is CalendarSource, DeviceSource -> MIN_REFRESH_MINUTES
         }
     }.minOrNull()?.coerceAtLeast(MIN_REFRESH_MINUTES)?.toLong()

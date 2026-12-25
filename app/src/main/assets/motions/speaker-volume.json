@@ -1,0 +1,38 @@
+{
+  "name": "Speaker volume",
+  "size": [360, 170],
+  "loop": 6,
+  "data": {
+    "phone": {"type": "device"},
+    "louder": {"type": "counter", "resets": "daily", "sample": 0},
+    "softer": {"type": "counter", "resets": "daily", "sample": 0}
+  },
+  "let": {
+    "v": "phone.volume",
+    "body": "dark ? '#DAD5C8' : '#EFEBE1'",
+    "hole": "dark ? '#B3AC9C' : '#CDC7B9'",
+    "up": "pulse(clamp(louder_age / 0.45, 0, 1))",
+    "down": "pulse(clamp(softer_age / 0.45, 0, 1))"
+  },
+  "draw": [
+    { "type": "rect", "x": 8, "y": 8, "width": 344, "height": 154, "rx": 30, "fill": "{body}" },
+    { "type": "text", "x": 27, "y": 74, "text": "{v|0}", "size": 62, "weight": 300, "anchor": "start", "fill": "#23211D" },
+    { "type": "text", "x": "v >= 100 ? 138 : v >= 10 ? 104 : 70", "y": 73, "text": "{v > 0 || !has(v) ? 'Volume' : 'Muted'}", "size": 13, "weight": 600, "anchor": "start", "fill": "#7A7365" },
+    { "type": "circle", "cx": 259, "cy": 52, "r": 29, "fill": "#23211D" },
+    { "type": "circle", "cx": 259, "cy": "52 + 1.5 * down", "r": "26.5 - 1.5 * down", "fill": "#3A3731" },
+    { "type": "icon", "name": "minus", "cx": 259, "cy": "52 + 1.5 * down", "size": 26, "fill": "#EFEBE1" },
+    { "type": "circle", "cx": 318, "cy": 52, "r": 27, "fill": "#B53C18" },
+    { "type": "circle", "cx": 318, "cy": "51 + 2 * up", "r": "26.5 - 1.5 * up", "fill": "#E8602F" },
+    { "type": "icon", "name": "plus", "cx": 318, "cy": "51 + 2 * up", "size": 26, "fill": "#FFF6EA" },
+    {"type": "repeat", "count": 25, "draw": [
+      {"type": "repeat", "count": 4, "index": "k", "draw": [
+        { "type": "circle", "cx": "31.2 + i * 12.4", "cy": "104 + k * 13.4", "r": "i * 4 + k < v ? 4.6 : 3.6", "fill": "{i * 4 + k < v ? '#E8602F' : hole}", "opacity": "i * 4 + k < v && phone.playing ? 0.86 + 0.14 * sin(t * 2 * pi / 2 - i * 0.5) : 1" }
+      ] }
+    ] }
+  ],
+  "taps": [
+    { "area": [10, 12, 216, 78], "do": "volume:mute", "label": "Mute" },
+    { "area": [229, 14, 60, 76], "do": ["volume:down", "add:softer"], "label": "Quieter" },
+    { "area": [289, 14, 62, 76], "do": ["volume:up", "add:louder"], "label": "Louder" }
+  ]
+}

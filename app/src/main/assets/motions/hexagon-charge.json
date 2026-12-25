@@ -1,0 +1,143 @@
+{
+ "name": "Hexagon charge",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 6,
+ "data": {
+  "dev": {
+   "type": "device"
+  }
+ },
+ "let": {
+  "h": "hour % 12 * 30 + minute * 0.5",
+  "m": "minute * 6 + second * 0.1",
+  "s": "second * 6",
+  "share": "clamp(dev.battery.level / 100, 0, 1) * mix(0.6, 1, enter)",
+  "busy": "(m > 145 && m < 215) || (h > 145 && h < 215)",
+  "panel": "dark ? '@neutral900' : '@neutral50'",
+  "track": "dark ? '@primary800' : '@primary100'",
+  "ring": "dev.battery.level <= 15 ? (dark ? '@third300' : '@third600') : (dark ? '@primary300' : '@primary600')",
+  "glow": "dark ? '@primary900' : '@primary50'",
+  "ink": "dark ? '@neutral50' : '@neutral900'",
+  "sec": "dark ? '@third300' : '@third500'"
+ },
+ "draw": [
+  {
+   "type": "group",
+   "translate": [
+    85,
+    85
+   ],
+   "draw": [
+    {
+     "type": "path",
+     "d": "M-20.78 -79 Q0 -91 20.78 -79 L58.02 -57.5 Q78.81 -45.5 78.81 -21.5 L78.81 21.5 Q78.81 45.5 58.02 57.5 L20.78 79 Q0 91 -20.78 79 L-58.02 57.5 Q-78.81 45.5 -78.81 21.5 L-78.81 -21.5 Q-78.81 -45.5 -58.02 -57.5 Z",
+     "fill": "{panel}"
+    },
+    {
+     "type": "path",
+     "d": "M0 -72.75 Q7.36 -72.75 14.72 -68.5 L51.96 -47 Q66.68 -38.5 66.68 -21.5 L66.68 21.5 Q66.68 38.5 51.96 47 L14.72 68.5 Q0 77 -14.72 68.5 L-51.96 47 Q-66.68 38.5 -66.68 21.5 L-66.68 -21.5 Q-66.68 -38.5 -51.96 -47 L-14.72 -68.5 Q-7.36 -72.75 0 -72.75 Z",
+     "stroke": "{track}",
+     "strokeWidth": 9
+    },
+    {
+     "type": "path",
+     "d": "M0 -72.75 Q7.36 -72.75 14.72 -68.5 L51.96 -47 Q66.68 -38.5 66.68 -21.5 L66.68 21.5 Q66.68 38.5 51.96 47 L14.72 68.5 Q0 77 -14.72 68.5 L-51.96 47 Q-66.68 38.5 -66.68 21.5 L-66.68 -21.5 Q-66.68 -38.5 -51.96 -47 L-14.72 -68.5 Q-7.36 -72.75 0 -72.75 Z",
+     "stroke": "{ring}",
+     "strokeWidth": 9,
+     "cap": "round",
+     "trim": [
+      0,
+      "share"
+     ],
+     "if": "share > 0"
+    },
+    {
+     "type": "path",
+     "d": "M0 -72.75 Q7.36 -72.75 14.72 -68.5 L51.96 -47 Q66.68 -38.5 66.68 -21.5 L66.68 21.5 Q66.68 38.5 51.96 47 L14.72 68.5 Q0 77 -14.72 68.5 L-51.96 47 Q-66.68 38.5 -66.68 21.5 L-66.68 -21.5 Q-66.68 -38.5 -51.96 -47 L-14.72 -68.5 Q-7.36 -72.75 0 -72.75 Z",
+     "stroke": "{glow}",
+     "strokeWidth": 3,
+     "cap": "round",
+     "trim": [
+      "share * fract(t / 3)",
+      "min(share * fract(t / 3) + 0.05, share)"
+     ],
+     "opacity": "pulse(t / 3)",
+     "if": "dev.battery.charging && share > 0.06"
+    },
+    {
+     "type": "text",
+     "x": 0,
+     "y": "busy ? 0 - 27 : 41",
+     "text": "{dev.battery.level}%",
+     "size": 15,
+     "weight": 800,
+     "anchor": "middle",
+     "fill": "{ring}",
+     "if": "has(dev.battery.level)"
+    },
+    {
+     "type": "group",
+     "rotate": "h",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 0,
+       "x2": 0,
+       "y2": -29,
+       "stroke": "{ink}",
+       "strokeWidth": 11,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "m",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 0,
+       "x2": 0,
+       "y2": -48,
+       "stroke": "{ink}",
+       "strokeWidth": 6.5,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "s",
+     "if": "live",
+     "draw": [
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": -54,
+       "r": 3.5,
+       "fill": "{sec}"
+      }
+     ]
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 2.6,
+     "fill": "{panel}"
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "open:battery",
+   "label": "Open battery"
+  }
+ ]
+}

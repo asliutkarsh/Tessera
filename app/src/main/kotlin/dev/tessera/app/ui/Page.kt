@@ -59,6 +59,7 @@ fun Page(
     onBack: () -> Unit,
     snackbar: SnackbarHostState? = null,
     actions: @Composable RowScope.() -> Unit = {},
+    bottomBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
@@ -71,6 +72,7 @@ fun Page(
                 actions = actions,
             )
         },
+        bottomBar = bottomBar,
         snackbarHost = { snackbar?.let { SnackbarHost(it) } },
         content = content,
     )

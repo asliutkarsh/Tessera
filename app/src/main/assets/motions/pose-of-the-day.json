@@ -1,0 +1,72 @@
+{
+  "name": "Pose of the day",
+  "size": [360, 360],
+  "loop": 10,
+  "let": {
+    "a": "t * pi / 5",
+    "breath": "0.5 - 0.5 * cos(a)"
+  },
+  "background": { "linear": [0, 0, 200, 360], "colors": ["#D9694A", "#B84A38", "#8E3134"] },
+  "draw": [
+    { "type": "path", "d": "M84 460 L84 226 C84 80 340 80 340 226 L340 460 Z", "fill": "#7C2A30", "opacity": 0.35 },
+    { "type": "path", "d": "M92 460 L92 226 C92 92 332 92 332 226 L332 460 Z", "fill": "#F0A766" },
+    { "type": "path", "d": "M106 460 L106 230 C106 112 318 112 318 230 L318 460 Z", "fill": { "linear": [0, 130, 0, 330], "colors": ["#FFF1D8", "#FBD3A4"] } },
+    { "type": "circle", "cx": 212, "cy": 214, "r": 62, "scale": "0.78 + 0.36 * breath", "fill": "#F9BC82", "opacity": "0.62 - 0.22 * breath" },
+    { "type": "rect", "x": -90, "y": 318, "width": 540, "height": 150, "fill": { "linear": [0, 318, 0, 370], "colors": ["#6E2A3A", "#4B1C30"] } },
+    { "type": "group", "translate": [50, 306], "draw": [
+      { "type": "repeat", "count": 7, "draw": [
+        { "type": "group", "rotate": "-54 + i * 18 + 3 * sin(a * 2 + i * 1.1)", "scale": "i % 2 == 0 ? 0.86 : 1.08", "draw": [
+          { "type": "path", "d": "M0 0 C1 -20 -1 -34 0 -48", "stroke": "#1F5A50", "strokeWidth": 2.6, "cap": "round" },
+          { "type": "path", "d": "M0 -28 C-17 -44 -15 -74 0 -92 C15 -74 17 -44 0 -28 Z", "fill": "{i % 2 == 0 ? '#2C7A68' : '#3FA08F'}" },
+          { "type": "path", "d": "M0 -32 L0 -84 M0 -44 L-7 -54 M0 -44 L7 -54 M0 -58 L-7 -68 M0 -58 L7 -68", "stroke": "#9ED9B8", "strokeWidth": 1.4, "cap": "round", "opacity": 0.7 }
+        ] }
+      ] },
+      { "type": "path", "d": "M-22 -14 L22 -14 L16 18 C15 22 -15 22 -16 18 Z", "fill": { "linear": [-22, 0, 22, 0], "colors": ["#F6C77E", "#D98B45"] } },
+      { "type": "path", "d": "M-20 -3 L-12 4 L-4 -3 L4 4 L12 -3 L19 4", "stroke": "#8E3134", "strokeWidth": 2.4, "cap": "round" }
+    ] },
+    { "type": "rect", "x": 98, "y": 315, "width": 228, "height": 9, "rx": 4.5, "fill": "#3FA08F" },
+    { "type": "group", "translate": ["212 + (weekday == 6 ? 24 : 0)", 314], "scale": ["1 + 0.006 * breath", "1 + 0.014 * breath"], "draw": [
+      { "type": "group", "if": "weekday == 1", "draw": [
+        { "type": "path", "d": "M-13 -140 C-32 -160 -38 -178 -34 -202 M13 -140 C32 -160 38 -178 34 -202", "stroke": "#B9694A", "strokeWidth": 9, "cap": "round" },
+        { "type": "path", "d": "M-7 -94 L-7 -4 L-13 -3 M7 -94 L7 -4 L13 -3", "stroke": "#23424F", "strokeWidth": 14 }
+      ] },
+      { "type": "group", "if": "weekday == 2", "draw": [
+        { "type": "path", "d": "M-44 -62 L-88 -4 L-96 -4", "stroke": "#B9694A", "strokeWidth": 9 },
+        { "type": "path", "d": "M4 -104 L40 -52 L70 -4 L80 -3", "stroke": "#23424F", "strokeWidth": 16 },
+        { "type": "path", "d": "M0 -104 C-14 -94 -28 -80 -40 -66", "stroke": "#F4F0E2", "strokeWidth": 26 }
+      ] },
+      { "type": "group", "if": "weekday == 3", "draw": [
+        { "type": "path", "d": "M-10 -120 L-84 -120 M10 -120 L84 -120", "stroke": "#B9694A", "strokeWidth": 9 },
+        { "type": "path", "d": "M-4 -74 L-54 -64 L-56 -4 L-66 -3 M4 -74 L44 -36 L78 -4 L86 -4", "stroke": "#23424F", "strokeWidth": 15 }
+      ] },
+      { "type": "group", "if": "weekday == 4", "rotate": "0.8 * sin(a * 2)", "draw": [
+        { "type": "path", "d": "M-12 -140 C-34 -164 -22 -190 0 -208 C22 -190 34 -164 12 -140", "stroke": "#B9694A", "strokeWidth": 9 },
+        { "type": "path", "d": "M8 -94 L50 -72 L10 -50", "stroke": "#315A68", "strokeWidth": 14 },
+        { "type": "path", "d": "M-3 -94 C-6 -60 -4 -30 -4 -4 L6 -3", "stroke": "#23424F", "strokeWidth": 15 }
+      ] },
+      { "type": "group", "if": "weekday == 5", "draw": [
+        { "type": "path", "d": "M12 -10 C44 -12 70 -8 102 -4", "stroke": "#23424F", "strokeWidth": 17 },
+        { "type": "path", "d": "M10 -13 C-16 -14 -34 -28 -38 -58", "stroke": "#F4F0E2", "strokeWidth": 25 },
+        { "type": "path", "d": "M-36 -62 C-32 -42 -44 -26 -46 -4 L-56 -4", "stroke": "#B9694A", "strokeWidth": 9 }
+      ] },
+      { "type": "group", "if": "weekday == 6", "draw": [
+        { "type": "path", "d": "M-40 -20 C-60 -8 -86 -5 -110 -4", "stroke": "#B9694A", "strokeWidth": 9 },
+        { "type": "path", "d": "M44 -30 L-4 -10 L58 -6", "stroke": "#23424F", "strokeWidth": 16 },
+        { "type": "path", "d": "M42 -36 C18 -50 -14 -46 -36 -26", "stroke": "#F4F0E2", "strokeWidth": 25 }
+      ] },
+      { "type": "group", "if": "weekday == 7", "draw": [
+        { "type": "path", "d": "M-4 -16 C-30 -26 -56 -18 -58 -8 C-40 -4 -14 -8 16 -6 M4 -16 C30 -26 56 -18 58 -8 C44 -4 30 -6 20 -6", "stroke": "#23424F", "strokeWidth": 15 },
+        { "type": "path", "d": "M-15 -66 C-30 -52 -34 -34 -44 -20 M15 -66 C30 -52 34 -34 44 -20", "stroke": "#B9694A", "strokeWidth": 9 }
+      ] },
+      { "type": "path", "if": "weekday == 1 || weekday == 3 || weekday == 4 || weekday == 7", "translate": [0, "weekday == 3 ? 19 : (weekday == 7 ? 73 : 0)"], "d": "M-17 -141 C-13 -149 13 -149 17 -141 C18 -128 12 -121 12 -112 C13 -102 17 -98 17 -86 C8 -82 -8 -82 -17 -86 C-17 -98 -13 -102 -12 -112 C-12 -121 -18 -128 -17 -141 Z", "fill": "#F4F0E2" },
+      { "type": "group", "translate": ["weekday == 2 ? -47 : (weekday == 5 ? -45 : (weekday == 6 ? -64 : 0))", "weekday == 1 || weekday == 4 ? -165 : (weekday == 2 ? -34 : (weekday == 3 ? -146 : (weekday == 5 ? -92 : (weekday == 6 ? -17 : -92))))"], "rotate": "weekday == 2 ? 200 : (weekday == 5 ? -24 : (weekday == 6 ? -110 : 0))", "draw": [
+        { "type": "path", "d": "M0 0 L0 20", "stroke": "#A65A3E", "strokeWidth": 9 },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 13, "fill": "#B9694A" },
+        { "type": "path", "d": "M-13.5 3 C-16 -20 16 -20 13.5 3 C10 -6 4 -8 0 -8 C-4 -8 -10 -6 -13.5 3 Z", "fill": "#2B1626" },
+        { "type": "circle", "cx": 0, "cy": -18, "r": 7, "fill": "#2B1626" }
+      ] }
+    ] },
+    { "type": "text", "x": 26, "y": 62, "text": "{weekday == 1 ? 'Reach for the sky' : (weekday == 2 ? 'Downward dog' : (weekday == 3 ? 'Warrior' : (weekday == 4 ? 'Tree pose' : (weekday == 5 ? 'Cobra' : (weekday == 6 ? 'Resting child' : 'Easy seat')))))}", "size": 36, "weight": 800, "maxWidth": 308, "fill": "#FFF1D8" },
+    { "type": "text", "x": 28, "y": 84, "text": "{date('EEEE')}, five slow breaths", "size": 14, "weight": 600, "fill": "#FFD3AE" }
+  ]
+}

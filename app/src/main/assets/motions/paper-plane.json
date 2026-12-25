@@ -1,0 +1,57 @@
+{
+  "name": "Paper plane meeting",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "cal": { "type": "calendar", "days": 7 } },
+  "let": {
+    "a": "t * pi / 6",
+    "on": "has(cal.next) ? 1 : 0",
+    "secs": "on > 0 ? max(until(cal.next.start), 0) : 0",
+    "mins": "ceil(secs / 60)",
+    "hrs": "on > 0 && mins >= 60 && mins < 1440 ? 1 : 0",
+    "near": "1 - clamp(secs / 7200, 0, 1)",
+    "px": "254 + 32 * near + 5 * sin(a * 2)",
+    "py": "84 - 26 * near + 4 * sin(a * 3 + 1)"
+  },
+  "background": { "linear": [0, 0, 300, 200], "colors": ["#1E49C7", "#3F86F2"] },
+  "draw": [
+    { "type": "group", "translate": ["fract(t / 12) * 120", 20], "opacity": 0.35, "draw": [
+      { "type": "path", "d": "M-240 -30 a28 26 0 0 0 56 0 a19 18 0 0 0 36 0 a14 13 0 0 0 28 0 a28 26 0 0 0 56 0 a19 18 0 0 0 36 0 a14 13 0 0 0 28 0 a28 26 0 0 0 56 0 a19 18 0 0 0 36 0 a14 13 0 0 0 28 0 a28 26 0 0 0 56 0 a19 18 0 0 0 36 0 a14 13 0 0 0 28 0 a28 26 0 0 0 56 0 a19 18 0 0 0 36 0 a14 13 0 0 0 28 0 L460 -160 L-240 -160 Z", "fill": "#6FA5FF" }
+    ] },
+    { "type": "repeat", "count": 2, "draw": [
+      { "type": "group", "translate": ["(i == 0 ? 210 : 326) + 7 * sin(a + i * 2)", "i == 0 ? 34 : 48"], "scale": "i == 0 ? 0.62 : 0.85", "draw": [
+        { "type": "path", "d": "M-38 12 C-50 12 -50 -4 -37 -5 C-36 -20 -14 -24 -7 -12 C2 -22 22 -17 22 -3 C38 -6 42 12 28 12 Z", "translate": [3, 5], "fill": "#0F2F8F", "opacity": 0.28 },
+        { "type": "path", "d": "M-38 12 C-50 12 -50 -4 -37 -5 C-36 -20 -14 -24 -7 -12 C2 -22 22 -17 22 -3 C38 -6 42 12 28 12 Z", "fill": "#E3EDFF" }
+      ] }
+    ] },
+
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "group", "translate": ["(i == 1 ? -1 : 1) * fract(t / 12 + i * 0.37) * 120", "158 + i * 10"], "draw": [
+        { "type": "path", "d": "M-240 0 a28 26 0 0 1 56 0 a19 18 0 0 1 36 0 a14 13 0 0 1 28 0 a28 26 0 0 1 56 0 a19 18 0 0 1 36 0 a14 13 0 0 1 28 0 a28 26 0 0 1 56 0 a19 18 0 0 1 36 0 a14 13 0 0 1 28 0 a28 26 0 0 1 56 0 a19 18 0 0 1 36 0 a14 13 0 0 1 28 0 a28 26 0 0 1 56 0 a19 18 0 0 1 36 0 a14 13 0 0 1 28 0 a28 26 0 0 1 56 0 L536 130 L-240 130 Z", "translate": [0, -4], "fill": "#0F2F8F", "opacity": 0.2 },
+        { "type": "path", "d": "M-240 0 a28 26 0 0 1 56 0 a19 18 0 0 1 36 0 a14 13 0 0 1 28 0 a28 26 0 0 1 56 0 a19 18 0 0 1 36 0 a14 13 0 0 1 28 0 a28 26 0 0 1 56 0 a19 18 0 0 1 36 0 a14 13 0 0 1 28 0 a28 26 0 0 1 56 0 a19 18 0 0 1 36 0 a14 13 0 0 1 28 0 a28 26 0 0 1 56 0 a19 18 0 0 1 36 0 a14 13 0 0 1 28 0 a28 26 0 0 1 56 0 L536 130 L-240 130 Z", "fill": "{i == 0 ? '#8DB6FA' : (i == 1 ? '#C2D9FD' : '#FFFFFF')}" }
+      ] }
+    ] },
+
+    { "type": "group", "translate": ["px", "py"], "draw": [
+      { "type": "repeat", "count": 17, "draw": [
+        { "type": "circle", "cx": "-34 - 26 * sin(((i + fract(t)) / 17) * 4) + 95 * pow((i + fract(t)) / 17, 2)", "cy": "12 + 44 * sin(((i + fract(t)) / 17) * 2.2)", "r": 1.7, "fill": "#FFFFFF", "opacity": "0.9 * (1 - (i + fract(t)) / 17) * min(i + fract(t), 1)" }
+      ] },
+      { "type": "group", "rotate": "5 * sin(a * 3) - 6 * near", "scale": 1.25, "draw": [
+        { "type": "path", "d": "M42 -20 L-34 -16 L-10 2 L-6 24 L6 10 L26 22 Z", "translate": [-3, 12], "fill": "#0F2F8F", "opacity": 0.22 },
+        { "type": "path", "d": "M42 -20 L-34 -16 L-10 2 Z", "fill": { "linear": [-34, -16, 30, -10], "colors": ["#FFC021", "#FFE27A"] } },
+        { "type": "path", "d": "M42 -20 L-10 2 L-6 24 L3 7 Z", "fill": "#C97E0A" },
+        { "type": "path", "d": "M42 -20 L3 7 L26 22 Z", "fill": { "linear": [3, 7, 40, 0], "colors": ["#FFB414", "#FFD34D"] } },
+        { "type": "path", "d": "M-6 24 L3 7 L10 11.5 Z", "fill": "#A86406" }
+      ] }
+    ] },
+
+    { "type": "text", "if": "on > 0", "x": 24, "y": 38, "text": "{date(cal.next.start, 'yyyyMMdd') == date('yyyyMMdd') ? 'Today' : date(cal.next.start, 'EEEE')} at {date(cal.next.start, 'time')}", "size": 13, "weight": 600, "fill": "#D6E5FF" },
+    { "type": "text", "if": "on > 0 && mins > 0 && mins < 60", "x": 22, "y": 84, "text": "{mins|0} min", "size": 48, "weight": 800, "fill": "#FFFFFF" },
+    { "type": "text", "if": "hrs", "x": 22, "y": 82, "text": "{floor(mins / 60)|0} h {mins % 60|0} min", "size": 30, "weight": 800, "fill": "#FFFFFF" },
+    { "type": "text", "if": "on > 0 && mins >= 1440", "x": 22, "y": 82, "text": "{floor(mins / 1440)|0} d {floor(mins % 1440 / 60)|0} h", "size": 40, "weight": 800, "fill": "#FFFFFF" },
+    { "type": "text", "if": "on > 0 && mins <= 0", "x": 22, "y": 84, "text": "Now", "size": 48, "weight": 800, "fill": "#FFFFFF" },
+    { "type": "text", "if": "on > 0", "x": 24, "y": 108, "text": "{has(cal.next.title) ? cal.next.title : 'Busy'}", "size": 15, "weight": 700, "maxWidth": 164, "lines": 2, "lineHeight": 1.15, "fill": "#FFFFFF" },
+    { "type": "text", "if": "on < 1", "x": 22, "y": 82, "text": "{has(cal.events) ? 'All clear' : 'Ready'}", "size": 42, "weight": 800, "fill": "#FFFFFF" },
+    { "type": "text", "if": "on < 1", "x": 24, "y": 106, "text": "{has(cal.events) ? 'No meetings in the next 7 days' : 'Waiting for your calendar'}", "size": 13, "weight": 600, "fill": "#D6E5FF" }
+  ]
+}

@@ -42,6 +42,10 @@ data class CachedResponse(
 @Entity(tableName = "counts", primaryKeys = ["id", "period"])
 data class StoredCount(val id: String, val period: String, val count: Double)
 
+/** What somebody filled in or set going for a source of a widget. [id] is the widget and the name of the source, as in [StoredCount]. */
+@Entity(tableName = "answers")
+data class StoredAnswer(@PrimaryKey val id: String, val body: String)
+
 /** A provider of [AiAccounts]. The one with the highest [chosen] is the one in use. */
 @Entity(tableName = "ai_accounts")
 class StoredAccount(
@@ -115,12 +119,16 @@ abstract class WidgetDao {
     @Query("DELETE FROM counts WHERE id LIKE :id || '/%'")
     protected abstract suspend fun deleteCounts(id: String)
 
+    @Query("DELETE FROM answers WHERE id LIKE :id || '/%'")
+    protected abstract suspend fun deleteAnswers(id: String)
+
     @Transaction
     open suspend fun delete(id: String) {
         deleteWidget(id)
         deleteVersions(id)
         deletePlaces(id)
         deleteCounts(id)
+        deleteAnswers(id)
     }
 
     private companion object {
@@ -166,8 +174,29 @@ interface CountDao {
     @Query("SELECT count FROM counts WHERE id = :id AND period = :period")
     suspend fun get(id: String, period: String): Double?
 
+    @Query("SELECT * FROM counts WHERE id LIKE :widgetId || '/%'")
+    suspend fun of(widgetId: String): List<StoredCount>
+
     @Upsert
     suspend fun upsert(count: StoredCount)
+}
+
+@Dao
+interface AnswerDao {
+    @Query("SELECT * FROM answers WHERE id IN (:ids)")
+    fun observe(ids: List<String>): Flow<List<StoredAnswer>>
+
+    @Query("SELECT * FROM answers")
+    suspend fun all(): List<StoredAnswer>
+
+    @Query("SELECT * FROM answers WHERE id LIKE :widgetId || '/%'")
+    fun observe(widgetId: String): Flow<List<StoredAnswer>>
+
+    @Query("SELECT body FROM answers WHERE id = :id")
+    suspend fun get(id: String): String?
+
+    @Upsert
+    suspend fun upsert(answer: StoredAnswer)
 }
 
 @Dao
@@ -206,16 +235,17 @@ abstract class AccountDao {
 @Database(
     entities = [
         SavedWidget::class, SavedVersion::class, Placed::class,
-        CachedResponse::class, StoredCount::class, StoredAccount::class,
+        CachedResponse::class, StoredCount::class, StoredAnswer::class, StoredAccount::class,
     ],
-    version = 3,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    version = 4,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 3, to = 4)],
 )
 abstract class TesseraDatabase : RoomDatabase() {
     abstract fun widgets(): WidgetDao
     abstract fun placed(): PlacedDao
     abstract fun responses(): ResponseDao
     abstract fun counts(): CountDao
+    abstract fun answers(): AnswerDao
     abstract fun accounts(): AccountDao
 
     companion object {

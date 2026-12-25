@@ -1,0 +1,170 @@
+{
+ "name": "Flower frame",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "pics": {
+   "type": "photos",
+   "label": "Photos",
+   "count": 6
+  },
+  "next": {
+   "type": "counter",
+   "resets": "never",
+   "sample": 0
+  }
+ },
+ "let": {
+  "n": "max(pics.count, 1)",
+  "off": "next.value - 1 + ease(clamp(next_age / 0.7, 0, 1))",
+  "at": "t / 6 + off",
+  "turn": "t * 60 / 12",
+  "frame": "dark ? '@primary200' : '@primary600'",
+  "inside": "dark ? '@primary800' : '@primary100'",
+  "ink": "dark ? '@primary100' : '@primary800'"
+ },
+ "draw": [
+  {
+   "type": "group",
+   "translate": [
+    85,
+    85
+   ],
+   "rotate": "turn",
+   "draw": [
+    {
+     "type": "path",
+     "d": "M-31.64 -54.80 A32 32 0 0 1 31.64 -54.80 A32 32 0 0 1 63.28 -0.00 A32 32 0 0 1 31.64 54.80 A32 32 0 0 1 -31.64 54.80 A32 32 0 0 1 -63.28 0.00 A32 32 0 0 1 -31.64 -54.80 Z",
+     "fill": "{frame}"
+    },
+    {
+     "type": "path",
+     "d": "M-27.00 -46.76 A27 27 0 0 1 27.00 -46.76 A27 27 0 0 1 54.00 -0.00 A27 27 0 0 1 27.00 46.76 A27 27 0 0 1 -27.00 46.76 A27 27 0 0 1 -54.00 0.00 A27 27 0 0 1 -27.00 -46.76 Z",
+     "fill": "{inside}"
+    },
+    {
+     "type": "group",
+     "clip": "M-27.00 -46.76 A27 27 0 0 1 27.00 -46.76 A27 27 0 0 1 54.00 -0.00 A27 27 0 0 1 27.00 46.76 A27 27 0 0 1 -27.00 46.76 A27 27 0 0 1 -54.00 0.00 A27 27 0 0 1 -27.00 -46.76 Z",
+     "if": "pics.count > 0",
+     "draw": [
+      {
+       "type": "group",
+       "rotate": "0 - turn",
+       "draw": [
+        {
+         "type": "repeat",
+         "over": "pics.items",
+         "as": "pic",
+         "draw": [
+          {
+           "type": "group",
+           "if": "(fract((at - i) / n) * n) < 1 + 0.22",
+           "opacity": "(i == 0 ? 1 : smoothstep(0, 0.22, (fract((at - i) / n) * n))) * (i == n - 1 && n > 1 ? 1 - smoothstep(1, 1 + 0.22, (fract((at - i) / n) * n)) : 1)",
+           "pivot": [
+            0,
+            0
+           ],
+           "scale": "1.01 + 0.08 * min(1.2, (fract((at - i) / n) * n)) / 1.2",
+           "draw": [
+            {
+             "type": "image",
+             "src": "pic",
+             "x": -76,
+             "y": -76,
+             "width": 152,
+             "height": 152
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "if": "!pics.count",
+   "draw": [
+    {
+     "type": "icon",
+     "name": "photo",
+     "cx": 85,
+     "cy": 66,
+     "size": 40,
+     "fill": "{ink}"
+    },
+    {
+     "type": "text",
+     "x": 85,
+     "y": 104,
+     "text": "Tap to add",
+     "size": 16,
+     "weight": 700,
+     "fill": "{ink}",
+     "anchor": "middle"
+    },
+    {
+     "type": "text",
+     "x": 85,
+     "y": 123,
+     "text": "your photos",
+     "size": 16,
+     "weight": 700,
+     "fill": "{ink}",
+     "anchor": "middle"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "if": "pics.count > 0",
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 146,
+     "cy": 146,
+     "r": 20,
+     "fill": "{frame}"
+    },
+    {
+     "type": "circle",
+     "cx": 146,
+     "cy": 146,
+     "r": 15.5,
+     "fill": "{inside}"
+    },
+    {
+     "type": "icon",
+     "name": "edit",
+     "cx": 146,
+     "cy": 146,
+     "size": 17,
+     "fill": "{ink}"
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "{pics.count ? 'set:next:' : 'edit:pics'}{pics.count ? (next.value + 1) % n : ''}",
+   "label": "{pics.count ? 'Next photo' : 'Add photos'}"
+  },
+  {
+   "if": "pics.count > 0",
+   "area": [
+    119,
+    119,
+    51,
+    51
+   ],
+   "do": "edit:pics",
+   "label": "Choose photos"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "Battery thermometer",
+  "size": [170, 170],
+  "loop": 6,
+  "data": {
+    "phone": {"type": "device"}
+  },
+  "let": {
+    "c": "phone.battery.temperature",
+    "have": "has(phone.battery)",
+    "y": "126 - clamp(c, 0, 50) * 1.84 * enter - (have ? sin(t * 2 * pi / 3) * 0.7 : 0)"
+  },
+  "draw": [
+    { "type": "path", "d": "M25 5 L145 5 A16 16 0 0 0 161 21 L161 149 A16 16 0 0 0 145 165 L25 165 A16 16 0 0 0 9 149 L9 21 A16 16 0 0 0 25 5 Z", "fill": "#F6B221" },
+    { "type": "path", "d": "M29 11 L141 11 A14 14 0 0 0 155 25 L155 145 A14 14 0 0 0 141 159 L29 159 A14 14 0 0 0 15 145 L15 25 A14 14 0 0 0 29 11 Z", "stroke": "#231C12", "strokeWidth": 2.5 },
+    { "type": "text", "x": 27, "y": 44, "text": "Battery", "size": 14, "weight": 700, "anchor": "start", "fill": "#231C12" },
+    { "type": "text", "x": 24, "y": 101, "text": "{have ? c : 0|0}°", "size": 50, "weight": 800, "anchor": "start", "fill": "#231C12", "maxWidth": 72, "if": "have" },
+    { "type": "text", "x": 26, "y": 98, "text": "–", "size": 54, "weight": 800, "anchor": "start", "fill": "#231C12", "if": "!have" },
+    { "type": "text", "x": 27, "y": 128, "text": "{!have ? 'No reading' : c < 15 ? 'Chilly' : c < 35 ? 'Feels fine' : c < 40 ? 'Warm' : 'Too hot'}", "size": 14, "weight": 700, "anchor": "start", "fill": "{have && c >= 40 ? '#A51E12' : '#231C12'}", "maxWidth": 69 },
+    { "type": "rect", "x": 99, "y": 22, "width": 47, "height": 126, "rx": 12, "fill": "#FFFBEF", "stroke": "#231C12", "strokeWidth": 2 },
+    { "type": "repeat", "count": 11, "draw": [{"type": "line", "x1": "i % 2 ? 119 : 122", "y1": "126 - i * 9.2", "x2": 126, "y2": "126 - i * 9.2", "stroke": "#231C12", "strokeWidth": 1.4, "cap": "butt"}] },
+    { "type": "repeat", "count": 3, "draw": [{"type": "text", "x": 117, "y": "126.5 - i * 36.8", "text": "{i * 20}", "size": 11, "weight": 700, "anchor": "end", "fill": "#231C12", "valign": "middle"}] },
+    { "type": "rect", "x": 130.5, "y": 28, "width": 7, "height": 104, "rx": 3.5, "fill": "#E9DFC8" },
+    { "type": "rect", "x": 130.5, "y": "y", "width": 7, "height": "134 - y", "rx": 3.5, "fill": "#D32F1E" },
+    { "type": "circle", "cx": 134, "cy": 136, "r": 8, "fill": "#D32F1E" },
+    { "type": "circle", "cx": 131.5, "cy": 133.5, "r": 2, "fill": "#FFFFFF", "opacity": 0.7 },
+    { "type": "path", "d": "M9 60 L70 5 L92 5 L9 80 Z", "fill": "#FFFFFF", "opacity": "0.05 + 0.13 * pulse(t / 6)" }
+  ],
+  "taps": [
+    { "do": "open:battery", "label": "Battery" }
+  ]
+}

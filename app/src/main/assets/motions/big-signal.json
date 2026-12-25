@@ -1,0 +1,30 @@
+{
+  "name": "Big signal",
+  "size": [170, 170],
+  "loop": 6,
+  "data": {
+    "phone": {"type": "device"}
+  },
+  "let": {
+    "wifi": "phone.network == 'wifi'",
+    "mobile": "phone.network == 'mobile'",
+    "none": "!wifi && !mobile",
+    "ink": "wifi ? (dark ? '@primary200' : '@primary600') : mobile ? (dark ? '@third200' : '@third600') : (dark ? '@neutral600' : '@neutral400')",
+    "soft": "mobile ? (dark ? '@third400' : '@third500') : (dark ? '@primary400' : '@primary500')",
+    "pill": "wifi ? (dark ? '@primary50' : '@primary900') : mobile ? (dark ? '@third50' : '@third900') : (dark ? '@neutral200' : '@neutral800')",
+    "word": "wifi ? (dark ? '@primary900' : '@primary50') : mobile ? (dark ? '@third900' : '@third50') : (dark ? '@neutral900' : '@neutral50')"
+  },
+  "draw": [
+    {"type": "repeat", "count": 3, "if": "!mobile", "draw": [
+      { "type": "arc", "cx": 85, "cy": 128, "r": "46 + i * 32", "from": -40, "sweep": 80, "stroke": {"mix": ["{ink}", "{soft}"], "by": "none ? 0 : pulse(t / 3 - i * 0.2)"}, "strokeWidth": 22, "cap": "round" }
+    ] },
+    {"type": "repeat", "count": 4, "if": "mobile", "draw": [
+      { "type": "rect", "x": "8 + i * 40", "y": "92 - i * 27 - 2.5 * pulse(t / 3 - i * 0.17)", "width": 34, "height": "27 + i * 27 + 2.5 * pulse(t / 3 - i * 0.17)", "rx": 14, "fill": {"mix": ["{ink}", "{soft}"], "by": "pulse(t / 3 - i * 0.2)"} }
+    ] },
+    { "type": "rect", "x": 31, "y": 129, "width": 108, "height": 36, "rx": 18, "fill": "{pill}" },
+    { "type": "text", "x": 85, "y": 147, "text": "{wifi ? 'Wi-Fi' : mobile ? 'Mobile' : 'Offline'}", "size": 18, "weight": 700, "anchor": "middle", "fill": "{word}", "valign": "middle" }
+  ],
+  "taps": [
+    { "do": "open:internet", "label": "Internet settings" }
+  ]
+}

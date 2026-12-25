@@ -1,0 +1,73 @@
+{
+  "name": "Penguins on the ice",
+  "size": [360, 360],
+  "loop": 12,
+  "data": { "b": { "type": "device" } },
+  "let": {
+    "ok": "has(b.battery.level)",
+    "lv": "ok ? clamp(b.battery.level / 100, 0, 1) : 0.5",
+    "ch": "b.battery.charging ? 1 : 0",
+    "low": "ok && !ch && lv <= 0.2 ? 1 : 0",
+    "melt": "1 - lv * enter",
+    "bob": "sin(t * pi / 3)",
+    "blink": "1 - 0.9 * pulse(clamp((fract(t / 6) - 0.95) / 0.05, 0, 1))",
+    "top1": "'M -124 4 L -114 -24 L -84 -38 L -64 -76 L -32 -96 L -8 -72 L 16 -62 L 36 -50 L 108 -46 L 122 -18 L 128 4 Z'",
+    "top0": "'M -42 4 L -41 -3 L -36 -8 L -26 -10 L -14 -11 L -4 -11 L 6 -11 L 14 -11 L 36 -10 L 42 -4 L 43 4 Z'"
+  },
+  "background": { "linear": [0, -40, 0, 190], "colors": ["#8FC7E8", "#CDE6EE", "#FFE3D2"] },
+  "draw": [
+    { "type": "path", "d": "M -80 178 L -60 160 L -30 168 L 6 142 L 34 156 L 62 148 L 96 170 L 150 178 Z M 250 178 L 300 158 L 330 166 L 366 138 L 398 152 L 440 144 L 440 178 Z", "fill": "#A9CFE0" },
+    { "type": "path", "d": "M 6 142 L 34 156 L 20 160 L 24 178 L 60 178 L 96 170 L 62 148 Z M 366 138 L 398 152 L 380 160 L 384 178 L 440 178 L 440 144 Z", "fill": "#8DB9D2", "opacity": 0.7 },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "path", "d": "M -12 -4 Q -5 -8 0 0 Q 5 -8 12 -4", "translate": ["left - 20 + fract(t / 12 + i * 0.07) * (right - left + 40)", "126 + i * 9 + sin(t * pi / 2 + i) * 3"], "scale": ["0.6 + i * 0.1", "(0.6 + i * 0.1) * (1 + 0.35 * sin(t * pi * 2 + i))"], "stroke": "#4E7D9C", "strokeWidth": 2 }
+    ] },
+    { "type": "rect", "x": -80, "y": 176, "width": 520, "height": 300, "fill": { "linear": [0, 176, 0, 372], "colors": ["#4FB5C9", "#1D7FA6", "#0B3F6E"] } },
+    { "type": "repeat", "count": 4, "draw": [
+      { "type": "path", "d": "M -12 0 L 12 0 L 50 240 L -44 240 Z", "translate": ["36 + i * 96", 190], "rotate": "10 + sin(t * pi / 6 + i * 2) * 4", "fill": { "linear": [0, 0, 0, 170], "colors": ["#FFFFFF26", "#FFFFFF00"] } }
+    ] },
+
+    { "type": "group", "translate": ["left - 90 + fract(t / 24 + 0.35) * (right - left + 180)", "312 + sin(t * pi / 6) * 6"], "opacity": 0.5, "draw": [
+      { "type": "path", "d": "M -62 0 C -50 -4 -40 -14 -14 -18 C 16 -22 44 -14 54 0 C 46 12 10 18 -16 12 C -36 8 -48 4 -62 0 Z", "fill": "#0A3562" },
+      { "type": "path", "d": "M -56 0 C -66 -4 -74 -14 -84 -14 C -82 -6 -80 -2 -76 1 C -80 6 -82 10 -82 16 C -72 14 -64 6 -56 0 Z", "scale": ["0.92 + 0.08 * sin(t * pi / 1.5)", 1], "pivot": [-56, 0], "fill": "#0A3562" },
+      { "type": "path", "d": "M 8 8 C 4 20 -8 26 -16 26 C -14 18 -8 10 -4 8 Z", "fill": "#0A3562" },
+      { "type": "circle", "cx": 40, "cy": -3, "r": 1.8, "fill": "#A9E4F2" }
+    ] },
+
+    { "type": "group", "translate": [219, "190 + bob * 2.5"], "rotate": "sin(t * pi / 6 + 1) * (1 + 2 * melt)", "draw": [
+      { "type": "path", "d": "M -124 4 L 128 4 L 134 34 L 104 68 L 86 106 L 44 122 L 10 150 L -28 124 L -70 104 L -98 62 L -134 32 Z", "to": "M -42 4 L 43 4 L 44 12 L 34 20 L 24 28 L 12 32 L 0 37 L -10 31 L -22 26 L -34 17 L -44 11 Z", "by": "melt", "fill": { "linear": [0, 0, 0, 150], "colors": ["#D2F6FA", "#7FD3E2CC", "#3C9DC266"] } },
+      { "type": "path", "d": "M -20 4 L 128 4 L 134 34 L 104 68 L 86 106 L 44 122 L 10 150 L 24 96 L -8 58 Z", "to": "M -6 4 L 43 4 L 44 12 L 34 20 L 24 28 L 12 32 L 0 37 L 8 24 L -2 14 Z", "by": "melt", "fill": "#2F8FB8", "opacity": 0.3 },
+      { "type": "path", "d": "{top1}", "to": "{top0}", "by": "melt", "fill": { "linear": [-80, -90, 90, 10], "colors": ["#FFFFFF", "#F1FBFE", "#CFEAF4"] } },
+      { "type": "path", "d": "M -32 -96 L -8 -72 L 16 -62 L 4 -34 L 22 4 L -52 4 L -30 -38 Z", "to": "M -14 -11 L -4 -11 L 6 -11 L 2 -6 L 8 4 L -16 4 L -10 -5 Z", "by": "melt", "fill": "#A9D8E8", "opacity": 0.75 },
+      { "type": "path", "d": "M 108 -46 L 122 -18 L 128 4 L 74 4 L 88 -22 Z M -114 -24 L -84 -38 L -92 -10 L -84 4 L -124 4 Z", "to": "M 36 -10 L 42 -4 L 43 4 L 26 4 L 30 -4 Z M -41 -3 L -36 -8 L -36 -4 L -32 4 L -42 4 Z", "by": "melt", "fill": "#B9E0EC", "opacity": 0.7 },
+
+      { "type": "repeat", "count": "lv > 0.66 ? 3 : (lv > 0.33 ? 2 : 1)", "draw": [
+        { "type": "group", "translate": ["(i == 0 ? mix(92, 10, melt) : (i == 1 ? mix(62, -14, melt) : mix(38, 0, melt))) + sin(t * pi / 3 + i * 2) * 0.8", "mix(-46, -9, melt)"], "rotate": "sin(t * pi / (ch ? 0.75 : 1.5) + i * 1.6) * (ch ? 5 : 2.5)", "scale": "i == 2 ? 0.66 : (i == 1 ? 0.92 : 1.05)", "draw": [
+          { "type": "ellipse", "cx": 0, "cy": 1, "rx": 15, "ry": 3, "fill": "#5C9DB8", "opacity": 0.4 },
+          { "type": "ellipse", "cx": -6, "cy": 0, "rx": 6, "ry": 3, "fill": "#F79A2E" },
+          { "type": "ellipse", "cx": 6, "cy": 0, "rx": 6, "ry": 3, "fill": "#F79A2E" },
+          { "type": "path", "d": "M -12 -36 C -20 -30 -22 -18 -19 -10 C -14 -14 -12 -22 -11 -30 Z M 12 -36 C 20 -30 22 -18 19 -10 C 14 -14 12 -22 11 -30 Z", "scale": ["ch ? 1.12 + 0.12 * sin(t * pi * 2 + i) : 1", 1], "fill": "#1E2F4F" },
+          { "type": "path", "d": "M 0 -58 C 10 -58 14 -51 13 -42 C 17 -32 18 -16 13 -5 C 10 0 -10 0 -13 -5 C -18 -16 -17 -32 -13 -42 C -14 -51 -10 -58 0 -58 Z", "fill": "{i == 2 ? '#8A99B3' : '#263A5E'}" },
+          { "type": "path", "d": "M 0 -36 C 8 -38 11 -26 10 -14 C 9 -4 5 -2 0 -2 C -5 -2 -9 -4 -10 -14 C -11 -26 -8 -38 0 -36 Z M -9 -46 C -9 -53 -2 -53 0 -48 C 2 -53 9 -53 9 -46 C 8 -39 3 -38 0 -38 C -3 -38 -8 -39 -9 -46 Z", "fill": "#FFFFFF" },
+          { "type": "path", "if": "i < 2", "d": "M -12 -39 Q 0 -31 12 -39 L 12 -34 Q 0 -26 -12 -34 Z", "fill": "{i ? '#F2C14E' : '#F0566A'}" },
+          { "type": "path", "if": "!ch", "d": "M -4.6 -46 L -4.6 -45.6 M 4.6 -46 L 4.6 -45.6", "scale": [1, "blink"], "pivot": [0, -46], "stroke": "#17233D", "strokeWidth": 3.6 },
+          { "type": "path", "if": "ch", "d": "M -7 -44.6 Q -4.6 -48.4 -2.4 -44.6 M 2.4 -44.6 Q 4.6 -48.4 7 -44.6", "stroke": "#17233D", "strokeWidth": 1.8 },
+          { "type": "path", "d": "M -3 -43 L 3 -43 L 0 -38.5 Z", "fill": "#F79A2E" }
+        ] }
+      ] }
+    ] },
+
+    { "type": "wave", "y": 196, "height": 3, "length": 130, "speed": 21.7, "fill": { "linear": [0, 190, 0, 372], "colors": ["#7FDCE680", "#1D7FA640", "#0B3F6E00"] } },
+    { "type": "wave", "y": 196, "height": 3, "length": 130, "speed": 21.7, "stroke": "#FFFFFF", "strokeWidth": 2, "opacity": 0.6 },
+    { "type": "repeat", "count": 6, "draw": [
+      { "type": "group", "translate": ["58 + sin(t * pi / 6 - i * 0.2) * 70 + (i % 3) * 13", "264 + floor(i / 2) * 13 + sin(t * pi / 3 + i) * 3"], "scale": ["clamp(cos(t * pi / 6 - i * 0.2) * 5, -1, 1)", 1], "draw": [
+        { "type": "path", "d": "M -4 0 L -10 -4 L -10 4 Z M -6 0 C -2 -5 5 -4 8 0 C 5 4 -2 5 -6 0 Z", "fill": "#FFD9A0" }
+      ] }
+    ] },
+    { "type": "repeat", "if": "ch", "count": 26, "draw": [
+      { "type": "circle", "cx": "left + rnd(i) * (right - left) + sin(t * pi / 3 + i) * 8", "cy": "top - 6 + fract(t / 6 + rnd(i + 40)) * (200 - top)", "r": "1.4 + rnd(i + 80) * 2.2", "fill": "#FFFFFF", "opacity": "1 - smoothstep(0.9, 1, fract(t / 6 + rnd(i + 40)))" }
+    ] },
+
+    { "type": "text", "x": 26, "y": 82, "text": "{b.battery.level|0}{ok ? '%' : ''}", "size": 72, "weight": 800, "maxWidth": 230, "fill": "#17406B" },
+    { "type": "text", "x": 30, "y": 106, "text": "{ok ? (ch ? (lv >= 1 ? 'Frozen solid again' : 'Freezing back') : (low ? 'Hardly any ice left' : (lv > 0.66 ? 'Room for everyone' : 'The ice is melting'))) : 'No reading yet'}", "size": 15, "weight": 600, "maxWidth": 140, "fill": "#23537F" }
+  ]
+}

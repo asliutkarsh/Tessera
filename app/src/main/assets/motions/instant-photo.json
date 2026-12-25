@@ -1,0 +1,220 @@
+{
+ "name": "Instant photo",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 8,
+ "data": {
+  "pics": {
+   "type": "photos",
+   "label": "Photos",
+   "count": 8
+  },
+  "next": {
+   "type": "counter",
+   "resets": "never",
+   "sample": 0
+  }
+ },
+ "let": {
+  "one": "next.value % max(pics.count, 1)"
+ },
+ "draw": [
+  {
+   "type": "group",
+   "translate": [
+    89,
+    86
+   ],
+   "rotate": "9 + 0.8 * sin(t * pi / 4 + 2)",
+   "draw": [
+    {
+     "type": "rect",
+     "x": -62,
+     "y": -70,
+     "width": 124,
+     "height": 146,
+     "rx": 5,
+     "fill": "#D9C9A8"
+    },
+    {
+     "type": "rect",
+     "x": -52,
+     "y": -60,
+     "width": 104,
+     "height": 98,
+     "rx": 2,
+     "fill": "#8E7F68"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    84,
+    87
+   ],
+   "pivot": [
+    0,
+    -72
+   ],
+   "rotate": "-4 + 1.2 * sin(t * pi / 4)",
+   "draw": [
+    {
+     "type": "rect",
+     "x": -64,
+     "y": -74,
+     "width": 128,
+     "height": 152,
+     "rx": 5,
+     "fill": "#FFFDF6"
+    },
+    {
+     "type": "rect",
+     "x": -54,
+     "y": -64,
+     "width": 108,
+     "height": 106,
+     "rx": 2,
+     "fill": "#CFE0E3"
+    },
+    {
+     "type": "repeat",
+     "over": "pics.items",
+     "as": "pic",
+     "draw": [
+      {
+       "type": "image",
+       "src": "pic",
+       "x": -54,
+       "y": -64,
+       "width": 108,
+       "height": 106,
+       "rx": 2,
+       "if": "i == one"
+      }
+     ]
+    },
+    {
+     "type": "rect",
+     "x": -54,
+     "y": -64,
+     "width": 108,
+     "height": 106,
+     "rx": 2,
+     "fill": "#5B4A3A",
+     "opacity": "1 - smoothstep(0.2, 3.2, next_age)",
+     "if": "pics.count > 0"
+    },
+    {
+     "type": "rect",
+     "x": -54,
+     "y": -64,
+     "width": 108,
+     "height": 106,
+     "rx": 2,
+     "fill": "#E9A25C",
+     "opacity": "0.5 * (1 - smoothstep(1.5, 5, next_age))",
+     "if": "pics.count > 0"
+    },
+    {
+     "type": "group",
+     "clip": {
+      "type": "rect",
+      "x": -54,
+      "y": -64,
+      "width": 108,
+      "height": 106
+     },
+     "draw": [
+      {
+       "type": "path",
+       "d": "M-40 -80 L-18 -80 L-58 60 L-80 60 Z",
+       "fill": "#FFFFFF",
+       "opacity": 0.3,
+       "translate": [
+        "-60 + 230 * clamp((fract(t / 8) - 0.55) / 0.16, 0, 1)",
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "x": -52,
+     "y": 66,
+     "text": "{date('d MMMM')}",
+     "size": 18,
+     "weight": 600,
+     "fill": "#3A3441",
+     "anchor": "start",
+     "font": "serif",
+     "italic": true,
+     "maxWidth": 80,
+     "if": "pics.count > 0"
+    },
+    {
+     "type": "icon",
+     "name": "edit",
+     "cx": 47,
+     "cy": 60,
+     "size": 16,
+     "fill": "#8A7F78",
+     "if": "pics.count > 0"
+    },
+    {
+     "type": "icon",
+     "name": "photo",
+     "cx": 0,
+     "cy": -11,
+     "size": 46,
+     "fill": "#7D9AA1",
+     "if": "!pics.count"
+    },
+    {
+     "type": "text",
+     "x": 0,
+     "y": 66,
+     "text": "Tap to add photos",
+     "size": 14.5,
+     "weight": 600,
+     "fill": "#3A3441",
+     "anchor": "middle",
+     "font": "serif",
+     "italic": true,
+     "maxWidth": 116,
+     "if": "!pics.count"
+    },
+    {
+     "type": "path",
+     "d": "M-20 -7 L18 -9 L20 7 L-18 9 Z",
+     "fill": "#F2C14E",
+     "opacity": 0.92,
+     "translate": [
+      2,
+      -73
+     ],
+     "rotate": -4
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "{pics.count > 1 ? 'set:next:' : 'edit:pics'}{pics.count > 1 ? (next.value + 1) % pics.count : ''}",
+   "label": "{pics.count > 1 ? 'Next photo' : 'Choose photos'}"
+  },
+  {
+   "if": "pics.count > 0",
+   "area": [
+    112,
+    122,
+    56,
+    48
+   ],
+   "do": "edit:pics",
+   "label": "Choose photos"
+  }
+ ]
+}

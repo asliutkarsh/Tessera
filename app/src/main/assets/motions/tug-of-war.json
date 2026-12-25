@@ -1,0 +1,69 @@
+{
+  "name": "Tug of war score",
+  "size": [360, 170],
+  "loop": 6,
+  "data": { "us": { "type": "counter", "goal": 10, "resets": "daily" }, "them": { "type": "counter", "goal": 7, "resets": "daily" } },
+  "let": {
+    "a": "t * pi / 3",
+    "shift": "clamp((them_shown - us_shown) * 5, -28, 28)",
+    "pull": "shift + 3 * sin(a * 2) + 1.5 * sin(a * 3 + 1)"
+  },
+  "background": { "linear": [0, 0, 180, 170], "colors": ["#FF9271", "#F0604F"] },
+  "draw": [
+    { "type": "path", "d": "M202 -90 L560 -90 L560 260 L158 260 Z", "translate": ["pull", 0], "fill": { "linear": [180, 0, 360, 170], "colors": ["#2AA59A", "#157A80"] } },
+    { "type": "path", "d": "M202 -90 L158 260", "translate": ["pull", 0], "stroke": "#FFF3DC", "strokeWidth": 4 },
+    { "type": "rect", "x": -80, "y": 152, "width": 520, "height": 110, "fill": "#2B1B3D", "opacity": 0.22 },
+
+    { "type": "path", "d": "M-100 112 L460 112", "translate": ["pull", 0], "stroke": "#8E5A32", "strokeWidth": 7 },
+    { "type": "path", "d": "M-100 111 L460 111", "translate": ["pull", 0], "stroke": "#F1CE93", "strokeWidth": 4.4 },
+    { "type": "repeat", "count": 56, "draw": [
+      { "type": "line", "x1": "-98 + i * 10 + pull", "y1": 114, "x2": "-94 + i * 10 + pull", "y2": 108.6, "stroke": "#B57F49", "strokeWidth": 1.3 }
+    ] },
+    { "type": "group", "translate": ["pull + 180", 112], "rotate": "9 * sin(a * 2 + 1)", "draw": [
+      { "type": "path", "d": "M-9 2 L9 2 L9 30 L0 23 L-9 30 Z", "fill": "#FFF3DC" },
+      { "type": "rect", "x": -5, "y": -6, "width": 10, "height": 12, "rx": 3, "fill": "#2B1B3D" }
+    ] },
+
+    { "type": "repeat", "count": 2, "draw": [
+      { "type": "group", "translate": ["(i == 0 ? 84 : 276) + pull", 154], "scale": ["1 - 2 * i", 1], "draw": [
+        { "type": "repeat", "index": "k", "count": 2, "draw": [
+          { "type": "group", "translate": ["44 - k * 54", 0], "draw": [
+            { "type": "ellipse", "cx": 4, "cy": 1, "rx": 27, "ry": 3.6, "fill": "#2B1B3D", "opacity": 0.35 },
+            { "type": "path", "d": "M-17 -27 L-3 -15 L13 0 M-17 -27 L-8 -10 L-4 0", "stroke": "#2B1B3D", "strokeWidth": 8.5, "cap": "round", "join": "round" },
+            { "type": "path", "d": "M12 -1 L18 -3 M-5 -1 L1 -1", "stroke": "#FFF3DC", "strokeWidth": 6, "cap": "round" },
+            { "type": "group", "pivot": [-12, -24], "rotate": "4 * sin(a * 2 + k + i * 2)", "draw": [
+              { "type": "path", "d": "M-18 -29 L-27 -47", "stroke": "{i == 0 ? (k == 0 ? '#7A2348' : '#FFD36B') : (k == 0 ? '#FFD36B' : '#0E4A57')}", "strokeWidth": 19, "cap": "round" },
+              { "type": "path", "d": "M-25 -49 Q-14 -34 1 -43 M-27 -45 Q-18 -30 -9 -42", "stroke": "{k == 0 ? '#F6C39C' : '#A86A45'}", "strokeWidth": 6.5, "cap": "round", "join": "round" },
+              { "type": "circle", "cx": -31, "cy": -67, "r": 11.5, "fill": "{k == 0 ? '#F6C39C' : '#A86A45'}" },
+              { "type": "path", "if": "k == 0", "d": "M-43 -66 C-45 -80 -28 -84 -20 -73 C-28 -74 -34 -73 -37 -65 Z", "fill": "#3B1D2F" },
+              { "type": "path", "if": "k == 1", "d": "M-43 -70 C-42 -83 -21 -83 -20 -70 L-12 -69 L-20 -66.5 L-43 -67 Z", "fill": "{i == 0 ? '#7A2348' : '#FFF3DC'}" },
+              { "type": "path", "d": "M-27.5 -67 L-23.5 -65 M-28 -60 Q-25 -62 -22 -60", "stroke": "#2B1B3D", "strokeWidth": 1.8, "cap": "round" }
+            ] }
+          ] }
+        ] },
+        { "type": "repeat", "index": "d", "count": 3, "draw": [
+          { "type": "circle", "cx": "62 + fract(t / 1.5 + d / 3) * 14", "cy": "-2 - fract(t / 1.5 + d / 3) * 9", "r": "2 + 4 * fract(t / 1.5 + d / 3)", "fill": "#FFF3DC", "opacity": "0.5 * (1 - fract(t / 1.5 + d / 3))" }
+        ] }
+      ] }
+    ] },
+
+    { "type": "text", "x": 28, "y": 66, "text": "{us.value}", "size": "us.value >= 100 ? 37 : 56", "weight": 800, "maxWidth": 80, "fill": "#FFF8EA" },
+    { "type": "text", "x": 332, "y": 66, "anchor": "end", "text": "{them.value}", "size": "them.value >= 100 ? 37 : 56", "weight": 800, "maxWidth": 80, "fill": "#FFF8EA" },
+    { "type": "text", "x": "us.value >= 10 ? 100 : 68", "y": 38, "text": "US", "size": 14, "weight": 800, "fill": "#5E1A36" },
+    { "type": "text", "x": "them.value >= 10 ? 264 : 294", "y": 38, "anchor": "end", "text": "THEM", "size": 14, "weight": 800, "fill": "#C9F2E6" },
+    { "type": "group", "if": "us.value > 0", "translate": ["us.value >= 10 ? 108 : 76", 57], "opacity": 0.55, "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 7.5, "stroke": "#5E1A36", "strokeWidth": 1.4 },
+      { "type": "line", "x1": -3.375, "y1": 0, "x2": 3.375, "y2": 0, "stroke": "#5E1A36", "strokeWidth": 1.8, "cap": "round" }
+    ] },
+    { "type": "group", "if": "them.value > 0", "translate": ["them.value >= 10 ? 254 : 284", 57], "opacity": 0.7, "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 7.5, "stroke": "#C9F2E6", "strokeWidth": 1.4 },
+      { "type": "line", "x1": -3.375, "y1": 0, "x2": 3.375, "y2": 0, "stroke": "#C9F2E6", "strokeWidth": 1.8, "cap": "round" }
+    ] }
+  ],
+  "taps": [
+    { "area": [-60, -60, 240, 290], "do": "add:us", "label": "A point for us" },
+    { "area": [180, -60, 240, 290], "do": "add:them", "label": "A point for them" },
+    { "area": ["us.value >= 10 ? 90 : 56", 42, 48, 48], "do": "{us.value > 0 ? 'add:us:-1' : 'add:us'}", "label": "Take back our point" },
+    { "area": ["them.value >= 10 ? 226 : 256", 42, 48, 48], "do": "{them.value > 0 ? 'add:them:-1' : 'add:them'}", "label": "Take back their point" }
+  ]
+}

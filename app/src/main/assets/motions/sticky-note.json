@@ -1,0 +1,21 @@
+{
+  "name": "Sticky note",
+  "size": [170, 170],
+  "loop": 6,
+  "data": {
+    "note": {"type": "text", "label": "Your note", "sample": "Water the plants before Friday"}
+  },
+  "let": {
+    "s": "len(note.value) < 14 ? 34 : len(note.value) < 34 ? 27 : len(note.value) < 60 ? 21 : 17",
+    "rows": "len(note.value) < 34 ? 3 : len(note.value) < 60 ? 4 : 6",
+    "lift": "(0.62 + 0.3 * sin(t * pi / 3)) * (len(note.value) < 60 ? 1 : 0.45)"
+  },
+  "draw": [
+    {"type": "group", "translate": [87, 87], "rotate": "5 + 0.7 * sin(t * pi / 3)", "draw": [{"type": "rect", "x": -72, "y": -72, "width": 144, "height": 144, "rx": 7, "fill": "#FF7B54"}]},
+    {"type": "group", "translate": [84, 86], "rotate": "-4.5", "draw": [{"type": "rect", "x": -73, "y": -73, "width": 146, "height": 146, "rx": 7, "fill": "#54C6B0"}]},
+    {"type": "group", "translate": [11, 11], "rotate": "0.4 * sin(t * pi / 3 + 1)", "pivot": [74, 0], "draw": [{"type": "path", "d": "M7 0 H141 Q148 0 148 7 V130 L130 148 H7 Q0 148 0 141 V7 Q0 0 7 0 Z", "fill": "#FFD94A", "to": "M7 0 H141 Q148 0 148 7 V106 L106 148 H7 Q0 148 0 141 V7 Q0 0 7 0 Z", "by": "lift"}, {"type": "path", "d": "M148 130 L130 148 L130 133 Q130 130 133 130 Z", "fill": "#F0AE00", "to": "M148 106 L106 148 L106 113 Q106 106 113 106 Z", "by": "lift"}, {"type": "text", "x": 14, "y": "9 + s", "text": "{note.value}", "size": "s", "weight": 700, "fill": "#3B2A00", "maxWidth": 122, "lines": "rows", "lineHeight": 1.16, "if": "has(note.value)"}, {"type": "text", "x": 14, "y": 36, "text": "Tap to\nwrite a note", "size": 24, "weight": 700, "fill": "#3B2A00", "lineHeight": 1.16, "maxWidth": 126, "lines": 3, "if": "!has(note.value)"}, {"type": "icon", "name": "edit", "cx": 26, "cy": 126, "size": 20, "fill": "#3B2A00", "opacity": 0.55, "if": "!has(note.value) || len(note.value) < 50"}]}
+  ],
+  "taps": [
+    {"do": "edit:note", "label": "Change the note"}
+  ]
+}

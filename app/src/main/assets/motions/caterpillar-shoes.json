@@ -1,0 +1,53 @@
+{
+  "name": "Sixteen little shoes",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "steps": { "type": "steps", "goal": 8000 } },
+  "let": {
+    "goal": "has(steps.goal) ? max(steps.goal, 1) : 8000",
+    "share": "steps.value / goal",
+    "w": "t * pi * 2 / 3",
+    "headY": "94 + 4 * sin(w - 5.6)",
+    "blink": "1 - 0.9 * pulse(clamp((fract(t / 4) - 0.94) / 0.06, 0, 1))"
+  },
+  "background": { "linear": [0, -20, 0, 170], "colors": ["#FBF6B4", "#D3EA84", "#86CC62"] },
+  "draw": [
+    { "type": "repeat", "count": 6, "draw": [
+      { "type": "path", "d": "M0 0 C-40 -50 -34 -130 10 -190 C46 -130 44 -50 0 0 Z", "translate": ["-50 + i * 92", 190], "rotate": "-30 + i * 12 + 2 * sin(t * pi / 6 + i)", "fill": { "linear": [0, -190, 0, 0], "colors": ["#B7DF6A", "#5DB24F"] }, "opacity": 0.38 }
+    ] },
+    { "type": "path", "d": "M-90 160 C-20 136 80 146 180 146 C280 146 350 138 450 150 L450 270 L-90 270 Z", "fill": { "linear": [0, 138, 0, 180], "colors": ["#2F8F57", "#14603F"] } },
+    { "type": "path", "d": "M-90 176 C40 152 240 160 450 162 M60 157 C80 166 90 176 94 190 M170 157 C190 164 202 176 208 190 M280 158 C300 166 312 176 318 190", "stroke": "#7CCB72", "strokeWidth": 2, "cap": "round", "opacity": 0.5 },
+    { "type": "ellipse", "cx": 172, "cy": 151, "rx": 152, "ry": 5, "fill": "#0C4A32", "opacity": 0.35 },
+    { "type": "repeat", "count": 8, "draw": [
+      { "type": "group", "translate": ["38 + i * 30", "122 + 4 * sin(w - i * 0.8)"], "draw": [
+        { "type": "path", "d": "M-4 12 L-4 22 M-8 27 L-8 20 L-1 20 C0 23 6 23 6 27 Z", "rotate": ["17 * sin(w * 2 - i * 0.8 + 3.1)", 0, 8], "stroke": "{share * 8 > i ? '#8E1F3C' : '#4E8E57'}", "strokeWidth": 3, "cap": "round", "fill": "{share * 8 > i ? '#8E1F3C' : '#4E8E57'}" },
+        { "type": "group", "rotate": ["17 * sin(w * 2 - i * 0.8)", 0, 8], "draw": [
+          { "type": "path", "d": "M3 12 L3 24", "stroke": "{share * 8 > i ? '#7A3B4A' : '#5A9A60'}", "strokeWidth": 4, "cap": "round" },
+          { "type": "path", "d": "M-2 29 L-2 20 L6 20 C7 24 14 24 14 29 Z", "fill": "{share * 8 > i ? '#E23558' : '#74B474'}" },
+          { "type": "path", "d": "M-2 29.5 L14 29.5", "stroke": "{share * 8 > i ? '#FFF6E4' : '#C4E6AE'}", "strokeWidth": 2.4, "cap": "round" }
+        ] },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 20, "fill": { "mix": ["#FF6B6B", "#FFB03A"], "by": "i / 7" }, "opacity": "share * 8 > i ? 1 : 0" },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 20, "fill": "#B5E196", "opacity": "share * 8 > i ? 0 : 1" },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 20, "fill": { "radial": [-6, -9, 30], "colors": ["#FFFFFF73", "#FFFFFF00", "#7A1F3A4D"] } }
+      ] }
+    ] },
+    { "type": "group", "translate": [292, "headY"], "rotate": "4 * sin(w / 2)", "draw": [
+      { "type": "path", "d": "M-9 -24 C-12 -36 -18 -42 -24 -44 M9 -25 C11 -38 17 -44 24 -47", "rotate": "4 * sin(w + 1)", "pivot": [0, -22], "stroke": "#7A3B4A", "strokeWidth": 3, "cap": "round" },
+      { "type": "circle", "cx": "-25 + 3 * sin(w + 1)", "cy": -45, "r": 5, "fill": "#E23558" },
+      { "type": "circle", "cx": "25 + 3 * sin(w + 1)", "cy": -48, "r": 5, "fill": "#E23558" },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 29, "fill": { "radial": [-8, -12, 42], "colors": ["#FFE98C", "#FFC93C", "#F09A2C"] } },
+      { "type": "repeat", "count": 2, "draw": [
+        { "type": "group", "translate": ["-6 + i * 21", -4], "scale": [1, "blink"], "draw": [
+          { "type": "ellipse", "cx": 0, "cy": 0, "rx": 7.5, "ry": 8.5, "fill": "#FFFFFF" },
+          { "type": "circle", "cx": 1.8, "cy": 0.6, "r": 4.8, "fill": "#432235" },
+          { "type": "circle", "cx": 0.4, "cy": -1.6, "r": 1.7, "fill": "#FFFFFF" }
+        ] }
+      ] },
+      { "type": "path", "d": "{share >= 1 ? 'M-3 9 Q5 22 15 9 Z' : 'M-2 11 Q5 17 13 11'}", "stroke": "#8A2B33", "strokeWidth": 2.4, "cap": "round", "fill": "{share >= 1 ? '#8A2B33' : '#00000000'}" },
+      { "type": "ellipse", "cx": -14, "cy": 8, "rx": 5, "ry": 3.4, "fill": "#F2654A", "opacity": 0.5 },
+      { "type": "ellipse", "cx": 22, "cy": 7, "rx": 4, "ry": 3.4, "fill": "#F2654A", "opacity": 0.5 }
+    ] },
+    { "type": "text", "x": 24, "y": 62, "text": "{steps.value|#,##0}", "size": 52, "weight": 800, "maxWidth": 180, "fill": "#17503A" },
+    { "type": "text", "x": 26, "y": 81, "text": "{share >= 1 ? 'All shoes are on!' : 'A pair for every ' + goal / 8 + ' steps'}", "size": 13, "weight": 600, "fill": "#24603C" }
+  ]
+}

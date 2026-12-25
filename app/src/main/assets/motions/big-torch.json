@@ -1,0 +1,29 @@
+{
+  "name": "Big torch",
+  "size": [170, 170],
+  "loop": 9,
+  "data": {
+    "phone": {"type": "device"},
+    "press": {"type": "counter", "resets": "daily", "sample": 0}
+  },
+  "let": {
+    "on": "phone.torch",
+    "edge": "on ? (dark ? '@third400' : '@third400') : (dark ? '@primary800' : '@primary200')",
+    "rim": "on ? (dark ? '@third200' : '@third200') : (dark ? '@primary900' : '@primary100')",
+    "face": "on ? (dark ? '@third50' : '@third50') : (dark ? '@primary700' : '@primary700')",
+    "sign": "on ? (dark ? '@third900' : '@third900') : (dark ? '@primary100' : '@primary50')",
+    "hop": "0.88 + 0.12 * spring(clamp(press_age / 0.7, 0, 1))"
+  },
+  "draw": [
+    {"type": "group", "scale": "hop", "pivot": [85, 85], "draw": [
+      { "type": "flower", "cx": 85, "cy": 85, "r": 81, "petals": 12, "depth": 0.14, "fill": "{edge}", "rotate": "t * 30 / 9 * (on ? 2 : 1)" },
+      { "type": "flower", "cx": 85, "cy": 85, "r": 70, "petals": 12, "depth": 0.14, "fill": "{rim}", "rotate": "0 - t * 30 / 9", "if": "on" },
+      { "type": "circle", "cx": 85, "cy": 85, "r": "on ? 54 + sin(t * 2 * pi / 3) * 1.5 : 60", "fill": "{face}" },
+      { "type": "icon", "name": "{on ? 'torch' : 'torch'}", "cx": 85, "cy": "on ? 78 : 76", "size": "on ? 50 : 54", "fill": "{sign}" },
+      { "type": "text", "x": 85, "y": "on ? 116 : 121", "text": "{on ? 'On' : 'Off'}", "size": 15, "weight": 700, "anchor": "middle", "fill": "{sign}" }
+    ] }
+  ],
+  "taps": [
+    { "do": ["torch", "add:press"], "label": "{on ? 'Switch the torch off' : 'Switch the torch on'}" }
+  ]
+}

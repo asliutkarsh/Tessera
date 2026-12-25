@@ -1,0 +1,312 @@
+{
+ "name": "App planets",
+ "size": [
+  360,
+  360
+ ],
+ "loop": 12,
+ "data": {
+  "mine": {
+   "type": "apps",
+   "label": "Apps",
+   "count": 6
+  }
+ },
+ "let": {
+  "n": "mine.count",
+  "sky": "dark ? '#1A2349' : '#F5EBD7'",
+  "ink": "dark ? '#F1E4C8' : '#24305E'",
+  "sun": "dark ? '#F59A3E' : '#EE7F2B'",
+  "core": "dark ? '#FFB85E' : '#F9A44C'",
+  "onSun": "'#3A1B0C'",
+  "moon": "dark ? '#2A3565' : '#FFF9EC'",
+  "ringed": "dark ? '#D9A441' : '#D9A441'"
+ },
+ "draw": [
+  {
+   "type": "circle",
+   "cx": 180,
+   "cy": 180,
+   "r": 172,
+   "fill": "{sky}"
+  },
+  {
+   "type": "repeat",
+   "count": 60,
+   "draw": [
+    {
+     "type": "line",
+     "x1": 180,
+     "y1": "i % 5 ? 14 : 14",
+     "x2": 180,
+     "y2": "i % 5 ? 18 : 23",
+     "stroke": "{ink}",
+     "strokeWidth": 1.4,
+     "cap": "round",
+     "rotate": [
+      "i * 6",
+      180,
+      180
+     ],
+     "opacity": "i % 5 ? 0.45 : 0.9"
+    }
+   ]
+  },
+  {
+   "type": "circle",
+   "cx": 180,
+   "cy": 180,
+   "r": 74,
+   "stroke": "{ink}",
+   "strokeWidth": 1.2,
+   "opacity": 0.4
+  },
+  {
+   "type": "circle",
+   "cx": 180,
+   "cy": 180,
+   "r": 107,
+   "stroke": "{ink}",
+   "strokeWidth": 1.2,
+   "opacity": 0.4
+  },
+  {
+   "type": "circle",
+   "cx": 180,
+   "cy": 180,
+   "r": 138,
+   "stroke": "{ink}",
+   "strokeWidth": 1.2,
+   "opacity": 0.4
+  },
+  {
+   "type": "repeat",
+   "count": 22,
+   "draw": [
+    {
+     "type": "circle",
+     "cx": "180 + sin(i * 2.4) * (48 + rnd(i) * 104)",
+     "cy": "180 - cos(i * 2.4) * (48 + rnd(i) * 104)",
+     "r": "0.9 + rnd(i + 30)",
+     "fill": "{ink}",
+     "opacity": "0.25 + 0.45 * pulse(t / 6 + rnd(i + 60))"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "if": "live",
+   "draw": [
+    {
+     "type": "arc",
+     "cx": 180,
+     "cy": 180,
+     "r": 158,
+     "from": "second * 6 - 26",
+     "sweep": 26,
+     "stroke": "{sun}",
+     "strokeWidth": 2.4,
+     "cap": "round",
+     "opacity": 0.5
+    },
+    {
+     "type": "circle",
+     "cx": "180 + 158 * sin(second * pi / 30)",
+     "cy": "180 - 158 * cos(second * pi / 30)",
+     "r": 4.5,
+     "fill": "{sun}"
+    }
+   ]
+  },
+  {
+   "type": "flower",
+   "cx": 180,
+   "cy": 180,
+   "r": 40,
+   "petals": 16,
+   "depth": 0.2,
+   "fill": "{sun}",
+   "rotate": "t * 1.875"
+  },
+  {
+   "type": "circle",
+   "cx": 180,
+   "cy": 180,
+   "r": 28,
+   "fill": "{core}"
+  },
+  {
+   "type": "icon",
+   "name": "apps",
+   "cx": 180,
+   "cy": 180,
+   "size": 26,
+   "fill": "{onSun}",
+   "if": "n > 0"
+  },
+  {
+   "type": "text",
+   "x": 180,
+   "y": 177,
+   "text": "Add",
+   "size": 13,
+   "weight": 800,
+   "fill": "{onSun}",
+   "anchor": "middle",
+   "if": "!n"
+  },
+  {
+   "type": "text",
+   "x": 180,
+   "y": 192,
+   "text": "apps",
+   "size": 13,
+   "weight": 800,
+   "fill": "{onSun}",
+   "anchor": "middle",
+   "if": "!n"
+  },
+  {
+   "type": "repeat",
+   "count": 6,
+   "draw": [
+    {
+     "type": "group",
+     "translate": [
+      "180 + (i == 0 ? 74 : i == 1 ? 107 : i == 2 ? 107 : i == 3 ? 138 : i == 4 ? 138 : 138) * sin(rad((i == 0 ? 322 : i == 1 ? 82 : i == 2 ? 202 : i == 3 ? 20 : i == 4 ? 140 : 262) + 4 * sin(t * pi / 6 + i * 1.3)))",
+      "180 - (i == 0 ? 74 : i == 1 ? 107 : i == 2 ? 107 : i == 3 ? 138 : i == 4 ? 138 : 138) * cos(rad((i == 0 ? 322 : i == 1 ? 82 : i == 2 ? 202 : i == 3 ? 20 : i == 4 ? 140 : 262) + 4 * sin(t * pi / 6 + i * 1.3)))"
+     ],
+     "draw": [
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": "(i == 0 ? 46 : i == 1 ? 50 : i == 2 ? 50 : i == 3 ? 54 : i == 4 ? 54 : 54) / 2 + 6",
+       "fill": "{sky}"
+      },
+      {
+       "type": "ellipse",
+       "cx": 0,
+       "cy": 0,
+       "rx": 38,
+       "ry": 8,
+       "stroke": "{ringed}",
+       "strokeWidth": 3,
+       "rotate": -20,
+       "if": "i == 1"
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": "(i == 0 ? 46 : i == 1 ? 50 : i == 2 ? 50 : i == 3 ? 54 : i == 4 ? 54 : 54) / 2 + 3",
+       "fill": "{moon}",
+       "stroke": "{ink}",
+       "strokeWidth": 1.4
+      },
+      {
+       "type": "image",
+       "src": "mine.items[i].icon",
+       "x": "0 - (i == 0 ? 46 : i == 1 ? 50 : i == 2 ? 50 : i == 3 ? 54 : i == 4 ? 54 : 54) / 2",
+       "y": "0 - (i == 0 ? 46 : i == 1 ? 50 : i == 2 ? 50 : i == 3 ? 54 : i == 4 ? 54 : 54) / 2",
+       "width": "i == 0 ? 46 : i == 1 ? 50 : i == 2 ? 50 : i == 3 ? 54 : i == 4 ? 54 : 54",
+       "height": "i == 0 ? 46 : i == 1 ? 50 : i == 2 ? 50 : i == 3 ? 54 : i == 4 ? 54 : 54",
+       "if": "i < n"
+      },
+      {
+       "type": "icon",
+       "name": "plus",
+       "cx": 0,
+       "cy": 0,
+       "size": 24,
+       "fill": "{ink}",
+       "if": "i >= n"
+      },
+      {
+       "type": "circle",
+       "cx": "((i == 0 ? 46 : i == 1 ? 50 : i == 2 ? 50 : i == 3 ? 54 : i == 4 ? 54 : 54) / 2 + 10) * sin(t * pi / (i % 2 ? 6 : 3) + i * 2)",
+       "cy": "0 - ((i == 0 ? 46 : i == 1 ? 50 : i == 2 ? 50 : i == 3 ? 54 : i == 4 ? 54 : 54) / 2 + 10) * cos(t * pi / (i % 2 ? 6 : 3) + i * 2)",
+       "r": "2.6 + i % 3 * 0.7",
+       "fill": "{i == 0 ? sun : i == 1 ? ink : i == 2 ? sun : i == 3 ? ink : i == 4 ? sun : ink}",
+       "if": "i != 1"
+      },
+      {
+       "type": "path",
+       "d": "M-38 0 A38 8 0 0 0 38 0",
+       "stroke": "{ringed}",
+       "strokeWidth": 3,
+       "cap": "round",
+       "rotate": -20,
+       "if": "i == 1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    90,
+    75
+   ],
+   "if": "n > 0",
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 15,
+     "fill": "{ink}"
+    },
+    {
+     "type": "icon",
+     "name": "edit",
+     "cx": 0,
+     "cy": 0,
+     "size": 16,
+     "fill": "{sky}"
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "edit:mine",
+   "label": "Choose apps"
+  },
+  {
+   "if": "n > 0",
+   "area": [
+    144,
+    144,
+    72,
+    72
+   ],
+   "do": "open:apps",
+   "label": "All apps"
+  },
+  {
+   "count": 6,
+   "if": "has(mine.items[i])",
+   "area": [
+    "180 + (i == 0 ? 74 : i == 1 ? 107 : i == 2 ? 107 : i == 3 ? 138 : i == 4 ? 138 : 138) * sin(rad(i == 0 ? 322 : i == 1 ? 82 : i == 2 ? 202 : i == 3 ? 20 : i == 4 ? 140 : 262)) - 35",
+    "180 - (i == 0 ? 74 : i == 1 ? 107 : i == 2 ? 107 : i == 3 ? 138 : i == 4 ? 138 : 138) * cos(rad(i == 0 ? 322 : i == 1 ? 82 : i == 2 ? 202 : i == 3 ? 20 : i == 4 ? 140 : 262)) - 35",
+    70,
+    70
+   ],
+   "do": "open:mine:{i}",
+   "label": "Open {mine.items[i].name}"
+  },
+  {
+   "if": "n > 0",
+   "area": [
+    64,
+    49,
+    52,
+    52
+   ],
+   "do": "edit:mine",
+   "label": "Choose apps"
+  }
+ ]
+}

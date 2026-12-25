@@ -1,0 +1,29 @@
+{
+  "name": "Paper heart",
+  "size": [170, 170],
+  "loop": 6,
+  "data": { "steps": { "type": "steps", "goal": 8000 } },
+  "let": {
+    "heart": "'M0 42 C-12 31 -50 8 -50 -19 C-50 -37 -38 -47 -25 -47 C-14 -47 -4 -41 0 -31 C4 -41 14 -47 25 -47 C38 -47 50 -37 50 -19 C50 8 12 31 0 42 Z'",
+    "goal": "has(steps.goal) ? max(steps.goal, 1) : 8000",
+    "share": "min(steps_shown / goal, 1)",
+    "done": "share >= 1 ? 1 : 0"
+  },
+  "background": { "linear": [0, 0, 170, 170], "colors": ["#FFF7F0", "#FFE4DA"] },
+  "draw": [
+    { "type": "repeat", "count": 5, "draw": [
+      { "type": "group", "translate": [85, 88], "scale": "(1.8 - i * 0.155) * (1 + 0.022 * pow(pulse(t / 2 + i * 0.055), 3))", "clip": "{heart}", "draw": [
+        { "type": "rect", "x": -52, "y": -50, "width": 104, "height": 96, "fill": { "mix": ["#D79A92", "#4E0524"], "by": "i / 4" } },
+        { "type": "path", "if": "i < 4", "translate": [0.6, 1.5], "d": "{heart}", "fill": { "mix": ["#FFE8E0", "#F2BDB8"], "by": "i / 3" }, "opacity": 0.55 },
+        { "type": "path", "if": "i < 4", "translate": [1, 2.8], "d": "{heart}", "fill": { "mix": ["#FFE8E0", "#F2BDB8"], "by": "i / 3" } },
+        { "type": "path", "if": "i < 4", "translate": [1, 2.8], "d": "{heart}", "fill": { "mix": ["#FFA58F", "#DB2450"], "by": "i / 3" }, "opacity": "clamp(share * 4 - 3 + i, 0, 1)" },
+        { "type": "path", "if": "i == 4", "translate": [1, 3], "d": "{heart}", "fill": { "linear": [0, -47, 0, 42], "colors": ["#9C1140", "#6E0A35"] } }
+      ] }
+    ] },
+    { "type": "repeat", "if": "done", "count": 7, "draw": [
+      { "type": "path", "d": "M0 5 C-8 -1 -6 -7 -2.5 -6 C-1 -5.6 0 -4.5 0 -3 C0 -4.5 1 -5.6 2.5 -6 C6 -7 8 -1 0 5 Z", "translate": ["(i % 2 == 0 ? 14 : 156) + rnd(i, -6, 6) + 3 * sin(t * pi / 3 + i * 2)", "160 - fract(t / 6 + i / 7) * 110"], "fill": "#E2466A", "opacity": "0.9 * pulse(t / 6 + i / 7)" }
+    ] },
+    { "type": "text", "x": 85, "y": 90, "anchor": "middle", "text": "{steps.value|#,##0}", "size": 33, "weight": 800, "maxWidth": 88, "fill": "#FFF6EF" },
+    { "type": "text", "x": 85, "y": 107, "anchor": "middle", "text": "{steps.value >= goal ? 'goal reached' : 'steps today'}", "size": 11, "weight": 600, "fill": "#FFC9C2" }
+  ]
+}

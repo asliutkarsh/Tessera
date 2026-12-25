@@ -4,6 +4,24 @@ All notable changes to Tessera, newest first. Versions follow [Semantic Versioni
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
+Nearly 400 more widgets, and many of them do something.
+
+### Added
+
+- **More than 400 widgets are ready to use**, sorted by theme and with a search: clocks, weather, tools, apps, photos, people, notes, timers, music, games, quotes, animals, places and more.
+- **Quiet widgets** in the colours of your wallpaper, light by day and dark at night. They can leave the wallpaper showing around them.
+- **Stacks.** Put up to eight widgets in one place, and turn to the next one with a tap.
+- **Widgets that do something**: switch the torch, change the volume, ring or vibrate, play and pause, roll dice, tick off a list, or start a countdown that tells you when it is over.
+- **Widgets for your apps and people.** Pick the apps they open and the numbers they call.
+- **Your own words, days and photos.** Fill in what a widget asks for, in the app or with a tap on the widget.
+- **For the AI**: icons, photos, timers, lists, scalloped shapes, shades of the wallpaper, and the compass and tilt of the phone on Android 16.
+
+### Fixed
+
+- Several lines of text that should be in the middle are, and not just the first of them.
+
 ## [0.3.0] - 2026-12-24
 
 Tessera starts over: you describe a widget, and an AI draws it.

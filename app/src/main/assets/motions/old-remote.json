@@ -1,0 +1,371 @@
+{
+ "name": "Old remote",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 6,
+ "data": {
+  "mine": {
+   "type": "apps",
+   "label": "Channels",
+   "count": 5
+  },
+  "d": {
+   "type": "device"
+  }
+ },
+ "let": {
+  "n": "mine.count"
+ },
+ "draw": [
+  {
+   "type": "group",
+   "clip": {
+    "type": "rect",
+    "x": 6,
+    "y": 12,
+    "width": 348,
+    "height": 146,
+    "rx": 34
+   },
+   "draw": [
+    {
+     "type": "rect",
+     "x": 6,
+     "y": 12,
+     "width": 348,
+     "height": 146,
+     "rx": 34,
+     "fill": "#5B3A24"
+    },
+    {
+     "type": "path",
+     "d": "M8 18 C80 13 150 24 230 18 S330 14 352 18",
+     "stroke": "#7D5233",
+     "strokeWidth": 1.6,
+     "opacity": 0.6
+    },
+    {
+     "type": "path",
+     "d": "M8 22 C80 17 150 28 230 22 S330 18 352 22",
+     "stroke": "#7D5233",
+     "strokeWidth": 1.6,
+     "opacity": 0.6
+    },
+    {
+     "type": "path",
+     "d": "M8 149 C80 144 150 155 230 149 S330 145 352 149",
+     "stroke": "#7D5233",
+     "strokeWidth": 1.6,
+     "opacity": 0.6
+    },
+    {
+     "type": "path",
+     "d": "M8 153 C80 148 150 159 230 153 S330 149 352 153",
+     "stroke": "#7D5233",
+     "strokeWidth": 1.6,
+     "opacity": 0.6
+    }
+   ]
+  },
+  {
+   "type": "rect",
+   "x": 18,
+   "y": 25,
+   "width": 324,
+   "height": 120,
+   "rx": 22,
+   "fill": "#D8C5A0"
+  },
+  {
+   "type": "rect",
+   "x": 18,
+   "y": 24,
+   "width": 324,
+   "height": 118,
+   "rx": 22,
+   "fill": "#F2E5CA"
+  },
+  {
+   "type": "rect",
+   "x": 30,
+   "y": 36,
+   "width": 50,
+   "height": 98,
+   "rx": 25,
+   "fill": "#3A271B"
+  },
+  {
+   "type": "icon",
+   "name": "plus",
+   "cx": 55,
+   "cy": 53,
+   "size": 22,
+   "fill": "#F2E5CA"
+  },
+  {
+   "type": "icon",
+   "name": "minus",
+   "cx": 55,
+   "cy": 117,
+   "size": 22,
+   "fill": "#F2E5CA"
+  },
+  {
+   "type": "repeat",
+   "count": 5,
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 55,
+     "cy": "99 - i * 7",
+     "r": 2.3,
+     "fill": "{d.volume > i * 20 ? '#F2A33A' : '#6B5140'}",
+     "opacity": "d.playing && d.volume > i * 20 ? 0.7 + 0.3 * sin(t * pi - i * 1.2) : 1"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "pivot": [
+    118,
+    60
+   ],
+   "scale": "1 - 0.1 * pulse(clamp(d_age / 0.4, 0, 1))",
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 118,
+     "cy": 62,
+     "r": 25,
+     "fill": "#A63C18"
+    },
+    {
+     "type": "circle",
+     "cx": 118,
+     "cy": 60,
+     "r": 25,
+     "fill": "#D9572B"
+    },
+    {
+     "type": "icon",
+     "name": "{d.playing ? 'pause' : 'play'}",
+     "cx": 118,
+     "cy": 60,
+     "size": 28,
+     "fill": "#FFF6E3"
+    }
+   ]
+  },
+  {
+   "type": "circle",
+   "cx": 118,
+   "cy": 113,
+   "r": 21,
+   "fill": "#CDB88F"
+  },
+  {
+   "type": "circle",
+   "cx": 118,
+   "cy": 111,
+   "r": 21,
+   "fill": "#FFF8E8"
+  },
+  {
+   "type": "icon",
+   "name": "next",
+   "cx": 118,
+   "cy": 111,
+   "size": 24,
+   "fill": "#3A271B"
+  },
+  {
+   "type": "line",
+   "x1": 150,
+   "y1": 40,
+   "x2": 150,
+   "y2": 130,
+   "stroke": "#D8C5A0",
+   "strokeWidth": 2,
+   "cap": "round"
+  },
+  {
+   "type": "repeat",
+   "count": 5,
+   "draw": [
+    {
+     "type": "rect",
+     "x": "162 + i % 3 * 59",
+     "y": "36 + floor(i / 3) * 52 + 3",
+     "width": 53,
+     "height": 43,
+     "rx": 12,
+     "fill": "{i == 0 ? '#A63C18' : i == 1 ? '#B47A14' : i == 2 ? '#515E24' : i == 3 ? '#1B5A56' : '#662433'}",
+     "if": "i < n"
+    },
+    {
+     "type": "rect",
+     "x": "162 + i % 3 * 59",
+     "y": "36 + floor(i / 3) * 52",
+     "width": 53,
+     "height": 43,
+     "rx": 12,
+     "fill": "{i == 0 ? '#D9572B' : i == 1 ? '#E3A02B' : i == 2 ? '#6F7F38' : i == 3 ? '#2B7B76' : '#8C3A49'}",
+     "if": "i < n"
+    },
+    {
+     "type": "image",
+     "src": "mine.items[i].glyph",
+     "x": "162 + i % 3 * 59 + 9.5",
+     "y": "36 + floor(i / 3) * 52 + 4.5",
+     "width": 34,
+     "height": 34,
+     "tint": "#FFF6E3",
+     "if": "i < n"
+    },
+    {
+     "type": "rect",
+     "x": "162 + i % 3 * 59",
+     "y": "36 + floor(i / 3) * 52",
+     "width": 53,
+     "height": 43,
+     "rx": 12,
+     "fill": "#E3D2AD",
+     "if": "i >= n"
+    },
+    {
+     "type": "icon",
+     "name": "plus",
+     "cx": "162 + i % 3 * 59 + 26.5",
+     "cy": "36 + floor(i / 3) * 52 + 21.5",
+     "size": 22,
+     "fill": "#6B5140",
+     "if": "i >= n"
+    }
+   ]
+  },
+  {
+   "type": "rect",
+   "x": 280,
+   "y": 91,
+   "width": 53,
+   "height": 43,
+   "rx": 12,
+   "fill": "#CDB88F"
+  },
+  {
+   "type": "rect",
+   "x": 280,
+   "y": 88,
+   "width": 53,
+   "height": 43,
+   "rx": 12,
+   "fill": "#FFF8E8"
+  },
+  {
+   "type": "icon",
+   "name": "edit",
+   "cx": 306.5,
+   "cy": 109.5,
+   "size": 20,
+   "fill": "#3A271B",
+   "if": "n > 0"
+  },
+  {
+   "type": "text",
+   "x": 306.5,
+   "y": 107,
+   "text": "Add",
+   "size": 12,
+   "weight": 800,
+   "fill": "#3A271B",
+   "anchor": "middle",
+   "if": "!n"
+  },
+  {
+   "type": "text",
+   "x": 306.5,
+   "y": 121,
+   "text": "apps",
+   "size": 12,
+   "weight": 800,
+   "fill": "#3A271B",
+   "anchor": "middle",
+   "if": "!n"
+  },
+  {
+   "type": "circle",
+   "cx": 348,
+   "cy": 85,
+   "r": 3.4,
+   "fill": "#7A1E12"
+  },
+  {
+   "type": "circle",
+   "cx": 348,
+   "cy": 85,
+   "r": 3.4,
+   "fill": "#FF6A48",
+   "opacity": "max(0.75 * pulse(t / 3), 1 - clamp(d_age - 0.6, 0, 1))"
+  }
+ ],
+ "taps": [
+  {
+   "do": "edit:mine",
+   "label": "Choose apps"
+  },
+  {
+   "area": [
+    22,
+    24,
+    66,
+    61
+   ],
+   "do": "volume:up",
+   "label": "Louder"
+  },
+  {
+   "area": [
+    22,
+    85,
+    66,
+    61
+   ],
+   "do": "volume:down",
+   "label": "Quieter"
+  },
+  {
+   "area": [
+    90,
+    30,
+    56,
+    57
+   ],
+   "do": "media:play",
+   "label": "Play or pause"
+  },
+  {
+   "area": [
+    90,
+    88,
+    56,
+    52
+   ],
+   "do": "media:next",
+   "label": "Next song"
+  },
+  {
+   "count": 5,
+   "if": "has(mine.items[i])",
+   "area": [
+    "159 + i % 3 * 59",
+    "32 + floor(i / 3) * 52",
+    59,
+    52
+   ],
+   "do": "open:mine:{i}",
+   "label": "Open {mine.items[i].name}"
+  }
+ ]
+}

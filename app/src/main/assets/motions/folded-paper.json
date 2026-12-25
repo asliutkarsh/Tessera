@@ -1,0 +1,21 @@
+{
+  "name": "Folded paper",
+  "size": [170, 170],
+  "loop": 12,
+  "let": { "a": "t * pi / 6", "w": 27, "h": 27 },
+  "background": "@primary",
+  "draw": [
+    { "type": "group", "translate": [85, 85], "rotate": -14, "scale": ["1 + 0.05 * sin(a + 1)", "1 - 0.05 * sin(a + 1)"], "draw": [
+      { "type": "repeat", "count": 13, "as": "j", "draw": [
+        { "type": "repeat", "count": 13, "if": "abs(j - 6) * h < (bottom - top) / 2 + 62", "draw": [
+          { "type": "group", "if": "abs(i - 6) * w < (right - left) / 2 + 62", "translate": ["(i - 6.5) * w", "(j - 6.5) * h"], "draw": [
+            { "type": "path", "d": "{i % 2 ? 'M0 -11L27.4 0L27.4 27.4L0 16.4Z' : 'M0 0L27.4 -11L27.4 16.4L0 27.4Z'}", "fill": { "mix": ["@primary", "@primarySoft"], "by": "0.5 + 0.3 * (i % 2 ? 1 : -1) * cos(a) + 0.24 * (j % 2 ? 1 : -1) * sin(a)" } },
+            { "type": "path", "d": "{i % 2 ? 'M0 -11L27.4 0L27.4 27.4L0 16.4Z' : 'M0 0L27.4 -11L27.4 16.4L0 27.4Z'}", "fill": { "linear": ["i % 2 ? 0 : 27", 0, "i % 2 ? 27 : 0", 0], "colors": ["@paper/24", "@paper/0", "@primaryDeep/34"] } },
+            { "type": "path", "d": "{i % 2 ? 'M0 16.4L0 -11L27.4 0' : 'M0 0L27.4 -11'}", "stroke": "@paper", "strokeWidth": 0.9, "opacity": 0.5 }
+          ] }
+        ] }
+      ] }
+    ] },
+    { "type": "rect", "x": -80, "y": -80, "width": 330, "height": 330, "fill": { "radial": [50, 40, 200], "colors": ["@paper/25", "@paper/0", "@primaryDeep/45"] } }
+  ]
+}

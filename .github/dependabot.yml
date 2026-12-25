@@ -8,6 +8,13 @@ updates:
       # Kotlin, KSP and Compose only work in matching versions, so they are updated together.
       libraries:
         patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: monthly
+    groups:
+      page:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

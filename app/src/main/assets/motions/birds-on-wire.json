@@ -1,0 +1,53 @@
+{
+  "name": "Birds on a wire",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "w": { "type": "weather", "place": "Edinburgh" } },
+  "let": {
+    "known": "has(w.hours)",
+    "lo": "min(min(w.hours[0].temp, w.hours[1].temp, w.hours[2].temp), min(w.hours[3].temp, w.hours[4].temp, w.hours[5].temp), w.hours[6].temp)",
+    "hi": "max(max(w.hours[0].temp, w.hours[1].temp, w.hours[2].temp), max(w.hours[3].temp, w.hours[4].temp, w.hours[5].temp), w.hours[6].temp)",
+    "k": "36 / max(hi - lo, 5)",
+    "night": "w.now.night",
+    "wet": "w.now.sky == 'rain' || w.now.sky == 'drizzle' || w.now.sky == 'storm'",
+    "ink": "night || wet ? '#FFF4E2' : '#2B1B4A'",
+    "sag": "1.4 * sin(t * pi / 3)"
+  },
+  "background": { "linear": [0, 0, 0, 170], "colors": ["{night ? '#232A62' : (wet ? '#4D7189' : '#F58A6B')}", "{night ? '#6A5A9E' : (wet ? '#8FB3B6' : '#FBC08F')}"] },
+  "draw": [
+    { "type": "repeat", "count": 6, "draw": [
+      { "type": "path", "d": "M 0 80 L 0 14 L 12 14 L 12 2 L 18 2 L 18 9 L 28 0 L 44 14 L 44 6 L 66 6 L 66 -6 L 72 -14 L 78 -6 L 78 80 Z", "translate": ["left - 4 + i * 77", "bottom - 34 + (i % 3) * 3"], "fill": "{night ? '#4A4084' : (wet ? '#7299A2' : '#EFA17C')}" }
+    ] },
+    { "type": "group", "translate": [0, "sag"], "draw": [
+      { "type": "line", "x1": "left - 9", "y1": "known ? 125 - (w.hours[0].temp - lo) * k : 122", "x2": 36, "y2": "122 - (w.hours[0].temp - lo) * k", "stroke": "#2B1B4A", "strokeWidth": 2.6 },
+      { "type": "repeat", "if": "known", "count": 6, "draw": [
+        { "type": "path", "d": "M {36 + i * 48} {122 - (w.hours[i].temp - lo) * k} c 20 0 28 {(w.hours[i].temp - w.hours[i + 1].temp) * k} 48 {(w.hours[i].temp - w.hours[i + 1].temp) * k}", "stroke": "#2B1B4A", "strokeWidth": 2.6 }
+      ] },
+      { "type": "line", "x1": "known ? 324 : 36", "y1": "122 - (w.hours[6].temp - lo) * k", "x2": "right + 9", "y2": "known ? 125 - (w.hours[6].temp - lo) * k : 122", "stroke": "#2B1B4A", "strokeWidth": 2.6 },
+      { "type": "repeat", "count": 7, "draw": [
+        { "type": "group", "translate": ["36 + i * 48", "121 - (w.hours[i].temp - lo) * k - 5 * pulse(clamp((fract(t / 6 + rnd(i + 3)) - 0.92) / 0.08, 0, 1))"], "scale": ["i % 3 == 1 ? -1 : 1", 1], "draw": [
+          { "type": "path", "d": "M -10 -9 L -23 -2 L -19 3 L -6 -3 Z", "rotate": "10 * pulse(t / 3 + rnd(i)) - 4", "pivot": [-8, -7], "fill": "{i % 4 == 0 ? '#FFD7A8' : (i % 4 == 1 ? '#0E6F7C' : (i % 4 == 2 ? '#E2A32B' : '#8E2F57'))}" },
+          { "type": "path", "d": "M -3 -2 L -3 2 M 3 -2 L 3 2", "stroke": "#2B1B4A", "strokeWidth": 2, "cap": "round" },
+          { "type": "path", "d": "M -13 -9 C -12 -20 -4 -29 5 -28 C 13 -27 15 -20 13 -14 C 12 -5 6 0 -1 0 C -8 0 -13 -4 -13 -9 Z", "fill": "{i % 4 == 0 ? '#FFF4E2' : (i % 4 == 1 ? '#17909B' : (i % 4 == 2 ? '#F9C846' : '#B8416E'))}" },
+          { "type": "path", "d": "M -9 -11 C -5 -17 2 -16 4 -10 C 1 -5 -6 -4 -9 -11 Z", "fill": "{i % 4 == 0 ? '#FFD7A8' : (i % 4 == 1 ? '#0E6F7C' : (i % 4 == 2 ? '#E2A32B' : '#8E2F57'))}" },
+          { "type": "path", "d": "M 12.5 -22 L 20 -19 L 12.5 -16.5 Z", "fill": "#FF6B3D" },
+          { "type": "circle", "cx": 7, "cy": -21, "r": 1.9, "scale": [1, "1 - 0.9 * pulse(clamp((fract(t / 4 + rnd(i + 8)) - 0.93) / 0.07, 0, 1))"], "fill": "#2B1B4A" },
+          { "type": "group", "if": "w.hours[i].sky == 'rain' || w.hours[i].sky == 'drizzle' || w.hours[i].sky == 'storm'", "rotate": "8 + 3 * sin(t * pi / 3 + i)", "draw": [
+            { "type": "line", "x1": 0, "y1": -10, "x2": 0, "y2": -36, "stroke": "#2B1B4A", "strokeWidth": 1.8, "cap": "round" },
+            { "type": "path", "d": "M -20 -33 C -16 -49 16 -49 20 -33 Q 15 -37 10 -33 Q 5 -37 0 -33 Q -5 -37 -10 -33 Q -15 -37 -20 -33 Z", "fill": "#D8344F" }
+          ] }
+        ] },
+        { "type": "text", "if": "known", "x": "36 + i * 48", "y": "140 - (w.hours[i].temp - lo) * k", "anchor": "middle", "text": "{w.hours[i].temp|0}°", "size": 14, "weight": 800, "fill": "{ink}" }
+      ] }
+    ] },
+    { "type": "repeat", "if": "wet", "count": 34, "draw": [
+      { "type": "line", "x1": 0, "y1": 0, "x2": -2, "y2": 10, "translate": ["left + rnd(i) * (right - left)", "top - 20 + fract(t / (0.8 + rnd(i + 5) * 0.4) + rnd(i + 50)) * (bottom - top + 40)"], "stroke": "#E9F6F7", "strokeWidth": 1.5, "cap": "round", "opacity": 0.4 }
+    ] },
+    { "type": "repeat", "if": "known", "count": 7, "draw": [
+      { "type": "text", "if": "i > 0", "x": "36 + i * 48", "y": 158, "anchor": "middle", "text": "{w.hours[i].time|time}", "size": 11.5, "weight": 600, "maxWidth": 46, "fill": "{ink}" }
+    ] },
+    { "type": "text", "if": "known", "x": 36, "y": 158, "anchor": "middle", "text": "Now", "size": 11.5, "weight": 800, "fill": "{ink}" },
+    { "type": "text", "x": 24, "y": 31, "text": "{known ? w.place : 'Waiting for the weather'}", "size": 16, "weight": 800, "maxWidth": 170, "fill": "{ink}" },
+    { "type": "text", "if": "known", "x": 336, "y": 31, "anchor": "end", "text": "{w.now.text}", "size": 13, "weight": 600, "maxWidth": 140, "fill": "{ink}" }
+  ]
+}

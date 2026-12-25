@@ -1,0 +1,71 @@
+{
+  "name": "Tokyo crossing",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "w": { "type": "weather", "place": "Tokyo, Japan" } },
+  "let": {
+    "a": "t * pi / 6",
+    "night": "has(w.now.temp) ? w.now.night : (hour < 6 || hour > 19)",
+    "sky": "w.now.sky",
+    "wet": "sky == 'rain' || sky == 'drizzle' || sky == 'storm' || sky == 'snow'",
+    "sun": "!wet && !night"
+  },
+  "background": "#5C6684",
+  "draw": [
+    { "type": "group", "translate": [262, 85], "rotate": 22, "draw": [
+      { "type": "rect", "x": -500, "y": -400, "width": 432, "height": 800, "fill": "#8A8FA3" },
+      { "type": "rect", "x": -72, "y": -400, "width": 4, "height": 800, "fill": "#C3C5CC" },
+      { "type": "path", "d": "M-88 -300V300", "stroke": "#F2C14B", "strokeWidth": 9 },
+      { "type": "repeat", "count": 9, "draw": [
+        { "type": "rect", "x": "-52 + i * 34", "y": -64, "width": 19, "height": 128, "rx": 1, "fill": { "linear": [0, -62, 0, 62], "colors": ["#FBF7EC", "#E6E1D6"] }, "opacity": "0.95 - rnd(i) * 0.12" }
+      ] },
+      { "type": "path", "d": "M-60 -170H300M-60 -82H300M-60 82H300", "stroke": "#FBF7EC", "strokeWidth": 4, "opacity": 0.8 },
+      { "type": "rect", "x": -400, "y": -400, "width": 900, "height": 800, "fill": "#262C5A", "blend": "multiply", "opacity": "night * 0.75 + wet * (1 - night) * 0.3" },
+      { "type": "repeat", "if": "night || wet", "count": 6, "draw": [
+        { "type": "circle", "cx": "-70 + i * 50", "cy": "-60 + rnd(i + 3) * 120", "r": 55, "fill": { "radial": ["-70 + i * 50", "-60 + rnd(i + 3) * 120", 55], "colors": ["#FF4F9A99", "#FF4F9A00"] }, "if": "i % 2", "blend": "screen", "opacity": "0.55 + 0.4 * pulse(t / 6 + rnd(i + 4))" },
+        { "type": "circle", "cx": "-70 + i * 50", "cy": "-60 + rnd(i + 3) * 120", "r": 55, "fill": { "radial": ["-70 + i * 50", "-60 + rnd(i + 3) * 120", 55], "colors": ["#33D6E888", "#33D6E800"] }, "if": "i % 2 == 0", "blend": "screen", "opacity": "0.55 + 0.4 * pulse(t / 6 + rnd(i + 4))" }
+      ] },
+      { "type": "repeat", "count": 10, "draw": [
+        { "type": "group", "translate": ["mix(-130, 230, i % 2 ? fract(t / 12 + i * 0.37) : 1 - fract(t / 12 + i * 0.23))", "-60 + i * 13 + sin(a * 2 + i) * 2"], "scale": "1.12 + rnd(i) * 0.12", "draw": [
+          { "type": "ellipse", "if": "sun", "cx": 12, "cy": -15, "rx": 21, "ry": 6, "rotate": -52, "fill": "#2A2F55", "opacity": 0.4 },
+          { "type": "circle", "if": "!sun", "cx": 2, "cy": 5, "r": 15, "fill": "#161A3C", "opacity": "wet || i % 4 == 0 ? 0.35 : 0" },
+          { "type": "ellipse", "cx": "sin(a * 12 + i) * 6", "cy": -3.5, "rx": 4.5, "ry": 2.4, "fill": "#20243F" },
+          { "type": "ellipse", "cx": "sin(a * 12 + i) * -6", "cy": 3.5, "rx": 4.5, "ry": 2.4, "fill": "#20243F" },
+          { "type": "ellipse", "cx": 0, "cy": 0, "rx": 5.5, "ry": 10, "fill": { "mix": ["#2F7F8C", "#F2EBDD"], "by": "(i % 3) / 2" } },
+          { "type": "circle", "cx": "i % 2 ? 1 : -1", "cy": 0, "r": 5.4, "fill": { "mix": ["#241D2B", "#6B4531"], "by": "i % 4 == 1" } },
+          { "type": "group", "if": "wet || i % 4 == 0", "rotate": "rnd(i + 7) * 40 + sin(a * 2 + i * 2) * 5", "draw": [
+            { "type": "path", "d": "M6.6 -16L16 -6.6V6.6L6.6 16H-6.6L-16 6.6V-6.6L-6.6 -16Z", "fill": { "mix": ["#EF4A45", "#FBC94C"], "by": "(i % 3) / 2" } },
+            { "type": "path", "if": "i % 4 == 3", "d": "M6.6 -16L16 -6.6V6.6L6.6 16H-6.6L-16 6.6V-6.6L-6.6 -16Z", "fill": "#7FE0D2" },
+            { "type": "path", "d": "M0 0L6.6 -16L16 -6.6ZM0 0L16 6.6L6.6 16ZM0 0L-6.6 16L-16 6.6ZM0 0L-16 -6.6L-6.6 -16Z", "fill": "#3A1238", "opacity": 0.14 },
+            { "type": "circle", "cx": 0, "cy": 0, "r": 1.7, "fill": "#FFFFFF" }
+          ] }
+        ] }
+      ] },
+      { "type": "rect", "x": -500, "y": -400, "width": 412, "height": 800, "fill": { "linear": [-98, 0, -86, 0], "colors": ["#14183A99", "#14183A00"] } },
+      { "type": "rect", "x": -500, "y": -400, "width": 402, "height": 800, "fill": { "linear": [-340, 0, -98, 0], "colors": ["#12515A", "#1D7174"] } },
+      { "type": "repeat", "count": 14, "draw": [
+        { "type": "line", "x1": -500, "y1": "-190 + i * 28", "x2": -102, "y2": "-190 + i * 28", "stroke": "#0B3F49", "strokeWidth": 1.5, "opacity": 0.35 }
+      ] },
+      { "type": "rect", "x": -106, "y": -400, "width": 8, "height": 800, "fill": { "linear": [-106, 0, -98, 0], "colors": ["#4FB0A5", "#2C8A86"] } },
+      { "type": "rect", "x": -500, "y": -400, "width": 402, "height": 800, "fill": "#262C5A", "blend": "multiply", "opacity": "night * 0.6" }
+    ] },
+    { "type": "group", "if": "!wet", "translate": [160, 30], "rotate": -30, "scale": "1 + 0.025 * sin(a * 3)", "draw": [
+      { "type": "ellipse", "cx": 3, "cy": 4, "rx": 18, "ry": 15, "fill": "#062B33", "opacity": 0.4 },
+      { "type": "ellipse", "cx": 0, "cy": 0, "rx": 17, "ry": 14.5, "fill": { "radial": [-4, -5, 22], "colors": ["#F9B25E", "#E07B34"] } },
+      { "type": "path", "d": "M-2 -14Q0 -8 -4 -4M6 -13Q7 -7 3 -3M12 -8Q11 -4 8 -1", "stroke": "#B4531F", "strokeWidth": 2.4, "cap": "round", "opacity": 0.7 },
+      { "type": "path", "d": "M15 4C12 14 -2 17 -11 11", "stroke": "#F6A34F", "strokeWidth": 5, "cap": "round" },
+      { "type": "path", "d": "M-15 -3L-19 -9L-10 -9ZM-3 -4L1 -10L-7 -10Z", "fill": "#C9652A" },
+      { "type": "ellipse", "cx": -9, "cy": -2, "rx": 8, "ry": 7.2, "fill": "#F9BC70" },
+      { "type": "path", "d": "M-14 -1q2 2 4 0M-8 -1q2 2 4 0M-10 3h2", "stroke": "#5A2A1C", "strokeWidth": 1.1, "cap": "round" }
+    ] },
+    { "type": "repeat", "if": "wet && sky != 'snow'", "count": 24, "draw": [
+      { "type": "circle", "cx": "left + rnd(i) * (right - left)", "cy": "top + rnd(i + 30) * (bottom - top)", "r": "0.5 + fract(t * 0.75 + rnd(i + 60)) * 8", "stroke": "#E8F6FF", "strokeWidth": 1, "opacity": "0.7 * (1 - fract(t * 0.75 + rnd(i + 60)))" }
+    ] },
+    { "type": "repeat", "if": "sky == 'snow'", "count": 36, "draw": [
+      { "type": "circle", "cx": "left + rnd(i) * (right - left) + sin(a * 2 + i) * 9", "cy": "top + rnd(i + 30) * (bottom - top) + cos(a * 2 + i) * 7", "r": "2.6 - fract(t / 4 + rnd(i + 60)) * 2.2", "fill": "#FFFFFF", "opacity": "0.9 * pulse(fract(t / 4 + rnd(i + 60)))" }
+    ] },
+    { "type": "text", "x": 24, "y": 40, "text": "Tokyo", "size": 15, "weight": 700, "fill": "#D8F5EC" },
+    { "type": "text", "x": 21, "y": 94, "text": "{w.now.temp|0}°", "size": 56, "weight": 800, "maxWidth": 112, "fill": "#FFFFFF" },
+    { "type": "text", "x": 24, "y": 116, "text": "{has(w.now.temp) ? w.now.text : 'No weather yet'}", "size": 13, "weight": 500, "maxWidth": 92, "lines": 2, "fill": "#D8F5EC" }
+  ]
+}

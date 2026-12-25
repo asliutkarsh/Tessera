@@ -1,0 +1,53 @@
+{
+  "name": "Piano practice",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "piano": { "type": "counter", "goal": 30, "resets": "daily" } },
+  "let": { "a": "t * pi / 3", "w": "360 / 7" },
+  "background": { "linear": [0, 0, 0, 80], "colors": ["#3A1F2E", "#1B1019"] },
+  "draw": [
+    { "type": "circle", "cx": 270, "cy": -40, "r": 230, "fill": { "radial": [270, -40, 230], "colors": ["#FFC98A5C", "#FFC98A00"] } },
+    { "type": "repeat", "count": 5, "draw": [
+      { "type": "wave", "x": 176, "width": 320, "y": "20 + i * 8", "height": 5, "length": 180, "speed": -30, "stroke": { "linear": [176, 0, 400, 0], "colors": ["#F2C27800", "#F2C278B3", "#F2C27866"] }, "strokeWidth": 1.1 }
+    ] },
+    { "type": "repeat", "count": 5, "draw": [
+      { "type": "group", "translate": ["right + 20 - fract(t / 12 + i / 5) * (right - 160)", "28 + rnd(i + 3) * 24 - 5 * sin(2 * pi * (right + 20 - fract(t / 12 + i / 5) * (right - 160) - 176 + 30 * t) / 180)"], "opacity": "pulse(clamp(fract(t / 12 + i / 5) * 0.5 / 0.9 + 0.06, 0, 1))", "draw": [
+        { "type": "ellipse", "cx": 0, "cy": 0, "rx": 5.6, "ry": 4.2, "rotate": -20, "fill": "#FFDFA6" },
+        { "type": "path", "d": "M5 -1.5 L5 -24", "stroke": "#FFDFA6", "strokeWidth": 1.8, "cap": "round" },
+        { "type": "path", "if": "i % 2", "d": "M5 -24 C6 -17 14 -16 11 -8", "stroke": "#FFDFA6", "strokeWidth": 2.2, "cap": "round" }
+      ] }
+    ] },
+
+    { "type": "rect", "x": -80, "y": 74, "width": 520, "height": 200, "fill": "#0E070C" },
+    { "type": "repeat", "count": 11, "draw": [
+      { "type": "group", "translate": ["(i - 2) * w", "i > 1 && i < 9 && i - 1 <= weekday && (i - 1 == weekday ? piano.value : piano.history[i - 2 - weekday]) > 0 ? 3.4 * pulse(clamp(fract(t / 6 - i * 0.085) / 0.1, 0, 1)) : 0"], "draw": [
+        { "type": "rect", "x": 1.2, "y": 74, "width": "w - 2.4", "height": 170, "rx": 5, "fill": { "linear": [0, 74, 0, 170], "colors": ["#D9CDBD", "#FFF9EE", "#F4E9D8"], "stops": [0, 0.4, 1] } },
+        { "type": "rect", "if": "i > 1 && i < 9 && i - 1 <= weekday && (i - 1 == weekday ? piano.value : piano.history[i - 2 - weekday]) > 0", "x": 1.2, "y": 74, "width": "w - 2.4", "height": 170, "rx": 5, "fill": { "linear": [0, 74, 0, 170], "colors": ["#D98B2B", "#FFC55C", "#FFE3A0"], "stops": [0, 0.55, 1] } },
+        { "type": "rect", "x": 3, "y": 80, "width": 2, "height": 160, "fill": "#FFFFFF", "opacity": 0.6 },
+        { "type": "text", "if": "i > 1 && i < 9", "x": "w / 2", "y": 155, "anchor": "middle", "text": "{i == 2 ? 'M' : i == 3 || i == 5 ? 'T' : i == 4 ? 'W' : i == 6 ? 'F' : 'S'}", "size": 14, "weight": "i - 1 == weekday ? 800 : 500", "fill": "{i - 1 == weekday ? '#5A1F1A' : '#7A5B4A'}" },
+        { "type": "circle", "if": "i - 1 == weekday", "cx": "w / 2", "cy": 137, "r": "2.6 + 0.5 * sin(a * 2)", "fill": "#C23B3B" }
+      ] }
+    ] },
+    { "type": "repeat", "count": 10, "draw": [
+      { "type": "group", "if": "(i + 5) % 7 != 2 && (i + 5) % 7 != 6", "translate": ["(i - 1) * w", 0], "draw": [
+        { "type": "rect", "x": -12, "y": 72, "width": 30, "height": 58, "rx": 4, "fill": "#2A1410", "opacity": 0.28 },
+        { "type": "rect", "x": -15, "y": 66, "width": 30, "height": 60, "rx": 4, "fill": "#150B12" },
+        { "type": "rect", "x": -11.5, "y": 66, "width": 23, "height": 52, "rx": 3.5, "fill": { "linear": [-12, 66, 12, 118], "colors": ["#5A4652", "#2A1A25"] } },
+        { "type": "rect", "x": -8, "y": 111, "width": 16, "height": 1.8, "rx": 0.9, "fill": "#FFFFFF", "opacity": 0.35 }
+      ] }
+    ] },
+    { "type": "rect", "x": -80, "y": 70, "width": 520, "height": 5, "fill": "#A62F3A" },
+    { "type": "rect", "x": -80, "y": 75, "width": 520, "height": 7, "fill": { "linear": [0, 75, 0, 82], "colors": ["#00000080", "#00000000"] } },
+    { "type": "text", "x": 24, "y": 57, "text": "{piano.value}", "size": "piano.value >= 100 ? 36 : 46", "weight": 700, "font": "serif", "fill": "#FFE7BE" },
+    { "type": "text", "x": "piano.value >= 100 ? 90 : piano.value >= 10 ? 82 : 56", "y": 38, "text": "minutes", "size": 14, "weight": 600, "fill": "#FFE7BE" },
+    { "type": "text", "x": "piano.value >= 100 ? 90 : piano.value >= 10 ? 82 : 56", "y": 56, "text": "{piano.value >= 30 ? 'Bravo!' : 'of 30 today'}", "size": 13, "weight": 400, "fill": "#D8AE96" },
+    { "type": "group", "if": "piano.value > 0", "translate": [166, 33], "opacity": 0.55, "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 7.5, "stroke": "#FFE7BE", "strokeWidth": 1.4 },
+      { "type": "line", "x1": -3.375, "y1": 0, "x2": 3.375, "y2": 0, "stroke": "#FFE7BE", "strokeWidth": 1.8, "cap": "round" }
+    ] }
+  ],
+  "taps": [
+    { "do": "add:piano:10", "label": "Add 10 minutes" },
+    { "area": [138, 18, 52, 52], "do": "{piano.value > 0 ? 'add:piano:-10' : 'add:piano:10'}", "label": "Take 10 minutes back" }
+  ]
+}

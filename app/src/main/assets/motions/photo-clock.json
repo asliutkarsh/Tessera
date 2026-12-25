@@ -1,0 +1,219 @@
+{
+ "name": "Photo clock",
+ "size": [
+  360,
+  360
+ ],
+ "loop": 12,
+ "data": {
+  "pics": {
+   "type": "photos",
+   "label": "Photos",
+   "count": 5
+  },
+  "next": {
+   "type": "counter",
+   "resets": "never",
+   "sample": 0
+  }
+ },
+ "let": {
+  "n": "max(pics.count, 1)",
+  "off": "next.value - 1 + ease(clamp(next_age / 0.7, 0, 1))",
+  "at": "t / 12 + off"
+ },
+ "background": {
+  "linear": [
+   0,
+   0,
+   360,
+   360
+  ],
+  "colors": [
+   "#E58A5B",
+   "#A3476B",
+   "#3A2A63"
+  ]
+ },
+ "draw": [
+  {
+   "type": "repeat",
+   "over": "pics.items",
+   "as": "pic",
+   "draw": [
+    {
+     "type": "group",
+     "if": "(fract((at - i) / n) * n) < 1 + 0.2",
+     "opacity": "(i == 0 ? 1 : smoothstep(0, 0.2, (fract((at - i) / n) * n))) * (i == n - 1 && n > 1 ? 1 - smoothstep(1, 1 + 0.2, (fract((at - i) / n) * n)) : 1)",
+     "pivot": [
+      180,
+      180
+     ],
+     "scale": "1.01 + 0.08 * min(1.2, (fract((at - i) / n) * n)) / 1.2",
+     "draw": [
+      {
+       "type": "image",
+       "src": "pic",
+       "x": "left",
+       "y": "top",
+       "width": "right - left",
+       "height": "bottom - top"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "rect",
+   "x": "left",
+   "y": 110,
+   "width": "right - left",
+   "height": "bottom - 110",
+   "rx": 0,
+   "fill": {
+    "linear": [
+     0,
+     110,
+     0,
+     "bottom"
+    ],
+    "colors": [
+     "#0E0B1C00",
+     "#0E0B1C8C",
+     "#0E0B1CD8"
+    ],
+    "stops": [
+     0,
+     0.42,
+     1
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "x": 26,
+   "y": 300,
+   "text": "{time}",
+   "size": 114,
+   "weight": 800,
+   "fill": "#FFFFFF",
+   "anchor": "start",
+   "maxWidth": 296
+  },
+  {
+   "type": "text",
+   "x": 32,
+   "y": 330,
+   "text": "{date('EEEE d MMMM')}",
+   "size": 18,
+   "weight": 600,
+   "fill": "#FFFFFF",
+   "anchor": "start",
+   "maxWidth": 290,
+   "opacity": 0.95
+  },
+  {
+   "type": "rect",
+   "x": 32,
+   "y": 200,
+   "width": 58,
+   "height": 4,
+   "rx": 2,
+   "fill": "#FFFFFF",
+   "opacity": 0.35
+  },
+  {
+   "type": "rect",
+   "x": 32,
+   "y": 200,
+   "width": "58 * second / 60",
+   "height": 4,
+   "rx": 2,
+   "fill": "#FFFFFF",
+   "if": "live"
+  },
+  {
+   "type": "group",
+   "if": "pics.count > 0",
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 326,
+     "cy": 34,
+     "r": 20,
+     "fill": "#0E0B1CA0"
+    },
+    {
+     "type": "icon",
+     "name": "edit",
+     "cx": 326,
+     "cy": 34,
+     "size": 20,
+     "fill": "#FFFFFF"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "if": "!pics.count",
+   "draw": [
+    {
+     "type": "rect",
+     "x": 32,
+     "y": 30,
+     "width": 178,
+     "height": 48,
+     "rx": 24,
+     "fill": "#FFFFFF"
+    },
+    {
+     "type": "icon",
+     "name": "photo",
+     "cx": 58,
+     "cy": 54,
+     "size": 24,
+     "fill": "#8E3A62"
+    },
+    {
+     "type": "text",
+     "x": 80,
+     "y": 54,
+     "text": "Tap to add photos",
+     "size": 14.5,
+     "weight": 700,
+     "fill": "#4A1F42",
+     "anchor": "start",
+     "valign": "middle",
+     "maxWidth": 120
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "{pics.count > 1 ? 'set:next:' : 'edit:pics'}{pics.count > 1 ? (next.value + 1) % n : ''}",
+   "label": "{pics.count > 1 ? 'Next photo' : 'Choose photos'}"
+  },
+  {
+   "area": [
+    20,
+    206,
+    320,
+    100
+   ],
+   "do": "open:alarms",
+   "label": "Alarms"
+  },
+  {
+   "if": "pics.count > 0",
+   "area": [
+    296,
+    4,
+    60,
+    60
+   ],
+   "do": "edit:pics",
+   "label": "Choose photos"
+  }
+ ]
+}

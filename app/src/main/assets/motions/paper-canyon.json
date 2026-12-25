@@ -1,0 +1,53 @@
+{
+  "name": "Paper canyon",
+  "size": [360, 360],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "p0": "'M196 0C196 33 175 68 157 101C139 133 119 181 89 194C58 207 11 187 -26 180C-63 174 -108 177 -135 156C-163 136 -183 90 -190 56C-196 21 -183 -16 -174 -51C-165 -86 -159 -134 -135 -155C-110 -176 -62 -174 -26 -179C11 -183 54 -197 84 -183C113 -170 135 -129 153 -98C172 -68 195 -33 196 0Z'",
+    "p1": "'M150 46C144 75 132 108 112 132C91 156 55 160 25 164C-5 168 -40 161 -68 144C-95 127 -119 111 -138 87C-157 62 -168 30 -168 -2C-168 -34 -166 -81 -148 -104C-130 -127 -104 -138 -73 -144C-41 -150 -8 -152 26 -153C60 -154 105 -159 125 -140C146 -121 142 -74 149 -42C153 -10 157 17 150 46Z'",
+    "p2": "'M126 84C110 105 82 117 56 124C30 131 2 131 -22 126C-47 121 -72 110 -91 94C-110 78 -127 60 -134 37C-141 14 -142 -23 -135 -45C-128 -67 -106 -80 -86 -94C-65 -108 -44 -126 -18 -131C7 -136 44 -135 66 -124C88 -113 104 -90 114 -68C124 -46 126 -22 128 3C130 28 142 63 126 84Z'",
+    "p3": "'M70 87C51 98 33 108 12 111C-8 114 -31 105 -50 98C-69 91 -95 80 -105 64C-115 48 -114 19 -110 -4C-106 -27 -102 -46 -90 -62C-78 -78 -63 -94 -44 -102C-25 -110 0 -110 22 -106C44 -102 63 -92 79 -80C95 -68 106 -50 111 -31C116 -12 118 17 111 37C104 57 89 75 70 87Z'",
+    "p4": "'M36 84C20 92 -2 95 -20 93C-38 91 -53 82 -66 70C-79 58 -93 42 -97 25C-101 8 -99 -17 -92 -33C-85 -49 -70 -59 -56 -69C-42 -79 -26 -92 -9 -93C8 -94 27 -84 43 -76C59 -68 74 -60 84 -46C94 -32 100 -11 99 5C98 21 88 37 77 50C66 63 52 76 36 84Z'"
+  },
+  "background": { "linear": [0, 0, 360, 360], "colors": ["#FFF6EA", "#FBE3D0"] },
+  "draw": [
+    { "type": "group", "translate": ["180 + sin(a) * 2", "176 + cos(a) * 2"], "clip": "{p0}", "draw": [
+      { "type": "rect", "x": -220, "y": -220, "width": 440, "height": 440, "fill": "#D98E72" },
+      { "type": "path", "d": "{p0}", "translate": [3, 5], "fill": "#F9CDB2", "opacity": 0.4 },
+      { "type": "path", "d": "{p0}", "translate": [5, 9], "fill": "#F9CDB2", "opacity": 0.5 },
+      { "type": "path", "d": "{p0}", "translate": [8, 14], "fill": "#F9CDB2" },
+      { "type": "path", "d": "{p0}", "stroke": "#FFF3E6", "strokeWidth": 2.4, "opacity": 0.8 }
+    ] },
+    { "type": "group", "translate": ["184 + sin(a + 1) * 4", "180 + cos(a + 1) * 3"], "clip": "{p1}", "draw": [
+      { "type": "rect", "x": -220, "y": -220, "width": 440, "height": 440, "fill": "#BE5F54" },
+      { "type": "path", "d": "{p1}", "translate": [3, 5], "fill": "#F29A82", "opacity": 0.4 },
+      { "type": "path", "d": "{p1}", "translate": [5, 9], "fill": "#F29A82", "opacity": 0.5 },
+      { "type": "path", "d": "{p1}", "translate": [8, 14], "fill": "#F29A82" },
+      { "type": "path", "d": "{p1}", "stroke": "#FFF3E6", "strokeWidth": 2.4, "opacity": 0.45 }
+    ] },
+    { "type": "group", "translate": ["184 + sin(a + 2) * 5", "182 + cos(a + 2) * 4"], "clip": "{p2}", "draw": [
+      { "type": "rect", "x": -220, "y": -220, "width": 440, "height": 440, "fill": "#93304B" },
+      { "type": "path", "d": "{p2}", "translate": [3, 5], "fill": "#DB5F68", "opacity": 0.4 },
+      { "type": "path", "d": "{p2}", "translate": [5, 9], "fill": "#DB5F68", "opacity": 0.5 },
+      { "type": "path", "d": "{p2}", "translate": [8, 14], "fill": "#DB5F68" },
+      { "type": "path", "d": "{p2}", "stroke": "#FFF3E6", "strokeWidth": 2.4, "opacity": 0.35 }
+    ] },
+    { "type": "group", "translate": ["184 + sin(a + 3) * 5", "184 + cos(a + 3) * 4"], "clip": "{p3}", "draw": [
+      { "type": "rect", "x": -220, "y": -220, "width": 440, "height": 440, "fill": "#5C1A42" },
+      { "type": "path", "d": "{p3}", "translate": [3, 5], "fill": "#A5315A", "opacity": 0.4 },
+      { "type": "path", "d": "{p3}", "translate": [5, 9], "fill": "#A5315A", "opacity": 0.5 },
+      { "type": "path", "d": "{p3}", "translate": [8, 14], "fill": "#A5315A" },
+      { "type": "path", "d": "{p3}", "stroke": "#FFF3E6", "strokeWidth": 2.4, "opacity": 0.3 }
+    ] },
+    { "type": "group", "translate": ["184 + sin(a + 4) * 4", "186 + cos(a + 4) * 3"], "clip": "{p4}", "draw": [
+      { "type": "rect", "x": -220, "y": -220, "width": 440, "height": 440, "fill": "#2A0E2E" },
+      { "type": "path", "d": "{p4}", "translate": [3, 5], "fill": "#5E1B4B", "opacity": 0.4 },
+      { "type": "path", "d": "{p4}", "translate": [5, 9], "fill": "#5E1B4B", "opacity": 0.5 },
+      { "type": "path", "d": "{p4}", "translate": [8, 14], "fill": { "radial": [0, 20, 100], "colors": ["#7A2A5C", "#4A1540"] } },
+      { "type": "path", "d": "{p4}", "stroke": "#FFF3E6", "strokeWidth": 2.4, "opacity": 0.25 }
+    ] },
+    { "type": "text", "x": 184, "y": 203, "anchor": "middle", "text": "{time}", "size": 50, "weight": 700, "fill": "#FFEBDC" },
+    { "type": "text", "x": 184, "y": 224, "anchor": "middle", "text": "{date('EEE d MMM')}", "size": 14, "weight": 600, "fill": "#FBC4AF" }
+  ]
+}

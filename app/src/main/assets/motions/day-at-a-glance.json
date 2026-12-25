@@ -1,0 +1,140 @@
+{
+  "name": "Day at a glance",
+  "size": [360, 360],
+  "loop": 12,
+  "data": {"w": {"type": "weather", "place": "Vienna, Austria"}, "cal": {"type": "calendar", "days": 3}},
+  "let": {
+    "n": "has(w.now) ? w.now.night : (date('H') < 6 || date('H') > 18)",
+    "sky": "has(w.now.sky) ? w.now.sky : 'partly'",
+    "ed": "365 * (year - 1970) + floor((year - 1969) / 4) - floor((year - 1901) / 100) + floor((year - 1601) / 400) + yearday - 1",
+    "ok": "has(w.now)",
+    "block": "dark ? '@primary200' : '@primary600'",
+    "on": "dark ? '@primary900' : '@primary50'",
+    "warm": "dark ? '@third800' : '@third200'",
+    "ink": "dark ? '@third50' : '@third900'",
+    "strip": "dark ? '@neutral800' : '@neutral50'",
+    "dark1": "dark ? '@neutral50' : '@neutral900'",
+    "row": "dark ? '@primary900' : '@primary100'",
+    "rowInk": "dark ? '@primary50' : '@primary900'",
+    "left": "until(cal.next.start)"
+  },
+  "draw": [
+    {"type": "rect", "x": 8, "y": 8, "width": 130, "height": 166, "rx": 38, "fill": "{block}"},
+    {"type": "text", "x": 73, "y": 44, "anchor": "middle", "text": "{date('EEEE')}", "size": 16, "weight": 600, "maxWidth": 108, "fill": "{on}"},
+    {"type": "text", "x": 73, "y": 116, "anchor": "middle", "text": "{day}", "size": 72, "weight": 800, "fill": "{on}"},
+    {"type": "text", "x": 73, "y": 150, "anchor": "middle", "text": "{date('MMMM')}", "size": 16, "weight": 600, "maxWidth": 108, "fill": "{on}", "opacity": 0.85},
+    {"type": "rect", "x": 146, "y": 8, "width": 206, "height": 166, "rx": 38, "fill": "{warm}"},
+    {"type": "group", "translate": [298, 66], "scale": 0.92, "draw": [
+      {"type": "group", "if": "(sky == 'clear') && !(n)", "draw": [
+        {"type": "flower", "cx": 0, "cy": 0, "r": 37, "petals": 10, "depth": 0.15, "fill": "{dark ? '@third300' : '@third500'}", "rotate": "t * 3"},
+        {"type": "circle", "cx": 0, "cy": 0, "r": 18.5, "fill": "{dark ? '@third100' : '@third100'}"}
+      ] },
+      {"type": "group", "if": "(sky == 'clear') && (n)", "translate": [-3, 2], "draw": [
+        {"type": "path", "d": "M8 -30 A31 31 0 1 0 30 8 A24 24 0 0 1 8 -30 Z", "fill": "{dark ? '@third200' : '@third700'}", "rotate": "sin(t * pi / 6) * 7", "scale": 1.16},
+        {"type": "flower", "cx": 19, "cy": -17, "r": 9, "petals": 4, "depth": 0.62, "fill": "{dark ? '@third100' : '@third500'}", "scale": "0.72 + 0.28 * sin(t * pi / 3 + 0)"},
+        {"type": "flower", "cx": 35, "cy": 1, "r": 5.5, "petals": 4, "depth": 0.62, "fill": "{dark ? '@third100' : '@third500'}", "scale": "0.72 + 0.28 * sin(t * pi / 3 + 2)"}
+      ] },
+      {"type": "group", "if": "sky == 'partly'", "draw": [
+        {"type": "group", "if": "!(n)", "translate": [-14, -13], "draw": [
+          {"type": "flower", "cx": 0, "cy": 0, "r": 27, "petals": 10, "depth": 0.15, "fill": "{dark ? '@third300' : '@third500'}", "rotate": "t * 3"},
+          {"type": "circle", "cx": 0, "cy": 0, "r": 13.5, "fill": "{dark ? '@third100' : '@third100'}"}
+        ] },
+        {"type": "group", "if": "(n)", "translate": [-12, -13], "scale": 0.9, "draw": [
+          {"type": "path", "d": "M8 -30 A31 31 0 1 0 30 8 A24 24 0 0 1 8 -30 Z", "fill": "{dark ? '@third200' : '@third700'}", "rotate": "sin(t * pi / 6) * 7"}
+        ] },
+        {"type": "group", "translate": ["8 + sin(t * pi / 6) * 2", 13], "draw": [
+          {"type": "path", "d": "M-21 21 A15 15 0 0 1 -24.86 -8.5 A22 22 0 0 1 18.51 -10.61 A16 16 0 1 1 22 21 Z", "fill": "{dark ? '@neutral50' : '@neutral10'}", "scale": 0.98}
+        ] }
+      ] },
+      {"type": "group", "if": "sky == 'cloudy'", "draw": [
+        {"type": "path", "d": "M-21 21 A15 15 0 0 1 -24.86 -8.5 A22 22 0 0 1 18.51 -10.61 A16 16 0 1 1 22 21 Z", "fill": "{dark ? '@third500' : '@third300'}", "translate": ["17 - sin(t * pi / 6) * 3", -14], "scale": 0.72},
+        {"type": "group", "translate": ["-4 + sin(t * pi / 6) * 2", 9], "draw": [
+          {"type": "path", "d": "M-21 21 A15 15 0 0 1 -24.86 -8.5 A22 22 0 0 1 18.51 -10.61 A16 16 0 1 1 22 21 Z", "fill": "{dark ? '@neutral50' : '@neutral10'}", "scale": 1.06}
+        ] }
+      ] },
+      {"type": "group", "if": "sky == 'fog'", "draw": [
+        {"type": "group", "if": "(n)", "translate": [34, -36], "scale": 0.4, "draw": [
+          {"type": "path", "d": "M8 -30 A31 31 0 1 0 30 8 A24 24 0 0 1 8 -30 Z", "fill": "{dark ? '@third200' : '@third700'}", "rotate": "sin(t * pi / 6) * 9"}
+        ] },
+        {"type": "group", "translate": ["sin(t * pi / 6) * 2", -15], "draw": [
+          {"type": "path", "d": "M-21 21 A15 15 0 0 1 -24.86 -8.5 A22 22 0 0 1 18.51 -10.61 A16 16 0 1 1 22 21 Z", "fill": "{dark ? '@neutral50' : '@neutral10'}", "scale": 0.95}
+        ] },
+        {"type": "repeat", "count": 3, "index": "k", "draw": [
+          {"type": "rect", "x": "-26 + (k % 2) * 9", "y": "13 + k * 12", "width": "46 + (k % 2) * 4", "height": 6.5, "rx": 3.2, "fill": "{dark ? '@third400' : '@third500'}", "translate": ["sin(t * pi / 6 + k * 2.1) * 5", 0]}
+        ] }
+      ] },
+      {"type": "group", "if": "sky == 'drizzle'", "draw": [
+        {"type": "group", "if": "!(n)", "translate": [16, -24], "draw": [
+          {"type": "flower", "cx": 0, "cy": 0, "r": 20, "petals": 10, "depth": 0.15, "fill": "{dark ? '@third300' : '@third500'}", "rotate": "t * 3"},
+          {"type": "circle", "cx": 0, "cy": 0, "r": 10.0, "fill": "{dark ? '@third100' : '@third100'}"}
+        ] },
+        {"type": "group", "if": "(n)", "translate": [34, -36], "scale": 0.4, "draw": [
+          {"type": "path", "d": "M8 -30 A31 31 0 1 0 30 8 A24 24 0 0 1 8 -30 Z", "fill": "{dark ? '@third200' : '@third700'}", "rotate": "sin(t * pi / 6) * 9"}
+        ] },
+        {"type": "group", "translate": ["sin(t * pi / 6) * 1.5", -13], "draw": [
+          {"type": "path", "d": "M-21 21 A15 15 0 0 1 -24.86 -8.5 A22 22 0 0 1 18.51 -10.61 A16 16 0 1 1 22 21 Z", "fill": "{dark ? '@neutral50' : '@neutral10'}", "scale": 0.95}
+        ] },
+        {"type": "repeat", "count": 2, "index": "k", "draw": [
+          {"type": "group", "translate": ["(k - 0.5) * 17 - fract(t * 0.75 + k * 0.38) * 5 + 3", "15 + fract(t * 0.75 + k * 0.38) * 24"], "opacity": "min(1, 4 * pulse(fract(t * 0.75 + k * 0.38)))", "draw": [
+            {"type": "line", "x1": 1.2, "y1": -4, "x2": -1.2, "y2": 4, "stroke": "{dark ? '@primary300' : '@primary600'}", "strokeWidth": 5, "cap": "round"}
+          ] }
+        ] }
+      ] },
+      {"type": "group", "if": "sky == 'rain'", "draw": [
+        {"type": "group", "if": "(n)", "translate": [34, -36], "scale": 0.4, "draw": [
+          {"type": "path", "d": "M8 -30 A31 31 0 1 0 30 8 A24 24 0 0 1 8 -30 Z", "fill": "{dark ? '@third200' : '@third700'}", "rotate": "sin(t * pi / 6) * 9"}
+        ] },
+        {"type": "group", "translate": ["sin(t * pi / 6) * 1.5", -14], "draw": [
+          {"type": "path", "d": "M-21 21 A15 15 0 0 1 -24.86 -8.5 A22 22 0 0 1 18.51 -10.61 A16 16 0 1 1 22 21 Z", "fill": "{dark ? '@neutral50' : '@neutral10'}", "scale": 1}
+        ] },
+        {"type": "repeat", "count": 3, "index": "k", "draw": [
+          {"type": "group", "translate": ["(k - 1) * 15 - fract(t * 0.75 + k * 0.38) * 5 + 3", "15 + fract(t * 0.75 + k * 0.38) * 24"], "opacity": "min(1, 4 * pulse(fract(t * 0.75 + k * 0.38)))", "draw": [
+            {"type": "line", "x1": 1.2, "y1": -6, "x2": -1.2, "y2": 6, "stroke": "{dark ? '@primary300' : '@primary600'}", "strokeWidth": 5.5, "cap": "round"}
+          ] }
+        ] }
+      ] },
+      {"type": "group", "if": "sky == 'snow'", "draw": [
+        {"type": "group", "if": "(n)", "translate": [34, -36], "scale": 0.4, "draw": [
+          {"type": "path", "d": "M8 -30 A31 31 0 1 0 30 8 A24 24 0 0 1 8 -30 Z", "fill": "{dark ? '@third200' : '@third700'}", "rotate": "sin(t * pi / 6) * 9"}
+        ] },
+        {"type": "group", "translate": ["sin(t * pi / 6) * 1.5", -14], "draw": [
+          {"type": "path", "d": "M-21 21 A15 15 0 0 1 -24.86 -8.5 A22 22 0 0 1 18.51 -10.61 A16 16 0 1 1 22 21 Z", "fill": "{dark ? '@neutral50' : '@neutral10'}", "scale": 1}
+        ] },
+        {"type": "repeat", "count": 3, "index": "k", "draw": [
+          {"type": "path", "d": "M0 -6 V6 M-5.2 -3 L5.2 3 M-5.2 3 L5.2 -3", "stroke": "{dark ? '@neutral50' : '@primary600'}", "strokeWidth": 2.6, "cap": "round", "scale": 1.15, "translate": ["(k - 1) * 17 + sin(t * pi / 3 + k * 2) * 2", "15 + fract(t / 3 + k * 0.38) * 25"], "rotate": "t * 30 + k * 20", "opacity": "min(1, 4 * pulse(fract(t / 3 + k * 0.38)))"}
+        ] }
+      ] },
+      {"type": "group", "if": "sky == 'storm'", "draw": [
+        {"type": "group", "if": "(n)", "translate": [34, -36], "scale": 0.4, "draw": [
+          {"type": "path", "d": "M8 -30 A31 31 0 1 0 30 8 A24 24 0 0 1 8 -30 Z", "fill": "{dark ? '@third200' : '@third700'}", "rotate": "sin(t * pi / 6) * 9"}
+        ] },
+        {"type": "group", "translate": ["sin(t * pi / 6) * 1.5", -15], "draw": [
+          {"type": "path", "d": "M-21 21 A15 15 0 0 1 -24.86 -8.5 A22 22 0 0 1 18.51 -10.61 A16 16 0 1 1 22 21 Z", "fill": "{dark ? '@neutral50' : '@neutral10'}", "scale": 1}
+        ] },
+        {"type": "path", "d": "M5 4 L-11 25 H-1 L-6 43 L14 19 H3 L11 4 Z", "fill": "{dark ? '@third300' : '@third600'}", "opacity": "0.7 + 0.3 * pulse(t / 2)", "scale": "1 + 0.05 * pulse(t / 2)", "pivot": [0, 4]}
+      ] }
+    ] },
+    {"type": "text", "x": 166, "y": 88, "text": "{w.now.temp|0}°", "size": 58, "weight": 800, "maxWidth": 90, "fill": "{ink}"},
+    {"type": "text", "x": 168, "y": 126, "text": "{ok ? w.now.text : 'Tap to load'}", "size": 16, "weight": 700, "maxWidth": 164, "fill": "{ink}"},
+    {"type": "text", "if": "ok", "x": 168, "y": 149, "text": "{w.today.high|0}° / {w.today.low|0}°", "size": 14, "weight": 600, "maxWidth": 164, "fill": "{ink}", "opacity": 0.8},
+    {"type": "text", "if": "!ok", "x": 168, "y": 149, "text": "the weather", "size": 16, "weight": 700, "maxWidth": 164, "fill": "{ink}"},
+    {"type": "rect", "x": 8, "y": 182, "width": 344, "height": 92, "rx": 38, "fill": "{strip}"},
+    {"type": "rect", "x": 16, "y": 190, "width": 46, "height": 76, "rx": 23, "fill": "{block}", "scale": "1 + 0.02 * sin(t * pi / 3)"},
+    {"type": "repeat", "count": 7, "draw": [
+      {"type": "text", "x": "39 + i * 47", "y": 209, "anchor": "middle", "text": "{(ed + i) * 86400 + 43200|EEEEE}", "size": 13, "weight": 600, "fill": "{i ? dark1 : on}", "opacity": 0.85},
+      {"type": "text", "x": "39 + i * 47", "y": 231, "anchor": "middle", "text": "{(ed + i) * 86400 + 43200|d}", "size": 17, "weight": 800, "fill": "{i ? dark1 : on}"},
+      {"type": "icon", "name": "{w.days[i].sky == 'clear' ? 'sun' : (w.days[i].sky == 'partly' ? 'partly' : (w.days[i].sky == 'cloudy' ? 'cloud' : (w.days[i].sky == 'fog' ? 'fog' : (w.days[i].sky == 'snow' ? 'snow' : (w.days[i].sky == 'storm' ? 'storm' : 'rain')))))}", "cx": "39 + i * 47", "cy": 249, "size": 18, "fill": "{i ? dark1 : on}", "if": "has(w.days[i])"},
+      {"type": "circle", "cx": "39 + i * 47", "cy": 248, "r": 2.5, "fill": "{i ? dark1 : on}", "opacity": 0.5, "if": "!ok"}
+    ] },
+    {"type": "rect", "x": 8, "y": 282, "width": 344, "height": 70, "rx": 35, "fill": "{row}"},
+    {"type": "circle", "cx": 43, "cy": 317, "r": 26, "fill": "{block}"},
+    {"type": "icon", "name": "calendar", "cx": 43, "cy": 317, "size": 24, "fill": "{on}"},
+    {"type": "text", "x": 82, "y": 313, "text": "{has(cal.next) ? cal.next.title : (has(cal.events) ? 'Nothing planned' : 'Your next event')}", "size": 18, "weight": 700, "maxWidth": 250, "fill": "{rowInk}"},
+    {"type": "text", "x": 82, "y": 334, "text": "{has(cal.next) ? time(cal.next.start, 'EEE') : ''} {has(cal.next) ? time(cal.next.start, 'time') : (has(cal.events) ? 'for the next days' : 'Allow the calendar in the app')}", "size": 14, "weight": 600, "maxWidth": 250, "fill": "{rowInk}", "opacity": 0.8}
+  ],
+  "taps": [
+    {"do": "refresh", "label": "Update the weather"},
+    {"area": [8, 8, 130, 166], "do": "open:calendar", "label": "Open the calendar"},
+    {"if": "has(cal.events)", "area": [8, 282, 344, 70], "do": "open:calendar", "label": "Open the calendar"}
+  ]
+}

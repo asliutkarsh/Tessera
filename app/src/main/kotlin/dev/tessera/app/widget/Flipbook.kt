@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.Build
+import android.os.SystemClock as BootClock
 import android.util.SizeF
 import android.util.TypedValue
 import android.view.Gravity
@@ -40,14 +41,16 @@ class Flipbook(private val context: Context) {
     fun views(drawing: Drawing, size: SizeF, loop: Double?): RemoteViews {
         val (width, height) = size.width * metrics.density to size.height * metrics.density
         val budget = 6f * metrics.widthPixels * metrics.heightPixels * BUDGET
-        val pictures = budget / (width * height * if (CLIPS_ITSELF) 2 else 4)
+        // Without transparent parts there is a format that takes half as much.
+        val isSolid = CLIPS_ITSELF && !drawing.isSeeThrough
+        val pictures = budget / (width * height * if (isSolid) 2 else 4)
         // Sharp if there is only one, and otherwise as small as still looks good.
         val scale = if (loop == null) 1f else sqrt(pictures / WANTED).coerceIn(SMALLEST, LARGEST)
         val count = if (loop == null) 1 else (loop / pictureSeconds).roundToInt().coerceIn(1, (pictures / (scale * scale)).toInt().coerceIn(1, WANTED))
 
         val views = RemoteViews(context.packageName, R.layout.widget_flipbook)
         views.removeAllViews(R.id.stage)
-        pictures(drawing.bytes, (width * scale).roundToInt(), (height * scale).roundToInt(), count, loop ?: 0.0).forEach { picture ->
+        pictures(drawing.bytes, (width * scale).roundToInt(), (height * scale).roundToInt(), count, loop ?: 0.0, isSolid).forEach { picture ->
             views.addView(R.id.stage, RemoteViews(context.packageName, R.layout.widget_picture).apply { setImageViewBitmap(R.id.picture, picture) })
         }
         views.removeAllViews(R.id.clocks)
@@ -65,7 +68,7 @@ class Flipbook(private val context: Context) {
 
     // Google keeps the player for its own libraries for now, so another version may need changes here.
     @SuppressLint("RestrictedApi")
-    internal fun pictures(bytes: ByteArray, width: Int, height: Int, count: Int, loop: Double): List<Bitmap> {
+    internal fun pictures(bytes: ByteArray, width: Int, height: Int, count: Int, loop: Double, isSolid: Boolean = CLIPS_ITSELF): List<Bitmap> {
         val time = Time(Instant.now())
         // Both of them look at the clock.
         val clock = SystemClock(time)
@@ -104,7 +107,7 @@ class Flipbook(private val context: Context) {
                 earlier.paint(step * (i - part.count()))
                 Canvas(picture).drawBitmap(earlier, 0f, 0f, Paint().apply { alpha = 255 * turn / (blended + 1) })
             }
-            if (!CLIPS_ITSELF) return@map picture.copy(Bitmap.Config.ARGB_8888, false)
+            if (!isSolid) return@map picture.copy(Bitmap.Config.ARGB_8888, false)
             // Half the bytes, and so twice as many pictures. Mixing neighbouring pixels keeps the gradients smooth.
             Bitmap.createBitmap(picture.width, picture.height, Bitmap.Config.RGB_565).also { Canvas(it).drawBitmap(picture, 0f, 0f, Paint(Paint.DITHER_FLAG)) }
         }
@@ -121,7 +124,8 @@ class Flipbook(private val context: Context) {
 
     /** A clock cannot be part of the pictures, because it has to be right all the time. */
     private fun clock(clock: ClockText, size: SizeF): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_clock)
+        val ticker = clock.ticker
+        val views = RemoteViews(context.packageName, if (ticker == null) R.layout.widget_clock else R.layout.widget_ticker)
         val id = when {
             clock.font == Font.SERIF -> R.id.clock_serif
             clock.font == Font.MONO -> R.id.clock_mono
@@ -141,8 +145,13 @@ class Flipbook(private val context: Context) {
         val x = clock.x * metrics.density
         val top = (clock.baseline * metrics.density + ascent).roundToInt()
         views.setViewVisibility(id, View.VISIBLE)
-        views.setCharSequence(id, "setFormat12Hour", clock.pattern)
-        views.setCharSequence(id, "setFormat24Hour", clock.pattern)
+        if (ticker == null) {
+            views.setCharSequence(id, "setFormat12Hour", clock.pattern)
+            views.setCharSequence(id, "setFormat24Hour", clock.pattern)
+        } else {
+            views.setChronometer(id, BootClock.elapsedRealtime() + ticker.since - System.currentTimeMillis(), null, true)
+            views.setChronometerCountDown(id, ticker.down)
+        }
         views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_PX, textSize)
         views.setTextColor(id, clock.color)
         val (gravity, left, right) = when (clock.anchor) {

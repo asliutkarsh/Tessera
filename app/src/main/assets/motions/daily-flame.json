@@ -1,0 +1,55 @@
+{
+  "name": "Keep the flame going",
+  "size": [170, 170],
+  "loop": 6,
+  "data": { "habit": { "type": "counter", "goal": 1, "resets": "daily" } },
+  "let": {
+    "a": "t * pi / 3",
+    "done": "min(habit.value, 1)",
+    "days": "max(habit.streak - done, 0) + min(habit_shown, 1)",
+    "n": "max(habit.streak - done, 0) + done",
+    "big": "0.5 + 0.045 * min(days, 10) + 0.1 * min(habit_shown, 1)",
+    "f": "0.5 + 0.5 * sin(a * 3)",
+    "g": "0.5 + 0.5 * sin(a * 4 + 1)",
+    "blink": "1 - 0.9 * pulse(clamp((fract(t / 3) - 0.92) / 0.08, 0, 1))"
+  },
+  "background": { "linear": [0, 0, 60, 170], "colors": ["#2B1238", "#54193F", "#7E2A3F"] },
+  "draw": [
+    { "type": "circle", "cx": 114, "cy": 108, "r": 120, "fill": { "radial": [114, 108, 120], "colors": ["#FF9A3D99", "#FF6B3D33", "#FF6B3D00"] }, "scale": "big + 0.1 + 0.05 * sin(a * 3)" },
+    { "type": "path", "d": "M-80 150 C-10 142 70 144 120 146 C180 148 210 144 250 142 L250 270 L-80 270 Z", "fill": { "linear": [0, 142, 0, 180], "colors": ["#3A1230", "#1E0A20"] } },
+    { "type": "ellipse", "cx": 114, "cy": 154, "rx": 46, "ry": 6, "fill": "#FF8A3D", "opacity": "0.25 + 0.08 * sin(a * 3)" },
+    { "type": "repeat", "count": 9, "draw": [
+      { "type": "circle", "cx": "114 + rnd(i, -24, 24) + 8 * sin(a + i * 2)", "cy": "120 - fract(t / 3 + rnd(i + 9)) * 118", "r": "1 + rnd(i + 3) * 1.4", "fill": "#FFC46B", "opacity": "0.9 * pulse(clamp(0.2 + fract(t / 3 + rnd(i + 9)) * 0.8, 0, 1)) * (0.35 + 0.65 * done)" }
+    ] },
+    { "type": "group", "translate": [114, 144], "draw": [
+      { "type": "group", "rotate": 12, "draw": [
+        { "type": "rect", "x": -36, "y": -2, "width": 72, "height": 14, "rx": 7, "fill": { "linear": [0, -2, 0, 12], "colors": ["#A25A3A", "#5A2A26"] } },
+        { "type": "ellipse", "cx": 32, "cy": 5, "rx": 4.6, "ry": 6.6, "fill": "#E8B07A" },
+        { "type": "ellipse", "cx": 32, "cy": 5, "rx": 2, "ry": 3.4, "stroke": "#A8663F", "strokeWidth": 1 }
+      ] },
+      { "type": "group", "scale": ["big", "big * (1 + 0.03 * sin(a * 4))"], "rotate": "2.5 * sin(a)", "draw": [
+        { "type": "path", "d": "M0 4 C-30 4 -44 -16 -40 -40 C-37 -60 -18 -66 -16 -96 C2 -88 8 -72 8 -58 C13 -62 16 -68 15 -78 C32 -62 42 -44 40 -26 C37 -6 24 4 0 4 Z", "to": "M0 4 C-30 4 -43 -14 -41 -36 C-39 -58 -26 -64 -26 -88 C-8 -86 2 -74 6 -60 C12 -66 18 -76 20 -88 C36 -68 42 -46 40 -26 C37 -6 24 4 0 4 Z", "by": "f", "fill": { "linear": [0, -96, 0, 4], "colors": ["#FF5A4A", "#FF7A35", "#FF9A2E"] } },
+        { "type": "path", "d": "M0 4 C-24 4 -33 -12 -30 -30 C-28 -46 -14 -50 -10 -70 C2 -64 5 -54 6 -44 C10 -47 13 -50 13 -56 C26 -44 32 -32 30 -20 C28 -4 18 4 0 4 Z", "to": "M0 4 C-24 4 -32 -10 -31 -27 C-30 -44 -18 -50 -17 -66 C-6 -62 0 -54 3 -46 C8 -50 13 -56 15 -64 C27 -48 32 -34 30 -20 C28 -4 18 4 0 4 Z", "by": "g", "fill": { "linear": [0, -70, 0, 4], "colors": ["#FFA63A", "#FFC64D"] } },
+        { "type": "ellipse", "cx": 0, "cy": -14, "rx": 21, "ry": 17, "fill": { "radial": [0, -10, 22], "colors": ["#FFF6C9", "#FFE48A"] } },
+        { "type": "repeat", "count": 2, "draw": [
+          { "type": "ellipse", "cx": "i * 28 - 14", "cy": -9, "rx": 4, "ry": 2.6, "fill": "#FF7A59", "opacity": 0.65 },
+          { "type": "ellipse", "if": "done", "cx": "i * 18 - 9", "cy": -17, "rx": 3.2, "ry": 4.4, "scale": [1, "blink"], "fill": "#4A1730" },
+          { "type": "path", "if": "!done", "d": "M-4 0 Q0 3.6 4 0", "translate": ["i * 18 - 9", -16], "stroke": "#4A1730", "strokeWidth": 2.2, "cap": "round" }
+        ] },
+        { "type": "path", "if": "done", "d": "M-6 -10 Q0 -8.6 6 -10 Q0 0 -6 -10 Z", "fill": "#4A1730", "stroke": "#4A1730", "strokeWidth": 1.4, "join": "round" },
+        { "type": "circle", "if": "!done", "cx": 0, "cy": -8, "r": "1.8 + 0.5 * sin(a)", "fill": "#4A1730" }
+      ] },
+      { "type": "group", "rotate": -10, "draw": [
+        { "type": "rect", "x": -38, "y": 0, "width": 74, "height": 14, "rx": 7, "fill": { "linear": [0, 0, 0, 14], "colors": ["#C2714A", "#6E342B"] } },
+        { "type": "path", "d": "M-20 5 L6 5 M12 9 L24 9", "stroke": "#6E342B", "strokeWidth": 1.4, "cap": "round" },
+        { "type": "ellipse", "cx": -34, "cy": 7, "rx": 4.8, "ry": 6.8, "fill": "#F2C08A" },
+        { "type": "ellipse", "cx": -34, "cy": 7, "rx": 2.2, "ry": 3.6, "stroke": "#B4703F", "strokeWidth": 1 }
+      ] }
+    ] },
+    { "type": "text", "x": 22, "y": 70, "text": "{n}", "size": 60, "weight": 800, "maxWidth": 70, "fill": "#FFF0D8" },
+    { "type": "text", "x": 24, "y": 91, "text": "{n == 1 ? 'day' : 'days'}", "size": 16, "weight": 700, "fill": "#FFD3A6" }
+  ],
+  "taps": [
+    { "do": "{done ? 'reset:habit' : 'add:habit'}", "label": "{done ? 'Not done today' : 'Done today'}" }
+  ]
+}

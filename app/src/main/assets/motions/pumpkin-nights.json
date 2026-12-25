@@ -1,0 +1,51 @@
+{
+  "name": "Halloween pumpkin",
+  "size": [170, 170],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "leap": "year % 4 == 0 ? 1 : 0",
+    "doy": "floor(275 * month / 9) - floor((month + 9) / 12) * (2 - leap) + day - 30",
+    "gap": "304 + leap - doy",
+    "days": "gap < 0 ? gap + 365 + (year % 4 == 3 ? 1 : 0) : gap",
+    "glow": "0.82 + 0.1 * sin(a * 7) + 0.08 * sin(a * 11 + 1)"
+  },
+  "background": { "linear": [0, 0, 0, 170], "colors": ["#2A1746", "#7A3569", "#E9795A"], "stops": [0, 0.5, 0.85] },
+  "draw": [
+    { "type": "circle", "cx": 85, "cy": 90, "r": 110, "fill": { "radial": [85, 90, 110], "colors": ["#FFB05A66", "#FFB05A00"] }, "opacity": "glow" },
+    { "type": "path", "d": "M154 150 C158 110 156 84 150 62 C146 50 138 46 130 44 C140 42 148 46 152 52 C152 38 146 28 138 20 C150 26 156 36 158 50 C162 36 170 28 180 22 C174 34 168 44 166 60 C166 72 170 66 182 56 C176 70 170 76 169 88 C168 112 172 130 178 150 Z M-6 150 C0 118 -2 92 2 70 C-2 58 -10 50 -20 46 C-8 46 0 50 5 60 C6 46 12 34 22 28 C16 38 12 50 11 62 C18 54 26 52 34 54 C24 56 16 64 13 76 C12 104 14 126 22 150 Z", "fill": "#3A1A45" },
+    { "type": "group", "translate": ["left - 30 + fract(t / 12) * (right - left + 60)", "30 + 7 * sin(a * 3)"], "draw": [
+      { "type": "path", "d": "M0 0 C-3 -6 -8 -9 -16 -7 C-12 -5 -11 -2 -11 1 C-8 -1 -6 0 -5 3 C-3 1 -1 2 0 5 C1 2 3 1 5 3 C6 0 8 -1 11 1 C11 -2 12 -5 16 -7 C8 -9 3 -6 0 0 Z", "to": "M0 0 C-3 -3 -8 -1 -14 5 C-11 3 -10 4 -9 7 C-7 3 -6 3 -5 5 C-3 2 -1 3 0 5 C1 3 3 2 5 5 C6 3 7 3 9 7 C10 4 11 3 14 5 C8 -1 3 -3 0 0 Z", "by": "pulse(t * 1.5)", "fill": "#1B0E30" },
+      { "type": "path", "d": "M-3 -1 L-2.4 -5 L0 -2 L2.4 -5 L3 -1 Z", "fill": "#1B0E30" }
+    ] },
+    { "type": "path", "d": "M-80 142 C-20 132 60 136 110 134 C160 132 210 138 250 132 L250 260 L-80 260 Z", "fill": { "linear": [0, 130, 0, 180], "colors": ["#3A1A45", "#1E0F2F"] } },
+    { "type": "ellipse", "cx": 85, "cy": 139, "rx": 76, "ry": 9, "fill": "#150922", "opacity": 0.6 },
+    { "type": "ellipse", "cx": 85, "cy": 140, "rx": 66, "ry": 6, "fill": "#FF9A2E", "opacity": "0.25 * glow" },
+
+    { "type": "group", "translate": [85, 138], "scale": ["1 + 0.006 * sin(a * 3)", "1 + 0.012 * sin(a * 3 + 2)"], "draw": [
+      { "type": "path", "d": "M-6 -98 C-7 -108 -13 -112 -17 -119 L-7 -123 C-1 -116 5 -110 6 -98 Z", "fill": { "linear": [-14, 0, 8, 0], "colors": ["#5F7F35", "#34521F"] } },
+      { "type": "path", "d": "M4 -100 C20 -118 34 -104 26 -98 C20 -94 18 -104 28 -110 C36 -114 44 -110 46 -104", "stroke": "#5F7F35", "strokeWidth": 2, "cap": "round" },
+      { "type": "ellipse", "cx": -44, "cy": -49, "rx": 28, "ry": 43, "fill": { "linear": [-72, 0, -20, 0], "colors": ["#B8400F", "#E8661A"] } },
+      { "type": "ellipse", "cx": 44, "cy": -49, "rx": 28, "ry": 43, "fill": { "linear": [20, 0, 72, 0], "colors": ["#E8661A", "#A5340F"] } },
+      { "type": "ellipse", "cx": -23, "cy": -50, "rx": 29, "ry": 49, "fill": { "linear": [-52, 0, 0, 0], "colors": ["#D9560F", "#F78528"] } },
+      { "type": "ellipse", "cx": 23, "cy": -50, "rx": 29, "ry": 49, "fill": { "linear": [0, 0, 52, 0], "colors": ["#F78528", "#CC4C12"] } },
+      { "type": "ellipse", "cx": 0, "cy": -51, "rx": 24, "ry": 50, "fill": { "linear": [0, -101, 0, 0], "colors": ["#FFA23C", "#F0701C"] } },
+      { "type": "path", "d": "M-55 -76 C-62 -64 -64 -50 -62 -36 M-8 -92 C-10 -88 -11 -84 -12 -80", "stroke": "#FFC27A", "strokeWidth": 3.5, "cap": "round", "opacity": 0.55 },
+      { "type": "ellipse", "cx": 0, "cy": -99, "rx": 18, "ry": 4, "fill": "#A5340F", "opacity": 0.55 },
+
+      { "type": "path", "d": "M-40 -66 L-29 -87 L-15 -69 Q-28 -62 -40 -66 Z M40 -66 L29 -87 L15 -69 Q28 -62 40 -66 Z", "translate": [-1.4, -1.6], "fill": "#7A240A" },
+      { "type": "path", "d": "M-40 -66 L-29 -87 L-15 -69 Q-28 -62 -40 -66 Z M40 -66 L29 -87 L15 -69 Q28 -62 40 -66 Z", "fill": { "linear": [0, -88, 0, -62], "colors": ["#FF9A1F", "#FFE36E"] }, "opacity": "glow" },
+
+      { "type": "group", "if": "days > 0", "draw": [
+        { "type": "text", "x": -1.6, "y": -13.8, "anchor": "middle", "text": "{days}", "size": 58, "weight": 900, "fill": "#7A240A" },
+        { "type": "text", "x": 0, "y": -12, "anchor": "middle", "text": "{days}", "size": 58, "weight": 900, "fill": "#B4470E" },
+        { "type": "text", "x": 0, "y": -12, "anchor": "middle", "text": "{days}", "size": 58, "weight": 900, "fill": { "linear": [0, -54, 0, -10], "colors": ["#FFB52E", "#FFF2A0"] }, "opacity": "glow" }
+      ] },
+      { "type": "group", "if": "days == 0", "draw": [
+        { "type": "path", "d": "M-48 -48 C-30 -36 30 -36 48 -48 C44 -20 26 -8 0 -8 C-26 -8 -44 -20 -48 -48 Z", "translate": [-1.4, -1.8], "fill": "#7A240A" },
+        { "type": "path", "d": "M-48 -48 C-38 -42 -30 -41 -22 -40 L-20 -30 L-8 -30 L-8 -39 C0 -39 4 -39 10 -39 L10 -29 L22 -30 L24 -40 C32 -41 40 -43 48 -48 C45 -30 38 -20 26 -13 L24 -22 L12 -21 L11 -9 C0 -7 -16 -8 -26 -13 C-38 -20 -45 -30 -48 -48 Z", "fill": { "linear": [0, -48, 0, -8], "colors": ["#FFB52E", "#FFF2A0"] }, "opacity": "glow" }
+      ] }
+    ] },
+    { "type": "text", "x": 85, "y": 160, "anchor": "middle", "text": "{days == 0 ? 'Happy Halloween!' : (days == 1 ? 'day to Halloween' : 'days to Halloween')}", "size": 13, "weight": 700, "fill": "#FFD9A3" }
+  ]
+}

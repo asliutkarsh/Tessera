@@ -1,0 +1,66 @@
+{
+  "name": "Next shooting stars",
+  "size": [360, 360],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "l": "(year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) ? 1 : 0",
+    "doy": "floor(275 * month / 9) - floor((month + 9) / 12) * (2 - l) + day - 30",
+    "n": "doy <= 3 ? 0 : doy <= 112 + l ? 1 : doy <= 126 + l ? 2 : doy <= 224 + l ? 3 : doy <= 294 + l ? 4 : doy <= 321 + l ? 5 : doy <= 348 + l ? 6 : doy <= 356 + l ? 7 : 8",
+    "peak": "n == 0 ? 3 : n == 1 ? 112 + l : n == 2 ? 126 + l : n == 3 ? 224 + l : n == 4 ? 294 + l : n == 5 ? 321 + l : n == 6 ? 348 + l : n == 7 ? 356 + l : 368 + l",
+    "wait": "peak - doy",
+    "name": "n==1?'Lyrids':n==2?'Eta Aquariids':n==3?'Perseids':n==4?'Orionids':n==5?'Leonids':n==6?'Geminids':n==7?'Ursids':'Quadrantids'",
+    "when": "n==1?'22 April':n==2?'6 May':n==3?'12 August':n==4?'21 October':n==5?'17 November':n==6?'14 December':n==7?'22 December':'3 January'",
+    "d": "367 * year - floor(7 * (year + floor((month + 9) / 12)) / 4) + floor(275 * month / 9) + day - 730531 + wait",
+    "lit": "50 - 50 * cos(rad(297.85 + 12.190749 * d + 6.3 * sin(rad(134.963 + 13.064993 * d))))"
+  },
+  "background": { "linear": [0, -20, 0, 300], "colors": ["#0B3B4A", "#14606A", "#3E9A8C"] },
+  "draw": [
+    { "type": "circle", "cx": 292, "cy": 34, "r": 300, "fill": "#17707A", "opacity": 0.45, "scale": "1 + 0.012 * sin(a)" },
+    { "type": "circle", "cx": 292, "cy": 34, "r": 215, "fill": "#1F8488", "opacity": 0.4, "scale": "1 + 0.014 * sin(a + 1)" },
+    { "type": "circle", "cx": 292, "cy": 34, "r": 135, "fill": "#33A096", "opacity": 0.35, "scale": "1 + 0.016 * sin(a + 2)" },
+    { "type": "repeat", "count": 34, "draw": [
+      { "type": "circle", "if": "rnd(i + 3, left, right) < 18 || rnd(i + 3, left, right) > 280 || rnd(i + 60, top, 235) < 26 || rnd(i + 60, top, 235) > 140", "cx": "rnd(i + 3, left, right)", "cy": "rnd(i + 60, top, 235)", "r": "0.7 + rnd(i + 90) * 1.1", "fill": "#F4FFE9", "opacity": "0.45 + 0.4 * sin(a * (1 + i % 4) + i * 2)" }
+    ] },
+    { "type": "repeat", "count": 12, "draw": [
+      { "type": "group", "translate": [292, 34], "rotate": "44 + i * 8 + rnd(i) * 6", "draw": [
+        { "type": "group", "translate": ["(i > 6 ? 130 : 25) + rnd(i + 5) * 30 + easeOut(fract(t / (i % 3 == 0 ? 4 : 6) + i * 0.37) * 2.4) * (i > 6 ? 140 : 210)", 0], "opacity": "pulse(clamp(fract(t / (i % 3 == 0 ? 4 : 6) + i * 0.37) * 2.2, 0, 1))", "draw": [
+          { "type": "path", "d": "M 0 -2 L -84 0 L 0 2 A 2 2 0 0 0 0 -2 Z", "fill": { "linear": [0, 0, -82, 0], "colors": ["#FFFBE3", "#FFE9A300"] } },
+          { "type": "circle", "cx": 0, "cy": 0, "r": 7, "fill": { "radial": [0, 0, 7], "colors": ["#FFFFFF", "#FFF0B800"] } }
+        ] }
+      ] }
+    ] },
+    { "type": "path", "d": "M -90 268 C -20 222 30 236 84 252 C 150 212 214 214 262 246 C 320 222 370 232 450 216 L 450 460 L -90 460 Z", "fill": "#2E8580" },
+    { "type": "path", "d": "M -90 290 C -30 262 40 262 100 276 C 170 246 240 250 300 272 C 350 262 400 258 450 262 L 450 460 L -90 460 Z", "fill": "#1D6469" },
+    { "type": "repeat", "count": 13, "draw": [
+      { "type": "path", "d": "M 0 -46 L 9 -28 L 5 -28 L 13 -13 L 7 -13 L 16 4 L -16 4 L -7 -13 L -13 -13 L -5 -28 L -9 -28 Z", "translate": ["-60 + i * 41 + rnd(i) * 16", "i > 3 && i < 8 ? 297 : 290 + rnd(i + 20) * 10"], "scale": "0.6 + rnd(i + 40) * 0.65", "rotate": "1.2 * sin(a * 2 + i)", "fill": "{i % 2 == 0 ? '#114A52' : '#0E3F49'}" }
+    ] },
+    { "type": "path", "d": "M -90 306 C 0 288 90 300 180 302 C 260 304 350 288 450 296 L 450 460 L -90 460 Z", "fill": "#0C3440" },
+    { "type": "group", "translate": [250, 318], "draw": [
+      { "type": "circle", "cx": 0, "cy": -8, "r": 92, "fill": { "radial": [0, -8, 92], "colors": ["#FFB85C80", "#FFB85C00"] }, "opacity": "0.75 + 0.12 * sin(a * 5) + 0.06 * sin(a * 11)" },
+      { "type": "path", "d": "M 0 -52 L 52 12 L -52 12 Z", "fill": { "linear": [0, -52, 0, 12], "colors": ["#FF9150", "#FFC76B"] } },
+      { "type": "path", "d": "M 0 -52 L 52 12 L 26 12 Z", "fill": "#E3663F" },
+      { "type": "path", "d": "M 0 -40 L 15 12 L -17 12 Z", "fill": "#FFF0BC" },
+      { "type": "path", "d": "M 0 -40 C -6 -18 -15 0 -24 12 L -17 12 Z M 0 -40 L 15 12 L 21 12 C 11 -6 5 -22 0 -40 Z", "fill": "#C94F38" },
+      { "type": "path", "d": "M -4 -57 L 0 -52 L 4 -57 M -52 12 L -62 17 M 52 12 L 62 17", "stroke": "#FFE2B0", "strokeWidth": 2, "cap": "round" }
+    ] },
+    { "type": "group", "translate": [152, 330], "draw": [
+      { "type": "path", "d": "M -13 0 C -15 -16 -10 -26 0 -26 C 10 -26 14 -14 16 0 Z", "fill": "#E9574F" },
+      { "type": "path", "d": "M 8 0 C 14 -10 22 -12 27 -2 L 27 0 Z", "fill": "#29566E" },
+      { "type": "group", "translate": [0, -31], "rotate": "-12 + 5 * sin(a)", "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": 8.6, "fill": "#F9CFA9" },
+        { "type": "path", "d": "M -9 2 C -12 -12 8 -14 9 -3 C 2 -5 -3 -4 -4 4 Z", "fill": "#3A2430" },
+        { "type": "path", "d": "M 5 0 h 0.1", "stroke": "#3A2430", "strokeWidth": 2, "cap": "round" }
+      ] },
+      { "type": "path", "d": "M -40 0 C -42 -12 -36 -18 -30 -18 C -24 -18 -20 -10 -20 0 Z", "fill": "#F3E3C7" },
+      { "type": "path", "d": "M -40 -2 C -47 -2 -49 -9 -46 -12", "rotate": "8 * sin(a * 8)", "pivot": [-40, -2], "stroke": "#F3E3C7", "strokeWidth": 4, "cap": "round" },
+      { "type": "path", "d": "M -34 -20 C -34 -28 -24 -30 -21 -25 L -15 -25 C -14 -20 -20 -17 -25 -17 C -30 -16 -34 -17 -34 -20 Z", "fill": "#F3E3C7" },
+      { "type": "path", "d": "M -33 -24 C -38 -22 -37 -15 -33 -15 C -30 -17 -30 -23 -33 -24 Z", "fill": "#A5714F" },
+      { "type": "path", "d": "M -24 -23.5 h 0.1 M -15.5 -24 h 0.1", "stroke": "#3A2430", "strokeWidth": 2.4, "cap": "round" }
+    ] },
+    { "type": "text", "x": 24, "y": 44, "text": "Next shooting stars", "size": 13, "weight": 600, "fill": "#C9F0E2" },
+    { "type": "text", "x": 23, "y": 84, "text": "{name}", "size": 40, "weight": 800, "maxWidth": 250, "fill": "#FFFDEB" },
+    { "type": "text", "x": 24, "y": 110, "text": "{wait == 0 ? 'Tonight, look up!' : wait == 1 ? 'Tomorrow night' : 'In ' + wait + ' days, around ' + when}", "size": 15, "weight": 600, "fill": "#FFE3A0" },
+    { "type": "text", "x": 24, "y": 130, "text": "The moon will be {lit|0}% lit", "size": 13, "weight": 500, "fill": "#C9F0E2" }
+  ]
+}

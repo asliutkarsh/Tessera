@@ -1,0 +1,60 @@
+{
+  "name": "Neon cafe clock",
+  "size": [360, 170],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "h24": "date('2000-01-01T15:00', 'time') == '15:00' ? 1 : 0",
+    "hr": "h24 ? hour : (hour + 11) % 12 + 1",
+    "d0": "floor(hr / 10) - (h24 < 1 && hr < 10 ? 1 : 0)",
+    "d1": "hr % 10",
+    "d2": "floor(minute / 10)",
+    "d3": "minute % 10",
+    "hum": "0.94 + 0.06 * sin(a * 9)",
+    "dip": "1 - 0.5 * pulse(clamp((fract(t / 12) - 0.9) / 0.05, 0, 1)) - 0.35 * pulse(clamp((fract(t / 12) - 0.96) / 0.04, 0, 1))"
+  },
+  "background": { "linear": [0, 0, 0, 170], "colors": ["#33203F", "#24152F"] },
+  "draw": [
+    { "type": "repeat", "count": 26, "draw": [
+      { "type": "rect", "x": "-78 + floor(rnd(i) * 13) * 40 + (floor(rnd(i + 40) * 17) % 2) * 20", "y": "-68 + floor(rnd(i + 40) * 17) * 18", "width": 38, "height": 16, "rx": 1.5, "fill": "{rnd(i + 80) > 0.5 ? '#4A2F52' : '#2A1833'}", "opacity": 0.8 }
+    ] },
+    { "type": "repeat", "count": 17, "draw": [
+      { "type": "path", "d": "M-80 0 H440 M0 0 V18 M40 0 V18 M80 0 V18 M120 0 V18 M160 0 V18 M200 0 V18 M240 0 V18 M280 0 V18 M320 0 V18 M360 0 V18 M400 0 V18 M-40 0 V18", "translate": ["(i % 2) * 20 + 1", "-69 + i * 18"], "stroke": "#170C20", "strokeWidth": 2.4, "opacity": 0.85 }
+    ] },
+    { "type": "circle", "cx": 126, "cy": 72, "r": 150, "fill": { "radial": [126, 72, 150], "colors": ["#28C8FF66", "#2A7BFF26", "#2A7BFF00"] }, "opacity": "hum" },
+    { "type": "circle", "cx": 294, "cy": 92, "r": 120, "fill": { "radial": [294, 92, 120], "colors": ["#FF3D8F80", "#FF3D8F2E", "#FF3D8F00"] }, "opacity": "hum * dip" },
+
+    { "type": "path", "d": "M320 -80 V34 C320 44 330 48 334 58", "stroke": "#0E0714", "strokeWidth": 2.6 },
+    { "type": "path", "d": "M46 40 V-80 M200 40 V-80", "stroke": "#0E0714", "strokeWidth": 1.6 },
+
+    { "type": "group", "translate": ["30 - (d0 < 0 ? 40 : 0)", 42], "opacity": "hum", "draw": [
+      { "type": "repeat", "count": 4, "index": "k", "draw": [
+        { "type": "repeat", "count": 10, "draw": [
+          { "type": "group", "translate": ["k * 46 + (k > 1 ? 18 : 0)", 0], "scale": 1.18, "opacity": "(k == 0 ? d0 : (k == 1 ? d1 : (k == 2 ? d2 : d3))) == i ? 1 : 0", "draw": [
+            { "type": "repeat", "count": 3, "index": "s", "draw": [
+              { "type": "path", "d": "{i == 0 ? 'M15 0C4 0 0 8 0 18V34C0 44 4 52 15 52C26 52 30 44 30 34V18C30 8 26 0 15 0' : i == 1 ? 'M6 11L18 0V52' : i == 2 ? 'M1 14C1 4 7 0 15 0C24 0 29 5 29 14C29 26 6 38 1 52H30' : i == 3 ? 'M2 8C5 2 10 0 15 0C24 0 28 5 28 12C28 20 22 24 14 24C24 24 30 30 30 38C30 47 24 52 15 52C8 52 3 49 0 43' : i == 4 ? 'M23 52V0L0 36H31' : i == 5 ? 'M27 0H5L3 22C7 19 11 18 15 18C25 18 30 25 30 34C30 45 24 52 14 52C8 52 3 49 0 44' : i == 6 ? 'M25 1C10 8 0 20 0 35C0 46 6 52 15 52C24 52 30 46 30 36C30 26 24 20 15 20C8 20 2 25 0 33' : i == 7 ? 'M0 0H30L11 52' : i == 8 ? 'M15 24C7 24 2 19 2 12C2 4 8 0 15 0C22 0 28 4 28 12C28 19 23 24 15 24C6 24 0 30 0 38C0 47 6 52 15 52C24 52 30 47 30 38C30 30 24 24 15 24' : 'M30 17C28 26 22 32 15 32C6 32 0 26 0 16C0 6 6 0 15 0C24 0 30 6 30 17C30 32 20 44 5 51'}", "stroke": "{s == 0 ? '#22B8FF33' : (s == 1 ? '#3CCBFF99' : '#E9FCFF')}", "strokeWidth": "s == 0 ? 14 : (s == 1 ? 7 : 3)", "cap": "round", "join": "round" }
+            ] }
+          ] }
+        ] }
+      ] },
+      { "type": "repeat", "count": 3, "index": "s", "draw": [
+        { "type": "path", "d": "M94 20 V21 M94 42 V43", "stroke": "{s == 0 ? '#22B8FF33' : (s == 1 ? '#3CCBFF99' : '#E9FCFF')}", "strokeWidth": "s == 0 ? 17 : (s == 1 ? 9 : 4.6)", "cap": "round" }
+      ] }
+    ] },
+    { "type": "text", "x": 29, "y": 137, "text": "{upper(date('EEEE d MMMM'))}", "size": 14, "weight": 700, "maxWidth": 200, "fill": "#FFD9EC" },
+
+    { "type": "group", "translate": [288, 104], "opacity": "hum * dip", "draw": [
+      { "type": "repeat", "count": 3, "index": "s", "draw": [
+        { "type": "path", "d": "M-32 -20 H32 C33 8 23 28 0 28 C-23 28 -33 8 -32 -20 Z M32 -12 C52 -18 52 12 25 11 M-42 39 C-20 44 20 44 42 39", "stroke": "{s == 0 ? '#FF2F8533' : (s == 1 ? '#FF4F9C99' : '#FFEAF4')}", "strokeWidth": "s == 0 ? 15 : (s == 1 ? 8 : 3.4)", "cap": "round", "join": "round" },
+        { "type": "path", "d": "M0 14 C-13 5 -10 -8 -4 -7.6 C-1 -7.4 0 -4 0 -2.6 C0 -4 1 -7.4 4 -7.6 C10 -8 13 5 0 14 Z", "stroke": "{s == 0 ? '#FFB02F33' : (s == 1 ? '#FFB84F99' : '#FFF6DF')}", "strokeWidth": "s == 0 ? 12 : (s == 1 ? 6 : 2.6)", "cap": "round", "join": "round" }
+      ] }
+    ] },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "group", "translate": ["270 + i * 18", 72], "opacity": "hum * (0.25 + 0.75 * pulse(t / 4 - i / 3))", "draw": [
+        { "type": "repeat", "count": 3, "index": "s", "draw": [
+          { "type": "path", "d": "M0 0 C-8 -9 8 -15 0 -26", "stroke": "{s == 0 ? '#FFB02F33' : (s == 1 ? '#FFB84F99' : '#FFF6DF')}", "strokeWidth": "s == 0 ? 12 : (s == 1 ? 6 : 2.8)", "cap": "round" }
+        ] }
+      ] }
+    ] }
+  ]
+}

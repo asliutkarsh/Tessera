@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tessera: home screen widgets that an AI draws for you</title>
+    <meta name="description" content="Describe a widget, watch an AI draw it, and put it on your Android home screen, where it keeps moving. Free and open source, with %COUNT% widgets ready to use." />
+    <meta property="og:title" content="Tessera: describe a widget, watch it come alive" />
+    <meta property="og:description" content="Home screen widgets for Android that move, drawn by the AI you choose. %COUNT% are ready to use without any." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://tessera-5hf.pages.dev/" />
+    <meta property="og:image" content="https://tessera-5hf.pages.dev/share.png" />
+    <meta property="og:image:alt" content="A wall of moving widgets: clocks, weather, a cat, a harbour, a rocket" />
+    <link rel="canonical" href="https://tessera-5hf.pages.dev/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#12132b" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+
+    <header class="top">
+      <a class="logo" href="#main" aria-label="Tessera, to the top">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="21" height="40" rx="7" /><rect x="25" width="15" height="19" rx="6" class="lit" /><rect x="25" y="23" width="15" height="17" rx="6" class="dim" /></svg>
+        <span>Tessera</span>
+      </a>
+      <nav aria-label="On this page">
+        <a href="#widgets">Widgets</a>
+        <a href="#ai">Your AI</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/asliutkarsh/Tessera">GitHub</a>
+      </nav>
+      <button class="pause" type="button" aria-pressed="false">Pause</button>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="hero-words">
+          <h1>Describe a widget. Watch it come alive.</h1>
+          <p class="lead">Say what you would like on your Android home screen. An AI draws it while you watch, and there it keeps moving: it rains when it rains, and dozes off with your battery.</p>
+          <p class="actions">
+            <a class="button" href="https://github.com/asliutkarsh/Tessera/releases/latest">Get the app</a>
+            <a class="button quiet" href="#widgets">See all %COUNT% widgets</a>
+          </p>
+          <p class="small">Free and open source, for Android 8 and later. There is no account.</p>
+        </div>
+
+        <div class="stage">
+          <div class="prompt">
+            <p class="typed"></p>
+            <span class="send" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" /></svg></span>
+          </div>
+          <div class="canvas"></div>
+          <p class="stream" aria-hidden="true"></p>
+          <div class="replays" role="group" aria-label="Watch another one being drawn"></div>
+          <p class="small">A replay, sped up. In the app a drawing takes from half a minute to a few minutes.</p>
+        </div>
+      </section>
+
+      <section class="day" aria-labelledby="day-title">
+        <div class="day-pin">
+          <div class="mosaic-window"><div class="mosaic"></div></div>
+          <div class="day-panel">
+            <h2 id="day-title">Move the day. They follow.</h2>
+            <p>These are not videos. Each widget is drawn while you look at it, from the time, the battery and the weather.</p>
+            <form class="controls">
+              <div class="control">
+                <label for="time">Time</label><output for="time" id="time-now"></output>
+                <input id="time" class="time" type="range" min="0" max="1439" step="1" />
+              </div>
+              <div class="control">
+                <label for="battery">Battery</label><output for="battery" id="battery-now"></output>
+                <input id="battery" class="battery" type="range" min="0" max="100" step="1" />
+              </div>
+              <fieldset>
+                <legend>Weather</legend>
+                <div class="choices" id="sky"></div>
+              </fieldset>
+              <button type="button" class="text-button" id="reset" hidden>Back to now</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="kinds" aria-labelledby="kinds-title">
+        <h2 id="kinds-title">Not only to look at</h2>
+        <p class="lead">Some just tell the time, quietly. Others switch on the torch, keep your list or open your apps. Try them, they work here too.</p>
+        <div class="kinds-list"></div>
+      </section>
+
+      <section class="drawing" aria-labelledby="drawing-title">
+        <div class="drawing-words">
+          <h2 id="drawing-title">A drawing, not an app</h2>
+          <p class="lead">The AI writes no program. It writes shapes and colours, with a little formula where something moves. Drag a number, or pick a colour, and see.</p>
+          <div class="drawing-tile"></div>
+          <p class="small">Tessera checks every drawing before you see it. Mistakes go back to the AI to be corrected.</p>
+        </div>
+        <pre class="code" aria-label="A drawing that you can change"><code></code></pre>
+      </section>
+
+      <section class="knows" aria-labelledby="knows-title">
+        <h2 id="knows-title">Made for your own day</h2>
+        <p class="lead">A widget can show what your phone knows, count what you tap, or read a number from the web.</p>
+        <div class="knows-list"></div>
+      </section>
+
+      <section class="gallery" id="widgets" aria-labelledby="gallery-title">
+        <h2 id="gallery-title">%COUNT% widgets are waiting</h2>
+        <p class="lead">All drawn by an AI, and free to use without one. Or take one and say what should be different.</p>
+        <div class="filters">
+          <input type="search" id="search" placeholder="Search: cat, rain, coffee" aria-label="Search the widgets" />
+          <div class="choices" id="themes" role="group" aria-label="Themes"></div>
+        </div>
+        <p class="count small" role="status"></p>
+        <div class="shelf"></div>
+        <button type="button" class="button quiet more">Show more</button>
+      </section>
+
+      <section class="ai" id="ai" aria-labelledby="ai-title">
+        <div>
+          <h2 id="ai-title">Bring your own AI</h2>
+          <p class="lead">Choose who draws for you, and change your mind whenever you like.</p>
+          <p>Your request goes from your phone straight to the AI you chose. Tessera has no server, no account and no tracking. Keys are encrypted on your phone. Your calendar, steps, notes, photos and people are never sent to an AI.</p>
+        </div>
+        <dl>
+          <div><dt>Gemini</dt><dd>A key from Google AI Studio, which has a free tier</dd></div>
+          <div><dt>ChatGPT</dt><dd>Your ChatGPT plan. You sign in in the browser</dd></div>
+          <div><dt>Anthropic</dt><dd>A key from the Claude Console</dd></div>
+          <div><dt>OpenAI</dt><dd>A key from the OpenAI platform</dd></div>
+          <div><dt>Azure Foundry</dt><dd>A model that you deployed yourself</dd></div>
+          <div><dt>OpenCode</dt><dd>A key, paid from your balance, or an OpenCode Go subscription</dd></div>
+          <div><dt>Any other</dt><dd>Copy the request into the AI app you like, and paste its answer back. No key needed</dd></div>
+        </dl>
+      </section>
+
+      <section class="install" id="install" aria-labelledby="install-title">
+        <div>
+          <h2 id="install-title">Put it on your phone</h2>
+          <ol>
+            <li><strong>Download the APK</strong> from the latest release on GitHub, and open it on your phone.</li>
+            <li><strong>Allow installing from your browser.</strong> Tessera is not on Google Play, so Android asks. If Play Protect recommends a scan, choose <em>Scan app</em>.</li>
+            <li><strong>Pick a widget or describe one,</strong> and add it to your home screen.</li>
+          </ol>
+          <p class="actions">
+            <a class="button" href="https://github.com/asliutkarsh/Tessera/releases/latest">Get the app</a>
+            <a class="button quiet" href="https://github.com/asliutkarsh/Tessera">Read the code</a>
+          </p>
+        </div>
+        <div class="versions">
+          <h3>How it moves on your Android</h3>
+          <p><strong>16 and later.</strong> Android itself plays the drawing, smoothly, without the app running.</p>
+          <p><strong>8 to 15.</strong> A few seconds of pictures that fade into each other, with real clocks on top.</p>
+          <p class="small">Data refreshes every 15 minutes at most. Some launchers stop widgets from moving to save battery.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Tessera is open source under the Apache License 2.0. The page plays the same drawings as the app, with invented data.</p>
+      <p><a href="https://github.com/asliutkarsh/Tessera">Code</a> <a href="https://github.com/asliutkarsh/Tessera/blob/main/SECURITY.md">Security</a> <a href="https://github.com/asliutkarsh/Tessera/issues">Report a problem</a></p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "Square tunnel",
+  "size": [170, 170],
+  "loop": 12,
+  "let": { "a": "t * pi / 6", "f": "2 * fract(t / 6)", "twist": "7 * sin(a)" },
+  "background": "#2A3BD0",
+  "draw": [
+    { "type": "repeat", "count": 24, "draw": [
+      { "type": "rect", "x": -150, "y": -150, "width": 300, "height": 300, "rx": 26, "translate": ["85 + sin(a) * (i - f) * 1.1", "85 + cos(a) * (i - f) * 1.1"], "rotate": "(i - f) * twist", "scale": "exp((f - i) * 0.16)", "fill": { "mix": ["{i % 2 ? '#2A3BD0' : '#FBF3E2'}", "{i % 2 ? '#E0218A' : '#FFD9A0'}"], "by": "(i - f) / 22" } }
+    ] }
+  ]
+}

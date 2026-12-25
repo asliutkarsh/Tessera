@@ -7,13 +7,17 @@ import dev.tessera.app.data.UnavailableException
 import dev.tessera.app.data.WidgetStore
 import dev.tessera.app.data.motionOf
 import dev.tessera.core.FetchResult
+import dev.tessera.core.Own
 import dev.tessera.core.StepReading
+import dev.tessera.core.motion.Tap
+import java.time.ZonedDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
@@ -25,7 +29,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import java.time.ZonedDateTime
 
 @RunWith(RobolectricTestRunner::class)
 class StoreTest {
@@ -91,23 +94,23 @@ class StoreTest {
 
     @Test fun `quick taps all count, each widget has its own counters, and a new day starts at zero`() = runBlocking {
         val (mine, other) = store.add(water) to store.add(water)
-        val before = List(20) { async(Dispatchers.Default) { store.count(mine, "a", 1.0) } }.awaitAll()
+        val before = List(20) { async(Dispatchers.Default) { store.act(mine, listOf(Tap.Add("a", 1.0)))["a"] } }.awaitAll()
         assertEquals((0 until 20).map { it.toDouble() }, before.map { it!! }.sorted())
         assertEquals("20", value(water, "value", mine))
         assertEquals("A new widget starts empty, whatever the example shows", "0", value(water, "value", other, samples = true))
         assertTrue(value(water, "value", samples = true)!!.toDouble() > 0)
-        assertNull("There is no such counter", store.count(mine, "b", 1.0))
+        assertNull("There is no such counter", store.act(mine, listOf(Tap.Add("b", 1.0)))["b"])
         now = now.plusDays(1)
         assertEquals("0", value(water, "value", mine))
         assertEquals("1", value(water, "streak", mine))
-        store.count(mine, "a", 3.0)
-        store.count(mine, "a", null)
+        store.act(mine, listOf(Tap.Add("a", 3.0)))["a"]
+        store.act(mine, listOf(Tap.Reset("a")))["a"]
         assertEquals("0", value(water, "value", mine))
     }
 
     @Test fun `changes can be taken back one by one, and what was counted stays`() = runBlocking {
         val id = store.add(water)
-        store.count(id, "a", 2.0)
+        store.act(id, listOf(Tap.Add("a", 2.0)))["a"]
         store.change(id, json("""{ "type": "counter", "goal": 4 }""", "Second"))
         store.change(id, json("""{ "type": "counter", "goal": 2 }""", "Third"))
         assertEquals("Third", store.get(id)!!.name)
@@ -121,11 +124,49 @@ class StoreTest {
         assertEquals("2", value(water, "value", id))
     }
 
+    @Test fun `one tap can do several things, and nothing that the widget does not have`() = runBlocking {
+        val many = json("""{ "type": "counter", "resets": "never" }, "l": { "type": "list" }, "f": { "type": "timer", "minutes": 25 }""")
+        val id = store.add(many)
+        assertEquals(mapOf("a" to 0.0), store.act(id, listOf(Tap.Set("a", 3.0), Tap.Add("a", 2.0), Tap.Tick("a", 0), Tap.Timer("l", Own.TimerChange.START), Tap.Tick("l", 0))))
+        assertEquals("5", value(many, "value", id))
+        repeat(30) { assertTrue(store.act(id, listOf(Tap.Roll("a", 3))).getValue("a") in 1.0..5.0) }
+        assertEquals(mapOf("f" to 0.0), store.act(id, listOf(Tap.Timer("f", Own.TimerChange.START))))
+        assertEquals(mapOf("f" to now.plusMinutes(25).toInstant().toEpochMilli()), store.timerEnds(id))
+        store.act(id, listOf(Tap.Timer("f", Own.TimerChange.STOP)))
+        assertEquals(mapOf("f" to null), store.timerEnds(id))
+    }
+
+    @Test fun `what was filled in is shown instead of the example, and lines can be ticked off`() = runBlocking {
+        val list = json("""{ "type": "list", "sample": ["One", "Two", "Three"] }""")
+        val id = store.add(list)
+        assertNull(value(list, "count", id))
+        assertEquals("3", value(list, "count", id, samples = true))
+        store.setAnswer(id, "a", Own.write(listOf(Own.Line("Milk"), Own.Line("Bread"))))
+        assertEquals("2", value(list, "count", id, samples = true))
+        assertEquals(mapOf("a" to 0.0), store.act(id, listOf(Tap.Tick("a", 1))))
+        assertEquals("1", value(list, "done", id))
+        assertEquals(setOf("a"), store.observeAnswers(id).first().keys)
+        store.delete(id)
+        assertEquals(emptyList<Any>(), store.answers())
+    }
+
+    @Test fun `a stack brings along what its widgets have counted, and counts for itself from then on`() = runBlocking {
+        val first = store.add(water)
+        store.act(first, listOf(Tap.Add("a", 3.0)))
+        val stack = store.stack(listOf(first to water, null to json("""{ "type": "text" }""", "Note")))
+        val json = store.get(stack)!!.json
+        store.act(stack, listOf(Tap.Add("0/a", 1.0), Tap.Add("card", 1.0)))
+        store.setAnswer(stack, "1/a", JsonPrimitive("Hello"))
+        suspend fun value(name: String) = data(json, stack).data[name]?.jsonObject?.get("value")?.jsonPrimitive?.content
+        assertEquals(listOf("4", "Hello", "1"), listOf("0/a", "1/a", "card").map { value(it) })
+        assertEquals("3", value(water, "value", first))
+    }
+
     @Test fun `deleting takes everything with it, and leaves other widgets alone`() = runBlocking {
         val (gone, kept) = store.add(water) to store.add(water)
         listOf(gone, kept).forEachIndexed { i, id ->
             store.change(id, water)
-            store.count(id, "a", 1.0)
+            store.act(id, listOf(Tap.Add("a", 1.0)))["a"]
             store.place(i + 1, id)
         }
         store.delete(gone)

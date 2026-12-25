@@ -1,0 +1,43 @@
+{
+  "name": "Monthly goal",
+  "size": [360, 170],
+  "loop": 6,
+  "data": {
+    "what": {"type": "text", "label": "What do you want to do each month?", "sample": "Go for a run"},
+    "made": {"type": "counter", "resets": "monthly", "sample": 7},
+    "aim": {"type": "counter", "resets": "never", "sample": 1}
+  },
+  "let": {
+    "panel": "dark ? '@primary900' : '@primary100'",
+    "ink": "dark ? '@primary100' : '@primary900'",
+    "soft": "dark ? '@primary200' : '@primary700'",
+    "block": "dark ? '@primary800' : '@primary50'",
+    "strong": "dark ? '@primary200' : '@primary600'",
+    "track": "dark ? '@primary700' : '@primary300'",
+    "accent": "dark ? '@third700' : '@third200'",
+    "onAccent": "dark ? '@third100' : '@third900'",
+    "goal": "((aim.value + 1) % 6 + 1) * 5",
+    "step": "200 / goal",
+    "spot": "made.value > 9 ? 126 : 86",
+    "last": "(month == 2 ? (year % 4 == 0 ? 29 : 28) : month == 4 || month == 6 || month == 9 || month == 11 ? 30 : 31) - day"
+  },
+  "draw": [
+    {"type": "path", "d": "M52 6 H224 Q244 6 244 26 V144 Q244 164 224 164 H52 Q6 164 6 118 V52 Q6 6 52 6 Z", "fill": "{panel}"},
+    {"type": "text", "x": 30, "y": 39, "text": "{has(what.value) ? what.value : 'Tap to name a goal'}", "size": 17, "weight": 700, "fill": "{soft}", "maxWidth": 196},
+    {"type": "text", "x": 28, "y": 106, "text": "{made.value}", "size": 72, "weight": 900, "fill": "{ink}"},
+    {"type": "rect", "x": "spot", "y": 72, "width": 66, "height": 34, "rx": 17, "fill": "{block}"},
+    {"type": "text", "x": "spot + 33", "y": 89, "text": "of {goal|0}", "size": 17, "weight": 700, "fill": "{ink}", "anchor": "middle", "valign": "middle"},
+    {"type": "group", "if": "made.value > 0", "draw": [{"type": "circle", "cx": "spot + 92", "cy": 89, "r": 17, "fill": "{block}"}, {"type": "icon", "name": "minus", "cx": "spot + 92", "cy": 89, "size": 20, "fill": "{ink}"}]},
+    {"type": "repeat", "count": "goal", "draw": [{"type": "rect", "x": "30 + i * step", "y": 126, "width": "step - (goal > 20 ? 2.4 : 3.5)", "height": 20, "rx": "min(step / 2 - 1.5, 7)", "fill": "{i < made.value ? strong : track}", "scale": [1, "made.value == i + 1 ? 1 + 0.5 * pulse(clamp(made_age / 0.45, 0, 1)) : 1 + 0.12 * sin(t * pi / 1.5 - i * 0.5) * (i < made.value)"]}]},
+    {"type": "path", "d": "M270 6 H308 Q354 6 354 52 V118 Q354 164 308 164 H270 Q250 164 250 144 V26 Q250 6 270 6 Z", "fill": "{accent}"},
+    {"type": "flower", "cx": 302, "cy": 71, "r": 42, "petals": 9, "depth": 0.12, "fill": "{onAccent}", "rotate": "t * 40 / 6", "scale": "1 + 0.16 * pulse(clamp(made_age / 0.45, 0, 1))"},
+    {"type": "icon", "name": "{made.value >= goal ? 'trophy' : 'plus'}", "cx": 302, "cy": 71, "size": 42, "fill": "{accent}"},
+    {"type": "text", "x": 302, "y": 143, "text": "{made.value >= goal ? 'Goal reached' : last == 0 ? 'Last day' : last == 1 ? '1 day left' : last + ' days left'}", "size": 14, "weight": 700, "fill": "{onAccent}", "anchor": "middle", "maxWidth": 92}
+  ],
+  "taps": [
+    {"area": [6, 0, 240, 56], "do": "edit:what", "label": "Change the goal"},
+    {"area": ["spot - 8", 62, 76, 54], "do": "add:aim", "label": "How many: {goal|0}"},
+    {"area": ["spot + 68", 62, 48, 54], "do": "add:made:-1", "label": "Take one back", "if": "made.value > 0"},
+    {"area": [248, 0, 112, 170], "do": "add:made", "label": "One more"}
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "name": "Weather frog",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "w": { "type": "weather", "place": "Munich, Germany" } },
+  "let": {
+    "sky": "has(w.now.sky) ? w.now.sky : 'cloudy'",
+    "n": "has(w.now) ? w.now.night : (date('H') < 6 || date('H') > 18)",
+    "a": "t * pi / 6",
+    "up": "sky == 'clear' ? 3 : (sky == 'partly' || sky == 'cloudy' ? 2 : (sky == 'rain' || sky == 'storm' ? 0 : 1))",
+    "fy": "123 - up * 19 * enter + sin(a * 2) * 0.6",
+    "blink": "1 - 0.92 * pulse(clamp((fract(t / 4) - 0.94) / 0.06, 0, 1))"
+  },
+  "background": { "linear": [0, 0, 60, 170], "colors": ["{n ? '#1D2147' : '#FFE9BF'}", "{n ? '#4A3565' : '#FFB98C'}"] },
+  "draw": [
+    { "type": "rect", "x": -80, "y": 142, "width": 330, "height": 120, "fill": { "linear": [0, 142, 0, 176], "colors": ["{n ? '#6A4358' : '#D9805A'}", "{n ? '#3E2741' : '#B65F48'}"] } },
+    { "type": "ellipse", "cx": 114, "cy": 147, "rx": 50, "ry": 6, "fill": "#5A2338", "opacity": 0.35 },
+
+    { "type": "path", "d": "M88 24 H136 V32 C136 38 152 40 152 54 V136 C152 144 147 147 140 147 H84 C77 147 72 144 72 136 V54 C72 40 88 38 88 32 Z", "fill": "{n ? '#A8D8E01F' : '#FFFFFF66'}" },
+    { "type": "group", "clip": "M88 24 H136 V32 C136 38 150 40 150 54 V136 C150 143 146 145 140 145 H84 C78 145 74 143 74 136 V54 C74 40 88 38 88 32 Z", "draw": [
+      { "type": "wave", "x": 60, "width": 110, "y": 117, "depth": 40, "height": 1.6, "length": 48, "speed": 8, "fill": { "linear": [0, 116, 0, 146], "colors": ["#7FD6D2", "#2B97A6"] } },
+      { "type": "path", "d": "M100 146 L104 34 M128 146 L124 34", "stroke": "#9C5B3A", "strokeWidth": 4, "cap": "round" },
+      { "type": "repeat", "count": 6, "draw": [ { "type": "line", "x1": "101 + i * 0.6", "y1": "133 - i * 19", "x2": "127 - i * 0.6", "y2": "133 - i * 19", "stroke": "#B87348", "strokeWidth": 4, "cap": "round" } ] },
+      { "type": "repeat", "count": 5, "draw": [
+        { "type": "ellipse", "cx": "80 + i * 17", "cy": "144 - rnd(i) * 3", "rx": 11, "ry": 6, "fill": { "mix": ["#E9D9BE", "#A99BA5"], "by": "rnd(i + 3)" } }
+      ] },
+
+      { "type": "group", "translate": [114, "fy"], "scale": 0.86, "draw": [
+        { "type": "path", "d": "M-17 6 C-30 2 -30 -12 -20 -12 C-13 -11 -11 -3 -12 5 Z M17 6 C30 2 30 -12 20 -12 C13 -11 11 -3 12 5 Z", "fill": "#3F9A4B" },
+        { "type": "path", "d": "M-16 8 C-19 -8 -13 -20 0 -20 C13 -20 19 -8 16 8 C10 13 -10 13 -16 8 Z", "fill": { "linear": [0, -20, 0, 11], "colors": ["#8FDB62", "#4CB057"] } },
+        { "type": "ellipse", "cx": 0, "cy": 2, "rx": 10, "ry": "7 + pulse(t * 1.5) * 1.6", "fill": "#E8F7B6" },
+        { "type": "path", "d": "M-13 9 L-17 13 M-13 9 L-12 14 M-13 9 L-8 13 M13 9 L17 13 M13 9 L12 14 M13 9 L8 13", "stroke": "#3F9A4B", "strokeWidth": 2.6, "cap": "round" },
+        { "type": "path", "d": "M-24 -18 C-24 -32 -14 -33 -9 -28 C-4 -30 4 -30 9 -28 C14 -33 24 -32 24 -18 C24 -8 13 -3 0 -3 C-13 -3 -24 -8 -24 -18 Z", "fill": { "linear": [0, -32, 0, -4], "colors": ["#A5E86C", "#5DBE5A"] } },
+        { "type": "path", "d": "{up > 1 ? 'M-13 -13 C-7 -6 7 -6 13 -13' : 'M-11 -10 C-6 -13 6 -13 11 -10'}", "stroke": "#235E3B", "strokeWidth": 2, "cap": "round" },
+        { "type": "ellipse", "cx": -17, "cy": -14, "rx": 3.6, "ry": 2.4, "fill": "#FF8E7A", "opacity": 0.6 },
+        { "type": "ellipse", "cx": 17, "cy": -14, "rx": 3.6, "ry": 2.4, "fill": "#FF8E7A", "opacity": 0.6 },
+        { "type": "repeat", "count": 2, "draw": [
+          { "type": "group", "translate": ["i * 27 - 13.5", -25], "scale": [1, "blink"], "draw": [
+            { "type": "circle", "cx": 0, "cy": 0, "r": 6.2, "fill": "#FFFDF0" },
+            { "type": "circle", "cx": "sin(a) * 1.2", "cy": 0.5, "r": 3.6, "fill": "#23314B" },
+            { "type": "circle", "cx": -1.2, "cy": -1.2, "r": 1.3, "fill": "#FFFFFF" }
+          ] }
+        ] },
+        { "type": "path", "if": "sky == 'clear' && !n", "d": "M-23 -30 C-18 -32 -8 -32 -3 -29 C-1 -30 1 -30 3 -29 C8 -32 18 -32 23 -30 C24 -20 20 -16 14 -16 C7 -16 4 -20 2 -26 C1 -27 -1 -27 -2 -26 C-4 -20 -7 -16 -14 -16 C-20 -16 -24 -20 -23 -30 Z", "fill": { "linear": [0, -32, 0, -16], "colors": ["#1E2A4A", "#4A3B70"] } },
+        { "type": "path", "if": "sky == 'clear' && !n", "d": "M-19 -27 L-14 -20 M8 -27 L13 -20", "stroke": "#FFFFFF", "strokeWidth": 2, "cap": "round", "opacity": 0.6 }
+      ] },
+      { "type": "wave", "x": 60, "width": 110, "y": 119, "depth": 40, "height": 1.6, "length": 36, "speed": -6, "fill": "#4FBFC4", "opacity": 0.5 }
+    ] },
+    { "type": "path", "d": "M88 24 V32 C88 38 72 40 72 54 V136 C72 144 77 147 84 147 H140 C147 147 152 144 152 136 V54 C152 40 136 38 136 32 V24", "stroke": "{n ? '#BFE6EE' : '#FFFFFF'}", "strokeWidth": 2.4, "opacity": 0.85, "join": "round" },
+    { "type": "path", "d": "M79 58 V104 M79 112 V118", "stroke": "#FFFFFF", "strokeWidth": 3.4, "cap": "round", "opacity": "n ? 0.35 : 0.8" },
+    { "type": "rect", "x": 85, "y": 19, "width": 54, "height": 7, "rx": 3.5, "fill": "{n ? '#BFE6EE' : '#FFFFFF'}" },
+
+    { "type": "text", "x": 20, "y": 35, "text": "{has(w.now) ? w.place : ''}", "size": 12, "weight": 600, "maxWidth": 60, "fill": "{n ? '#EFD3DD' : '#8A4632'}" },
+    { "type": "text", "x": 18, "y": 78, "text": "{w.now.temp|0}°", "size": 34, "weight": 700, "maxWidth": 52, "fill": "{n ? '#FFF3E0' : '#5A2338'}" },
+    { "type": "text", "x": 20, "y": 162, "text": "{has(w.now) ? w.now.text : 'No weather yet'}", "size": 12, "weight": 600, "maxWidth": 132, "fill": "#FFF1E2" }
+  ]
+}

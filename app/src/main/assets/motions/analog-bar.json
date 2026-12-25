@@ -1,0 +1,176 @@
+{
+ "name": "Analog date bar",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 12,
+ "let": {
+  "h": "hour % 12 * 30 + minute * 0.5",
+  "m": "minute * 6 + second * 0.1",
+  "s": "second * 6",
+  "panel": "dark ? '@primary900' : '@primary100'",
+  "face": "dark ? '@primary200' : '@primary600'",
+  "hourc": "dark ? '@primary900' : '@primary50'",
+  "minc": "dark ? '@primary600' : '@primary200'",
+  "sec": "dark ? '@third700' : '@third200'",
+  "ink": "dark ? '@primary50' : '@primary900'",
+  "soft": "dark ? '@primary300' : '@primary600'",
+  "badge": "dark ? '@third700' : '@third200'",
+  "badget": "dark ? '@third100' : '@third900'"
+ },
+ "draw": [
+  {
+   "type": "rect",
+   "x": 8,
+   "y": 43,
+   "width": 344,
+   "height": 84,
+   "rx": 42,
+   "fill": "{panel}"
+  },
+  {
+   "type": "group",
+   "translate": [
+    50,
+    85
+   ],
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 36,
+     "fill": "{face}"
+    },
+    {
+     "type": "group",
+     "rotate": "h",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 0,
+       "x2": 0,
+       "y2": -16,
+       "stroke": "{hourc}",
+       "strokeWidth": 8.5,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "m",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 0,
+       "x2": 0,
+       "y2": -26,
+       "stroke": "{minc}",
+       "strokeWidth": 5.5,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "s",
+     "if": "live",
+     "draw": [
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": -30,
+       "r": 2.4,
+       "fill": "{sec}"
+      }
+     ]
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 2,
+     "fill": "{face}"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "x": 100,
+   "y": 84,
+   "text": "{date('EEEE')}",
+   "size": 27,
+   "weight": 800,
+   "anchor": "start",
+   "fill": "{ink}",
+   "maxWidth": 160
+  },
+  {
+   "type": "text",
+   "x": 100,
+   "y": 105,
+   "text": "{date('MMMM')}",
+   "size": 15,
+   "weight": 600,
+   "anchor": "start",
+   "fill": "{soft}",
+   "maxWidth": 160
+  },
+  {
+   "type": "group",
+   "translate": [
+    310,
+    85
+   ],
+   "draw": [
+    {
+     "type": "flower",
+     "cx": 0,
+     "cy": 0,
+     "r": 34,
+     "petals": 10,
+     "depth": 0.1,
+     "fill": "{badge}",
+     "rotate": "0 - t * 3"
+    },
+    {
+     "type": "text",
+     "x": 0,
+     "y": 0.5,
+     "text": "{date('d')}",
+     "size": 28,
+     "weight": 800,
+     "anchor": "middle",
+     "fill": "{badget}",
+     "valign": "middle"
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "area": [
+    0,
+    40,
+    94,
+    90
+   ],
+   "do": "open:alarms",
+   "label": "Open alarms"
+  },
+  {
+   "area": [
+    94,
+    40,
+    266,
+    90
+   ],
+   "do": "open:calendar",
+   "label": "Open calendar"
+  }
+ ]
+}

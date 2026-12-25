@@ -1,0 +1,119 @@
+{
+ "name": "Smile of the day",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "more": {
+   "type": "counter",
+   "resets": "daily"
+  }
+ },
+ "let": {
+  "i": "(yearday + more.value) % 16",
+  "on": "min(enter, easeOut(clamp(more_age / 0.6, 0, 1)))",
+  "fs": "i == 0 ? 21 : i == 1 ? 21 : i == 2 ? 21 : i == 3 ? 21 : i == 4 ? 17 : i == 5 ? 21 : i == 6 ? 16.6 : i == 7 ? 18.9 : i == 8 ? 21 : i == 9 ? 21 : i == 10 ? 21 : i == 11 ? 21 : i == 12 ? 17 : i == 13 ? 21 : i == 14 ? 19.1 : 18.3",
+  "q": "i == 0 ? 'Nice to see\nyou again' : i == 1 ? 'Look up for\na moment' : i == 2 ? 'Slow is\nfine too' : i == 3 ? 'Drink some\nwater' : i == 4 ? 'Your shoulders\ncan drop now' : i == 5 ? 'One thing\nat a time' : i == 6 ? 'You did enough\ntoday' : i == 7 ? 'Call someone\nyou miss' : i == 8 ? 'Good things\ntake a while' : i == 9 ? 'Breathe out\nslowly' : i == 10 ? 'Be early\nto nothing' : i == 11 ? 'Hum a song\nyou like' : i == 12 ? 'Open a window\nfor a bit' : i == 13 ? 'Small steps\nstill count' : i == 14 ? 'Leave room\nfor a surprise' : 'Say thank you\nto someone'",
+  "face": "dark ? '@third200' : '@third200'",
+  "ink": "'@third900'",
+  "wink": "more_age < 1.6 ? 0 - 0.9 * smoothstep(0, 0.12, more_age) * (1 - smoothstep(1.2, 1.5, more_age)) : 0",
+  "blink": "0 - 0.9 * pulse(clamp((fract(t / 4) - 0.95) / 0.05, 0, 1))",
+  "joy": "more_age < 2 ? smoothstep(0, 0.25, more_age) * (1 - smoothstep(1.4, 2, more_age)) : 0"
+ },
+ "draw": [
+  {
+   "type": "group",
+   "translate": [
+    85,
+    85
+   ],
+   "draw": [
+    {
+     "type": "flower",
+     "cx": 0,
+     "cy": 0,
+     "r": 83,
+     "petals": 12,
+     "depth": 0.09,
+     "fill": "{dark ? '@third700' : '@third300'}",
+     "rotate": "t * 2.5"
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 74,
+     "fill": "{face}"
+    }
+   ]
+  },
+  {
+   "type": "ellipse",
+   "cx": "61 + tiltX * 2",
+   "cy": 45,
+   "rx": 6,
+   "ry": 9,
+   "fill": "{ink}",
+   "scale": [
+    1,
+    "1 + blink"
+   ]
+  },
+  {
+   "type": "ellipse",
+   "cx": "109 + tiltX * 2",
+   "cy": 45,
+   "rx": 6,
+   "ry": 9,
+   "fill": "{ink}",
+   "scale": [
+    1,
+    "1 + min(blink, wink)"
+   ]
+  },
+  {
+   "type": "circle",
+   "cx": 31,
+   "cy": 110,
+   "r": 8,
+   "fill": "@third400",
+   "opacity": "0.45 + 0.4 * joy"
+  },
+  {
+   "type": "circle",
+   "cx": 139,
+   "cy": 110,
+   "r": 8,
+   "fill": "@third400",
+   "opacity": "0.45 + 0.4 * joy"
+  },
+  {
+   "type": "text",
+   "x": 85,
+   "y": "77 + (1 - on) * 8",
+   "text": "{q}",
+   "size": "fs",
+   "weight": 800,
+   "fill": "{ink}",
+   "anchor": "middle",
+   "lineHeight": 1.1,
+   "opacity": "on"
+  },
+  {
+   "type": "path",
+   "d": "M57 119 C67 135 103 135 113 119",
+   "to": "M53 115 C62 145 108 145 117 115",
+   "by": "joy",
+   "stroke": "{ink}",
+   "strokeWidth": 6.5
+  }
+ ],
+ "taps": [
+  {
+   "do": "add:more",
+   "label": "Another smile"
+  }
+ ]
+}

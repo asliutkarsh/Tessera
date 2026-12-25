@@ -1,0 +1,54 @@
+{
+  "name": "Lava lamp battery",
+  "size": [360, 360],
+  "loop": 12,
+  "data": { "b": { "type": "device" } },
+  "let": {
+    "ok": "has(b.battery.level)",
+    "lv": "ok ? clamp(b.battery.level / 100, 0, 1) : 0.5",
+    "ch": "b.battery.charging ? 1 : 0",
+    "a": "t * pi / 6",
+    "rise": "(0.06 + 0.94 * lv) * enter * 178",
+    "glow": "(0.2 + 0.8 * lv) * (0.93 + 0.07 * sin(t * pi * (ch ? 1 : 0.5)))"
+  },
+  "background": { "linear": [0, 0, 360, 360], "colors": ["#6C7A33", "#4C5A26"] },
+  "draw": [
+    { "type": "path", "d": "M -90 330 C 60 330 110 300 130 220 C 150 130 230 100 450 100", "stroke": "#5A2D1A", "strokeWidth": 96 },
+    { "type": "path", "d": "M -90 330 C 60 330 110 300 130 220 C 150 130 230 100 450 100", "stroke": "#D85A2A", "strokeWidth": 72 },
+    { "type": "path", "d": "M -90 330 C 60 330 110 300 130 220 C 150 130 230 100 450 100", "stroke": "#EDA534", "strokeWidth": 46 },
+    { "type": "path", "d": "M -90 330 C 60 330 110 300 130 220 C 150 130 230 100 450 100", "stroke": "#FBE8BE", "strokeWidth": 20 },
+
+    { "type": "rect", "x": -80, "y": 326, "width": 520, "height": 140, "fill": { "linear": [0, 326, 0, 372], "colors": ["#7A3E22", "#4A2213"] } },
+    { "type": "rect", "x": -80, "y": 322, "width": 520, "height": 6, "fill": "#A85C32" },
+    { "type": "circle", "cx": 256, "cy": 176, "r": 168, "fill": { "radial": [256, 176, 168], "colors": ["#FFB04A", "#FF7E3A77", "#FF7E3A00"], "stops": [0, 0.5, 1] }, "opacity": "glow * 0.75" },
+    { "type": "ellipse", "cx": 256, "cy": 330, "rx": 130, "ry": 10, "fill": { "radial": [256, 330, 130], "colors": ["#FFC46A", "#FFC46A00"] }, "opacity": "glow * 0.6" },
+    { "type": "ellipse", "cx": 256, "cy": 331, "rx": 62, "ry": 6, "fill": "#2A1008", "opacity": 0.6 },
+
+    { "type": "path", "d": "M 202 262 L 226 74 L 286 74 L 310 262 Z", "fill": { "linear": [0, 74, 0, 262], "colors": ["#5A1A66", "#9B2476", "#D8356F"] } },
+    { "type": "path", "d": "M 202 262 L 226 74 L 286 74 L 310 262 Z", "fill": { "linear": [0, 74, 0, 262], "colors": ["#B3307E00", "#FF6A7A"] }, "opacity": "glow * 0.8" },
+    { "type": "group", "clip": "M 203 262 L 227 74 L 285 74 L 309 262 Z", "draw": [
+      { "type": "repeat", "count": 4, "draw": [
+        { "type": "ellipse", "cx": "256 + sin(a * 2 + i * 2.1) * (26 - i * 4)", "cy": "258 - pulse(t / 12 + i * 0.27 + 0.1) * rise * (0.7 + 0.3 * rnd(i))", "rx": "9 + i * 2", "ry": "(9 + i * 2) * (1 + 0.16 * sin(a * 2 + i))", "fill": "#FF8A3A", "opacity": 0.4 }
+      ] },
+      { "type": "ellipse", "cx": 256, "cy": 264, "rx": 62, "ry": "15 + 7 * (1 - lv) + 2 * sin(a * 2)", "fill": { "linear": [0, 84, 0, 262], "colors": ["#FFD24A", "#FFB52E", "#FFAE2C"] } },
+      { "type": "ellipse", "cx": "256 + sin(a * 2) * 9", "cy": 252, "rx": "24 + 3 * sin(a)", "ry": "10 + 8 * pulse(t / 12)", "fill": { "linear": [0, 84, 0, 262], "colors": ["#FFD24A", "#FFB52E", "#FFAE2C"] } },
+      { "type": "repeat", "count": 7, "draw": [
+        { "type": "group", "translate": ["256 + sin(a + i * 2.4) * 17", "260 - pulse(t / 12 + i * 0.143) * rise * (0.72 + 0.28 * rnd(i + 3))"], "scale": ["1 - 0.13 * sin(a * 2 + i * 1.8)", "1 + 0.2 * sin(a * 2 + i * 1.8)"], "draw": [
+          { "type": "circle", "cx": 0, "cy": 0, "r": "10 + rnd(i + 12) * 11", "fill": { "radial": [-4, -5, 20], "colors": ["#FFF2AE", "#FFB52E", "#FFB52E"], "stops": [0, 0.6, 1] } }
+        ] }
+      ] },
+      { "type": "ellipse", "if": "lv > 0.7", "cx": 256, "cy": 72, "rx": 34, "ry": "(lv - 0.7) * 50 + 3 * sin(a * 2 + 1)", "fill": "#FFB52E" }
+    ] },
+    { "type": "path", "d": "M 214 250 L 235 84", "stroke": "#FFFFFF", "strokeWidth": 7, "opacity": 0.38 },
+    { "type": "path", "d": "M 299 246 L 282 112", "stroke": "#FFFFFF", "strokeWidth": 3, "opacity": 0.25 },
+
+    { "type": "path", "d": "M 224 78 L 236 36 C 237 32 275 32 276 36 L 288 78 Z", "fill": { "linear": [224, 0, 288, 0], "colors": ["#8E939E", "#F7F9FC", "#A4AAB6", "#5C6270"] } },
+    { "type": "path", "d": "M 200 258 L 312 258 L 286 300 L 304 330 L 208 330 L 226 300 Z", "fill": { "linear": [200, 0, 312, 0], "colors": ["#7D828E", "#F7F9FC", "#A4AAB6", "#4F5563"] } },
+    { "type": "path", "d": "M 226 300 L 286 300 M 200 260 L 312 260", "stroke": "#3F4452", "strokeWidth": 2.4, "opacity": 0.5 },
+    { "type": "circle", "cx": 256, "cy": 316, "r": 4, "fill": "{ch ? '#8CFF7A' : '#E0493A'}", "opacity": "ch ? 0.7 + 0.3 * sin(t * pi) : 0.9" },
+    { "type": "path", "if": "ch", "d": "M 302 326 C 330 332 336 346 372 344 L 450 344", "stroke": "#23120B", "strokeWidth": 5 },
+
+    { "type": "text", "x": 26, "y": 84, "text": "{b.battery.level|0}{ok ? '%' : ''}", "size": 74, "weight": 900, "maxWidth": 172, "fill": "#FFF1CC" },
+    { "type": "text", "x": 30, "y": 109, "text": "{ok ? (ch ? (lv >= 1 ? 'As warm as it gets' : 'Warming up') : (lv <= 0.2 ? 'Going cold' : (lv > 0.6 ? 'Warm and groovy' : 'Flowing slowly'))) : 'No reading yet'}", "size": 15, "weight": 700, "maxWidth": 170, "fill": "#F6D98E" }
+  ]
+}

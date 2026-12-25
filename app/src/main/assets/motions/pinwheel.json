@@ -1,0 +1,43 @@
+{
+  "name": "Pinwheel in the wind",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "w": { "type": "weather", "place": "Wellington, New Zealand" } },
+  "let": {
+    "sky": "has(w.now.sky) ? w.now.sky : 'clear'",
+    "n": "has(w.now) ? w.now.night : (date('H') < 6 || date('H') > 18)",
+    "fair": "sky == 'clear' || sky == 'partly'",
+    "wind": "w.now.wind",
+    "a": "t * pi / 6",
+    "turns": "has(w.now) ? clamp(round(wind / 4), 1, 13) : 1"
+  },
+  "background": "{n ? '#2A2560' : (fair ? '#FFC93C' : '#8DB4C4')}",
+  "draw": [
+    { "type": "path", "d": "M-80 -80 H260 V52 C230 66 214 44 190 56 C170 30 132 38 126 58 C108 44 84 52 80 70 C60 58 42 66 36 82 C10 70 -20 84 -80 78 Z", "translate": ["sin(a) * 5", 0], "fill": "{n ? '#352F78' : (fair ? '#FFD968' : '#A3C5D2')}" },
+    { "type": "repeat", "if": "!fair && sky != 'cloudy' && sky != 'fog'", "count": 24, "draw": [
+      { "type": "rect", "x": 0, "y": 0, "width": "sky == 'snow' ? 3.6 : 1.8", "height": "sky == 'snow' ? 3.6 : 10", "rx": 1.8, "rotate": "10 + min(wind, 40)", "translate": ["rnd(i, left, right + 50) - fract(t / 12 * (sky == 'snow' ? 2 + i % 2 : 9 + i % 5) + rnd(i + 50)) * (20 + wind)", "top - 14 + fract(t / 12 * (sky == 'snow' ? 2 + i % 2 : 9 + i % 5) + rnd(i + 50)) * (bottom - top + 28)"], "fill": "#FFFFFF", "opacity": "0.35 + rnd(i + 9) * 0.35" }
+    ] },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "path", "d": "M0 0 H44 C56 0 56 -13 47 -13 C41 -13 40 -6 45 -5", "translate": ["left - 70 + fract(t / 12 * (1 + min(floor(wind / 12), 3)) + i * 0.37) * (right - left + 90)", "52 + i * 24"], "scale": "1 - i * 0.18", "stroke": "#FFFFFF", "strokeWidth": 2.6, "cap": "round", "opacity": "n ? 0.35 : 0.75" }
+    ] },
+
+    { "type": "path", "d": "M-80 154 C-20 138 60 142 110 150 S220 146 250 138 V300 H-80 Z", "fill": "{n ? '#1B1A47' : (fair ? '#E8622C' : '#476E82')}" },
+    { "type": "group", "translate": [119, 68], "scale": 0.93, "rotate": ["sin(a * 3) * (0.6 + min(wind, 40) * 0.05)", 0, 90], "draw": [
+      { "type": "line", "x1": 0, "y1": 0, "x2": 0, "y2": 82, "stroke": "{n ? '#C9C3F2' : '#FFF8E8'}", "strokeWidth": 5, "cap": "round" },
+      { "type": "group", "rotate": "t * turns * 30", "draw": [
+        { "type": "repeat", "count": 6, "draw": [
+          { "type": "group", "rotate": "i * 60", "draw": [
+            { "type": "path", "d": "M0 0 L-6 -50 C-6 -54 -2 -56 2 -54 L36 -35 C22 -30 8 -18 0 0 Z", "fill": "{i % 3 == 0 ? '#17A398' : (i % 3 == 1 ? '#EF476F' : '#3A56C5')}" },
+            { "type": "path", "d": "M0 0 C8 -18 22 -30 36 -35 C32 -18 18 -4 0 0 Z", "fill": "{i % 3 == 0 ? '#8CE0CF' : (i % 3 == 1 ? '#FFB3C1' : '#A9BBFF')}" }
+          ] }
+        ] }
+      ] },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 6, "fill": { "radial": [-2, -2, 9], "colors": ["#FFFFFF", "#F4C04A"] } }
+    ] },
+
+    { "type": "text", "x": 20, "y": 33, "text": "{has(w.now) ? w.place : ''}", "size": 12, "weight": 700, "maxWidth": 56, "fill": "{n ? '#DAD6FF' : (fair ? '#7A3410' : '#123C4E')}" },
+    { "type": "text", "x": 17, "y": 114, "text": "{wind|0}", "size": 44, "weight": 800, "maxWidth": 54, "fill": "{n ? '#FFFFFF' : (fair ? '#6B2A0C' : '#123C4E')}" },
+    { "type": "text", "x": 19, "y": 131, "text": "km/h", "size": 13, "weight": 700, "fill": "{n ? '#DAD6FF' : (fair ? '#7A3410' : '#123C4E')}" },
+    { "type": "text", "x": 19, "y": 160, "text": "{!has(w.now) ? 'No weather yet' : (wind < 4 ? 'Hardly a breath' : (wind < 14 ? 'Light breeze' : (wind < 29 ? 'Breezy' : (wind < 50 ? 'Windy' : 'Stormy'))))}", "size": 12, "weight": 700, "maxWidth": 88, "fill": "#FFFFFF" }
+  ]
+}

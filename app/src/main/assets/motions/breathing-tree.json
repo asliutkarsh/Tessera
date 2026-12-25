@@ -1,0 +1,46 @@
+{
+  "name": "Breathing tree",
+  "size": [360, 360],
+  "loop": 10,
+  "let": {
+    "beat": "fract(t / 10)",
+    "lung": "smoothstep(0, 0.42, beat) - smoothstep(0.48, 0.98, beat)",
+    "out": "smoothstep(0.46, 0.98, beat)",
+    "a": "t * pi / 5"
+  },
+  "background": { "linear": [0, 0, 0, 360], "colors": ["#FFF8EB", "#FCE8DB", "#F6CFC3"] },
+  "draw": [
+    { "type": "circle", "cx": 180, "cy": 150, "r": 190, "fill": { "radial": [180, 150, 190], "colors": ["#FFFFFF", "#FFFFFF00"] }, "opacity": "0.45 + 0.5 * lung" },
+    { "type": "path", "d": "M-90 322 C0 296 100 300 180 304 C260 300 360 296 450 322 L450 460 L-90 460 Z", "fill": { "linear": [0, 298, 0, 360], "colors": ["#EBA99B", "#D98484"] } },
+    { "type": "group", "translate": [180, 306], "scale": ["1 + 0.035 * lung", "1 + 0.02 * lung"], "draw": [
+      { "type": "repeat", "count": 2, "draw": [
+        { "type": "group", "scale": ["i == 0 ? -1 : 1", 1], "draw": [
+          { "type": "path", "d": "M-1 4 L10 4 C6 -14 6 -34 8 -56 C12 -84 34 -96 52 -112 C66 -126 74 -150 74 -184 C68 -152 60 -134 46 -122 C44 -146 42 -168 48 -196 C38 -170 36 -142 36 -114 C24 -104 8 -92 -1 -74 Z", "fill": "#2B2F63" },
+          { "type": "path", "d": "M50 -110 C76 -108 98 -122 112 -150 M70 -140 C90 -156 96 -178 94 -208 M40 -140 C34 -164 24 -180 24 -206 M60 -118 C84 -96 108 -92 126 -98 M30 -102 C52 -84 66 -70 96 -62 M74 -176 C80 -200 74 -222 62 -240 M98 -128 C116 -132 130 -146 136 -166", "stroke": "#2B2F63", "strokeWidth": 3.4, "cap": "round" }
+        ] }
+      ] },
+      { "type": "repeat", "count": 72, "draw": [
+        { "type": "group", "translate": ["(i % 2 * 2 - 1) * (80 + (3 - 5 * lung) + (56 + 4 * lung) * sqrt((floor(i / 2) + 0.5) / 36) * cos(floor(i / 2) * 2.4) + 10 * sin(floor(i / 2) * 2.4) * sqrt((floor(i / 2) + 0.5) / 36))", "-146 + 94 * sqrt((floor(i / 2) + 0.5) / 36) * sin(floor(i / 2) * 2.4)"], "rotate": "i * 47 + 6 * sin(a + i)", "scale": "(0.34 + 0.66 * clamp(lung * 1.5 - 0.5 * rnd(i), 0, 1)) * (0.8 + 0.45 * rnd(i + 50))", "draw": [
+          { "type": "path", "d": "M0 0 C-8 -4 -7 -13 0 -13 C7 -13 8 -4 0 0 C2 -9 11 -11 13 -4 C14 3 6 7 0 0 C9 2 11 10 5 13 C-1 15 -5 8 0 0 C-3 9 -11 11 -12 5 C-14 -2 -7 -5 0 0 C-8 -2 -14 -6 -9 -11 C-4 -14 1 -8 0 0 Z", "fill": "{i % 5 < 2 ? '#F0637C' : (i % 5 < 4 ? '#FF9C8A' : '#FFD0B8')}" },
+          { "type": "circle", "cx": 0, "cy": 0, "r": 2.4, "fill": "#FFF0C4" }
+        ] }
+      ] }
+    ] },
+    { "type": "repeat", "count": 16, "draw": [
+      { "type": "path", "d": "M0 -5 C5 -3 5 3 0 6 C-5 3 -5 -3 0 -5 Z", "translate": ["180 + (i % 2 * 2 - 1) * (40 + rnd(i) * 80 + out * (30 + rnd(i + 8) * 70)) + 6 * sin(out * 12 + i)", "110 + rnd(i + 20) * 90 + out * (90 + rnd(i + 30) * 60)"], "rotate": "i * 60 + out * 200", "fill": "#F0637C", "opacity": "0.85 * pulse(clamp((beat - 0.46) / 0.52, 0, 1))" }
+    ] },
+    { "type": "group", "translate": [262, 316], "draw": [
+      { "type": "ellipse", "cx": 0, "cy": 1, "rx": 25, "ry": 4, "fill": "#A85562", "opacity": 0.4 },
+      { "type": "path", "d": "M-22 -3 C-20 -10 -8 -10 -6 -14 L6 -14 C8 -10 20 -10 22 -3 C22 2 12 0 0 -1 C-12 0 -22 2 -22 -3 Z", "fill": "#2B2F63" },
+      { "type": "group", "scale": ["1 + 0.05 * lung", "1 + 0.04 * lung"], "pivot": [0, -8], "draw": [
+        { "type": "path", "d": "M-7 -9 C-9 -20 -10 -28 -7 -32 C-4 -35 4 -35 7 -32 C10 -28 9 -20 7 -9 Z", "fill": "#3E8E93" },
+        { "type": "path", "d": "M-7 -31 C-13 -26 -16 -16 -15 -7 M7 -31 C13 -26 16 -16 15 -7", "stroke": "#F0BC9A", "strokeWidth": 4, "cap": "round" },
+        { "type": "circle", "cx": 0, "cy": -42, "r": 6.6, "fill": "#F0BC9A" },
+        { "type": "path", "d": "M-7 -42 C-8 -51 8 -51 7 -42 C4 -46 -4 -46 -7 -42 Z", "fill": "#2B2F63" },
+        { "type": "circle", "cx": 0, "cy": -51, "r": 3.6, "fill": "#2B2F63" }
+      ] }
+    ] },
+    { "type": "text", "x": 26, "y": 340, "text": "Breathe in", "size": 22, "weight": 700, "fill": "#5C1F3C", "opacity": "min(1, 12 * pingpong(clamp(beat / 0.46, 0, 0.999)))" },
+    { "type": "text", "x": 26, "y": 340, "text": "and let it go", "size": 22, "weight": 700, "fill": "#5C1F3C", "opacity": "min(1, 12 * pingpong(clamp((beat - 0.46) / 0.54, 0, 0.999)))" }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "name": "Tip of the iceberg",
+  "size": [360, 360],
+  "loop": 12,
+  "data": { "walk": { "type": "steps", "goal": 8000 } },
+  "let": { "a": "t * pi / 6", "bob": "2 * sin(a)", "tilt": "0.7 * sin(a + 1)" },
+  "background": { "linear": [0, -60, 0, 130], "colors": ["#F7B7A3", "#FBD9C0", "#FFF3E0"] },
+  "draw": [
+    { "type": "path", "d": "M -90 130 L -50 104 L -20 112 L 14 92 L 40 108 L 70 102 L 110 130 Z M 270 130 L 306 108 L 330 114 L 366 96 L 400 112 L 450 130 Z", "fill": "#E9A9A8", "opacity": 0.55 },
+    { "type": "repeat", "count": 4, "draw": [
+      { "type": "path", "d": "M -9 -3 Q -4 -7 0 0 Q 4 -7 9 -3", "to": "M -9 1 Q -4 -3 0 0 Q 4 -3 9 1", "by": "pulse(t / 1.5 + i * 0.3)", "translate": ["92 + i * 17 + 26 * sin(a + i * 0.2)", "30 + 9 * (i % 2) + 5 * sin(a * 2 + i)"], "scale": "0.7 + 0.1 * i", "stroke": "#9A5B72", "strokeWidth": 1.8, "cap": "round" }
+    ] },
+    { "type": "wave", "y": 124, "height": 3, "length": 120, "speed": -10, "fill": "#8ED3D6" },
+    { "type": "group", "translate": [0, "bob"], "rotate": ["tilt", 232, 140], "draw": [
+      { "type": "path", "d": "M 158 132 L 172 100 L 188 92 L 204 58 L 222 36 L 236 58 L 246 132 Z", "fill": "#FFFFFF" },
+      { "type": "path", "d": "M 222 36 L 246 54 L 258 80 L 276 74 L 292 98 L 304 132 L 246 132 L 236 58 Z", "fill": "#BFD9EC" },
+      { "type": "path", "d": "M 204 58 L 222 36 L 236 58 L 218 76 Z", "fill": "#FFE9DC" },
+      { "type": "path", "d": "M 188 92 L 204 58 L 218 76 L 206 132 L 158 132 L 172 100 Z", "fill": "#F1F6FA" },
+      { "type": "path", "d": "M 258 80 L 276 74 L 292 98 L 272 104 Z", "fill": "#E6F1F8" },
+      { "type": "path", "d": "M 246 54 L 258 80 L 272 104 L 262 132 L 246 132 L 236 58 Z", "fill": "#A3C4E0" },
+      { "type": "group", "translate": [280, 76], "rotate": "4 * sin(a * 3)", "draw": [
+        { "type": "path", "d": "M -5 0 C -7 -8 -5 -17 0 -17 C 5 -17 7 -8 5 0 Z", "fill": "#26324F" },
+        { "type": "path", "d": "M -3 0 C -4.5 -6 -3 -11 0 -11 C 3 -11 4.5 -6 3 0 Z", "fill": "#FFFFFF" },
+        { "type": "path", "d": "M -1.6 -13 L 1.6 -13 L 0 -10.6 Z M -4 0.6 L -0.6 0.6 M 0.6 0.6 L 4 0.6", "fill": "#F59A3C", "stroke": "#F59A3C", "strokeWidth": 1.2 },
+        { "type": "path", "d": "M -5 -10 L -8 -4 M 5 -10 L 8 -4", "rotate": "0", "stroke": "#26324F", "strokeWidth": 2, "cap": "round" }
+      ] }
+    ] },
+    { "type": "rect", "x": -90, "y": 131, "width": 540, "height": 300, "fill": { "linear": [0, 131, 0, 380], "colors": ["#4FC0CC", "#1D86AC", "#0F4C86", "#0A2A5C"] } },
+    { "type": "wave", "y": 131, "height": 2.5, "length": 90, "speed": 15, "depth": 12, "fill": { "linear": [0, 128, 0, 143], "colors": ["#D8FAF3", "#D8FAF300"] } },
+    { "type": "repeat", "count": 5, "draw": [
+      { "type": "path", "d": "M -14 0 L 14 0 L 60 240 L -30 240 Z", "translate": ["10 + i * 84", 133], "rotate": "14 + 3 * sin(a + i * 1.7)", "fill": { "linear": [0, 0, 0, 220], "colors": ["#FFFFFF40", "#FFFFFF00"] }, "opacity": "0.55 + 0.4 * sin(a * 2 + i * 2.1)" }
+    ] },
+    { "type": "group", "translate": ["96 + 70 * sin(a)", "236 + 7 * sin(a * 2)"], "scale": ["clamp(cos(a) * 5, -1, 1)", 1], "opacity": 0.75, "draw": [
+      { "type": "path", "d": "M -44 0 C -52 -6 -60 -16 -70 -16 C -68 -8 -64 -3 -58 1 C -66 4 -70 10 -70 16 C -60 14 -50 8 -44 4 Z", "rotate": "8 * sin(a * 3)", "pivot": [-44, 2], "fill": "#0D3E72" },
+      { "type": "path", "d": "M -50 3 C -34 -8 -6 -22 24 -19 C 44 -17 56 -6 55 4 C 50 16 26 20 4 16 C -18 14 -36 8 -50 3 Z", "fill": "#0D3E72" },
+      { "type": "path", "d": "M 55 5 C 46 9 30 10 16 8 C 10 12 6 14 2 15 C 24 20 50 16 55 5 Z", "fill": "#5AA3C4" },
+      { "type": "path", "d": "M 12 12 C 8 22 0 28 -10 30 C -8 20 -2 12 4 9 Z", "rotate": "8 * sin(a * 3 + 1)", "pivot": [10, 11], "fill": "#0A3260" },
+      { "type": "circle", "cx": 36, "cy": 0, "r": 1.8, "fill": "#D8FAF3" }
+    ] },
+    { "type": "group", "translate": [0, "bob"], "rotate": ["tilt", 232, 140], "opacity": 0.93, "draw": [
+      { "type": "path", "d": "M 146 133 L 124 160 L 138 206 L 170 240 L 186 272 L 226 306 L 262 280 L 296 262 L 322 214 L 338 172 L 312 133 Z", "fill": "#6FCBDD" },
+      { "type": "path", "d": "M 146 133 L 124 160 L 138 206 L 182 184 L 206 133 Z", "fill": "#B6F0EE" },
+      { "type": "path", "d": "M 206 133 L 182 184 L 236 212 L 262 160 L 246 133 Z", "fill": "#8FE0E6" },
+      { "type": "path", "d": "M 138 206 L 182 184 L 236 212 L 186 272 L 170 240 Z", "fill": "#62C2D8" },
+      { "type": "path", "d": "M 246 133 L 262 160 L 338 172 L 312 133 Z", "fill": "#5DB9D3" },
+      { "type": "path", "d": "M 262 160 L 338 172 L 322 214 L 284 226 L 236 212 Z", "fill": "#3E9CC2" },
+      { "type": "path", "d": "M 236 212 L 284 226 L 296 262 L 262 280 L 226 306 L 186 272 Z", "fill": "#2F82B2" },
+      { "type": "path", "d": "M 284 226 L 322 214 L 296 262 Z", "fill": "#2A72A6" },
+      { "type": "path", "d": "M 236 212 L 226 306 L 186 272 Z", "fill": "#47A5C9" }
+    ] },
+    { "type": "rect", "x": -90, "y": 230, "width": 540, "height": 220, "fill": { "linear": [0, 230, 0, 345], "colors": ["#0A2A5C00", "#0A2A5CD9"] } },
+    { "type": "repeat", "count": 14, "draw": [
+      { "type": "circle", "cx": "rnd(i, 20, 350) + 5 * sin(a * 2 + i)", "cy": "bottom + 6 - fract(t / 12 + rnd(i + 20)) * (bottom - 132)", "r": "1 + 2.2 * rnd(i + 40)", "stroke": "#D8FAF3", "strokeWidth": 1.1, "opacity": "0.6 * pulse(fract(t / 12 + rnd(i + 20)))" }
+    ] },
+    { "type": "text", "x": 26, "y": 82, "text": "{walk.value|#,##0}", "size": 38, "weight": 700, "maxWidth": 130, "fill": "#5B2A4A" },
+    { "type": "text", "x": 28, "y": 100, "text": "steps today", "size": 13, "weight": 600, "fill": "#5B2A4A" },
+    { "type": "text", "x": 26, "y": 317, "text": "{sum(walk.history)|#,##0}", "size": 50, "weight": 700, "maxWidth": 240, "fill": "#FFFFFF" },
+    { "type": "text", "if": "len(walk.history) > 0", "x": 28, "y": 337, "text": "steps in {len(walk.history)} {len(walk.history) == 1 ? 'day' : 'days'}", "size": 14, "weight": 600, "fill": "#BDEBEE" },
+    { "type": "text", "if": "!len(walk.history)", "x": 28, "y": 337, "text": "steps in 30 days", "size": 14, "weight": 600, "fill": "#BDEBEE" }
+  ]
+}

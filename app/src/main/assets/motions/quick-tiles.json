@@ -1,0 +1,40 @@
+{
+  "name": "Quick tiles",
+  "size": [170, 170],
+  "loop": 10,
+  "data": {
+    "phone": {"type": "device"}
+  },
+  "let": {
+    "wifi": "phone.network == 'wifi'",
+    "a": "wifi ? (dark ? '@primary200' : '@primary600') : (dark ? '@neutral800' : '@neutral200')",
+    "aText": "wifi ? (dark ? '@primary900' : '@primary50') : (dark ? '@neutral200' : '@neutral800')",
+    "b": "dark ? '@primary800' : '@primary100'",
+    "bText": "dark ? '@primary100' : '@primary800'",
+    "c": "dark ? '@third700' : '@third200'",
+    "cText": "dark ? '@third100' : '@third900'",
+    "d": "dark ? '@second700' : '@second200'",
+    "dText": "dark ? '@second100' : '@second900'"
+  },
+  "draw": [
+    { "type": "flower", "cx": 45, "cy": 45, "r": 40, "petals": 9, "depth": 0.12, "fill": "{a}", "rotate": "t * 4" },
+    {"type": "repeat", "count": 3, "draw": [
+      { "type": "arc", "cx": 45, "cy": 58, "r": "9 + i * 9", "from": -45, "sweep": 90, "stroke": "{aText}", "strokeWidth": 5, "cap": "round", "opacity": "wifi ? 0.55 + 0.45 * pulse(t / 2.5 - i * 0.16) : 0.35", "if": "i > 0" },
+      { "type": "circle", "cx": 45, "cy": 58, "r": 4.5, "fill": "{aText}", "if": "i == 0" }
+    ] },
+    { "type": "line", "x1": 29, "y1": 31, "x2": 61, "y2": 63, "stroke": "{a}", "strokeWidth": 14, "if": "!wifi" },
+    { "type": "line", "x1": 30, "y1": 32, "x2": 60, "y2": 62, "stroke": "{aText}", "strokeWidth": 5, "cap": "round", "if": "!wifi" },
+    { "type": "circle", "cx": 125, "cy": 45, "r": 38, "fill": "{b}" },
+    { "type": "icon", "name": "bluetooth", "cx": 125, "cy": 45, "size": 36, "fill": "{bText}" },
+    { "type": "rect", "x": 7, "y": 87, "width": 76, "height": 76, "rx": 26, "fill": "{c}" },
+    { "type": "icon", "name": "location", "cx": 45, "cy": "125 - 5 * pulse(clamp(fract(t / 5) / 0.2, 0, 1))", "size": 36, "fill": "{cText}" },
+    { "type": "flower", "cx": 125, "cy": 125, "r": 44, "petals": 4, "depth": 0.33, "fill": "{d}", "rotate": "45" },
+    { "type": "icon", "name": "airplane", "cx": "125 + sin(t * 2 * pi / 5) * 2.5", "cy": "125 - sin(t * 2 * pi / 5) * 2.5", "size": 36, "fill": "{dText}", "rotate": 45 }
+  ],
+  "taps": [
+    { "area": [0, 0, 85, 85], "do": "open:wifi", "label": "Wi-Fi settings" },
+    { "area": [85, 0, 85, 85], "do": "open:bluetooth", "label": "Bluetooth settings" },
+    { "area": [0, 85, 85, 85], "do": "open:location", "label": "Location settings" },
+    { "area": [85, 85, 85, 85], "do": "open:airplane", "label": "Aeroplane mode" }
+  ]
+}

@@ -8,7 +8,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -24,11 +28,12 @@ import dev.tessera.app.R
 import dev.tessera.app.graph
 import dev.tessera.app.ui.AccessAsker
 import dev.tessera.app.ui.AccessPrompt
+import dev.tessera.app.ui.Gallery
 import dev.tessera.app.ui.GridItem
-import dev.tessera.app.ui.ReadyMade
 import dev.tessera.app.ui.TesseraTheme
 import dev.tessera.app.ui.WidgetGrid
-import dev.tessera.app.ui.readyMadeItems
+import dev.tessera.app.ui.rememberShelf
+import dev.tessera.app.ui.shelf
 import dev.tessera.app.ui.toGridItem
 import dev.tessera.app.ui.widgets
 import dev.tessera.app.data.motionOf
@@ -51,19 +56,25 @@ class ConfigureActivity : ComponentActivity() {
             TesseraTheme {
                 val saved by graph.store.widgets.collectAsStateWithLifecycle(null)
                 val mine = remember(saved) { saved.orEmpty().map { it.toGridItem() } }
-                val readyMade = remember { readyMadeItems(ReadyMade.load(this)) }
+                val shelf = rememberShelf(remember { Gallery(this) })
+                val state = rememberLazyGridState()
                 val asker = remember { AccessAsker(applicationContext) {} }
                 AccessPrompt(asker)
                 val onPick = { item: GridItem ->
-                    asker.ask(motionOf(item.json)?.sources?.values.orEmpty(), explain = true) { choose(item, appWidgetId, result) }
+                    lifecycleScope.launch {
+                        val json = item.json() ?: return@launch
+                        asker.ask(motionOf(json)?.sources?.values.orEmpty(), explain = true) { choose(item.id, json, appWidgetId, result) }
+                    }
+                    Unit
                 }
                 Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.configure_label)) }) }) { padding ->
                     if (saved != null) WidgetGrid(
-                        Modifier.fillMaxSize(),
-                        PaddingValues(start = 20.dp, end = 20.dp, top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 16.dp),
+                        Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()).consumeWindowInsets(padding).imePadding(),
+                        PaddingValues(start = 20.dp, end = 20.dp, bottom = padding.calculateBottomPadding() + 16.dp),
+                        state,
                     ) {
-                        widgets("Yours", mine, onPick)
-                        widgets("Ready to use", readyMade, onPick)
+                        widgets("Yours", mine, onPick = onPick)
+                        shelf("Ready to use", shelf, state, onPick = onPick)
                     }
                 }
             }
@@ -72,11 +83,11 @@ class ConfigureActivity : ComponentActivity() {
 
     private var hasChosen = false
 
-    private fun choose(item: GridItem, appWidgetId: Int, result: Intent) {
+    private fun choose(id: String?, json: String, appWidgetId: Int, result: Intent) {
         if (hasChosen) return
         hasChosen = true
         lifecycleScope.launch {
-            placeWidget(applicationContext, appWidgetId, item.id ?: graph.store.add(item.json))
+            placeWidget(applicationContext, appWidgetId, id ?: graph.store.add(json))
             setResult(Activity.RESULT_OK, result)
             finish()
         }

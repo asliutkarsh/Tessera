@@ -1,0 +1,50 @@
+{
+  "name": "Three meals a day",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "meals": { "type": "counter", "goal": 3, "resets": "daily" } },
+  "let": {
+    "a": "t * pi / 6",
+    "look": "2 * sin(a) + sin(a * 2)",
+    "blink": "1 - 0.9 * pulse(clamp((fract(t / 4) - 0.94) / 0.06, 0, 1))"
+  },
+  "background": { "linear": [0, 0, 170, 170], "colors": ["#EFDDF6", "#C9ABE3"] },
+  "draw": [
+    { "type": "repeat", "count": 5, "draw": [
+      { "type": "path", "d": "M-90 0 C-60 -14 -30 14 0 0 S60 -14 90 0 S150 14 180 0 S240 -14 270 0", "translate": ["(i % 2) * 24", "-44 + i * 34"], "stroke": "#FFFFFF", "strokeWidth": 5, "opacity": 0.28 }
+    ] },
+    { "type": "path", "d": "M-80 142 C0 136 170 136 250 142 V300 H-80 Z", "fill": { "linear": [0, 138, 0, 190], "colors": ["#7E57A8", "#5B3A82"] } },
+    { "type": "ellipse", "cx": 85, "cy": 156, "rx": 78, "ry": 8, "fill": "#3A2060", "opacity": 0.5 },
+
+    { "type": "ellipse", "cx": 85, "cy": 107, "rx": 70, "ry": 17, "fill": "#B07A3E" },
+    { "type": "ellipse", "cx": 85, "cy": 108, "rx": 64, "ry": 13.5, "fill": "#6E4522" },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "group", "translate": ["85 + (i == 0 ? -40 : (i == 1 ? 40 : 0))", "i == 2 ? 103 : 99"], "scale": ["1 - 0.02 * sin(a * 3 + i * 2)", "1 + 0.03 * sin(a * 3 + i * 2)"], "draw": [
+        { "type": "path", "d": "M-24 10 C-29 -10 -16 -26 0 -27 C16 -26 29 -10 24 10 C18 18 -18 18 -24 10 Z", "fill": { "radial": [-6, -14, 42], "colors": ["#FFFFFF", "#FFF3E2", "#E6C9B4"] } },
+        { "type": "path", "d": "M0 -28 C-6 -26 -12 -21 -14 -14 M0 -28 C-3 -24 -5 -20 -5 -15 M0 -28 C4 -24 6 -20 5 -15 M0 -28 C7 -26 12 -21 14 -14", "stroke": "#DDB99F", "strokeWidth": 1.7, "cap": "round" },
+        { "type": "circle", "cx": 0, "cy": -28, "r": 3.4, "fill": "#FFF3E2", "stroke": "#DDB99F", "strokeWidth": 1.2 },
+        { "type": "ellipse", "cx": -13.5, "cy": 3, "rx": 4, "ry": 2.6, "fill": "#F48A8F", "opacity": "i < meals.value ? 0.8 : 0.35" },
+        { "type": "ellipse", "cx": 13.5, "cy": 3, "rx": 4, "ry": 2.6, "fill": "#F48A8F", "opacity": "i < meals.value ? 0.8 : 0.35" },
+        { "type": "group", "if": "i < meals.value", "draw": [
+          { "type": "path", "d": "M-11 -2 Q-7.5 -7 -4 -2 M4 -2 Q7.5 -7 11 -2 M-4 2 Q0 7.6 4 2", "stroke": "#4A2B4E", "strokeWidth": 2.2, "cap": "round" }
+        ] },
+        { "type": "group", "if": "i >= meals.value", "translate": ["look * 0.7", 0], "draw": [
+          { "type": "ellipse", "cx": -7, "cy": -3, "rx": 2.9, "ry": 3.6, "scale": [1, "blink"], "fill": "#4A2B4E" },
+          { "type": "ellipse", "cx": 7, "cy": -3, "rx": 2.9, "ry": 3.6, "scale": [1, "blink"], "fill": "#4A2B4E" },
+          { "type": "circle", "cx": -8, "cy": -4.4, "r": 1, "fill": "#FFFFFF" },
+          { "type": "circle", "cx": 6, "cy": -4.4, "r": 1, "fill": "#FFFFFF" },
+          { "type": "ellipse", "cx": 0, "cy": 4, "rx": 2, "ry": "2 + 0.6 * sin(a * 4)", "fill": "#B5525F" }
+        ] }
+      ] }
+    ] },
+    { "type": "path", "d": "M15 107 C15 124 155 124 155 107 V143 C155 158 15 158 15 143 Z", "fill": { "linear": [15, 0, 155, 0], "colors": ["#C98F4C", "#F2CC87", "#E0AC62", "#A86F36"], "stops": [0, 0.3, 0.7, 1] } },
+    { "type": "path", "d": "M15 111 C15 128 155 128 155 111 M15 136 C15 152 155 152 155 136", "stroke": "#8F5A2B", "strokeWidth": 2.4 },
+    { "type": "path", "d": "M15 107 C15 124 155 124 155 107", "stroke": "#FFE6B4", "strokeWidth": 2.6 },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "path", "d": "M0 0 C-10 -8 6 -16 -2 -27", "to": "M0 0 C-4 -8 11 -17 5 -27", "by": "0.5 + 0.5 * sin(a * 3 + i * 2)", "translate": ["120 + i * 14", "68 - fract(t / 6 + i / 3) * 22"], "stroke": "#FFFFFF", "strokeWidth": 4, "cap": "round", "opacity": "0.85 * pulse(fract(t / 6 + i / 3))" }
+    ] },
+    { "type": "text", "x": 19, "y": 45, "text": "{meals.value > 3 ? meals.value + ' meals' : meals.value + ' of 3'}", "size": 30, "weight": 800, "maxWidth": 100, "fill": "#4B2A6E" },
+    { "type": "text", "x": 20, "y": 61, "text": "{meals.value >= 3 ? 'Well fed today' : (meals.value >= 1 ? 'meals today' : 'Tap after a meal')}", "size": 12, "weight": 700, "maxWidth": 120, "fill": "#5F3E86" }
+  ],
+  "taps": [ { "do": "add:meals", "label": "Add a meal" } ]
+}

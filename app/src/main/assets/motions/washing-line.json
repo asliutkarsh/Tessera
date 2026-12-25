@@ -1,0 +1,84 @@
+{
+  "name": "Washing line",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "w": { "type": "weather", "place": "Naples, Italy" } },
+  "let": {
+    "sky": "has(w.now.sky) ? w.now.sky : 'clear'",
+    "n": "has(w.now) ? w.now.night : (date('H') < 6 || date('H') > 18)",
+    "fair": "sky == 'clear' || sky == 'partly'",
+    "wet": "sky == 'rain' || sky == 'storm' || sky == 'drizzle'",
+    "a": "t * pi / 6",
+    "flash": "sky == 'storm' ? pulse(clamp((fract(t / 6) - 0.6) / 0.2, 0, 1)) : 0",
+    "wind": "min(w.now.wind, 45)",
+    "feel": "has(w.now) ? w.now.temp : 18",
+    "s": "feel < 11 ? 0 : (feel < 19 ? 1 : 2)"
+  },
+  "background": { "linear": [0, 0, 0, 170], "colors": ["{n ? '#1E2A5A' : (fair ? '#6CC6D9' : '#8FA4AE')}", "{n ? '#6B4A80' : (fair ? '#FDE7C2' : '#D9D5CC')}"] },
+  "draw": [
+    { "type": "repeat", "if": "n && fair", "count": 16, "draw": [ { "type": "circle", "cx": "rnd(i, left, right)", "cy": "rnd(i + 20, top, 80)", "r": "0.6 + rnd(i + 40) * 0.9", "fill": "#FFEFD0", "opacity": "0.3 + 0.7 * pulse(t / 6 + rnd(i + 60))" } ] },
+    { "type": "repeat", "if": "sky != 'clear'", "count": "fair ? 2 : 4", "draw": [
+      { "type": "path", "d": "M-34 12 C-48 12 -48 -5 -34 -5 C-33 -20 -13 -23 -6 -12 C2 -24 26 -20 26 -3 C40 -4 41 12 28 12 Z", "translate": ["(fair ? 60 : 20) + i * (fair ? 190 : 105) + sin(a + i * 2) * 8", "(fair ? 66 : 50) + i % 2 * 16"], "scale": "1.2 - i % 2 * 0.3", "fill": "{n ? '#5E5C96' : (fair ? '#FFFFFF' : '#C6CFD2')}", "opacity": 0.7 }
+    ] },
+    { "type": "path", "if": "sky == 'storm'", "d": "M6 0 L-10 28 H0 L-8 54 L16 20 H5 L14 0 Z", "translate": [292, 82], "scale": 1, "fill": "#FFDB6B", "opacity": "0.7 + 0.3 * flash" },
+    { "type": "path", "d": "M-90 170 C-40 150 0 138 36 112 C44 106 50 108 56 113 C62 118 70 110 80 102 C88 96 96 98 104 106 C140 140 190 150 250 158 V300 H-90 Z", "fill": "{n ? '#3E3A72' : (fair ? '#7FAFC0' : '#9AAAB0')}" },
+    { "type": "path", "d": "M-90 300 V136 H-40 V128 H-14 V138 H30 L50 130 L70 138 H92 V143 H156 V152 H176 V138 H204 V150 H236 V130 H262 V146 H300 V136 L324 126 L348 136 V150 H380 V140 H460 V300 Z", "fill": "{n ? '#432B5C' : (fair ? '#E58B5B' : '#B98872')}" },
+    { "type": "path", "d": "M-90 300 V158 H-30 V164 H150 V158 H190 V166 H214 V152 H290 V164 H460 V300 Z", "fill": "{n ? '#2D1D48' : (fair ? '#C8603F' : '#97604F')}" },
+    { "type": "repeat", "if": "n", "count": 14, "draw": [ { "type": "rect", "x": "150 + i * 14", "y": "142 + rnd(i) * 14", "width": 3.5, "height": 5, "rx": 1, "fill": "#FFD27A", "opacity": "0.5 + 0.5 * pulse(t / 12 + rnd(i + 3))" } ] },
+    { "type": "repeat", "if": "wet || sky == 'snow'", "count": 34, "draw": [
+      { "type": "rect", "x": 0, "y": 0, "width": "wet ? 1.6 : 3.4", "height": "wet ? 11 : 3.4", "rx": 1.7, "rotate": "8 + wind * 0.6", "translate": ["rnd(i, left, right + 40) - fract(t / 12 * (wet ? 9 + i % 5 : 1 + i % 2) + rnd(i + 50)) * (20 + wind)", "top - 14 + fract(t / 12 * (wet ? 9 + i % 5 : 1 + i % 2) + rnd(i + 50)) * (bottom - top + 28)"], "fill": "{wet && !n ? '#F1FAFD' : '#FFFFFF'}", "opacity": "0.35 + rnd(i + 9) * 0.35" }
+    ] },
+
+    { "type": "path", "d": "M-90 4 C40 46 220 50 450 6", "stroke": "{n ? '#D9CFF0' : '#6B4438'}", "strokeWidth": 2 },
+    { "type": "repeat", "count": 4, "draw": [
+      { "type": "group", "translate": ["158 + i * 62 - max(i - 1, 0) * 8 - max(i - 2, 0) * 8", "i < 1 ? 37.3 : (i < 2 ? 35.4 : (i < 3 ? 31.4 : 26.5))"], "scale": 1.12, "rotate": "wind * 0.35 + sin(a * 3 + i * 1.1) * (2 + wind * 0.16) + sin(a * 2 + i * 2) * 1.5", "draw": [
+        { "type": "group", "if": "i == 0 && s == 0", "draw": [
+          { "type": "path", "d": "M-9 0 L0 9 L9 0 L20 6 C26 22 29 38 30 52 L21 54 L17 30 L21 74 H-21 L-17 30 L-21 54 L-30 52 C-29 38 -26 22 -20 6 Z", "fill": "#2F5D8C" },
+          { "type": "path", "d": "M0 9 V74 M-9 0 L-13 13 L0 9 M9 0 L13 13 L0 9 M6 24 V24.1 M6 38 V38.1 M6 52 V52.1", "stroke": "#8FC0E6", "strokeWidth": 2.4, "cap": "round", "join": "round" }
+        ] },
+        { "type": "group", "if": "i == 0 && s == 1 || i == 2 && s == 0", "draw": [
+          { "type": "path", "d": "M-10 0 C-6 5 6 5 10 0 L20 5 C27 18 31 32 32 46 L23 48 L17 24 V50 H-17 V24 L-23 48 L-32 46 C-31 32 -27 18 -20 5 Z", "fill": "#C63E52" },
+          { "type": "path", "d": "M-17 22 L-11 15 L-5 22 L0 15 L5 22 L11 15 L17 22 M-17 30 H17 M-17 49 H17", "stroke": "#FFE6C7", "strokeWidth": 2.4, "join": "round" }
+        ] },
+        { "type": "group", "if": "i == 0 && s == 2", "draw": [
+          { "type": "path", "d": "M-10 0 L-8 15 C-13 24 -23 48 -26 64 C-9 70 9 70 26 64 C23 48 13 24 8 15 L10 0 C5 8 -5 8 -10 0 Z", "fill": "#FFC93C" },
+          { "type": "path", "d": "M-12 36 V36.1 M2 32 V32.1 M13 42 V42.1 M-15 54 V54.1 M-2 48 V48.1 M8 58 V58.1 M-8 20 H8", "stroke": "#FFFFFF", "strokeWidth": 4, "cap": "round" }
+        ] },
+        { "type": "group", "if": "i == 1 && s > 0", "draw": [
+          { "type": "path", "d": "M-13 0 C-8 5 8 5 13 0 L27 8 L21 22 L14 18 V48 H-14 V18 L-21 22 L-27 8 Z", "fill": "#FFFDF6" },
+          { "type": "path", "d": "M-14 25 H14 M-14 32 H14 M-14 39 H14", "stroke": "#2E9C9A", "strokeWidth": 3 }
+        ] },
+        { "type": "group", "if": "i == 1 && s == 0", "draw": [
+          { "type": "path", "d": "M-13 0 H-1 V60 H-13 Z M1 0 H13 V46 H1 Z", "fill": "#F2A541" },
+          { "type": "path", "d": "M-13 12 H-1 M-13 26 H-1 M-13 40 H-1 M1 18 H13 M1 32 H13 M-11 60 V66 M-7 60 V66 M-3 60 V66 M3 46 V52 M7 46 V52 M11 46 V52", "stroke": "#FFF3DC", "strokeWidth": 2.6 }
+        ] },
+        { "type": "group", "if": "i == 2 && s > 0", "draw": [
+          { "type": "path", "d": "{s == 1 ? 'M-14 0 H14 L18 66 H5 L0 20 L-5 66 H-18 Z' : 'M-17 0 H17 L21 32 H4 L0 15 L-4 32 H-21 Z'}", "fill": "{s == 1 ? '#3B66A8' : '#EF6F53'}" },
+          { "type": "path", "d": "{s == 1 ? 'M-14 5 H14 M0 5 V16 M-16 60 H-5 M5 60 H16' : 'M-17 4 H17 M-10 6 L-13 30 M10 6 L13 30'}", "stroke": "{s == 1 ? '#A9C6F2' : '#FFE2D0'}", "strokeWidth": 2 }
+        ] },
+        { "type": "group", "if": "i == 3 && wet", "draw": [
+          { "type": "path", "d": "M6 10 V4 C6 -4 -6 -4 -6 4 V8 M6 10 V66", "stroke": "#7A4A35", "strokeWidth": 3, "cap": "round" },
+          { "type": "path", "d": "M6 62 L-4 24 Q-1 20 1 24 Q4 19 6 24 Q8 19 11 24 Q13 20 16 24 Z", "fill": "#7B4FA3" }
+        ] },
+        { "type": "group", "if": "i == 3 && !wet && s == 0", "draw": [
+          { "type": "path", "d": "M-16 26 C-17 6 -9 2 0 2 C9 2 17 6 16 26 Z", "fill": "#2E9C9A" },
+          { "type": "path", "d": "M-16 26 H16", "stroke": "#FFF3DC", "strokeWidth": 7, "cap": "round" },
+          { "type": "circle", "cx": 0, "cy": 0, "r": 5.5, "fill": "#FFF3DC" }
+        ] },
+        { "type": "group", "if": "i == 3 && !wet && s == 1", "draw": [
+          { "type": "path", "d": "M-14 0 H-5 V20 C-5 24 4 26 4 31 C4 36 -6 36 -11 33 C-15 30 -14 26 -14 22 Z M4 0 H13 V20 C13 24 22 26 22 31 C22 36 12 36 7 33 C3 30 4 26 4 22 Z", "fill": "#F2A541" },
+          { "type": "path", "d": "M-14 6 H-5 M-14 12 H-5 M4 6 H13 M4 12 H13", "stroke": "#FFFDF6", "strokeWidth": 2.4 }
+        ] },
+        { "type": "group", "if": "i == 3 && !wet && s == 2", "draw": [
+          { "type": "rect", "x": -15, "y": 0, "width": 30, "height": 56, "fill": "#FFFDF6" },
+          { "type": "path", "d": "M-11 0 V56 M-3.5 0 V56 M4 0 V56 M11.5 0 V56", "stroke": "#3FA7C4", "strokeWidth": 3.6 }
+        ] },
+        { "type": "path", "d": "M-11 -4 V6 M11 -4 V6", "stroke": "#E9C48A", "strokeWidth": 3.4, "cap": "round" }
+      ] }
+    ] },
+
+    { "type": "text", "x": 22, "y": 62, "text": "{has(w.now) ? w.place : ''}", "size": 14, "weight": 700, "maxWidth": 120, "fill": "{n ? '#EBDFF7' : '#5A2A22'}" },
+    { "type": "text", "x": 19, "y": 116, "text": "{w.now.temp|0}°", "size": 58, "weight": 800, "maxWidth": 104, "fill": "{n ? '#FFFFFF' : '#5A2A22'}" },
+    { "type": "text", "x": 22, "y": 158, "text": "{!has(w.now) ? 'No weather yet' : (wet ? 'Take an umbrella' : (s == 0 ? 'Coat and scarf' : (s == 1 ? 'Jumper weather' : 'T-shirt weather')))}", "size": 14, "weight": 700, "maxWidth": 134, "fill": "#FFF6E8" }
+  ]
+}

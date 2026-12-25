@@ -1,0 +1,41 @@
+{
+  "name": "Spinning record",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "phone": { "type": "device" } },
+  "let": { "on": "phone.playing" },
+  "draw": [
+    { "type": "circle", "cx": 85, "cy": 80, "r": 78, "fill": "#17141C" },
+    { "type": "repeat", "count": 6, "draw": [ { "type": "circle", "cx": 85, "cy": 80, "r": "72 - i * 6.5 - (i > 2 ? 3 : 0)", "stroke": "#2E2936", "strokeWidth": 1.4 } ] },
+    { "type": "repeat", "count": 2, "draw": [
+      { "type": "arc", "pie": true, "cx": 85, "cy": 80, "r": 75, "from": "24 + i * 180 + (on ? 3 * sin(t * pi / 1.5) : 0)", "sweep": 34, "fill": "#FFFFFF", "opacity": 0.09 },
+      { "type": "arc", "pie": true, "cx": 85, "cy": 80, "r": 75, "from": "33 + i * 180 + (on ? 3 * sin(t * pi / 1.5) : 0)", "sweep": 16, "fill": "#FFFFFF", "opacity": 0.1 }
+    ] },
+    { "type": "group", "translate": [85, 80], "rotate": "on ? t * 60 : 18", "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 32, "fill": "#FF6A3D" },
+      { "type": "repeat", "count": 6, "draw": [ { "type": "arc", "pie": true, "cx": 0, "cy": 0, "r": 32, "from": "i * 60", "sweep": 30, "fill": "#FFD9A0" } ] },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 13, "fill": "#17141C" },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 10, "fill": "#FF6A3D" }
+    ] },
+    { "type": "circle", "if": "on", "cx": 85, "cy": 80, "r": 4, "fill": "#17141C" },
+    { "type": "group", "if": "!on", "draw": [
+      { "type": "circle", "cx": 85, "cy": 80, "r": 22, "fill": "#FFF6E6" },
+      { "type": "icon", "name": "play", "cx": 86, "cy": 80, "size": 30, "fill": "#17141C" }
+    ] },
+    { "type": "group", "translate": [149, 21], "rotate": "on ? 21 + 0.8 * sin(t * pi / 1.5) : 6", "draw": [
+      { "type": "path", "d": "M0 0 L0 40 L-7 54", "stroke": "#FFF6E6", "strokeWidth": 5, "cap": "round", "join": "round" },
+      { "type": "rect", "x": -13, "y": 48, "width": 11, "height": 17, "rx": 3, "rotate": 27, "fill": "#FF6A3D" },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 12, "fill": "#FFF6E6" },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 5, "fill": "#17141C" }
+    ] },
+    { "type": "repeat", "count": 2, "draw": [
+      { "type": "circle", "cx": "26 + i * 118", "cy": 144, "r": 23, "fill": "#FFF6E6" },
+      { "type": "icon", "name": "{i == 0 ? 'previous' : 'next'}", "cx": "26 + i * 118", "cy": 144, "size": 30, "fill": "#17141C" }
+    ] }
+  ],
+  "taps": [
+    { "do": "media:play", "label": "Play or pause" },
+    { "area": [0, 117, 54, 53], "do": "media:previous", "label": "Previous song" },
+    { "area": [116, 117, 54, 53], "do": "media:next", "label": "Next song" }
+  ]
+}

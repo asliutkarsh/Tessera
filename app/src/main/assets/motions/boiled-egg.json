@@ -1,0 +1,41 @@
+{
+  "name": "Boiled egg timer",
+  "size": [170, 170],
+  "loop": 6,
+  "data": {
+    "egg": {"type": "timer", "minutes": 10}
+  },
+  "let": {
+    "on": "egg.running",
+    "some": "on || egg.passed > 0 || egg.done",
+    "m": "egg.done ? 10 : min(egg_passed / 60, 10)",
+    "soft": "on * (1 - clamp((m - 3) / 6, 0, 1))",
+    "wob": "sin(t * 2 * pi / 1.5) * 0.02 * soft",
+    "pop": "0.85 + 0.15 * spring(clamp(egg_age / 0.7, 0, 1))"
+  },
+  "draw": [
+    { "type": "path", "d": "M85 2 C119 2 153 58 153 104 C153 143 122 168 85 168 C48 168 17 143 17 104 C17 58 51 2 85 2 Z", "fill": "#D98F5C" },
+    { "type": "path", "d": "M85 8 C115 8 147 61 147 104 C147 139 118 162 85 162 C52 162 23 139 23 104 C23 61 55 8 85 8 Z", "fill": "#FFFDF6" },
+    { "type": "circle", "cx": 85, "cy": 104, "r": 50, "stroke": "#F0E4CC", "strokeWidth": 6 },
+    { "type": "arc", "cx": 85, "cy": 104, "r": 50, "from": 0, "sweep": "some ? 36 * m : 0", "stroke": "#D9622B", "strokeWidth": 6, "cap": "round", "if": "some" },
+    {"type": "repeat", "count": 3, "draw": [
+      { "type": "circle", "cx": 85, "cy": 54, "r": 2.6, "fill": "#FFFDF6", "stroke": "#C9B58E", "strokeWidth": 1.6, "rotate": ["i == 0 ? 180 : i == 1 ? 252 : 324", 85, 104] }
+    ] },
+    {"type": "group", "translate": [85, 104], "scale": ["1 + wob", "1 - wob"], "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 42, "fill": {"mix": ["#F78F0E", "#FFD861"], "by": "some ? (m - 3) / 6 : 0.25"} },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 36, "fill": {"mix": ["#FFA62B", "#FFE27F"], "by": "some ? (m - 3) / 6 : 0.25"} },
+      { "type": "ellipse", "cx": -17, "cy": -25, "rx": 10, "ry": 5, "rotate": -32, "fill": "#FFFFFF", "opacity": 0.6 }
+    ] },
+    { "type": "text", "x": 85, "y": 105, "text": "{egg_passed|m:ss}", "size": 30, "weight": 800, "anchor": "middle", "fill": "#4A2200", "valign": "middle", "if": "some && !egg.done" },
+    { "type": "text", "x": 85, "y": 105, "text": "10:00", "size": 28, "weight": 800, "anchor": "middle", "fill": "#4A2200", "valign": "middle", "if": "egg.done" },
+    { "type": "icon", "name": "play", "cx": 86, "cy": 104, "size": 50, "fill": "#4A2200", "if": "!some", "scale": "pop" },
+    { "type": "text", "x": 85, "y": 39, "text": "Boil", "size": 19, "weight": 800, "anchor": "middle", "fill": "#4A2200", "if": "!some" },
+    { "type": "text", "x": 85, "y": 39, "text": "Not yet", "size": 17, "weight": 800, "anchor": "middle", "fill": "#86703F", "if": "some && m < 5" },
+    { "type": "text", "x": 85, "y": 39, "text": "Soft", "size": 19, "weight": 800, "anchor": "middle", "fill": "#C2500F", "if": "some && m >= 5 && m < 7" },
+    { "type": "text", "x": 85, "y": 39, "text": "Medium", "size": 17, "weight": 800, "anchor": "middle", "fill": "#C2500F", "if": "some && m >= 7 && m < 9" },
+    { "type": "text", "x": 85, "y": 39, "text": "Hard", "size": 19, "weight": 800, "anchor": "middle", "fill": "#C2500F", "if": "some && m >= 9" }
+  ],
+  "taps": [
+    { "do": "{on ? 'stop:egg' : some ? 'reset:egg' : 'start:egg'}", "label": "{on ? 'Take the egg out' : some ? 'Next egg' : 'Start boiling'}" }
+  ]
+}

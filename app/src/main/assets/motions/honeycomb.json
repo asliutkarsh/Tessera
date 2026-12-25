@@ -1,0 +1,45 @@
+{
+  "name": "Honeycomb",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "b": { "type": "device" } },
+  "let": {
+    "ok": "has(b.battery.level)",
+    "lv": "ok ? clamp(b.battery.level / 100, 0, 1) : 0.5",
+    "ch": "b.battery.charging ? 1 : 0",
+    "edge": "mix(bottom + 14, top - 26, lv)"
+  },
+  "background": { "linear": [0, 0, 360, 170], "colors": ["#5A2C12", "#3A1A0C"] },
+  "draw": [
+    { "type": "circle", "cx": 280, "cy": 150, "r": 210, "fill": { "radial": [280, 150, 210], "colors": ["#FF9A2E88", "#FF9A2E00"] }, "opacity": "0.3 + 0.7 * lv" },
+    { "type": "repeat", "count": 13, "index": "c", "draw": [
+      { "type": "repeat", "count": 8, "index": "r", "draw": [
+        { "type": "group", "translate": ["-62 + c * 36.4 + (r % 2) * 18.2", "-28 + r * 31.5"], "draw": [
+          { "type": "path", "d": "M 0 -18 L 15.6 -9 L 15.6 9 L 0 18 L -15.6 9 L -15.6 -9 Z", "fill": "#2A1107", "stroke": "#7A431C", "strokeWidth": 2.4 },
+          { "type": "path", "if": "-28 + r * 31.5 + rnd(c * 9 + r, -14, 14) > edge", "d": "M 0 -15 L 13 -7.5 L 13 7.5 L 0 15 L -13 7.5 L -13 -7.5 Z", "fill": { "radial": [-3, -6, 24], "colors": ["#FFE27A", "#FFB929", "#EE8A12"] }, "stroke": "#FFC74A", "strokeWidth": 3 },
+          { "type": "path", "if": "-28 + r * 31.5 + rnd(c * 9 + r, -14, 14) > edge", "d": "M -8.5 -4 L 0 -9.5 L 5 -6.5", "stroke": "#FFF6C8", "strokeWidth": 2.4, "opacity": 0.75 }
+        ] }
+      ] }
+    ] },
+    { "type": "repeat", "count": 7, "draw": [
+      { "type": "path", "d": "M 0 -15 L 13 -7.5 L 13 7.5 L 0 15 L -13 7.5 L -13 -7.5 Z", "translate": ["-62 + (4 + floor(rnd(i) * 7)) * 36.4 + 18.2", "-28 + (5 + 2 * (i % 2)) * 31.5"], "fill": "#FFF6C8", "opacity": "0.45 * lv * pulse(t / 6 + i * 0.31)" }
+    ] },
+
+    { "type": "path", "d": "M 97 10 C 101 8 105 8 109 10 L 166 43 C 170 45 172 48 172 52 L 172 118 C 172 122 170 125 166 127 L 109 160 C 105 162 101 162 97 160 L 40 127 C 36 125 34 122 34 118 L 34 52 C 34 48 36 45 40 43 Z", "translate": [0, 4], "fill": "#1C0A04", "opacity": 0.6 },
+    { "type": "path", "d": "M 97 10 C 101 8 105 8 109 10 L 166 43 C 170 45 172 48 172 52 L 172 118 C 172 122 170 125 166 127 L 109 160 C 105 162 101 162 97 160 L 40 127 C 36 125 34 122 34 118 L 34 52 C 34 48 36 45 40 43 Z", "fill": { "linear": [40, 10, 160, 160], "colors": ["#FFF3CF", "#FFE0A0"] }, "stroke": "#F2A52B", "strokeWidth": 5 },
+    { "type": "text", "x": 103, "y": 101, "anchor": "middle", "text": "{b.battery.level|0}{ok ? '%' : ''}", "size": 52, "weight": 800, "maxWidth": 120, "fill": "#5A2C12" },
+    { "type": "text", "x": 103, "y": 122, "anchor": "middle", "text": "{ok ? (ch ? (lv >= 1 ? 'Comb is full' : 'Bees at work') : (lv <= 0.2 ? 'Honey is low' : 'Honey left')) : 'No reading yet'}", "size": 13, "weight": 600, "maxWidth": 116, "fill": "#8A4A1C" },
+
+    { "type": "repeat", "count": "ch ? 4 : 2", "draw": [
+      { "type": "group", "translate": ["(i == 0 ? 172 : 290) + (i == 3 ? -46 : 0) + sin(t * pi / 6 * (i % 2 ? -1 : 1) + i * 1.9) * (i == 0 ? 20 : 38)", "(i == 0 ? 34 : 56 + i * 22) + sin(t * pi / 3 + i * 2) * 14"], "rotate": "sin(t * pi / 3 + i) * 10", "scale": ["(0.85 + rnd(i) * 0.3) * clamp(cos(t * pi / 6 * (i % 2 ? -1 : 1) + i * 1.9) * (i % 2 ? -6 : 6), -1, 1)", "0.85 + rnd(i) * 0.3"], "draw": [
+        { "type": "ellipse", "cx": -2, "cy": -11, "rx": 6, "ry": 9, "rotate": "-24 + sin(t * pi * 12 + i) * 16", "fill": "#FFFFFFB0" },
+        { "type": "ellipse", "cx": 4, "cy": -11, "rx": 5, "ry": 8, "rotate": "14 - sin(t * pi * 12 + i) * 16", "fill": "#FFFFFFD8" },
+        { "type": "ellipse", "cx": 0, "cy": 0, "rx": 13, "ry": 9, "fill": { "linear": [0, -9, 0, 9], "colors": ["#FFD84A", "#F5A01E"] }, "stroke": "#3A1A0C", "strokeWidth": 1.6 },
+        { "type": "path", "d": "M -5 -8 Q -8 0 -5 8 M 1 -8.6 Q -2 0 1 8.6", "stroke": "#3A1A0C", "strokeWidth": 3.6, "cap": "butt" },
+        { "type": "circle", "cx": 8, "cy": -2, "r": 1.8, "fill": "#3A1A0C" },
+        { "type": "path", "d": "M 9 -7 Q 12 -14 16 -13 M 6 -8 Q 8 -15 11 -16 M -13 0 L -17 0", "stroke": "#3A1A0C", "strokeWidth": 1.5 },
+        { "type": "circle", "cx": 7, "cy": 2.5, "r": 2, "fill": "#FF7F50", "opacity": 0.7 }
+      ] }
+    ] }
+  ]
+}

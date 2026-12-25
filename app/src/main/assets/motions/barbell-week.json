@@ -1,0 +1,64 @@
+{
+  "name": "Workouts this week",
+  "size": [360, 170],
+  "loop": 6,
+  "data": { "gym": { "type": "counter", "goal": 4, "resets": "weekly" } },
+  "let": {
+    "a": "t * pi / 3",
+    "n": "gym.value",
+    "lift": "5 * sin(a) + 1.2 * sin(a * 3)",
+    "sag": "2.4 * cos(a - 0.5) + 0.8 * sin(a * 4)",
+    "bend": "0.5 + 0.12 * min(n, 5) * sin(a - 0.6) + 0.06 * sin(a * 4)"
+  },
+  "background": { "linear": [0, 0, 360, 170], "colors": ["#7A5CF0", "#5636C9"] },
+  "draw": [
+    { "type": "repeat", "count": 9, "draw": [
+      { "type": "path", "d": "M0 -90 L34 -90 L-146 270 L-180 270 Z", "translate": ["-80 + i * 72 + 12 * sin(a)", 0], "fill": "#FFFFFF", "opacity": 0.055 }
+    ] },
+    { "type": "circle", "cx": 180, "cy": 118, "r": 110, "fill": { "radial": [180, 118, 110], "colors": ["#3A1F9E99", "#3A1F9E00"] } },
+    { "type": "repeat", "count": 2, "draw": [
+      { "type": "group", "translate": [180, "60 + lift"], "scale": ["1 - 2 * i", 1], "draw": [
+        { "type": "path", "d": "M50 220 C50 130 56 80 60 4 L86 4 C88 70 104 120 108 220 Z", "fill": { "linear": [52, 0, 100, 0], "colors": ["#F2B48B", "#D98D66", "#B96C4C"] } },
+        { "type": "path", "d": "M58 24 Q73 28 88 24 L89.4 42 Q73 46 57 42 Z", "fill": { "linear": [57, 0, 90, 0], "colors": ["#FFFFFF", "#D9CFFF"] } },
+        { "type": "path", "d": "M57.6 30 Q73 34 88.6 30 M57.2 36 Q73 40 89 36", "stroke": "#FF6FA5", "strokeWidth": 2 }
+      ] }
+    ] },
+    { "type": "group", "translate": [180, "60 + lift"], "draw": [
+      { "type": "path", "d": "M-230 4 Q0 -10 230 4", "to": "M-230 20 Q0 -18 230 20", "by": "bend", "stroke": "#2B1670", "strokeWidth": 9 },
+      { "type": "path", "d": "M-230 3 Q0 -11 230 3", "to": "M-230 19 Q0 -19 230 19", "by": "bend", "stroke": "#E9E4FF", "strokeWidth": 5.4 }
+    ] },
+    { "type": "repeat", "count": 2, "draw": [
+      { "type": "group", "translate": [180, "62 + lift + sag"], "scale": ["1 - 2 * i", 1], "rotate": "(1 - 2 * i) * (2 + 0.6 * sag)", "draw": [
+        { "type": "rect", "x": 98, "y": -10, "width": 9, "height": 20, "rx": 3, "fill": { "linear": [0, -10, 0, 10], "colors": ["#FFFFFF", "#8C7BD6"] } },
+        { "type": "repeat", "index": "k", "count": "min(max(n, 4), 5)", "draw": [
+          { "type": "rect", "if": "k >= n", "x": "110 + k * 14.5", "y": "k * 7 - 46", "width": "13 - k * 0.8", "height": "92 - k * 14", "rx": 5, "fill": "#FFFFFF14", "stroke": "#FFFFFF", "strokeWidth": 1.3, "opacity": 0.45 },
+          { "type": "group", "if": "k < n", "translate": ["(1 - spring(gym_shown - k)) * 90", 0], "opacity": "clamp((gym_shown - k) * 3, 0, 1)", "draw": [
+            { "type": "rect", "x": "110 + k * 14.5", "y": "k * 7 - 46", "width": "13 - k * 0.8", "height": "92 - k * 14", "rx": 5, "fill": "{k == 0 ? '#D9F25C' : k == 1 ? '#FF7FB0' : k == 2 ? '#FFF6E6' : k == 3 ? '#FFB04D' : '#63E0DF'}" },
+            { "type": "rect", "x": "110 + k * 14.5", "y": "k * 7 - 46", "width": "13 - k * 0.8", "height": "92 - k * 14", "rx": 5, "fill": { "linear": [0, "k * 7 - 46", 0, "46 - k * 7"], "colors": ["#FFFFFF66", "#FFFFFF00", "#2B167066"], "stops": [0, 0.35, 1] } },
+            { "type": "rect", "x": "112.6 + k * 14.5", "y": "k * 7 - 38", "width": 2.2, "height": "76 - k * 14", "rx": 1, "fill": "#FFFFFF", "opacity": 0.55 }
+          ] }
+        ] }
+      ] }
+    ] },
+    { "type": "repeat", "count": 2, "draw": [
+      { "type": "group", "translate": ["180 + 8 * (1 - 2 * i)", "56 + lift"], "scale": ["1 - 2 * i", 1], "draw": [
+        { "type": "path", "d": "M50 -9 C48 -15 78 -16 80 -9 L81 12 C80 20 50 20 49 12 Z", "fill": { "linear": [0, -14, 0, 18], "colors": ["#FFCBA4", "#DB9069"] } },
+        { "type": "path", "d": "M57 -11 L57 5 M65 -12 L65 6 M73 -11 L73 5", "stroke": "#A95F43", "strokeWidth": 1.6, "cap": "round", "opacity": 0.7 },
+        { "type": "path", "d": "M49 7 C54 2 66 3 72 8 C76 12 71 16 66 15 L52 15 Z", "fill": "#F6BC93", "stroke": "#A95F43", "strokeWidth": 1.1, "opacity": 0.95 }
+      ] }
+    ] },
+    { "type": "repeat", "count": 10, "draw": [
+      { "type": "circle", "cx": "(i % 2 == 0 ? 104 : 256) + rnd(i, -16, 16) + 5 * sin(a + i)", "cy": "74 + fract(t / 3 + rnd(i + 7)) * 60", "r": "1 + rnd(i + 20) * 1.4", "fill": "#FFFFFF", "opacity": "0.7 * pulse(fract(t / 3 + rnd(i + 7)))" }
+    ] },
+    { "type": "text", "x": 180, "y": 137, "anchor": "middle", "text": "{gym.value}", "size": 60, "weight": 800, "maxWidth": 82, "fill": "#FFFFFF" },
+    { "type": "text", "x": 180, "y": 155, "anchor": "middle", "text": "{n >= 4 ? 'goal reached' : 'of 4 this week'}", "size": 13, "weight": 600, "maxWidth": 86, "fill": "#E5DDFF" },
+    { "type": "group", "if": "n > 0", "translate": [30, 146], "opacity": 0.55, "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 8, "stroke": "#FFFFFF", "strokeWidth": 1.4 },
+      { "type": "line", "x1": -3.6, "y1": 0, "x2": 3.6, "y2": 0, "stroke": "#FFFFFF", "strokeWidth": 1.8, "cap": "round" }
+    ] }
+  ],
+  "taps": [
+    { "do": "add:gym", "label": "Add a workout" },
+    { "area": [-60, 116, 134, 114], "do": "{gym.value > 0 ? 'add:gym:-1' : 'add:gym'}", "label": "Take one back" }
+  ]
+}

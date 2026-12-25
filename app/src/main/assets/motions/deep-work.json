@@ -1,0 +1,32 @@
+{
+  "name": "Deep work",
+  "size": [170, 170],
+  "loop": 6,
+  "data": {
+    "deep": {"type": "timer", "minutes": 90}
+  },
+  "let": {
+    "panel": "dark ? '@second900' : '@second100'",
+    "ink": "dark ? '@second100' : '@second900'",
+    "soft": "dark ? '@second200' : '@second700'",
+    "strong": "dark ? '@second200' : '@second600'",
+    "onStrong": "dark ? '@second900' : '@second50'",
+    "track": "dark ? '@second700' : '@second300'",
+    "accent": "dark ? '@primary700' : '@primary200'",
+    "onAccent": "dark ? '@primary100' : '@primary900'"
+  },
+  "draw": [
+    {"type": "flower", "cx": 85, "cy": 85, "r": 83, "petals": 12, "depth": 0.09, "fill": "{panel}", "rotate": "deep.running * t * 30 / 6"},
+    {"type": "circle", "cx": 85, "cy": 85, "r": 62, "stroke": "{track}", "strokeWidth": 11},
+    {"type": "arc", "cx": 85, "cy": 85, "r": 62, "from": 0, "sweep": "max(360 * deep_left / deep.total, 0.1)", "stroke": "{strong}", "strokeWidth": 11, "cap": "round"},
+    {"type": "circle", "cx": "85 + 62 * sin(2 * pi * deep_left / deep.total)", "cy": "85 - 62 * cos(2 * pi * deep_left / deep.total)", "r": "3 + deep.running * 1.2 * sin(t * pi)", "fill": "{onStrong}"},
+    {"type": "text", "x": 85, "y": 59, "text": "{deep.done ? 'All done' : deep.running || deep.passed == 0 ? 'Deep work' : 'Paused'}", "size": 13, "weight": 700, "fill": "{soft}", "anchor": "middle"},
+    {"type": "text", "x": 85, "y": 105, "text": "{ceil(deep_left / 60)|0}", "size": 50, "weight": 900, "fill": "{ink}", "anchor": "middle"},
+    {"type": "icon", "name": "{deep.running ? 'pause' : 'play'}", "cx": 85, "cy": 122, "size": 22, "fill": "{strong}", "scale": "1 + 0.4 * pulse(clamp(deep_age / 0.4, 0, 1)) + (deep.running ? 0 : 0.1) * sin(t * pi / 1.5)"},
+    {"type": "group", "if": "deep.passed > 0 && !deep.running", "draw": [{"type": "circle", "cx": 146, "cy": 146, "r": 20, "fill": "{accent}"}, {"type": "icon", "name": "reset", "cx": 146, "cy": 146, "size": 23, "fill": "{onAccent}"}]}
+  ],
+  "taps": [
+    {"do": "toggle:deep", "label": "{deep.running ? 'Pause' : 'Start'}"},
+    {"area": [122, 122, 48, 48], "do": "reset:deep", "label": "Start over", "if": "deep.passed > 0 && !deep.running"}
+  ]
+}

@@ -1,0 +1,207 @@
+{
+ "name": "Film strip",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "pics": {
+   "type": "photos",
+   "label": "Photos",
+   "count": 6
+  }
+ },
+ "let": {
+  "pitch": "118",
+  "hole": "'#F1DCC0'"
+ },
+ "draw": [
+  {
+   "type": "group",
+   "pivot": [
+    180,
+    85
+   ],
+   "rotate": "-2.5 + 0.5 * sin(t * pi / 6)",
+   "draw": [
+    {
+     "type": "rect",
+     "x": 8,
+     "y": 20,
+     "width": 344,
+     "height": 130,
+     "rx": 12,
+     "fill": "#241812"
+    },
+    {
+     "type": "group",
+     "clip": {
+      "type": "rect",
+      "x": 8,
+      "y": 20,
+      "width": 344,
+      "height": 130,
+      "rx": 12
+     },
+     "draw": [
+      {
+       "type": "rect",
+       "x": -90,
+       "y": 21,
+       "width": 540,
+       "height": 3,
+       "rx": 0,
+       "fill": "#4A3122"
+      },
+      {
+       "type": "rect",
+       "x": -90,
+       "y": 146,
+       "width": 540,
+       "height": 3,
+       "rx": 0,
+       "fill": "#4A3122"
+      },
+      {
+       "type": "group",
+       "translate": [
+        "0 - 14.75 * fract(t * pitch / 24 / 14.75)",
+        0
+       ],
+       "draw": [
+        {
+         "type": "repeat",
+         "count": 33,
+         "draw": [
+          {
+           "type": "rect",
+           "x": "-88 + i * 14.75 + 14.75",
+           "y": 28,
+           "width": 8.5,
+           "height": 10,
+           "rx": 2.2,
+           "fill": "{hole}"
+          },
+          {
+           "type": "rect",
+           "x": "-88 + i * 14.75 + 14.75",
+           "y": 132,
+           "width": 8.5,
+           "height": 10,
+           "rx": 2.2,
+           "fill": "{hole}"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "repeat",
+       "count": 6,
+       "draw": [
+        {
+         "type": "group",
+         "translate": [
+          "-118 + fract((i * 118 - t * pitch / 24) / (118 * 6)) * 118 * 6",
+          0
+         ],
+         "draw": [
+          {
+           "type": "rect",
+           "x": 0,
+           "y": 43,
+           "width": 108,
+           "height": 84,
+           "rx": 5,
+           "fill": "{has(pics.items) ? '#3A281D' : '#5B3D28'}"
+          },
+          {
+           "type": "image",
+           "src": "pics.items[i % max(pics.count, 1)]",
+           "x": 0,
+           "y": 43,
+           "width": 108,
+           "height": 84,
+           "rx": 5,
+           "if": "pics.count > 0"
+          },
+          {
+           "type": "icon",
+           "name": "plus",
+           "cx": 54,
+           "cy": 85,
+           "size": 34,
+           "fill": "#E9A15B",
+           "if": "!pics.count && i % 2"
+          },
+          {
+           "type": "text",
+           "x": 54,
+           "y": 80,
+           "text": "Tap to",
+           "size": 17,
+           "weight": 700,
+           "fill": "#F4C28C",
+           "anchor": "middle",
+           "if": "!pics.count && !(i % 2)"
+          },
+          {
+           "type": "text",
+           "x": 54,
+           "y": 100,
+           "text": "add photos",
+           "size": 17,
+           "weight": 700,
+           "fill": "#F4C28C",
+           "anchor": "middle",
+           "if": "!pics.count && !(i % 2)"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "if": "pics.count > 0",
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 328,
+     "cy": 134,
+     "r": 20,
+     "fill": "#F0A04B"
+    },
+    {
+     "type": "icon",
+     "name": "edit",
+     "cx": 328,
+     "cy": 134,
+     "size": 20,
+     "fill": "#241812"
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "{pics.count ? 'open:gallery' : 'edit:pics'}",
+   "label": "{pics.count ? 'Open your photos' : 'Add photos'}"
+  },
+  {
+   "if": "pics.count > 0",
+   "area": [
+    298,
+    110,
+    62,
+    60
+   ],
+   "do": "edit:pics",
+   "label": "Choose photos"
+  }
+ ]
+}

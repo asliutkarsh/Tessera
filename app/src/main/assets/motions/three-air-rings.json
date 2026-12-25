@@ -1,0 +1,57 @@
+{
+  "name": "Three air rings",
+  "size": [360, 170],
+  "loop": 12,
+  "data": {"w": {"type": "weather", "place": "Reykjavik, Iceland"}},
+  "let": {
+    "ok": "has(w.now)",
+    "warm": "ok ? clamp((w.now.feels - min(w.days, 'low')) / max(1, max(w.days, 'high') - min(w.days, 'low')), 0, 1) : 0",
+    "damp": "clamp(w.now.humidity / 100, 0, 1)",
+    "blow": "clamp(w.now.wind / 50, 0, 1)",
+    "pace": "max(1, round(w.now.wind / 5)) * 30"
+  },
+  "draw": [
+    {"type": "group", "translate": [62, 85], "draw": [
+      {"type": "circle", "cx": 0, "cy": 0, "r": 56, "fill": "{dark ? '@third900' : '@third100'}"},
+      {"type": "arc", "cx": 0, "cy": 0, "r": 45, "from": -135, "sweep": 270, "stroke": "{dark ? '@third700' : '@third200'}", "strokeWidth": 9, "cap": "round"},
+      {"type": "arc", "cx": 0, "cy": 0, "r": 45, "from": -135, "sweep": "max(0.1, 270 * warm * enter)", "stroke": "{dark ? '@third200' : '@third600'}", "strokeWidth": 9, "cap": "round"},
+      {"type": "group", "if": "ok", "rotate": "-135 + 270 * warm * enter", "draw": [
+        {"type": "circle", "cx": 0, "cy": -45, "r": 2.4, "fill": "{dark ? '@third900' : '@third50'}", "scale": "1 + 0.35 * sin(t * pi / 3)"}
+      ] },
+      {"type": "icon", "name": "temperature", "cx": 0, "cy": -22, "size": 20, "fill": "{dark ? '@third200' : '@third600'}", "scale": "1 + 0.05 * sin(t * pi / 3)"},
+      {"type": "text", "if": "ok", "x": 0, "y": 14, "anchor": "middle", "text": "{w.now.feels|0}°", "size": 31, "weight": 800, "maxWidth": 62, "fill": "{dark ? '@third50' : '@third900'}"},
+      {"type": "text", "if": "!ok", "x": 0, "y": 12, "anchor": "middle", "text": "Tap", "size": 24, "weight": 800, "fill": "{dark ? '@third50' : '@third900'}"},
+      {"type": "text", "x": 0, "y": 47, "anchor": "middle", "text": "Feels", "size": 13, "weight": 600, "fill": "{dark ? '@third50' : '@third900'}"}
+    ] },
+    {"type": "group", "translate": [180, 85], "draw": [
+      {"type": "circle", "cx": 0, "cy": 0, "r": 56, "fill": "{dark ? '@primary900' : '@primary100'}"},
+      {"type": "arc", "cx": 0, "cy": 0, "r": 45, "from": -135, "sweep": 270, "stroke": "{dark ? '@primary700' : '@primary200'}", "strokeWidth": 9, "cap": "round"},
+      {"type": "arc", "cx": 0, "cy": 0, "r": 45, "from": -135, "sweep": "max(0.1, 270 * damp * enter)", "stroke": "{dark ? '@primary200' : '@primary600'}", "strokeWidth": 9, "cap": "round"},
+      {"type": "group", "if": "ok", "rotate": "-135 + 270 * damp * enter", "draw": [
+        {"type": "circle", "cx": 0, "cy": -45, "r": 2.4, "fill": "{dark ? '@primary900' : '@primary50'}", "scale": "1 + 0.35 * sin(t * pi / 3)"}
+      ] },
+      {"type": "group", "translate": [0, "-22 + 1.6 * sin(t * pi / 3 + 1)"], "draw": [{"type": "icon", "name": "drop", "cx": 0, "cy": 0, "size": 20, "fill": "{dark ? '@primary200' : '@primary600'}"}]},
+      {"type": "text", "if": "ok", "x": 0, "y": 14, "anchor": "middle", "text": "{w.now.humidity|0}%", "size": 31, "weight": 800, "maxWidth": 62, "fill": "{dark ? '@primary50' : '@primary900'}"},
+      {"type": "text", "if": "!ok", "x": 0, "y": 12, "anchor": "middle", "text": "to", "size": 24, "weight": 800, "fill": "{dark ? '@primary50' : '@primary900'}"},
+      {"type": "text", "x": 0, "y": 47, "anchor": "middle", "text": "Humidity", "size": 13, "weight": 600, "fill": "{dark ? '@primary50' : '@primary900'}"}
+    ] },
+    {"type": "group", "translate": [298, 85], "draw": [
+      {"type": "circle", "cx": 0, "cy": 0, "r": 56, "fill": "{dark ? '@second900' : '@second100'}"},
+      {"type": "arc", "cx": 0, "cy": 0, "r": 45, "from": -135, "sweep": 270, "stroke": "{dark ? '@second700' : '@second200'}", "strokeWidth": 9, "cap": "round"},
+      {"type": "arc", "cx": 0, "cy": 0, "r": 45, "from": -135, "sweep": "max(0.1, 270 * blow * enter)", "stroke": "{dark ? '@second200' : '@second600'}", "strokeWidth": 9, "cap": "round"},
+      {"type": "group", "if": "ok", "rotate": "-135 + 270 * blow * enter", "draw": [
+        {"type": "circle", "cx": 0, "cy": -45, "r": 2.4, "fill": "{dark ? '@second900' : '@second50'}", "scale": "1 + 0.35 * sin(t * pi / 3)"}
+      ] },
+      {"type": "group", "translate": [0, -21], "rotate": "t * pace", "draw": [
+        {"type": "repeat", "count": 3, "draw": [{"type": "path", "d": "M0 1.8 C-3.4 -2 -2.6 -8 0 -11.5 C1.4 -7 2 -3 0 1.8 Z", "fill": "{dark ? '@second200' : '@second600'}", "rotate": "i * 120"}]},
+        {"type": "circle", "cx": 0, "cy": 0, "r": 2, "fill": "{dark ? '@second200' : '@second600'}"}
+      ] },
+      {"type": "text", "if": "ok", "x": 0, "y": 14, "anchor": "middle", "text": "{w.now.wind|0}", "size": 31, "weight": 800, "maxWidth": 62, "fill": "{dark ? '@second50' : '@second900'}"},
+      {"type": "text", "if": "!ok", "x": 0, "y": 12, "anchor": "middle", "text": "load", "size": 24, "weight": 800, "fill": "{dark ? '@second50' : '@second900'}"},
+      {"type": "text", "x": 0, "y": 47, "anchor": "middle", "text": "Wind", "size": 13, "weight": 600, "fill": "{dark ? '@second50' : '@second900'}"}
+    ] }
+  ],
+  "taps": [
+    {"do": "refresh", "label": "Update the weather"}
+  ]
+}

@@ -1,0 +1,322 @@
+{
+ "name": "Little camera",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 8,
+ "data": {
+  "d": {
+   "type": "device"
+  }
+ },
+ "draw": [
+  {
+   "type": "rect",
+   "x": 20,
+   "y": 27,
+   "width": 40,
+   "height": 22,
+   "rx": 7,
+   "fill": "#CFC9BC"
+  },
+  {
+   "type": "rect",
+   "x": 108,
+   "y": 21,
+   "width": 36,
+   "height": 26,
+   "rx": 8,
+   "fill": "#D8571F"
+  },
+  {
+   "type": "rect",
+   "x": 108,
+   "y": 21,
+   "width": 36,
+   "height": 9,
+   "rx": 4.5,
+   "fill": "#F07A35"
+  },
+  {
+   "type": "rect",
+   "x": 5,
+   "y": 36,
+   "width": 160,
+   "height": 124,
+   "rx": 28,
+   "fill": "#CFC9BC"
+  },
+  {
+   "type": "rect",
+   "x": 5,
+   "y": 36,
+   "width": 160,
+   "height": 120,
+   "rx": 28,
+   "fill": "#F5F1E7"
+  },
+  {
+   "type": "group",
+   "clip": {
+    "type": "rect",
+    "x": 5,
+    "y": 36,
+    "width": 160,
+    "height": 120,
+    "rx": 28
+   },
+   "draw": [
+    {
+     "type": "rect",
+     "x": 5,
+     "y": 84,
+     "width": 160,
+     "height": 54,
+     "rx": 0,
+     "fill": "#33363C"
+    },
+    {
+     "type": "repeat",
+     "count": 8,
+     "draw": [
+      {
+       "type": "line",
+       "x1": -10,
+       "y1": "88 + i * 7",
+       "x2": 180,
+       "y2": "88 + i * 7",
+       "stroke": "#3F434A",
+       "strokeWidth": 2,
+       "cap": "round"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "rect",
+   "x": 18,
+   "y": 50,
+   "width": 34,
+   "height": 24,
+   "rx": 7,
+   "fill": "#B9B3A5"
+  },
+  {
+   "type": "rect",
+   "x": 20,
+   "y": 52,
+   "width": 30,
+   "height": 20,
+   "rx": 5,
+   "fill": "{d.torch ? '#FFE27A' : '#FFFFFF'}"
+  },
+  {
+   "type": "icon",
+   "name": "power",
+   "cx": 35,
+   "cy": 62,
+   "size": 13,
+   "fill": "#5A5D63",
+   "opacity": 0.9
+  },
+  {
+   "type": "repeat",
+   "count": 5,
+   "if": "d.torch",
+   "draw": [
+    {
+     "type": "group",
+     "translate": [
+      35,
+      62
+     ],
+     "rotate": "-90 + i * 45",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": -26,
+       "x2": 0,
+       "y2": -34,
+       "stroke": "#FFC93C",
+       "strokeWidth": 3,
+       "cap": "round"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "circle",
+   "cx": 152,
+   "cy": 58,
+   "r": 3.4,
+   "fill": "#D8571F",
+   "opacity": "0.35 + 0.65 * pulse(t / 4)"
+  },
+  {
+   "type": "circle",
+   "cx": 98,
+   "cy": 101,
+   "r": 49,
+   "fill": "#F5F1E7"
+  },
+  {
+   "type": "circle",
+   "cx": 98,
+   "cy": 101,
+   "r": 45,
+   "fill": "#24262B"
+  },
+  {
+   "type": "circle",
+   "cx": 98,
+   "cy": 101,
+   "r": 45,
+   "stroke": "#8B8D92",
+   "strokeWidth": 1.5
+  },
+  {
+   "type": "circle",
+   "cx": 98,
+   "cy": 101,
+   "r": 35,
+   "fill": "#3B3E45"
+  },
+  {
+   "type": "repeat",
+   "count": 36,
+   "draw": [
+    {
+     "type": "line",
+     "x1": 98,
+     "y1": 58.5,
+     "x2": 98,
+     "y2": 63,
+     "stroke": "#6A6D74",
+     "strokeWidth": 1.4,
+     "cap": "round",
+     "rotate": [
+      "i * 10",
+      98,
+      101
+     ]
+    }
+   ]
+  },
+  {
+   "type": "circle",
+   "cx": 98,
+   "cy": 101,
+   "r": 29,
+   "fill": "#17181C"
+  },
+  {
+   "type": "circle",
+   "cx": 98,
+   "cy": 101,
+   "r": 25,
+   "fill": {
+    "radial": [
+     98,
+     108,
+     27
+    ],
+    "colors": [
+     "#5E4BB8",
+     "#2C3F8F",
+     "#14182E"
+    ],
+    "stops": [
+     0,
+     0.55,
+     1
+    ]
+   }
+  },
+  {
+   "type": "circle",
+   "cx": 98,
+   "cy": 101,
+   "r": "9 + 3.5 * pulse(t / 8)",
+   "fill": "#0B0D18"
+  },
+  {
+   "type": "group",
+   "translate": [
+    "98 + 2.5 * sin(t * pi / 4)",
+    "101 + 1.5 * cos(t * pi / 4)"
+   ],
+   "draw": [
+    {
+     "type": "ellipse",
+     "cx": -9,
+     "cy": -11,
+     "rx": 7,
+     "ry": 4.6,
+     "fill": "#FFFFFF",
+     "rotate": -38,
+     "opacity": 0.9
+    },
+    {
+     "type": "circle",
+     "cx": 9,
+     "cy": 11,
+     "r": 2.6,
+     "fill": "#FF9E6B",
+     "opacity": 0.85
+    }
+   ]
+  },
+  {
+   "type": "circle",
+   "cx": 26,
+   "cy": 138,
+   "r": 17,
+   "fill": "#F5F1E7"
+  },
+  {
+   "type": "circle",
+   "cx": 26,
+   "cy": 138,
+   "r": 14,
+   "fill": "#D8571F"
+  },
+  {
+   "type": "icon",
+   "name": "photo",
+   "cx": 26,
+   "cy": 138,
+   "size": 17,
+   "fill": "#FFF6E8"
+  }
+ ],
+ "taps": [
+  {
+   "do": "open:camera",
+   "label": "Take a photo"
+  },
+  {
+   "area": [
+    4,
+    38,
+    52,
+    48
+   ],
+   "do": "torch",
+   "label": "Torch"
+  },
+  {
+   "area": [
+    0,
+    112,
+    50,
+    52
+   ],
+   "do": "open:gallery",
+   "label": "Photos"
+  }
+ ]
+}

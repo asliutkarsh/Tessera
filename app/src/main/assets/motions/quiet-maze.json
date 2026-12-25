@@ -1,0 +1,18 @@
+{
+  "name": "Quiet maze",
+  "size": [170, 170],
+  "loop": 12,
+  "let": { "s": 42.5, "h": 21.25 },
+  "background": "#0E4A4F",
+  "draw": [
+    { "type": "repeat", "count": 7, "as": "row", "draw": [
+      { "type": "repeat", "count": 7, "draw": [
+        { "type": "group", "if": "(i - 1) * s > left - 43 && (i - 2) * s < right && (row - 1) * s > top - 43 && (row - 2) * s < bottom", "translate": ["(i - 1.5) * s + h", "(row - 1.5) * s + h"], "rotate": "rnd(row * 7 + i) > 0.56 ? 90 * floor(t / 6 + rnd(row * 7 + i + 60)) + 90 * ease((fract(t / 6 + rnd(row * 7 + i + 60)) - 0.82) / 0.18) : 90 * floor(rnd(row * 7 + i) * 4)", "draw": [
+          { "type": "path", "d": "M0 -22L0 -21.25A21.25 21.25 0 0 1 -21.25 0L-22 0M0 22L0 21.25A21.25 21.25 0 0 1 21.25 0L22 0", "stroke": "#F2683C", "strokeWidth": 16, "cap": "butt" },
+          { "type": "path", "d": "M0 -22L0 -21.25A21.25 21.25 0 0 1 -21.25 0L-22 0M0 22L0 21.25A21.25 21.25 0 0 1 21.25 0L22 0", "stroke": "#FBC27B", "strokeWidth": 9.5, "cap": "butt" },
+          { "type": "path", "d": "M0 -22L0 -21.25A21.25 21.25 0 0 1 -21.25 0L-22 0M0 22L0 21.25A21.25 21.25 0 0 1 21.25 0L22 0", "stroke": "#0E4A4F", "strokeWidth": 3.5, "cap": "butt" }
+        ] }
+      ] }
+    ] }
+  ]
+}

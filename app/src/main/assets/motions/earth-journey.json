@@ -1,0 +1,50 @@
+{
+  "name": "Our trip round the sun",
+  "size": [170, 170],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "s": "minutes * 60 + second",
+    "km": "s * 29.78",
+    "mio": "floor(km / 1000000)",
+    "th": "floor(km / 1000) % 1000",
+    "one": "floor(km % 1000)",
+    "at": "96 - s / 86400 * 104"
+  },
+  "background": "#35163F",
+  "draw": [
+    { "type": "repeat", "count": 16, "draw": [
+      { "type": "circle", "if": "rnd(i + 4, 20, right) > 156 || rnd(i + 40, top, 90) < 17 || rnd(i + 40, top, 90) > 78", "cx": "rnd(i + 4, 20, right)", "cy": "rnd(i + 40, top, 90)", "r": "0.6 + rnd(i + 60) * 0.7", "fill": "#FFD9C2", "opacity": "0.4 + 0.3 * sin(a * (2 + i % 3) + i)" }
+    ] },
+    { "type": "group", "translate": [20, 167], "draw": [
+      { "type": "repeat", "count": 4, "draw": [
+        { "type": "group", "rotate": "i * 20 + sin(a + i * 1.4) * 3", "draw": [
+          { "type": "circle", "cx": "1.5 + i", "cy": "-3", "r": "107 - i * 20", "fill": { "radial": [2, -3, "107 - i * 20"], "colors": ["#1E0826", "#1E0826B3", "#1E082600"], "stops": [0, 0.94, 1] }, "opacity": 0.55 },
+          { "type": "circle", "cx": 0, "cy": 0, "r": "103 - i * 20", "fill": "{i == 0 ? '#6A234F' : i == 1 ? '#A93656' : i == 2 ? '#DF5C4C' : '#F7924A'}" }
+        ] }
+      ] },
+      { "type": "group", "rotate": "t * 7.5", "draw": [
+        { "type": "repeat", "count": 16, "draw": [
+          { "type": "path", "d": "M -8 -32 L 0 -43 L 8 -32 Z", "rotate": "i * 22.5", "fill": "#FFC24F" }
+        ] }
+      ] },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 33, "fill": { "radial": [6, -10, 40], "colors": ["#FFF3B5", "#FFD765"] } },
+      { "type": "arc", "cx": 0, "cy": 0, "r": 73, "from": -20, "sweep": 130, "stroke": "#FFD9A0", "strokeWidth": 1.4, "opacity": 0.45 },
+      { "type": "arc", "cx": 0, "cy": 0, "r": 73, "from": "at", "sweep": "100 - at", "stroke": "#FFE9BF", "strokeWidth": 3.4 },
+      { "type": "group", "translate": ["sin(rad(at)) * 73", "0 - cos(rad(at)) * 73"], "draw": [
+        { "type": "circle", "cx": 1.5, "cy": 3, "r": 15, "fill": { "radial": [1.5, 3, 15], "colors": ["#1E0826", "#1E0826B3", "#1E082600"], "stops": [0, 0.8, 1] }, "opacity": 0.6 },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 12, "fill": "#3FB4CF" },
+        { "type": "group", "clip": { "type": "circle", "cx": 0, "cy": 0, "r": 12 }, "draw": [
+          { "type": "repeat", "count": 2, "draw": [
+            { "type": "path", "d": "M -34 -8 C -28 -13 -20 -9 -22 -4 C -24 0 -20 3 -22 8 C -26 12 -30 5 -30 0 C -34 -2 -36 -5 -34 -8 Z M -12 -10 C -4 -13 2 -9 0 -4 C -2 1 -4 1 -4 6 C -8 10 -11 4 -11 0 C -15 -2 -15 -8 -12 -10 Z", "translate": ["12 + fract(t / 12) * 44 - i * 44 + 10", 0], "fill": "#8FDB8B" }
+          ] },
+          { "type": "circle", "cx": 5, "cy": -4, "r": 16, "fill": { "radial": ["0 - sin(rad(at)) * 8", "cos(rad(at)) * 8", 22], "colors": ["#0D2A4E00", "#0D2A4E00", "#0D2A4ECC"], "stops": [0, 0.5, 1] } }
+        ] },
+        { "type": "circle", "cx": "sin(a) * 18", "cy": "0 - cos(a) * 18", "r": 3.4, "fill": "#FFF1DC" }
+      ] }
+    ] },
+    { "type": "text", "x": 19, "y": 41, "if": "km >= 1000000", "text": "{mio},{th|000},{one|000}", "size": 27, "weight": 800, "fill": "#FFF3DC" },
+    { "type": "text", "x": 19, "y": 41, "if": "km < 1000000", "text": "{th},{one|000}", "size": 27, "weight": 800, "fill": "#FFF3DC" },
+    { "type": "text", "x": 20, "y": 57, "text": "km flown since midnight", "size": 11, "weight": 600, "fill": "#F6B9A8" }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Silk ribbons",
+  "size": [360, 170],
+  "loop": 12,
+  "let": { "a": "t * pi / 6" },
+  "background": { "linear": [0, 0, 360, 170], "colors": ["#0F0A22", "#1E1140", "#10203F"] },
+  "draw": [
+    { "type": "circle", "cx": 270, "cy": 110, "r": 200, "fill": { "radial": [270, 110, 200], "colors": ["#7A35A84D", "#7A35A800"] } },
+    { "type": "repeat", "count": 14, "draw": [
+      { "type": "path", "d": "M-90 {96 + i * 3}C{0 + i * 2} {40 + i * 5} {110 + i * 2} {190 - i * 2} 220 {150 - i * 3}C{330 - i * 2} {110 - i * 4} {350 + i} {70 - i * 2} 450 {120 - i * 5}", "to": "M-90 {150 - i * 2}C{30 + i} {150 - i * 3} {90 - i} {90 + i * 4} 220 {120 + i * 2}C{350 + i} {150} {330 + i} {20 + i * 2} 450 {30 + i * 4}", "by": "0.5 + 0.5 * sin(a + 2 + i * 0.1)", "stroke": { "linear": [-40, 0, 400, 0], "colors": ["#FFB37A", "#FF6FA8", "#7A6BFF", "#38E1C8"] }, "strokeWidth": 0.9, "opacity": "0.5 - 0.02 * i" }
+    ] },
+    { "type": "repeat", "count": 26, "draw": [
+      { "type": "path", "d": "M-90 {176 - i * 1.6}C{10 + i * 2} {200 - i * 3.4} {70 + i} {90 + i * 2.4} 160 {122 - i * 1.4}C{250 - i} {154 - i * 5.2} {300 + i} {10 + i * 3.4} 450 {58 - i * 1.6}", "to": "M-90 {130 + i * 1.8}C{20 + i} {84 + i * 3.6} {90 + i} {196 - i * 2.4} 160 {146 - i * 2.2}C{230 - i} {96 - i * 2} {320 - i} {120 - i * 3.6} 450 {-10 + i * 3}", "by": "0.5 + 0.5 * sin(a + i * 0.075)", "stroke": { "linear": [-40, 0, 400, 0], "colors": ["#38E1C8", "#4B7BFF", "#A95BFF", "#FF6FA8", "#FFC08A"] }, "strokeWidth": 1.2, "opacity": "0.32 + 0.025 * i" }
+    ] },
+    { "type": "text", "x": 24, "y": 66, "text": "{time}", "size": 54, "weight": 300, "fill": "#FFFFFF" },
+    { "type": "text", "x": 27, "y": 86, "text": "{date('EEE d MMM')}", "size": 13, "weight": 500, "fill": "#D8CCF5" }
+  ]
+}

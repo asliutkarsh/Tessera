@@ -11,3 +11,7 @@ keystore.properties
 *.p12
 *.jks
 *.keystore
+
+# The landing page
+site/node_modules/
+site/dist/

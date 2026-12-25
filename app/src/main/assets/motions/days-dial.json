@@ -1,0 +1,29 @@
+{
+  "name": "Days dial",
+  "size": [170, 170],
+  "loop": 6,
+  "data": {
+    "name": {"type": "text", "label": "What are you waiting for?", "sample": "Final exam"},
+    "day": {"type": "date", "label": "The day"}
+  },
+  "let": {
+    "plate": "dark ? '#2A2927' : '#EFEBE1'",
+    "mark": "dark ? '#F1EDE3' : '#1E1D1B'",
+    "pale": "dark ? '#5A5753' : '#C9C3B5'"
+  },
+  "draw": [
+    {"type": "circle", "cx": 85, "cy": 85, "r": 81, "fill": "{plate}"},
+    {"type": "repeat", "count": 60, "draw": [{"type": "line", "x1": 85, "y1": 11, "x2": 85, "y2": "i % 5 == 0 ? 24 : 21", "stroke": "{!has(day.days) ? pale : day.days == 0 ? '#F2600C' : day.days > i ? mark : pale}", "strokeWidth": "i % 5 == 0 ? 3.4 : 2", "cap": "butt", "rotate": ["i * 6 + 3", 85, 85]}]},
+    {"type": "group", "rotate": ["second * 6", 85, 85], "if": "live", "draw": [{"type": "circle", "cx": 85, "cy": 17, "r": 5.5, "fill": "#F2600C"}]},
+    {"type": "circle", "cx": 85, "cy": 34, "r": 4, "fill": "#F2600C"},
+    {"type": "text", "x": 85, "y": 53, "text": "{has(name.value) ? name.value : 'Big day'}", "size": 16, "weight": 500, "fill": "{mark}", "anchor": "middle", "maxWidth": 86},
+    {"type": "text", "x": 85, "y": 107, "text": "{abs(day.days)|0}", "size": "abs(day.days) > 999 ? 42 : 58", "weight": 300, "fill": "{mark}", "anchor": "middle", "maxWidth": 106, "if": "has(day.days) && day.days != 0"},
+    {"type": "text", "x": 85, "y": 101, "text": "Today", "size": 36, "weight": 300, "fill": "#F2600C", "anchor": "middle", "if": "has(day.days) && day.days == 0"},
+    {"type": "text", "x": 85, "y": 88, "text": "Tap to\npick a day", "size": 19, "weight": 400, "fill": "{mark}", "anchor": "middle", "lineHeight": 1.2, "if": "!has(day.days)"},
+    {"type": "text", "x": 85, "y": 128, "text": "{!has(day.days) ? '' : day.days == 0 ? 'It is here' : (abs(day.days) == 1 ? 'day ' : 'days ') + (day.days > 0 ? 'left' : 'ago')}", "size": 14, "weight": 600, "fill": "{mark}", "anchor": "middle"}
+  ],
+  "taps": [
+    {"do": "edit:day", "label": "Change the day"},
+    {"area": [25, 0, 120, 62], "do": "edit:name", "label": "Change the name"}
+  ]
+}

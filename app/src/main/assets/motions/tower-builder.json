@@ -1,0 +1,62 @@
+{
+  "name": "Build a tower",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "f": { "type": "counter", "resets": "never" } },
+  "let": {
+    "a": "t * pi / 6",
+    "n": "f.value",
+    "s": "f_shown",
+    "up": "max(0, s - 6) * 13",
+    "low": "max(0, n - 16)",
+    "high": "clamp((s - 14) / 40, 0, 1)"
+  },
+  "background": { "linear": [0, 0, 0, 170], "colors": ["#7FD1C7", "#CDEBD3", "#FFF2CF"] },
+  "draw": [
+    { "type": "rect", "x": -80, "y": -80, "width": 330, "height": 330, "fill": { "linear": [0, 0, 0, 170], "colors": ["#1C2A6B", "#4C63B6", "#A7B8E6"] }, "opacity": "high" },
+    { "type": "repeat", "if": "high > 0.5", "count": 24, "draw": [
+      { "type": "circle", "cx": "left + rnd(i) * (right - left)", "cy": "top + rnd(i + 30) * 110", "r": "0.6 + rnd(i + 60) * 0.8", "fill": "#FFFFFF", "opacity": "(high * 2 - 1) * (0.4 + 0.5 * pulse(t / 4 + rnd(i + 90)))" }
+    ] },
+    { "type": "group", "translate": [117, "134 + up"], "draw": [
+      { "type": "path", "d": "M0 -46L92 0L0 46L-92 0Z", "fill": "#8CCB87" },
+      { "type": "path", "d": "M-92 0L0 46L92 0V8L0 54L-92 8Z", "fill": "#5C9E6C" },
+      { "type": "path", "d": "M0 -26L52 0L0 26L-52 0Z", "fill": "#E9DDBF" },
+      { "type": "repeat", "count": 5, "draw": [
+        { "type": "group", "translate": ["i < 3 ? -66 + i * 24 : 34 + (i - 3) * 26", "i < 3 ? 2 + i * 12 : 26 - (i - 3) * 13"], "draw": [
+          { "type": "ellipse", "cx": 3, "cy": 1, "rx": 8, "ry": 3, "fill": "#3F7F5C", "opacity": 0.5 },
+          { "type": "path", "d": "M-1 1V-5H1V1Z", "fill": "#7A4F35" },
+          { "type": "circle", "cx": 0, "cy": -10, "r": "6.5 + rnd(i)", "fill": { "radial": [-2, -13, 11], "colors": ["#7FC97C", "#2F8566"] } }
+        ] }
+      ] }
+    ] },
+    { "type": "repeat", "count": 17, "draw": [
+      { "type": "group", "if": "low + i < n", "translate": [117, "134 + up - (low + i) * 13 - (1 - easeIn(clamp(s - low - i, 0, 1))) * 60"], "opacity": "clamp((s - low - i) * 3, 0, 1)", "draw": [
+        { "type": "path", "d": "M-34 0L0 17V4L-34 -13Z", "fill": { "mix": ["#FFB38A", "#FFF3DE"], "by": "fract((low + i) * 0.382) > 0.5" } },
+        { "type": "path", "d": "M34 0L0 17V4L34 -13Z", "fill": { "mix": ["#D9694F", "#E4B894"], "by": "fract((low + i) * 0.382) > 0.5" } },
+        { "type": "path", "d": "M-34 -13L0 4L34 -13L0 -30Z", "fill": "#FFE3C2" },
+        { "type": "path", "d": "M-29 -5.500L-22 -2M-18.500 -0.250L-11.500 3.250M-8 5L-3 7.500", "stroke": { "mix": ["#2E7C8A", "#FFE58A"], "by": "high" }, "strokeWidth": 6, "cap": "butt" },
+        { "type": "path", "d": "M29 -5.500L22 -2M18.500 -0.250L11.500 3.250M8 5L3 7.500", "stroke": { "mix": ["#1F5566", "#FFC65A"], "by": "max(high, fract((low + i) * 0.7) > 0.7)" }, "strokeWidth": 6, "cap": "butt" }
+      ] }
+    ] },
+    { "type": "group", "if": "n > 3", "translate": [101, "134 + up - (s - 1.500 - (1 - cos(a)) * min(s - 3, 7) / 2) * 13"], "draw": [
+      { "type": "path", "d": "M-13 -140V0M9 -140V11", "clip": { "type": "rect", "x": -20, "y": "-16.500 - (1 - cos(a)) * min(s - 3, 7) * 6.500", "width": 40, "height": 200 }, "stroke": "#3A4A55", "strokeWidth": 0.8 },
+      { "type": "circle", "cx": -4, "cy": -9, "r": 2.8, "fill": "#F2C6A0" },
+      { "type": "path", "d": "M-7 -9.500C-7 -14 0 -14 0 -9Z", "fill": "#E23F4E" },
+      { "type": "path", "d": "M-7.500 3C-8 -5 -6 -7 -3 -6C1 -6 1 -1 1 6Z", "fill": "#2C5A8C" },
+      { "type": "path", "d": "M-1 -3L5 -6", "stroke": "#2C5A8C", "strokeWidth": 2, "cap": "round", "rotate": "sin(a * 12) * 14", "pivot": [-1, -3] },
+      { "type": "path", "d": "M-15 -2L11 11V17L-15 4Z", "fill": "#F6BE3B" }
+    ] },
+    { "type": "group", "translate": [117, "134 + up - s * 13"], "draw": [
+      { "type": "path", "d": "M0 0V-34", "stroke": "#F6F1E4", "strokeWidth": 2, "cap": "round" },
+      { "type": "path", "d": "M1 -34C8 -38 14 -30 22 -34V-22C14 -18 8 -26 1 -22Z", "to": "M1 -34C8 -30 14 -38 22 -33V-21C14 -26 8 -18 1 -22Z", "by": "0.5 + 0.5 * sin(a * 6)", "fill": "#E23F4E" },
+      { "type": "circle", "cx": -14, "cy": -5, "r": 5.5, "fill": { "radial": [-16, -8, 9], "colors": ["#8AD07F", "#2F8566"] } },
+      { "type": "circle", "cx": -7, "cy": -1, "r": 4, "fill": { "radial": [-9, -3, 7], "colors": ["#8AD07F", "#2F8566"] } }
+    ] },
+    { "type": "repeat", "count": 9, "draw": [
+      { "type": "path", "d": "M-24 0C-28 -9 -16 -14 -11 -8C-8 -19 10 -18 11 -7C18 -11 26 -5 22 0Z", "translate": ["(i % 2 ? 152 : 62) + sin(a + i * 2) * 14", "up - i * 100 + 22"], "scale": "0.8 + rnd(i) * 0.4", "fill": "#FFFFFF", "opacity": "i % 2 ? 0.9 : 0.9 * clamp(abs(up - i * 100 - 38) / 20 - 1, 0, 1)" }
+    ] },
+    { "type": "text", "x": 20, "y": 66, "text": "{f.value}", "size": 50, "weight": 800, "maxWidth": 58, "fill": { "mix": ["#14505A", "#FFFFFF"], "by": "clamp(high * 4, 0, 1)" } },
+    { "type": "text", "x": 21, "y": 84, "text": "{f.value == 1 ? 'floor' : 'floors'}", "size": 14, "weight": 600, "fill": { "mix": ["#14505A", "#FFFFFF"], "by": "clamp(high * 4, 0, 1)" } }
+  ],
+  "taps": [ { "do": "add:f", "label": "Add a floor" } ]
+}

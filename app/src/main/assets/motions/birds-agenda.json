@@ -1,0 +1,80 @@
+{
+  "name": "Bird agenda",
+  "size": [360, 360],
+  "loop": 12,
+  "data": { "cal": { "type": "calendar", "days": 3 } },
+  "let": {
+    "a": "t * pi / 6",
+    "n": "len(cal.events)",
+    "blink": "1 - 0.9 * pulse(clamp((fract(t / 4) - 0.94) / 0.06, 0, 1))"
+  },
+  "background": { "linear": [0, 0, 120, 360], "colors": ["#FFC27D", "#FF9276", "#F56A74"] },
+  "draw": [
+    { "type": "repeat", "count": 6, "draw": [
+      { "type": "rect", "x": 0, "y": 0, "width": "110 + rnd(i) * 120", "height": "9 + rnd(i + 8) * 9", "rx": 9, "translate": ["rnd(i + 3) * 330 - 60 + 12 * sin(a + i * 1.7)", "24 + i * 47"], "fill": "#FFE3B8", "opacity": 0.28 }
+    ] },
+    { "type": "wave", "y": 344, "height": 7, "length": 180, "speed": 0, "fill": "#E24F6B" },
+    { "type": "repeat", "count": 13, "draw": [
+      { "type": "circle", "cx": "left + (i + 0.5 * rnd(i)) * (right - left) / 12", "cy": "352 + rnd(i + 5) * 10", "r": "15 + rnd(i + 9) * 11", "fill": "#C93D63" }
+    ] },
+    { "type": "rect", "x": -80, "y": 354, "width": 520, "height": 120, "fill": "#C93D63" },
+
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "path", "d": "M0 0 C-3 -2 -7 0 -6 3 C-5 6 0 5 1 1 L3 -13 C5 -9 9 -9 9 -4", "translate": ["308 - fract(t / 6 + i / 3) * 26 + 4 * sin(a * 2 + i * 2)", "64 - fract(t / 6 + i / 3) * 40"], "rotate": "10 * sin(a * 2 + i)", "scale": "0.7 + 0.3 * fract(t / 6 + i / 3)", "fill": "#4A163F", "opacity": "0.8 * pulse(fract(t / 6 + i / 3))" }
+    ] },
+    { "type": "group", "translate": [326, 97], "scale": [-1.05, 1.05], "draw": [
+      { "type": "path", "d": "M-10 -11 L-25 -6 L-23 1 L-4 -3 Z", "fill": "#C9502F" },
+      { "type": "path", "d": "M-13 -11 C-15 -24 -5 -33 5 -32 C16 -31 18 -21 14 -11 C10 -2 4 1 -2 1 C-9 1 -12 -4 -13 -11 Z", "fill": { "linear": [0, -32, 0, 0], "colors": ["#FFF6E2", "#FFD9A6"] } },
+      { "type": "path", "d": "M-14 -9 C-11 -19 -2 -20 3 -14 C0 -6 -7 -3 -14 -9 Z", "fill": "#C9502F" },
+      { "type": "path", "d": "M14 -26 L24 -29 L15 -21 Z M14 -23 L22 -19 L13 -18 Z", "to": "M14 -26 L25 -25 L15 -21 Z M14 -23 L24 -23 L13 -18 Z", "by": "pulse(t / 2)", "fill": "#7C2F66" },
+      { "type": "ellipse", "cx": 7, "cy": -25, "rx": 2.1, "ry": "2.3 * blink", "fill": "#2A0F2B" }
+    ] },
+    { "type": "path", "d": "M322 96 L331 96 L334 440 L319 440 Z", "fill": { "linear": [319, 0, 334, 0], "colors": ["#7C3557", "#4E1D42"] } },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "group", "translate": [0, "156 + i * 78"], "draw": [
+        { "type": "rect", "x": 304, "y": -8, "width": 45, "height": 7, "rx": 2, "fill": "#5A2347" },
+        { "type": "rect", "x": 307, "y": -15, "width": 7, "height": 8, "rx": 2.5, "fill": "#FFF1DC" },
+        { "type": "rect", "x": 339, "y": -15, "width": 7, "height": 8, "rx": 2.5, "fill": "#FFF1DC" },
+        { "type": "path", "d": "M-90 -22 C0 2 180 6 310 -13 C350 -8 400 -10 460 -20", "to": "M-90 -22 C0 5 180 9 310 -13 C350 -6 400 -8 460 -20", "by": "0.5 + 0.5 * sin(a * 3 + i * 1.4)", "stroke": "#5A2347", "strokeWidth": 2, "cap": "round" }
+      ] }
+    ] },
+
+    { "type": "group", "translate": [52, "150 + 0.8 * sin(a * 3) - 9 * pulse(clamp((fract(t / 6 + 0) - 0.9) / 0.1, 0, 1))"], "scale": 1.25, "draw": [
+      { "type": "path", "d": "M-10 -14 L-27 7 L-19 10 L-3 -4 Z", "rotate": "7 * pulse(t / 3)", "pivot": [-8, -10], "fill": "#0B6E78" },
+      { "type": "path", "d": "M-3 -4 L-3 1 M4 -4 L4 1", "stroke": "#5A2347", "strokeWidth": 2, "cap": "round" },
+      { "type": "path", "d": "M-16 -14 C-18 -27 -6 -38 6 -37 C18 -36 21 -25 17 -14 C14 -5 5 -1 -3 -2 C-11 -3 -15 -7 -16 -14 Z", "fill": { "linear": [0, -38, 0, 0], "colors": ["#1FB5B0", "#0E8290"] } },
+      { "type": "path", "d": "M18 -21 C19 -10 9 -1 -1 -2 C-3 -10 5 -20 18 -21 Z", "fill": "#FFF1DC" },
+      { "type": "path", "d": "M-17 -12 C-14 -23 -2 -25 4 -18 C1 -9 -8 -5 -17 -12 Z", "rotate": "6 * sin(a * 3)", "pivot": [0, -18], "fill": "#0B6E78" },
+      { "type": "path", "d": "M18 -29 L28 -26 L18 -22 Z", "fill": "#FFC23D" },
+      { "type": "ellipse", "cx": 10, "cy": -28, "rx": 2.4, "ry": "2.6 * blink", "fill": "#2A0F2B" }
+    ] },
+    { "type": "group", "translate": [50, "228 + 0.8 * sin(a * 3 + 1.4) - 9 * pulse(clamp((fract(t / 6 + 0.35) - 0.9) / 0.1, 0, 1))"], "scale": 1.2, "draw": [
+      { "type": "path", "d": "M-8 -14 L-20 12 L-12 13 L0 -6 Z", "rotate": "6 * pulse(t / 4 + 0.4)", "pivot": [-6, -10], "fill": "#B93A2A" },
+      { "type": "path", "d": "M-2 -4 L-2 1 M5 -4 L5 1", "stroke": "#5A2347", "strokeWidth": 2, "cap": "round" },
+      { "type": "path", "d": "M2 -44 L6 -56 L10 -46 L17 -54 L16 -42 Z", "fill": "#B93A2A" },
+      { "type": "path", "d": "M-13 -14 C-15 -30 -4 -47 8 -47 C19 -47 21 -36 18 -22 C16 -10 9 -1 0 -2 C-8 -3 -12 -7 -13 -14 Z", "fill": { "linear": [0, -47, 0, 0], "colors": ["#FFE066", "#FFB52E"] } },
+      { "type": "path", "d": "M-14 -13 C-13 -26 -3 -31 4 -25 C4 -14 -5 -6 -14 -13 Z", "rotate": "5 * sin(a * 4)", "pivot": [0, -24], "fill": "#E8891C" },
+      { "type": "path", "d": "M18 -39 L28 -35 L18 -31 Z", "fill": "#B93A2A" },
+      { "type": "circle", "cx": 5, "cy": -31, "r": 3.4, "fill": "#FF8A5C", "opacity": 0.7 },
+      { "type": "ellipse", "cx": 11, "cy": -38, "rx": 2.4, "ry": "2.6 * blink", "fill": "#2A0F2B" }
+    ] },
+    { "type": "group", "translate": [52, "306 + 0.8 * sin(a * 3 + 2.8) - 9 * pulse(clamp((fract(t / 6 + 0.7) - 0.9) / 0.1, 0, 1))"], "scale": 1.25, "draw": [
+      { "type": "path", "d": "M-13 -12 L-31 -1 L-27 5 L-6 -3 Z", "rotate": "-8 * pulse(t / 2)", "pivot": [-10, -8], "fill": "#3A2470" },
+      { "type": "path", "d": "M-3 -4 L-3 1 M4 -4 L4 1", "stroke": "#5A2347", "strokeWidth": 2, "cap": "round" },
+      { "type": "circle", "cx": 0, "cy": -17, "r": 17, "fill": { "linear": [0, -34, 0, 0], "colors": ["#7F62D6", "#5438A5"] } },
+      { "type": "path", "d": "M-4 -1 C-10 -12 2 -20 16 -19 C17 -8 8 1 -4 -1 Z", "fill": "#FFC9CF" },
+      { "type": "path", "d": "M-17 -14 C-14 -24 -4 -25 1 -19 C0 -10 -9 -6 -17 -14 Z", "rotate": "5 * sin(a * 3 + 2)", "pivot": [0, -18], "fill": "#3A2470" },
+      { "type": "path", "d": "M15 -26 L24 -23 L16 -19 Z", "fill": "#FFC23D" },
+      { "type": "ellipse", "cx": 8, "cy": -25, "rx": 2.3, "ry": "2.5 * blink", "fill": "#FFFFFF" }
+    ] },
+
+    { "type": "text", "x": 26, "y": 56, "text": "{date('EEEE')}", "size": 38, "weight": 800, "maxWidth": 280, "fill": "#4A163F" },
+    { "type": "text", "x": 28, "y": 77, "text": "{date('d MMMM')}", "size": 16, "weight": 700, "fill": "#4A163F" },
+    { "type": "repeat", "over": "cal.events", "as": "e", "count": 3, "draw": [
+      { "type": "text", "x": 96, "y": "112 + i * 78", "text": "{date(e.start, 'yyyyMMdd') == date('yyyyMMdd') ? '' : date(e.start, 'EEE ')}{e.allDay ? 'all day' : date(e.start, 'time')}", "size": 22, "weight": 800, "fill": "#4A163F" },
+      { "type": "text", "x": 96, "y": "130 + i * 78", "text": "{has(e.title) ? e.title : 'Busy'}", "size": 14, "weight": 600, "maxWidth": 200, "lines": 2, "lineHeight": 1.1, "fill": "#4A163F" }
+    ] },
+    { "type": "text", "if": "n == 0", "x": 96, "y": 112, "text": "{has(cal.events) ? 'Nothing planned' : 'No calendar yet'}", "size": 22, "weight": 800, "fill": "#4A163F" },
+    { "type": "text", "if": "n == 0", "x": 96, "y": 130, "text": "{has(cal.events) ? 'Today and the next 2 days' : 'Waiting for your events'}", "size": 15, "weight": 600, "fill": "#4A163F" }
+  ]
+}

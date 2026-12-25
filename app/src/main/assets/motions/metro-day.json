@@ -1,0 +1,51 @@
+{
+  "name": "Metro agenda",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "cal": { "type": "calendar", "days": 3 } },
+  "let": {
+    "a": "t * pi / 6",
+    "n": "min(len(cal.events), 3)",
+    "first": "n > 0 ? cal.events[0].start : '2000-01-01'",
+    "mins": "ceil(max(until(first), 0) / 60)",
+    "q": "p",
+    "train": "left - 60 + (90 - left) * ease(q / 0.2) + 112 * ease((q - 0.28) / 0.17) + 112 * ease((q - 0.53) / 0.17) + (right - 194) * easeIn((q - 0.78) / 0.2)"
+  },
+  "background": "#F7F2E6",
+  "draw": [
+    { "type": "path", "d": "M250 122 L330 122 C340 122 344 126 350 132 L450 232 L450 300 L180 300 L180 190 L236 130 C240 125 244 122 250 122 Z M-80 -80 L20 -80 L20 -10 C20 0 14 4 6 4 L-80 4 Z", "fill": "#E2ECCF" },
+    { "type": "path", "d": "M-80 150 L40 150 C70 150 74 146 96 124 C130 90 150 84 200 84 C250 84 262 66 290 40 C320 12 350 12 450 12", "stroke": "#D3E9EE", "strokeWidth": 30, "join": "round" },
+    { "type": "path", "d": "M206 -90 L206 27 C206 34 208 37 212 41 L246 75 C250 79 253 81 260 81 L450 81", "stroke": "#2B6CB0", "strokeWidth": 8, "join": "round" },
+    { "type": "path", "d": "M334 -90 L334 0 C334 6 332 10 328 14 L275 67 C271 71 262 71 254 71", "stroke": "#37A67A", "strokeWidth": 8, "cap": "round" },
+    { "type": "line", "x1": -80, "y1": 71, "x2": 450, "y2": 71, "stroke": "#E4483C", "strokeWidth": 10 },
+    { "type": "repeat", "count": 9, "draw": [
+      { "type": "circle", "cx": "left + fract(i / 9 + t / 12) * (right - left)", "cy": 71, "r": 1.7, "fill": "#FFD9CF" }
+    ] },
+
+    { "type": "repeat", "count": "max(n, 1)", "draw": [
+      { "type": "group", "translate": ["30 + i * 112", 71], "draw": [
+        { "type": "circle", "if": "i == 0", "cx": 0, "cy": 0, "r": "10 + 12 * fract(t / 3)", "stroke": "#E4483C", "strokeWidth": 2, "opacity": "0.7 * (1 - fract(t / 3))" },
+        { "type": "circle", "if": "i < 2", "cx": 0, "cy": 0, "r": 9.5, "fill": "#FFFFFF", "stroke": "#22253A", "strokeWidth": 3.6 },
+        { "type": "rect", "if": "i == 2", "x": -9, "y": -9.5, "width": 18, "height": 30, "rx": 9, "fill": "#FFFFFF", "stroke": "#22253A", "strokeWidth": 3.6 }
+      ] }
+    ] },
+
+    { "type": "group", "translate": ["train", 71], "draw": [
+      { "type": "rect", "x": -29, "y": -6, "width": 60, "height": 16, "rx": 6, "fill": "#22253A", "opacity": 0.22 },
+      { "type": "path", "d": "M-26 -9 L18 -9 C27 -9 32 -3 32 2 C32 6 30 8 26 8 L-26 8 C-29 8 -30 6 -30 4 L-30 -5 C-30 -8 -29 -9 -26 -9 Z", "fill": { "linear": [0, -9, 0, 8], "colors": ["#3A3F5C", "#22253A"] } },
+      { "type": "path", "d": "M-30 3 L32 3 L31 6 L-30 6 Z", "fill": "#E4483C" },
+      { "type": "repeat", "count": 4, "draw": [ { "type": "rect", "x": "-26 + i * 11", "y": -5.5, "width": 8, "height": 6, "rx": 1.5, "fill": "#FFE9A6" } ] },
+      { "type": "path", "d": "M19 -5.5 C24 -5.5 27 -2 28 0.5 L19 0.5 Z", "fill": "#BFE3F0" }
+    ] },
+
+    { "type": "text", "x": 22, "y": 36, "text": "{date('EEEE d MMMM')}", "size": 15, "weight": 800, "maxWidth": 170, "fill": "#22253A" },
+    { "type": "text", "if": "n > 0 && mins > 0 && mins < 100", "x": 22, "y": 52, "text": "First stop in {mins|0} min", "size": 12, "weight": 700, "fill": "#C2352A" },
+
+    { "type": "repeat", "over": "cal.events", "as": "e", "count": 3, "draw": [
+      { "type": "text", "x": "22 + i * 112", "y": 111, "text": "{date(e.start, 'yyyyMMdd') == date('yyyyMMdd') ? '' : date(e.start, 'EEE ')}{e.allDay ? 'all day' : date(e.start, 'time')}", "size": 18, "weight": 800, "maxWidth": 98, "fill": "#22253A" },
+      { "type": "text", "x": "22 + i * 112", "y": 128, "text": "{has(e.title) ? e.title : 'Busy'}", "size": 12.5, "weight": 600, "maxWidth": 100, "lines": 3, "lineHeight": 1.2, "fill": "#4B4E66" }
+    ] },
+    { "type": "text", "if": "n == 0", "x": 22, "y": 112, "text": "{has(cal.events) ? 'Nothing planned' : 'No calendar yet'}", "size": 18, "weight": 800, "fill": "#22253A" },
+    { "type": "text", "if": "n == 0", "x": 22, "y": 130, "text": "{has(cal.events) ? 'No stops today or in the next 2 days' : 'Waiting for your events'}", "size": 12.5, "weight": 600, "fill": "#4B4E66" }
+  ]
+}

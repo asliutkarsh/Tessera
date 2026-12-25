@@ -1,0 +1,506 @@
+{
+ "name": "Pocket watch",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "wind": {
+   "type": "counter",
+   "resets": "never"
+  }
+ },
+ "let": {
+  "h": "hour % 12 * 30 + minute * 0.5",
+  "m": "minute * 6 + second * 0.1",
+  "s": "second * 6"
+ },
+ "draw": [
+  {
+   "type": "group",
+   "translate": [
+    85,
+    13
+   ],
+   "rotate": "1.3 * sin(t * pi / 3) + 9 * exp(0 - wind_age * 0.9) * sin(min(wind_age, 20) * 5)",
+   "scale": 0.93,
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 6,
+     "r": 13,
+     "stroke": {
+      "linear": [
+       -60,
+       -60,
+       60,
+       60
+      ],
+      "colors": [
+       "#FBE9B7",
+       "#C99A45",
+       "#F4D88F",
+       "#A87629"
+      ]
+     },
+     "strokeWidth": 5
+    },
+    {
+     "type": "rect",
+     "x": -10,
+     "y": 17,
+     "width": 20,
+     "height": 10,
+     "rx": 3.5,
+     "fill": "#C08F3C"
+    },
+    {
+     "type": "repeat",
+     "count": 5,
+     "draw": [
+      {
+       "type": "line",
+       "x1": "i * 4 - 8",
+       "y1": 18.5,
+       "x2": "i * 4 - 8",
+       "y2": 25.5,
+       "stroke": "#8D6322",
+       "strokeWidth": 1.2,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "rect",
+     "x": -7,
+     "y": 25,
+     "width": 14,
+     "height": 8,
+     "rx": 2,
+     "fill": "#A87629"
+    },
+    {
+     "type": "group",
+     "translate": [
+      0,
+      96
+     ],
+     "draw": [
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": 68,
+       "fill": {
+        "linear": [
+         -60,
+         -60,
+         60,
+         60
+        ],
+        "colors": [
+         "#FBE9B7",
+         "#C99A45",
+         "#F4D88F",
+         "#A87629"
+        ]
+       }
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": 62,
+       "fill": "#9C6D26"
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": 60.5,
+       "fill": {
+        "radial": [
+         -15,
+         -20,
+         90
+        ],
+        "colors": [
+         "#FFFDF5",
+         "#F4EAD3"
+        ]
+       }
+      },
+      {
+       "type": "repeat",
+       "count": 60,
+       "draw": [
+        {
+         "type": "line",
+         "x1": 0,
+         "y1": -57.5,
+         "x2": 0,
+         "y2": "i % 5 ? 0 - 55.5 : 0 - 54",
+         "stroke": "#2C2A3A",
+         "strokeWidth": "i % 5 ? 0.7 : 1.6",
+         "cap": "butt",
+         "rotate": [
+          "i * 6",
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "type": "group",
+       "rotate": 0,
+       "draw": [
+        {
+         "type": "text",
+         "x": 0,
+         "y": -41,
+         "text": "XII",
+         "size": 14,
+         "weight": 700,
+         "anchor": "middle",
+         "fill": "#2C2A3A",
+         "font": "serif"
+        }
+       ]
+      },
+      {
+       "type": "group",
+       "rotate": 30,
+       "draw": [
+        {
+         "type": "text",
+         "x": 0,
+         "y": -41,
+         "text": "I",
+         "size": 13,
+         "weight": 700,
+         "anchor": "middle",
+         "fill": "#2C2A3A",
+         "font": "serif"
+        }
+       ]
+      },
+      {
+       "type": "group",
+       "rotate": 60,
+       "draw": [
+        {
+         "type": "text",
+         "x": 0,
+         "y": -41,
+         "text": "II",
+         "size": 13,
+         "weight": 700,
+         "anchor": "middle",
+         "fill": "#2C2A3A",
+         "font": "serif"
+        }
+       ]
+      },
+      {
+       "type": "group",
+       "rotate": 90,
+       "draw": [
+        {
+         "type": "text",
+         "x": 0,
+         "y": -41,
+         "text": "III",
+         "size": 13,
+         "weight": 700,
+         "anchor": "middle",
+         "fill": "#2C2A3A",
+         "font": "serif"
+        }
+       ]
+      },
+      {
+       "type": "group",
+       "rotate": 120,
+       "draw": [
+        {
+         "type": "text",
+         "x": 0,
+         "y": -41,
+         "text": "IV",
+         "size": 13,
+         "weight": 700,
+         "anchor": "middle",
+         "fill": "#2C2A3A",
+         "font": "serif"
+        }
+       ]
+      },
+      {
+       "type": "group",
+       "rotate": 150,
+       "draw": [
+        {
+         "type": "text",
+         "x": 0,
+         "y": -41,
+         "text": "V",
+         "size": 13,
+         "weight": 700,
+         "anchor": "middle",
+         "fill": "#2C2A3A",
+         "font": "serif"
+        }
+       ]
+      },
+      {
+       "type": "group",
+       "rotate": 210,
+       "draw": [
+        {
+         "type": "text",
+         "x": 0,
+         "y": -41,
+         "text": "VII",
+         "size": 13,
+         "weight": 700,
+         "anchor": "middle",
+         "fill": "#2C2A3A",
+         "font": "serif"
+        }
+       ]
+      },
+      {
+       "type": "group",
+       "rotate": 240,
+       "draw": [
+        {
+         "type": "text",
+         "x": 0,
+         "y": -41,
+         "text": "VIII",
+         "size": 13,
+         "weight": 700,
+         "anchor": "middle",
+         "fill": "#2C2A3A",
+         "font": "serif"
+        }
+       ]
+      },
+      {
+       "type": "group",
+       "rotate": 270,
+       "draw": [
+        {
+         "type": "text",
+         "x": 0,
+         "y": -41,
+         "text": "IX",
+         "size": 13,
+         "weight": 700,
+         "anchor": "middle",
+         "fill": "#2C2A3A",
+         "font": "serif"
+        }
+       ]
+      },
+      {
+       "type": "group",
+       "rotate": 300,
+       "draw": [
+        {
+         "type": "text",
+         "x": 0,
+         "y": -41,
+         "text": "X",
+         "size": 13,
+         "weight": 700,
+         "anchor": "middle",
+         "fill": "#2C2A3A",
+         "font": "serif"
+        }
+       ]
+      },
+      {
+       "type": "group",
+       "rotate": 330,
+       "draw": [
+        {
+         "type": "text",
+         "x": 0,
+         "y": -41,
+         "text": "XI",
+         "size": 13,
+         "weight": 700,
+         "anchor": "middle",
+         "fill": "#2C2A3A",
+         "font": "serif"
+        }
+       ]
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 31,
+       "r": 15,
+       "fill": "#EFE3C8"
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 31,
+       "r": 15,
+       "stroke": "#B9A67E",
+       "strokeWidth": 0.8
+      },
+      {
+       "type": "repeat",
+       "count": 12,
+       "draw": [
+        {
+         "type": "line",
+         "x1": 0,
+         "y1": -13.5,
+         "x2": 0,
+         "y2": -11,
+         "stroke": "#2C2A3A",
+         "strokeWidth": 0.9,
+         "cap": "butt",
+         "translate": [
+          0,
+          31
+         ],
+         "rotate": [
+          "i * 30",
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "type": "group",
+       "translate": [
+        0,
+        31
+       ],
+       "rotate": "s",
+       "if": "live",
+       "draw": [
+        {
+         "type": "line",
+         "x1": 0,
+         "y1": 4,
+         "x2": 0,
+         "y2": -11,
+         "stroke": "#B4462F",
+         "strokeWidth": 1.4,
+         "cap": "round"
+        }
+       ]
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 31,
+       "r": 1.8,
+       "fill": "#B4462F"
+      },
+      {
+       "type": "group",
+       "rotate": "h",
+       "draw": [
+        {
+         "type": "line",
+         "x1": 0,
+         "y1": 8,
+         "x2": 0,
+         "y2": -20,
+         "stroke": "#24407E",
+         "strokeWidth": 3,
+         "cap": "round"
+        },
+        {
+         "type": "circle",
+         "cx": 0,
+         "cy": -24.5,
+         "r": 4.4,
+         "stroke": "#24407E",
+         "strokeWidth": 2.6
+        },
+        {
+         "type": "path",
+         "d": "M-2.6 -29 L2.6 -29 L0 -38 Z",
+         "fill": "#24407E",
+         "stroke": "#24407E",
+         "strokeWidth": 1,
+         "join": "round"
+        }
+       ]
+      },
+      {
+       "type": "group",
+       "rotate": "m",
+       "draw": [
+        {
+         "type": "line",
+         "x1": 0,
+         "y1": 10,
+         "x2": 0,
+         "y2": -36,
+         "stroke": "#24407E",
+         "strokeWidth": 2.2,
+         "cap": "round"
+        },
+        {
+         "type": "circle",
+         "cx": 0,
+         "cy": -39.5,
+         "r": 3.4,
+         "stroke": "#24407E",
+         "strokeWidth": 2
+        },
+        {
+         "type": "path",
+         "d": "M-1.7 -43 L1.7 -43 L0 -55 Z",
+         "fill": "#24407E",
+         "stroke": "#24407E",
+         "strokeWidth": 0.8,
+         "join": "round"
+        }
+       ]
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": 3.6,
+       "fill": "#24407E"
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": 1.3,
+       "fill": "#F4D88F"
+      },
+      {
+       "type": "path",
+       "d": "M-46 -30 A55 55 0 0 1 -8 -54.5 A62 62 0 0 0 -46 -30 Z",
+       "fill": "#FFFFFF",
+       "opacity": 0.55
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "add:wind",
+   "label": "Swing the watch"
+  }
+ ]
+}

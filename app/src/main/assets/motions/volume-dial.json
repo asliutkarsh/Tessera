@@ -1,0 +1,35 @@
+{
+  "name": "Volume dial",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "phone": { "type": "device" } },
+  "let": {
+    "panel": "dark ? '@primary900' : '@primary100'",
+    "rest": "dark ? '@primary700' : '@primary300'",
+    "ink": "dark ? '@primary50' : '@primary900'",
+    "key": "dark ? '@primary200' : '@primary600'",
+    "keyInk": "dark ? '@primary900' : '@primary50'",
+    "v": "clamp(phone.volume, 0, 100) / 100",
+    "on": "phone.playing"
+  },
+  "draw": [
+    { "type": "circle", "cx": 85, "cy": 85, "r": 82, "fill": "{panel}" },
+    { "type": "repeat", "count": 31, "draw": [
+      { "type": "group", "translate": [85, 85], "rotate": "-120 + i * 8", "draw": [
+        { "type": "line", "x1": 0, "x2": 0, "y1": "-61 - (i / 30 <= v && on ? 3 * pulse(t / 2 - i / 10) : 0)", "y2": -72, "stroke": "{i / 30 <= v && v > 0 ? key : rest}", "strokeWidth": 4.5, "cap": "round" }
+      ] }
+    ] },
+    { "type": "text", "x": 85, "y": 84, "text": "{phone.volume}", "size": 54, "weight": 800, "anchor": "middle", "valign": "middle", "maxWidth": 92, "fill": "{ink}" },
+    { "type": "icon", "name": "{on ? 'pause' : 'play'}", "cx": 85, "cy": 42, "size": 28, "fill": "{key}" },
+    { "type": "repeat", "count": 2, "draw": [
+      { "type": "circle", "cx": "55 + i * 60", "cy": 136, "r": 22, "fill": "{key}" },
+      { "type": "rect", "x": "47 + i * 60", "y": 133.8, "width": 16, "height": 4.4, "rx": 2.2, "fill": "{keyInk}" }
+    ] },
+    { "type": "rect", "x": 112.8, "y": 128, "width": 4.4, "height": 16, "rx": 2.2, "fill": "{keyInk}" }
+  ],
+  "taps": [
+    { "area": [20, 20, 130, 90], "do": "media:play", "label": "Play or pause" },
+    { "area": [22, 110, 63, 58], "do": "volume:down", "label": "Quieter" },
+    { "area": [85, 110, 63, 58], "do": "volume:up", "label": "Louder" }
+  ]
+}

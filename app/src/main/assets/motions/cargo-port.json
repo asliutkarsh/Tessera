@@ -1,0 +1,56 @@
+{
+  "name": "Cargo port",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "jobs": { "type": "counter", "goal": 12, "resets": "daily" } },
+  "let": {
+    "a": "t * pi / 6",
+    "n": "jobs.value",
+    "deep": "min(jobs_shown, 20) * 0.4",
+    "tx": "161 + (jobs_shown % 5) * 36"
+  },
+  "background": { "linear": [0, 0, 0, 130], "colors": ["#A9DDDD", "#DDF0E2", "#FBF3D9"] },
+  "draw": [
+    { "type": "path", "d": "M-80 140V126H-50V120H-30V126H60V122H96V126H440V140Z", "fill": "#A7CFCB", "opacity": 0.8 },
+    { "type": "group", "translate": ["left + fract(t / 12) * (right - left + 60) - 30", "46 + sin(a * 3) * 4"], "draw": [
+      { "type": "path", "d": "M-7 -2Q-3 -6 0 0Q3 -6 7 -2", "to": "M-7 3Q-3 -2 0 0Q3 -2 7 3", "by": "pulse(t)", "stroke": "#FFFFFF", "strokeWidth": 2, "cap": "round" }
+    ] },
+
+    { "type": "path", "d": "M118 0H440M118 9H440M124 0L133 9L142 0L151 9L160 0L169 9L178 0L187 9L196 0L205 9L214 0L223 9L232 0L241 9L250 0L259 9L268 0L277 9L286 0L295 9L304 0L313 9L322 0L331 9L340 0L349 9L358 0L367 9L376 0L385 9L394 0L403 9L412 0L421 9L430 0", "translate": [0, 14], "stroke": "#F08A2E", "strokeWidth": 2.6, "join": "round" },
+    { "type": "group", "translate": ["tx", 0], "draw": [
+      { "type": "rect", "x": -9, "y": 22, "width": 18, "height": 7, "rx": 2, "fill": "#2B3A55" },
+      { "type": "group", "translate": ["sin(a * 2) * 1.8", "26 + sin(a * 2 + 1) * 1.2"], "draw": [
+        { "type": "path", "d": "M-4 0V8M4 0V8", "stroke": "#2B3A55", "strokeWidth": 1.5 },
+        { "type": "path", "d": "M-17 9H17", "stroke": "#2B3A55", "strokeWidth": 2.5 },
+        { "type": "group", "if": "jobs_shown > n - 0.05", "translate": [-17, 10], "draw": [
+          { "type": "rect", "x": 0, "y": 0, "width": 34, "height": 18, "rx": 1, "fill": { "mix": ["#E9503A", "#F7B733"], "by": "(n + floor(n / 5)) % 2" } },
+          { "type": "rect", "if": "(n * 5 + floor(n / 5)) % 3 == 1", "x": 0, "y": 0, "width": 34, "height": 18, "rx": 1, "fill": { "mix": ["#1F8A8C", "#33507E"], "by": "n % 2" } },
+          { "type": "path", "d": "M5 3V15M10 3V15M15 3V15M20 3V15M25 3V15M29.500 3V15", "stroke": "#1B2440", "strokeWidth": 1.5, "opacity": 0.28 }
+        ] }
+      ] }
+    ] },
+
+    { "type": "group", "translate": [0, "deep + sin(a * 2) * 1.3"], "rotate": "sin(a * 2 + 1) * 0.5", "pivot": [260, 130], "draw": [
+      { "type": "path", "d": "M330 122V52H357V122Z", "fill": { "linear": [327, 0, 354, 0], "colors": ["#FFFFFF", "#DCE6E8"] } },
+      { "type": "path", "d": "M324 52H366V61H324ZM337 52V38H350V52Z", "fill": "#E9503A" },
+      { "type": "path", "d": "M334 67h6v5h-6zM344 67h6v5h-6zM334 80h6v5h-6zM344 80h6v5h-6zM334 93h6v5h-6zM344 93h6v5h-6z", "fill": "#2B3A55" },
+      { "type": "repeat", "count": 20, "draw": [
+        { "type": "group", "if": "i < n", "translate": ["144 + (i % 5) * 36", "98 - floor(i / 5) * 19 - (1 - easeIn(clamp(jobs_shown - i, 0, 1))) * (62 - floor(i / 5) * 19)"], "draw": [
+          { "type": "rect", "x": 0, "y": 0, "width": 34, "height": 18, "rx": 1, "fill": { "mix": ["#E9503A", "#F7B733"], "by": "(i + floor(i / 5)) % 2" } },
+          { "type": "rect", "if": "(i * 5 + floor(i / 5)) % 3 == 1", "x": 0, "y": 0, "width": 34, "height": 18, "rx": 1, "fill": { "mix": ["#1F8A8C", "#33507E"], "by": "i % 2" } },
+          { "type": "path", "d": "M5 3V15M10 3V15M15 3V15M20 3V15M25 3V15M29.500 3V15", "stroke": "#1B2440", "strokeWidth": 1.5, "opacity": 0.28 },
+          { "type": "rect", "x": 0, "y": 0, "width": 34, "height": 2.4, "rx": 1, "fill": "#FFFFFF", "opacity": 0.35 }
+        ] }
+      ] },
+      { "type": "path", "d": "M118 112L138 117H440V190H150C134 172 124 140 118 112Z", "fill": { "linear": [0, 112, 0, 160], "colors": ["#2F4468", "#1F2C4C"] } },
+      { "type": "path", "d": "M118 112L138 117H440V122H137L121 119Z", "fill": "#F8F2E0" },
+      { "type": "path", "d": "M133 150H440V190H150C143 180 137 166 133 150Z", "fill": "#D9432F" },
+      { "type": "circle", "cx": 141, "cy": 131, "r": 3, "fill": "#0F1830" }
+    ] },
+    { "type": "wave", "y": 146, "height": 3, "length": 90, "speed": 15, "fill": { "linear": [0, 142, 0, 190], "colors": ["#3FB0B4E6", "#137A8E"] } },
+    { "type": "wave", "y": 156, "height": 3, "length": 120, "speed": -20, "fill": { "linear": [0, 152, 0, 200], "colors": ["#1F93A2", "#0C5C76"] } },
+    { "type": "text", "x": 24, "y": 84, "text": "{jobs.value}", "size": 72, "weight": 800, "maxWidth": 84, "fill": "#1F2C4C" },
+    { "type": "text", "x": 25, "y": 106, "text": "{jobs.value >= 12 ? 'Ready to sail' : 'of 12 jobs done'}", "size": 13, "weight": 600, "maxWidth": 90, "fill": "#1F2C4C" }
+  ],
+  "taps": [ { "do": "add:jobs", "label": "Load one job" } ]
+}

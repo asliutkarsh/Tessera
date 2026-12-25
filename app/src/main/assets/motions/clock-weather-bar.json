@@ -1,0 +1,122 @@
+{
+  "name": "Clock and weather bar",
+  "size": [360, 170],
+  "loop": 12,
+  "data": {"w": {"type": "weather", "place": "Lisbon, Portugal"}},
+  "let": {
+    "n": "has(w.now) ? w.now.night : (date('H') < 6 || date('H') > 18)",
+    "sky": "has(w.now.sky) ? w.now.sky : 'partly'",
+    "word": "!has(w.now) ? 'Update' : (sky == 'clear' ? (n ? 'Clear' : 'Sunny') : (sky == 'partly' ? 'Fair' : (sky == 'cloudy' ? 'Cloudy' : (sky == 'fog' ? 'Foggy' : (sky == 'drizzle' ? 'Drizzle' : (sky == 'rain' ? 'Rain' : (sky == 'snow' ? 'Snow' : 'Storm')))))))",
+    "panel": "dark ? '@primary900' : '@primary100'",
+    "block": "dark ? '@primary200' : '@primary600'",
+    "on": "dark ? '@primary900' : '@primary50'",
+    "soft": "dark ? '@primary800' : '@primary200'",
+    "ink": "dark ? '@primary50' : '@primary900'"
+  },
+  "draw": [
+    {"type": "rect", "x": 8, "y": 42, "width": 344, "height": 86, "rx": 43, "fill": "{panel}"},
+    {"type": "rect", "x": 17, "y": 51, "width": 190, "height": 68, "rx": 34, "fill": "{block}"},
+    {"type": "group", "if": "live", "draw": [
+      {"type": "path", "d": "M112 57 H173 A28 28 0 0 1 173 113 H51 A28 28 0 0 1 51 57 H112", "stroke": "{on}", "strokeWidth": 2.5, "cap": "round", "opacity": 0.18},
+      {"type": "path", "d": "M112 57 H173 A28 28 0 0 1 173 113 H51 A28 28 0 0 1 51 57 H112", "stroke": "{on}", "strokeWidth": 2.5, "cap": "round", "trim": [0, "max(0.002, second / 60)"]}
+    ] },
+    {"type": "text", "x": 112, "y": 86, "anchor": "middle", "text": "{time}", "size": 47, "weight": 800, "fill": "{on}", "valign": "middle"},
+    {"type": "rect", "x": 215, "y": 51, "width": 128, "height": 68, "rx": 34, "fill": "{soft}"},
+    {"type": "group", "translate": [250, 86], "scale": 0.58, "draw": [
+      {"type": "group", "if": "(sky == 'clear') && !(n)", "draw": [
+        {"type": "flower", "cx": 0, "cy": 0, "r": 37, "petals": 10, "depth": 0.15, "fill": "{dark ? '@third300' : '@third500'}", "rotate": "t * 3"},
+        {"type": "circle", "cx": 0, "cy": 0, "r": 18.5, "fill": "{dark ? '@third100' : '@third200'}"}
+      ] },
+      {"type": "group", "if": "(sky == 'clear') && (n)", "translate": [-3, 2], "draw": [
+        {"type": "path", "d": "M8 -30 A31 31 0 1 0 30 8 A24 24 0 0 1 8 -30 Z", "fill": "{dark ? '@third200' : '@primary700'}", "rotate": "sin(t * pi / 6) * 7", "scale": 1.16},
+        {"type": "flower", "cx": 19, "cy": -17, "r": 9, "petals": 4, "depth": 0.62, "fill": "{dark ? '@third100' : '@third500'}", "scale": "0.72 + 0.28 * sin(t * pi / 3 + 0)"},
+        {"type": "flower", "cx": 35, "cy": 1, "r": 5.5, "petals": 4, "depth": 0.62, "fill": "{dark ? '@third100' : '@third500'}", "scale": "0.72 + 0.28 * sin(t * pi / 3 + 2)"}
+      ] },
+      {"type": "group", "if": "sky == 'partly'", "draw": [
+        {"type": "group", "if": "!(n)", "translate": [-14, -13], "draw": [
+          {"type": "flower", "cx": 0, "cy": 0, "r": 27, "petals": 10, "depth": 0.15, "fill": "{dark ? '@third300' : '@third500'}", "rotate": "t * 3"},
+          {"type": "circle", "cx": 0, "cy": 0, "r": 13.5, "fill": "{dark ? '@third100' : '@third200'}"}
+        ] },
+        {"type": "group", "if": "(n)", "translate": [-12, -13], "scale": 0.9, "draw": [
+          {"type": "path", "d": "M8 -30 A31 31 0 1 0 30 8 A24 24 0 0 1 8 -30 Z", "fill": "{dark ? '@third200' : '@primary700'}", "rotate": "sin(t * pi / 6) * 7"}
+        ] },
+        {"type": "group", "translate": ["8 + sin(t * pi / 6) * 2", 13], "draw": [
+          {"type": "path", "d": "M-21 21 A15 15 0 0 1 -24.86 -8.5 A22 22 0 0 1 18.51 -10.61 A16 16 0 1 1 22 21 Z", "fill": "{dark ? '@primary50' : '@neutral10'}", "scale": 0.98}
+        ] }
+      ] },
+      {"type": "group", "if": "sky == 'cloudy'", "draw": [
+        {"type": "path", "d": "M-21 21 A15 15 0 0 1 -24.86 -8.5 A22 22 0 0 1 18.51 -10.61 A16 16 0 1 1 22 21 Z", "fill": "{dark ? '@primary400' : '@primary400'}", "translate": ["17 - sin(t * pi / 6) * 3", -14], "scale": 0.72},
+        {"type": "group", "translate": ["-4 + sin(t * pi / 6) * 2", 9], "draw": [
+          {"type": "path", "d": "M-21 21 A15 15 0 0 1 -24.86 -8.5 A22 22 0 0 1 18.51 -10.61 A16 16 0 1 1 22 21 Z", "fill": "{dark ? '@primary50' : '@neutral10'}", "scale": 1.06}
+        ] }
+      ] },
+      {"type": "group", "if": "sky == 'fog'", "draw": [
+        {"type": "group", "if": "(n)", "translate": [34, -36], "scale": 0.4, "draw": [
+          {"type": "path", "d": "M8 -30 A31 31 0 1 0 30 8 A24 24 0 0 1 8 -30 Z", "fill": "{dark ? '@third200' : '@primary700'}", "rotate": "sin(t * pi / 6) * 9"}
+        ] },
+        {"type": "group", "translate": ["sin(t * pi / 6) * 2", -15], "draw": [
+          {"type": "path", "d": "M-21 21 A15 15 0 0 1 -24.86 -8.5 A22 22 0 0 1 18.51 -10.61 A16 16 0 1 1 22 21 Z", "fill": "{dark ? '@primary50' : '@neutral10'}", "scale": 0.95}
+        ] },
+        {"type": "repeat", "count": 3, "index": "k", "draw": [
+          {"type": "rect", "x": "-26 + (k % 2) * 9", "y": "13 + k * 12", "width": "46 + (k % 2) * 4", "height": 6.5, "rx": 3.2, "fill": "{dark ? '@primary300' : '@primary600'}", "translate": ["sin(t * pi / 6 + k * 2.1) * 5", 0]}
+        ] }
+      ] },
+      {"type": "group", "if": "sky == 'drizzle'", "draw": [
+        {"type": "group", "if": "!(n)", "translate": [16, -24], "draw": [
+          {"type": "flower", "cx": 0, "cy": 0, "r": 20, "petals": 10, "depth": 0.15, "fill": "{dark ? '@third300' : '@third500'}", "rotate": "t * 3"},
+          {"type": "circle", "cx": 0, "cy": 0, "r": 10.0, "fill": "{dark ? '@third100' : '@third200'}"}
+        ] },
+        {"type": "group", "if": "(n)", "translate": [34, -36], "scale": 0.4, "draw": [
+          {"type": "path", "d": "M8 -30 A31 31 0 1 0 30 8 A24 24 0 0 1 8 -30 Z", "fill": "{dark ? '@third200' : '@primary700'}", "rotate": "sin(t * pi / 6) * 9"}
+        ] },
+        {"type": "group", "translate": ["sin(t * pi / 6) * 1.5", -13], "draw": [
+          {"type": "path", "d": "M-21 21 A15 15 0 0 1 -24.86 -8.5 A22 22 0 0 1 18.51 -10.61 A16 16 0 1 1 22 21 Z", "fill": "{dark ? '@primary50' : '@neutral10'}", "scale": 0.95}
+        ] },
+        {"type": "repeat", "count": 2, "index": "k", "draw": [
+          {"type": "group", "translate": ["(k - 0.5) * 17 - fract(t * 0.75 + k * 0.38) * 5 + 3", "15 + fract(t * 0.75 + k * 0.38) * 24"], "opacity": "min(1, 4 * pulse(fract(t * 0.75 + k * 0.38)))", "draw": [
+            {"type": "line", "x1": 1.2, "y1": -4, "x2": -1.2, "y2": 4, "stroke": "{dark ? '@primary300' : '@primary600'}", "strokeWidth": 5, "cap": "round"}
+          ] }
+        ] }
+      ] },
+      {"type": "group", "if": "sky == 'rain'", "draw": [
+        {"type": "group", "if": "(n)", "translate": [34, -36], "scale": 0.4, "draw": [
+          {"type": "path", "d": "M8 -30 A31 31 0 1 0 30 8 A24 24 0 0 1 8 -30 Z", "fill": "{dark ? '@third200' : '@primary700'}", "rotate": "sin(t * pi / 6) * 9"}
+        ] },
+        {"type": "group", "translate": ["sin(t * pi / 6) * 1.5", -14], "draw": [
+          {"type": "path", "d": "M-21 21 A15 15 0 0 1 -24.86 -8.5 A22 22 0 0 1 18.51 -10.61 A16 16 0 1 1 22 21 Z", "fill": "{dark ? '@primary50' : '@neutral10'}", "scale": 1}
+        ] },
+        {"type": "repeat", "count": 3, "index": "k", "draw": [
+          {"type": "group", "translate": ["(k - 1) * 15 - fract(t * 0.75 + k * 0.38) * 5 + 3", "15 + fract(t * 0.75 + k * 0.38) * 24"], "opacity": "min(1, 4 * pulse(fract(t * 0.75 + k * 0.38)))", "draw": [
+            {"type": "line", "x1": 1.2, "y1": -6, "x2": -1.2, "y2": 6, "stroke": "{dark ? '@primary300' : '@primary600'}", "strokeWidth": 5.5, "cap": "round"}
+          ] }
+        ] }
+      ] },
+      {"type": "group", "if": "sky == 'snow'", "draw": [
+        {"type": "group", "if": "(n)", "translate": [34, -36], "scale": 0.4, "draw": [
+          {"type": "path", "d": "M8 -30 A31 31 0 1 0 30 8 A24 24 0 0 1 8 -30 Z", "fill": "{dark ? '@third200' : '@primary700'}", "rotate": "sin(t * pi / 6) * 9"}
+        ] },
+        {"type": "group", "translate": ["sin(t * pi / 6) * 1.5", -14], "draw": [
+          {"type": "path", "d": "M-21 21 A15 15 0 0 1 -24.86 -8.5 A22 22 0 0 1 18.51 -10.61 A16 16 0 1 1 22 21 Z", "fill": "{dark ? '@primary50' : '@neutral10'}", "scale": 1}
+        ] },
+        {"type": "repeat", "count": 3, "index": "k", "draw": [
+          {"type": "path", "d": "M0 -6 V6 M-5.2 -3 L5.2 3 M-5.2 3 L5.2 -3", "stroke": "{dark ? '@primary100' : '@primary600'}", "strokeWidth": 2.6, "cap": "round", "scale": 1.15, "translate": ["(k - 1) * 17 + sin(t * pi / 3 + k * 2) * 2", "15 + fract(t / 3 + k * 0.38) * 25"], "rotate": "t * 30 + k * 20", "opacity": "min(1, 4 * pulse(fract(t / 3 + k * 0.38)))"}
+        ] }
+      ] },
+      {"type": "group", "if": "sky == 'storm'", "draw": [
+        {"type": "group", "if": "(n)", "translate": [34, -36], "scale": 0.4, "draw": [
+          {"type": "path", "d": "M8 -30 A31 31 0 1 0 30 8 A24 24 0 0 1 8 -30 Z", "fill": "{dark ? '@third200' : '@primary700'}", "rotate": "sin(t * pi / 6) * 9"}
+        ] },
+        {"type": "group", "translate": ["sin(t * pi / 6) * 1.5", -15], "draw": [
+          {"type": "path", "d": "M-21 21 A15 15 0 0 1 -24.86 -8.5 A22 22 0 0 1 18.51 -10.61 A16 16 0 1 1 22 21 Z", "fill": "{dark ? '@primary50' : '@neutral10'}", "scale": 1}
+        ] },
+        {"type": "path", "d": "M5 4 L-11 25 H-1 L-6 43 L14 19 H3 L11 4 Z", "fill": "{dark ? '@third300' : '@third500'}", "opacity": "0.7 + 0.3 * pulse(t / 2)", "scale": "1 + 0.05 * pulse(t / 2)", "pivot": [0, 4]}
+      ] }
+    ] },
+    {"type": "text", "x": 284, "y": 87, "text": "{w.now.temp|0}°", "size": 27, "weight": 800, "maxWidth": 52, "fill": "{ink}"},
+    {"type": "text", "x": 284, "y": 105, "text": "{word}", "size": 13, "weight": 600, "maxWidth": 54, "fill": "{ink}", "opacity": 0.8}
+  ],
+  "taps": [
+    {"area": [10, 42, 200, 86], "do": "open:alarms", "label": "Open the clock"},
+    {"area": [212, 42, 140, 86], "do": "refresh", "label": "Update the weather"}
+  ]
+}

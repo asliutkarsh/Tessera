@@ -1,0 +1,31 @@
+{
+  "name": "Coffee break",
+  "size": [170, 170],
+  "loop": 6,
+  "data": {
+    "sip": {"type": "timer", "minutes": 5}
+  },
+  "let": {
+    "cup": "dark ? '@third200' : '@third100'",
+    "ink": "'@third900'",
+    "inside": "dark ? '@third800' : '@third200'",
+    "coffee": "'@third500'",
+    "strong": "dark ? '@third200' : '@third600'",
+    "onStrong": "dark ? '@third900' : '@third50'"
+  },
+  "draw": [
+    {"type": "arc", "cx": 130, "cy": 98, "r": 24, "from": 0, "sweep": 180, "stroke": "{cup}", "strokeWidth": 13, "cap": "butt"},
+    {"type": "path", "d": "M12 58 Q12 48 22 48 H122 Q132 48 132 58 V122 Q132 162 92 162 H52 Q12 162 12 122 Z", "fill": "{cup}"},
+    {"type": "group", "clip": "M20 62 Q20 56 26 56 H118 Q124 56 124 62 V120 Q124 154 90 154 H54 Q20 154 20 120 Z", "draw": [{"type": "path", "d": "M20 62 Q20 56 26 56 H118 Q124 56 124 62 V120 Q124 154 90 154 H54 Q20 154 20 120 Z", "fill": "{inside}"}, {"type": "wave", "y": "57 + 102 * (1 - sip_left / sip.total)", "height": "3", "length": 52, "speed": "sip.running * 52 / 3", "fill": "{coffee}"}]},
+    {"type": "repeat", "count": 3, "if": "sip.running", "draw": [{"type": "path", "d": "M0 34 C-9 26 9 18 0 10 C-6 4 -2 0 0 -4", "stroke": "{cup}", "strokeWidth": 5.5, "cap": "round", "translate": ["46 + i * 26", "6 + 2 * sin(t * pi / 3 + i)"], "trim": ["clamp(fract(t / 3 + i * 0.37) * 1.5 - 0.5, 0, 1)", "clamp(fract(t / 3 + i * 0.37) * 1.5, 0.02, 1)"], "opacity": "pulse(fract(t / 3 + i * 0.37))"}]},
+    {"type": "rect", "x": 23, "y": 76, "width": 98, "height": 58, "rx": 29, "fill": "{cup}"},
+    {"type": "text", "x": 72, "y": 107, "text": "{sip_left|m:ss}", "size": 30, "weight": 900, "fill": "{ink}", "anchor": "middle"},
+    {"type": "text", "x": 72, "y": 123, "text": "{sip.done ? 'Back to it' : sip.running ? 'Sip slowly' : sip.passed > 0 ? 'Paused' : 'Take five'}", "size": 12, "weight": 700, "fill": "{ink}", "anchor": "middle"},
+    {"type": "group", "scale": "1 + 0.05 * sin(t * pi / 1.5)", "pivot": [72, 26], "if": "!sip.running", "draw": [{"type": "circle", "cx": 72, "cy": 26, "r": 20, "fill": "{strong}"}, {"type": "icon", "name": "play", "cx": 72, "cy": 26, "size": 24, "fill": "{onStrong}"}]},
+    {"type": "group", "if": "sip.passed > 0 && !sip.running", "draw": [{"type": "circle", "cx": 147, "cy": 26, "r": 18, "fill": "{cup}"}, {"type": "icon", "name": "reset", "cx": 147, "cy": 26, "size": 21, "fill": "{ink}"}]}
+  ],
+  "taps": [
+    {"do": "toggle:sip", "label": "{sip.running ? 'Pause' : 'Start the break'}"},
+    {"area": [123, 2, 48, 48], "do": "reset:sip", "label": "Start over", "if": "sip.passed > 0 && !sip.running"}
+  ]
+}

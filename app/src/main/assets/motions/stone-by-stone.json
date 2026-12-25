@@ -1,0 +1,44 @@
+{
+  "name": "Stone by stone",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "steps": { "type": "steps", "goal": 8000 } },
+  "let": {
+    "goal": "has(steps.goal) ? max(steps.goal, 1) : 8000",
+    "share": "min(steps.value / goal, 1)",
+    "laid": "floor(share * 8)",
+    "more": "share * 8 - laid",
+    "a": "t * pi / 6"
+  },
+  "background": { "linear": [0, -10, 0, 150], "colors": ["#9FB8C4", "#CFD8D4", "#F6E2CC"] },
+  "draw": [
+    { "type": "path", "d": "M-80 104 C-50 92 -34 74 -12 70 C6 68 18 92 40 92 C62 90 76 60 100 56 C124 54 140 82 170 86 C200 88 230 74 260 80 L260 260 L-80 260 Z", "fill": { "linear": [0, 56, 0, 130], "colors": ["#A9BCC2", "#E4DDD0"] } },
+    { "type": "wave", "y": 108, "height": 5, "length": 180, "speed": 15, "fill": { "linear": [0, 102, 0, 140], "colors": ["#F8EADAB3", "#F8EADA00"] } },
+    { "type": "path", "d": "M-80 128 C-40 118 0 104 34 110 C70 116 96 126 130 122 C170 116 210 104 260 112 L260 260 L-80 260 Z", "fill": { "linear": [0, 104, 0, 150], "colors": ["#7F9A9C", "#BFC6B8"] } },
+    { "type": "wave", "y": 130, "height": 4, "length": 130, "speed": -10.8333, "fill": { "linear": [0, 125, 0, 158], "colors": ["#F8EADA99", "#F8EADA00"] } },
+    { "type": "path", "d": "M-80 156 C-20 148 40 150 90 153 C140 156 190 148 260 152 L260 260 L-80 260 Z", "fill": { "linear": [0, 148, 0, 186], "colors": ["#6E7F55", "#3E5140"] } },
+    { "type": "repeat", "count": 16, "draw": [
+      { "type": "path", "d": "M0 0 Q0 -6 3 -11 M1 0 Q3 -4 7 -7", "translate": ["left + (i + rnd(i)) * (right - left) / 16", "157 + rnd(i + 30) * 8"], "rotate": "4 * sin(a * 2 + i * 0.8)", "scale": "0.6 + rnd(i + 90) * 0.5", "stroke": "#93A46C", "strokeWidth": 1.6, "cap": "round" }
+    ] },
+    { "type": "ellipse", "cx": 118, "cy": 157, "rx": 50, "ry": 5, "fill": "#24332A", "opacity": "steps.value > 0 ? 0.5 : 0" },
+    { "type": "repeat", "count": 8, "if": "steps.value > 0", "draw": [
+      { "type": "group", "if": "i < laid || (i == laid && i < 8)", "translate": ["117 + sin(i * 2.3) * 5 * (1 - i / 9)", "157 - i * 16.8 + i * i * 0.62 - (i == laid ? 7 + 9 * (1 - more) + 2.5 * sin(a * 2) : 0)"], "rotate": "(i == laid ? 3 * sin(a * 2 + 1) : 0) + rnd(i + 3, -3, 3)", "scale": ["(1 - i * 0.094) * (i % 2 == 0 ? 1 : -1)", "0.98 - i * 0.075"], "opacity": "i == laid ? 0.45 + 0.4 * more : 1", "draw": [
+        { "type": "path", "d": "M-42 -6 C-44 -14 -34 -20 -14 -20 C6 -21 28 -20 38 -14 C46 -9 44 -1 34 0 C14 2 -20 2 -34 0 C-40 -1 -42 -3 -42 -6 Z", "fill": { "mix": ["#7B858C", "#B99F8B"], "by": "rnd(i + 11)" } },
+        { "type": "path", "d": "M-42 -6 C-44 -14 -34 -20 -14 -20 C6 -21 28 -20 38 -14 C46 -9 44 -1 34 0 C14 2 -20 2 -34 0 C-40 -1 -42 -3 -42 -6 Z", "fill": { "linear": [0, -20, 0, 1], "colors": ["#FFF7E8A6", "#FFF7E800", "#1E262D99"], "stops": [0, 0.45, 1] } },
+        { "type": "path", "d": "M-30 -9 C-16 -13 4 -8 20 -12 M-6 -4 C6 -6 16 -4 26 -6", "stroke": "#F6EBDD", "strokeWidth": 1.1, "cap": "round", "opacity": 0.4 }
+      ] }
+    ] },
+    { "type": "group", "translate": ["38 + 12 * smoothstep(0.3, 0.34, fract(t / 12)) - 12 * smoothstep(0.8, 0.84, fract(t / 12))", "160 - 9 * pulse(clamp((fract(t / 12) - 0.3) / 0.04, 0, 1)) - 9 * pulse(clamp((fract(t / 12) - 0.8) / 0.04, 0, 1))"], "scale": ["fract(t / 12) < 0.55 ? 1 : -1", 1], "draw": [
+      { "type": "path", "d": "M-1 -3 L-2 1 M4 -3 L4 1", "stroke": "#4A3427", "strokeWidth": 1.4, "cap": "round" },
+      { "type": "path", "d": "M-9 -9 L-21 -8 L-20 -4 L-6 -4 Z", "fill": "#5C4A3E" },
+      { "type": "path", "d": "M-11 -9 C-10 -18 -5 -25 3 -25 C10 -25 13 -20 12 -14 C11 -6 5 -2 -1 -2 C-7 -2 -11 -4 -11 -9 Z", "fill": { "linear": [-8, -22, 8, -2], "colors": ["#8A6F5A", "#F4E3CD"] } },
+      { "type": "path", "d": "M4 -23 C10 -24 13 -20 12 -14 C11 -8 7 -5 3 -5 C1 -10 0 -18 4 -23 Z", "fill": { "linear": [0, -23, 0, -5], "colors": ["#F0703A", "#F9A15C"] } },
+      { "type": "path", "d": "M-11 -9 C-9 -15 -3 -15 1 -11 C-2 -6 -8 -5 -15 -5 Z", "rotate": "3 * sin(a * 3)", "fill": "#6B5546" },
+      { "type": "path", "d": "M11.5 -20 L17 -18 L11.5 -16.5 Z", "fill": "#3A2A22" },
+      { "type": "circle", "cx": 7, "cy": -19.5, "r": 1.7, "fill": "#241A18" },
+      { "type": "circle", "cx": 7.6, "cy": -20.1, "r": 0.6, "fill": "#FFFFFF" }
+    ] },
+    { "type": "text", "x": 18, "y": 46, "text": "{steps.value|#,##0}", "size": 33, "weight": 700, "maxWidth": 80, "fill": "#2B3E46" },
+    { "type": "text", "x": 19, "y": 62, "text": "{steps.value >= goal ? 'Goal reached' : 'steps today'}", "size": 12, "weight": 600, "fill": "#3E555C" }
+  ]
+}

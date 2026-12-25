@@ -1,0 +1,43 @@
+{
+  "name": "Tick list",
+  "size": [360, 360],
+  "loop": 6,
+  "data": {
+    "todo": {"type": "list", "label": "What there is to do", "sample": ["Water the plants", "Call the dentist", "Book the train", "Finish chapter four"]},
+    "last": {"type": "counter", "resets": "never"},
+    "page": {"type": "counter", "resets": "never"}
+  },
+  "let": {
+    "n": "has(todo.count) ? todo.count : 0",
+    "many": "n > 5",
+    "rows": "many ? 4 : 5",
+    "at": "many ? min(page.value * rows, n - rows) : 0",
+    "more": "max(n - at - rows, 0)",
+    "next": "more > 0 ? floor(at / rows) + 1 : 0",
+    "panel": "dark ? '@primary900' : '@primary100'",
+    "ink": "dark ? '@primary100' : '@primary900'",
+    "soft": "dark ? '@primary200' : '@primary700'",
+    "block": "dark ? '@primary800' : '@primary50'",
+    "strong": "dark ? '@primary200' : '@primary600'",
+    "onStrong": "dark ? '@primary900' : '@primary50'",
+    "track": "dark ? '@primary700' : '@primary300'",
+    "accent": "dark ? '@third700' : '@third200'",
+    "onAccent": "dark ? '@third100' : '@third900'"
+  },
+  "draw": [
+    {"type": "rect", "x": 6, "y": 6, "width": 348, "height": 348, "rx": 50, "fill": "{panel}"},
+    {"type": "text", "x": 30, "y": 57, "text": "{n > 0 && todo.left == 0 ? 'All done' : 'To do'}", "size": 36, "weight": 800, "fill": "{ink}"},
+    {"type": "flower", "cx": 311, "cy": 45, "r": 30, "petals": 10, "depth": 0.14, "fill": "{accent}", "rotate": "t * 36 / 6", "scale": "1 + 0.18 * pulse(clamp(todo_age / 0.5, 0, 1))"},
+    {"type": "text", "x": 311, "y": 45, "text": "{todo.left}", "size": 25, "weight": 800, "fill": "{onAccent}", "anchor": "middle", "valign": "middle", "if": "n > 0 && todo.left > 0"},
+    {"type": "icon", "name": "{n > 0 ? 'check' : 'plus'}", "cx": 311, "cy": 45, "size": 28, "fill": "{onAccent}", "if": "n == 0 || todo.left == 0"},
+    {"type": "repeat", "count": "rows", "draw": [{"type": "group", "translate": ["(1 - easeOut((page_age - i * 0.05) / 0.35)) * 40", 0], "opacity": "easeOut((page_age - i * 0.05) / 0.35)", "if": "has(todo.items[at + i])", "draw": [{"type": "rect", "x": 20, "y": "107 + i * 51 - 22.5", "width": 320, "height": 45, "rx": 22.5, "fill": "{todo.items[at + i].done ? (dark ? '@primary800/55' : '@primary200/55') : block}"}, {"type": "circle", "cx": 46, "cy": "107 + i * 51", "r": 11, "stroke": "{strong}", "strokeWidth": 2.5, "if": "!todo.items[at + i].done"}, {"type": "flower", "cx": 46, "cy": "107 + i * 51", "r": 15, "petals": 8, "depth": 0.12, "fill": "{strong}", "scale": "last.value == at + i + 1 ? spring(todo_age / 0.6) : 1", "if": "todo.items[at + i].done"}, {"type": "group", "translate": [46, "107 + i * 51"], "if": "todo.items[at + i].done", "draw": [{"type": "path", "d": "M-6 0.5 L-2 5 L6.5 -4.5", "stroke": "{onStrong}", "strokeWidth": 3, "cap": "round", "join": "round", "trim": [0, "last.value == at + i + 1 ? ease((todo_age - 0.12) / 0.3) : 1"]}]}, {"type": "text", "x": 74, "y": "107 + i * 51", "text": "{todo.items[at + i].text}", "size": 17, "weight": 600, "fill": "{todo.items[at + i].done ? soft : ink}", "maxWidth": 246, "valign": "middle"}, {"type": "line", "x1": 70, "y1": "107 + i * 51", "x2": "70 + min(len(todo.items[at + i].text) * 7.8 + 8, 250) * (last.value == at + i + 1 ? easeOut(todo_age / 0.45) : 1)", "y2": "107 + i * 51", "stroke": "{soft}", "strokeWidth": 2.5, "cap": "round", "if": "todo.items[at + i].done"}]}]},
+    {"type": "repeat", "count": "many ? 0 : 5 - n", "index": "k", "draw": [{"type": "group", "draw": [{"type": "rect", "x": 21.5, "y": "107 + (n + k) * 51 - 21", "width": 317, "height": 42, "rx": 21, "stroke": "{track}", "strokeWidth": 2, "opacity": "1 - k * 0.24"}, {"type": "icon", "name": "plus", "cx": 46, "cy": "107 + (n + k) * 51", "size": 20, "fill": "{soft}", "if": "k == 0"}, {"type": "text", "x": 74, "y": "107 + (n + k) * 51", "text": "{n > 0 ? 'Add something' : 'Tap to write your list'}", "size": 17, "weight": 600, "fill": "{soft}", "valign": "middle", "if": "k == 0"}]}]},
+    {"type": "group", "if": "many", "draw": [{"type": "rect", "x": 20, "y": 288.5, "width": 320, "height": 45, "rx": 22.5, "fill": "{strong}"}, {"type": "text", "x": 170, "y": 311, "text": "{more > 0 ? '+' + more + ' more' : 'Back to the top'}", "size": 17, "weight": 700, "fill": "{onStrong}", "anchor": "middle", "valign": "middle"}, {"type": "icon", "name": "{more > 0 ? 'down' : 'up'}", "cx": 314, "cy": "311 + 1.5 * sin(t * pi / 1.5)", "size": 20, "fill": "{onStrong}"}]}
+  ],
+  "taps": [
+    {"area": [6, 6, 348, 76], "do": "edit:todo", "label": "Change the list"},
+    {"area": [20, "84 + n * 51", 320, 45], "do": "edit:todo", "label": "Add something", "if": "n < 5"},
+    {"area": [20, "84 + i * 51", 320, 45], "do": ["tick:todo:{at + i}", "set:last:{at + i + 1}"], "label": "Tick off {todo.items[at + i].text}", "count": "rows", "if": "has(todo.items[at + i])"},
+    {"area": [20, 288, 320, 46], "do": "set:page:{next}", "label": "Turn the page", "if": "many"}
+  ]
+}

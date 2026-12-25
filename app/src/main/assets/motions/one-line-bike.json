@@ -1,0 +1,33 @@
+{
+  "name": "One line a day",
+  "size": [360, 360],
+  "loop": 12,
+  "data": { "line": { "type": "counter", "goal": 30, "resets": "monthly" } },
+  "let": {
+    "shape": "'M-90 306 L104 306 A56 56 0 1 1 104.1 306 C140 300 136 262 104 250 L176 254 C168 240 190 236 190 252 C190 268 168 268 176 254 L148 172 C142 152 120 160 122 166 C134 148 160 150 170 162 C162 168 152 166 150 178 L236 180 L176 254 L238 176 L230 142 C226 122 250 120 254 134 C254 144 242 144 236 138 C236 150 246 158 254 158 L262 194 L308 190 L316 152 L254 158 C240 142 250 122 266 134 C256 110 284 100 288 122 C292 98 322 104 312 126 C334 122 336 146 316 152 L262 194 L240 182 L264 250 C296 262 298 300 264 306 A56 56 0 1 1 264.1 306 L460 306'",
+    "a": "t * pi / 6",
+    "n": "line.value",
+    "share": "clamp(line_shown / 30, 0, 1)",
+    "run": "fract(t / 6)"
+  },
+  "background": { "linear": [0, 0, 0, 360], "colors": ["#F8F4EC", "#F1E9DC"] },
+  "draw": [
+    { "type": "path", "d": "M170 118 C200 66 300 66 336 126 C366 180 322 226 262 214 C200 206 140 172 170 118 Z", "to": "M178 110 C216 70 296 80 332 130 C356 184 330 234 266 222 C206 214 148 164 178 110 Z", "by": "0.5 + 0.5 * sin(a)", "fill": "#F9C9B6" },
+    { "type": "path", "d": "M20 262 C40 220 110 214 136 250 C158 284 120 318 74 314 C32 312 4 292 20 262 Z", "to": "M24 256 C52 214 108 222 134 256 C152 288 112 314 70 312 C36 308 6 288 24 256 Z", "by": "0.5 + 0.5 * sin(a + 2)", "fill": "#BFD8CF" },
+    { "type": "group", "draw": [
+      { "type": "path", "d": "{shape}", "stroke": "#26233F", "strokeWidth": 1.4, "opacity": 0.16, "join": "round", "cap": "round" },
+      { "type": "path", "d": "{shape}", "trim": [0, "share"], "stroke": "#26233F", "strokeWidth": 4.4, "join": "round", "cap": "round" },
+      { "type": "path", "if": "n", "d": "{shape}", "trim": ["max(run * (share + 0.08) - 0.08, 0)", "min(run * (share + 0.08), share)"], "stroke": "#EF6A4C", "strokeWidth": 4.4, "join": "round", "cap": "round" }
+    ] },
+    { "type": "text", "x": 28, "y": 100, "text": "{line.value}", "size": 88, "weight": 300, "maxWidth": 130, "fill": "#26233F" },
+    { "type": "text", "x": 32, "y": 126, "text": "{n >= 30 ? 'the line is finished' : 'of 30 days'}", "size": 17, "weight": 500, "fill": "#26233F" },
+    { "type": "group", "if": "n > 0", "translate": [38, 332], "opacity": 0.4, "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 8, "stroke": "#26233F", "strokeWidth": 1.4 },
+      { "type": "line", "x1": -3.6, "y1": 0, "x2": 3.6, "y2": 0, "stroke": "#26233F", "strokeWidth": 1.8, "cap": "round" }
+    ] }
+  ],
+  "taps": [
+    { "do": "add:line", "label": "Done today" },
+    { "area": [-60, 306, 140, 114], "do": "{line.value > 0 ? 'add:line:-1' : 'add:line'}", "label": "Take one back" }
+  ]
+}

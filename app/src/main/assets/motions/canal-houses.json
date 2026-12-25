@@ -1,0 +1,61 @@
+{
+  "name": "Canal houses",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "d": { "type": "device" } },
+  "let": {
+    "a": "t * pi / 6",
+    "lvl": "d.battery.level * enter",
+    "on": "d.battery.charging"
+  },
+  "background": { "linear": [0, -20, 0, 126], "colors": ["#1D4E68", "#5B8F97", "#F3BE91", "#F7D3A8"], "stops": [0, 0.45, 0.88, 1] },
+  "draw": [
+    { "type": "path", "d": "M-80 118V104H-58V96L-50 90L-42 96V104H-20V98H-4L4 88L12 98H30V106H52V100H70V94L78 86L86 94V104H112V98H130V118Z", "fill": "#5F7F8C", "opacity": 0.45 },
+    { "type": "path", "d": "M-80 100C-20 92 90 92 160 104V128H132C120 107 26 107 14 128H-80Z", "fill": { "linear": [0, 94, 0, 128], "colors": ["#8A4E44", "#4E3044"] } },
+    { "type": "path", "d": "M10 128C24 103 122 103 136 128", "stroke": "#E9C7A2", "strokeWidth": 3, "opacity": 0.75 },
+    { "type": "path", "d": "M-80 99C-20 91 90 91 160 103", "stroke": "#E9C7A2", "strokeWidth": 3 },
+    { "type": "path", "d": "M-80 89C-20 81 90 81 160 93M-64 88V98M-40 86V96M-16 84V94M8 83V93M32 83V93M56 83V93M80 83V93M104 85V95M128 88V98", "stroke": "#24384A", "strokeWidth": 1.4 },
+    { "type": "group", "translate": ["mix(left - 20, 180, fract(t / 12))", "91 + pow((mix(left - 20, 180, fract(t / 12)) - 36) / 115, 2) * 8"], "draw": [
+      { "type": "repeat", "count": 2, "draw": [
+        { "type": "group", "translate": ["i * 14 - 7", -5], "rotate": "t * 330", "draw": [
+          { "type": "circle", "cx": 0, "cy": 0, "r": 5, "stroke": "#1B2A3C", "strokeWidth": 1.3 },
+          { "type": "path", "d": "M-5 0H5M0 -5V5", "stroke": "#1B2A3C", "strokeWidth": 0.5 }
+        ] }
+      ] },
+      { "type": "path", "d": "M-7 -5L-3 -12H5L0 -5ZM5 -12L4 -15H7M7 -5L5 -12M-3 -12V-14", "stroke": "#E4573D", "strokeWidth": 1.4, "join": "round", "cap": "round" },
+      { "type": "path", "d": "M-3 -15C-3 -20 -1 -23 2 -24L4 -21L7 -16L5 -15.500L2 -18L0 -14Z", "fill": "#F3C04E" },
+      { "type": "circle", "cx": 3.5, "cy": -26.5, "r": 2.6, "fill": "#F2C6A0" },
+      { "type": "path", "d": "M0.500 -27C1 -31 6 -31 6.500 -28Z", "fill": "#1B2A3C" },
+      { "type": "path", "d": "M-1 -14L1 -9L0 -4", "stroke": "#1B2A3C", "strokeWidth": 2, "cap": "round", "join": "round" }
+    ] },
+    { "type": "path", "d": "M152 124V52h6v-7h6v-7h5v-6h6v6h5v7h6v7h6V124Z", "fill": "#A5473F", "stroke": "#F6E3C8", "strokeWidth": 1.3, "join": "round" },
+    { "type": "path", "d": "M194 124V44C202 44 203 34 207 28Q214 20 221 28C225 34 226 44 234 44V124Z", "fill": "#2F5D62", "stroke": "#F6E3C8", "strokeWidth": 1.3, "join": "round" },
+    { "type": "path", "d": "M236 124V56L250 38V34H262V38L276 56V124Z", "fill": "#C9764A", "stroke": "#F6E3C8", "strokeWidth": 1.3, "join": "round" },
+    { "type": "path", "d": "M278 124V40Q288 39 289 26V23L298 17L307 23V26Q308 39 318 40V124Z", "fill": "#7A3B4C", "stroke": "#F6E3C8", "strokeWidth": 1.3, "join": "round" },
+    { "type": "path", "d": "M320 124V50h6v-7h6v-7h5v-6h6v6h5v7h6v7h6V124Z", "fill": "#3E6E7E", "stroke": "#F6E3C8", "strokeWidth": 1.3, "join": "round" },
+    { "type": "path", "d": "M362 124V46C370 46 371 36 375 30Q382 22 389 30C393 36 394 46 402 46V124Z", "fill": "#B8603F", "stroke": "#F6E3C8", "strokeWidth": 1.3, "join": "round" },
+    { "type": "path", "d": "M404 124V54L418 36V32H430V36L444 54V124Z", "fill": "#56405C", "stroke": "#F6E3C8", "strokeWidth": 1.3, "join": "round" },
+    { "type": "repeat", "count": 28, "draw": [
+      { "type": "group", "translate": ["152 + floor(i / 4) * 42 + (i % 2 ? 23 : 7)", "i % 4 < 2 ? 88 : 64"], "draw": [
+        { "type": "rect", "x": 0, "y": 0, "width": 10, "height": 16, "fill": "#1E2F42", "stroke": "#F6E3C8", "strokeWidth": 1.6 },
+        { "type": "rect", "x": 0, "y": 0, "width": 10, "height": 16, "fill": { "linear": [0, 0, 0, 16], "colors": ["#FFE9A0", "#FFB648"] }, "opacity": "clamp((lvl - (i * 7 % 20) * 5) / 2, 0, 1) * (0.93 + 0.07 * sin(a * 3 + i * 2)) + (on && floor(lvl / 5) == i * 7 % 20) * 0.8 * pulse(t / 3)" },
+        { "type": "path", "d": "M5 0V16M0 6H10", "stroke": "#F6E3C8", "strokeWidth": 1.1 }
+      ] }
+    ] },
+    { "type": "path", "d": "M167 124V110h10v14zM209 124V110h10v14zM251 124V110h10v14zM293 124V110h10v14zM335 124V110h10v14zM377 124V110h10v14zM419 124V110h10v14z", "fill": "#F6E3C8" },
+    { "type": "path", "d": "M168.5 124V112h7v12zM210.5 124V112h7v12zM252.5 124V112h7v12zM294.5 124V112h7v12zM336.5 124V112h7v12zM378.5 124V112h7v12zM420.5 124V112h7v12z", "fill": "#1C3B47" },
+    { "type": "path", "d": "M144 124H440V130H144Z", "fill": "#6A5560" },
+    { "type": "rect", "x": -80, "y": 129, "width": 520, "height": 160, "fill": { "linear": [0, 129, 0, 175], "colors": ["#F0BE93", "#2B6379"] } },
+    { "type": "path", "d": "M14 129C26 146 120 146 132 129H152V140C120 158 20 158 -80 140V129Z", "fill": "#5C3A48", "opacity": 0.55 },
+    { "type": "rect", "x": "152 + sin(a * 2) * 0.8", "y": 129, "width": 294, "height": 50, "fill": { "linear": [152, 0, 446, 0], "colors": ["#A5473F","#A5473F","#2F5D62","#2F5D62","#C9764A","#C9764A","#7A3B4C","#7A3B4C","#3E6E7E","#3E6E7E","#B8603F","#B8603F","#56405C","#56405C"], "stops": [0.000,0.143,0.143,0.286,0.286,0.429,0.429,0.571,0.571,0.714,0.714,0.857,0.857,1.000] }, "opacity": 0.75 },
+    { "type": "repeat", "count": 28, "draw": [
+      { "type": "rect", "x": "152 + floor(i / 4) * 42 + (i % 2 ? 23 : 7) + sin(a * 3 + i) * 1.2", "y": "i % 4 < 2 ? 133 : 149", "width": 10, "height": 14, "rx": 3, "fill": "#FFC55E", "opacity": "clamp((lvl - (i * 7 % 20) * 5) / 2, 0, 1) * (0.55 + 0.2 * sin(a * 2 + i))" }
+    ] },
+    { "type": "repeat", "count": 20, "draw": [
+      { "type": "ellipse", "cx": "left + (i + rnd(i)) * (right - left) / 20 + sin(a * 2 + i) * 6", "cy": "134 + rnd(i + 20) * 34", "rx": "10 + rnd(i + 40) * 14", "ry": 1.1, "fill": { "mix": ["#1F5166", "#FFE1BC"], "by": "i % 2" }, "opacity": "0.25 + 0.35 * pulse(t / 4 + rnd(i + 60))" }
+    ] },
+    { "type": "rect", "x": -80, "y": 150, "width": 520, "height": 120, "fill": { "linear": [0, 150, 0, 185], "colors": ["#1D4E6800", "#1D4E68"] } },
+    { "type": "text", "x": 23, "y": 56, "text": "{d.battery.level|0}%", "size": 48, "weight": 700, "maxWidth": 116, "fill": "#FFF6E6" },
+    { "type": "text", "x": 24, "y": 154, "text": "{d.battery.charging ? 'Charging' : 'Battery'}", "size": 13, "weight": 600, "fill": "#FFF6E6" }
+  ]
+}

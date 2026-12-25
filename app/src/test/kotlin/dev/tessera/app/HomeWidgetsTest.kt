@@ -12,13 +12,21 @@ import android.os.Bundle
 import android.util.SizeF
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Chronometer
 import android.widget.FrameLayout
 import android.widget.TextClock
 import android.widget.ViewFlipper
-import dev.tessera.app.ui.ReadyMade
+import dev.tessera.app.ui.Gallery
 import dev.tessera.app.widget.HomeWidgets
+import dev.tessera.app.widget.TapActivity
 import dev.tessera.app.widget.TapReceiver
 import dev.tessera.app.widget.TesseraWidgetReceiver
+import dev.tessera.app.widget.perform
+import dev.tessera.core.motion.Tap
+import java.io.File
+import java.time.Duration
+import java.time.Instant
+import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -34,10 +42,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowSystemClock
-import java.io.File
-import java.time.Duration
-import java.time.Instant
-import kotlin.math.abs
 
 /** What the launcher gets, drawn as it would. The pictures end up in `app/build/widgets`. */
 @RunWith(RobolectricTestRunner::class)
@@ -49,7 +53,7 @@ class HomeWidgetsTest {
     private val store = app.graph.store
     private val density = app.resources.displayMetrics.density
     private val output = File("build/widgets").apply { mkdirs() }
-    private val readyMade = ReadyMade.load(app)
+    private val gallery = Gallery(app)
     private val sdk = android.os.Build.VERSION.SDK_INT
 
     @Before fun startClock() = ShadowSystemClock.advanceBy(Duration.ofMillis(Instant.now().toEpochMilli()))
@@ -88,7 +92,7 @@ class HomeWidgetsTest {
 
     @Test fun `draws at the size it has on the home screen`() {
         listOf("cat" to SizeF(371f, 182f), "fish" to SizeF(340f, 200f), "scoreboard" to SizeF(371f, 160f), "plant" to SizeF(176f, 182f)).forEachIndexed { i, (name, size) ->
-            place(i + 1, readyMade.getValue(name), size)
+            place(i + 1, gallery.json(name)!!, size)
             val view = show(i + 1, size)
             val picture = picture(view, name)
             val colors = (0 until 40).map { picture.getPixel(picture.width * (it + 1) / 42, picture.height / 2) }.distinct()
@@ -101,7 +105,7 @@ class HomeWidgetsTest {
     @Test fun `older phones get pictures of one round and real clocks`() {
         if (HomeWidgets.canPlay) return
         val size = SizeF(371f, 182f)
-        place(1, readyMade.getValue("fish"), size)
+        place(1, gallery.json("fish")!!, size)
         val views = all(show(1, size))
         val book = views.filterIsInstance<ViewFlipper>().single()
         assertTrue("${book.childCount} pictures", book.childCount in 14..48)
@@ -119,7 +123,7 @@ class HomeWidgetsTest {
 
     @Test fun `parts of a widget can be tapped`() = runBlocking {
         val size = SizeF(371f, 182f)
-        val id = place(1, readyMade.getValue("scoreboard"), size)
+        val id = place(1, gallery.json("scoreboard")!!, size)
         val win = all(show(1, size)).single { it.contentDescription == "Add a win" }
         assertTrue(win.isClickable)
         assertTrue("${win.width} x ${win.height}", win.width in 200..300 && win.height > 200)
@@ -134,10 +138,104 @@ class HomeWidgetsTest {
             do {
                 shadowOf(android.os.Looper.getMainLooper()).idle()
                 kotlinx.coroutines.delay(30)
-                value = store.count(id, "wins", 0.0) ?: -1.0
+                value = store.act(id, listOf(Tap.Add("wins", 0.0)))["wins"] ?: -1.0
             } while (value < 3)
             value
         }
         assertEquals(3.0, counted, 0.0)
+    }
+
+    private fun kinds(data: String, draw: String, more: String = "") = """{ "name": "Kinds", "size": [170, 170], "data": { $data }, "draw": [ $draw ] $more }"""
+
+    @Test fun `a tap opens what it should, or asks for what it needs to know`() = runBlocking {
+        val json = kinds(
+            """"apps": { "type": "apps", "count": 2 }, "me": { "type": "text" }""", """{ "type": "circle", "r": 5, "fill": "#fff" }""",
+            """, "taps": [ { "area": [0, 0, 80, 80], "do": "open:apps:0", "label": "App" }, { "area": [80, 0, 80, 80], "do": "open:alarms", "label": "Alarms" }, { "area": [0, 80, 80, 80], "do": "https://example.com", "label": "Page" } ]""",
+        )
+        val size = SizeF(176f, 182f)
+        val id = place(1, json, size)
+        fun tap(label: String): android.content.Intent {
+            all(show(1, size)).single { it.contentDescription == label }.performClick()
+            return shadowOf(app).nextStartedActivity
+        }
+        assertEquals("https://example.com", tap("Page").dataString)
+        fun open(intent: android.content.Intent): android.content.Intent? {
+            val activity = Robolectric.buildActivity(TapActivity::class.java, intent).setup()
+            repeat(100) { shadowOf(android.os.Looper.getMainLooper()).idle(); Thread.sleep(5) }
+            return shadowOf(activity.get()).nextStartedActivity
+        }
+        assertEquals(android.provider.AlarmClock.ACTION_SHOW_ALARMS, open(tap("Alarms"))?.action)
+        assertEquals("Nobody has said yet which app", null, open(tap("App")))
+        app.graph.store.setAnswer(id, "apps", kotlinx.serialization.json.Json.parseToJsonElement("""[{ "name": "Clock", "app": "a.b/a.b.Main" }]"""))
+        assertEquals(ComponentName("a.b", "a.b.Main"), open(tap("App"))?.component)
+    }
+
+    @Test fun `a timer that runs is counted by the phone itself`() = runBlocking {
+        val size = SizeF(176f, 182f)
+        val id = place(1, kinds(""""f": { "type": "timer", "minutes": 25 }""", """{ "type": "text", "x": 85, "y": 85, "text": "{f_left|m:ss}", "size": 40, "fill": "#fff" }""", """, "taps": [ { "do": "toggle:f", "label": "Start" } ]"""), size)
+        val standing = picture(show(1, size), "timer-standing")
+        perform(app, id, listOf(Tap.Timer("f", dev.tessera.core.Own.TimerChange.START)))
+        // The clock of older phones has an alarm of its own.
+        fun alarms() = shadowOf(app.getSystemService(android.app.AlarmManager::class.java)).scheduledAlarms.filter { shadowOf(it.operation).savedIntent.data?.scheme == "timer" }
+        val alarm = alarms().single()
+        assertEquals(25 * 60_000.0, (alarm.triggerAtTime - System.currentTimeMillis()).toDouble(), 5_000.0)
+        val clocks = all(show(1, size)).filterIsInstance<Chronometer>().filter { it.visibility == View.VISIBLE }
+        if (HomeWidgets.canPlay) assertEquals(0, clocks.size) else assertTrue(clocks.single().run { isCountDown && text.toString().startsWith("24:5") || text.toString() == "25:00" })
+        assertTrue(standing.width > 0)
+        perform(app, id, listOf(Tap.Timer("f", dev.tessera.core.Own.TimerChange.RESET)))
+        assertEquals(0, alarms().size)
+    }
+
+    @Test fun `colours of the phone are there for day and night, and the wallpaper shows where nothing is`() {
+        val size = SizeF(176f, 182f)
+        place(1, kinds("", """{ "type": "circle", "cx": 85, "cy": 85, "r": 60, "fill": "{dark ? '#101010' : '#f0f0f0'}" }"""), size)
+        val view = show(1, size)
+        val picture = picture(view, "round")
+        assertEquals(0, Color.alpha(picture.getPixel(8, picture.height / 2)))
+        assertTrue(Color.green(picture.getPixel(picture.width / 2, picture.height / 2)) > 200)
+        if (!HomeWidgets.canPlay) return
+        val (day, night) = view.findViewById<ViewGroup>(R.id.day) to view.findViewById<ViewGroup>(R.id.night)
+        assertEquals(listOf(View.VISIBLE, View.GONE), listOf(day.visibility, night.visibility))
+        assertEquals(listOf(1, 1), listOf(day.childCount, night.childCount))
+    }
+
+    @Test fun `photos are in the drawing, and never too much for the launcher`() = runBlocking {
+        val size = SizeF(371f, 380f)
+        val noise = java.util.Random(1).let { random -> Bitmap.createBitmap(IntArray(900 * 900) { random.nextInt() or 0xFF000000.toInt() }, 900, 900, Bitmap.Config.ARGB_8888) }
+        val file = File(app.cacheDir, "noise.png").apply { outputStream().use { noise.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        val address = app.graph.photos.add(android.net.Uri.fromFile(file))!!
+        val id = place(1, """{ "name": "Photo", "size": [360, 360], "data": { "p": { "type": "photos" } }, "draw": [ { "type": "image", "src": "p.items[0]", "width": 360, "height": 360 } ] }""", size)
+        assertEquals("nothing is there before", 0, Color.alpha(picture(show(1, size), "photo-none").getPixel(300, 300)))
+        app.graph.store.setAnswer(id, "p", kotlinx.serialization.json.JsonArray(listOf(kotlinx.serialization.json.JsonPrimitive(address))))
+        val views = app.graph.home.run { views(store.placed(1)!!, 1) }
+        val parcel = android.os.Parcel.obtain().also { views.writeToParcel(it, 0) }
+        if (HomeWidgets.canPlay) assertTrue("${parcel.dataSize()} bytes", parcel.dataSize() < 700_000)
+        val picture = picture(show(1, size), "photo")
+        assertTrue((0 until 40).map { picture.getPixel(picture.width * (it + 1) / 42, picture.height / 2) }.distinct().size > 10)
+        app.graph.photos.keepOnly(emptyList())
+        assertEquals("a new copy may still be waiting for its answer", 1, File(app.filesDir, "photos").listFiles()!!.size)
+    }
+
+    @Test fun `the next card of a stack comes up from below and stays`() = runBlocking {
+        val card = """{ "name": "Card", "size": [170, 170], "draw": [ { "type": "rect", "width": 170, "height": 170, "fill": "%s" } ] }"""
+        val motion = dev.tessera.app.data.motionOf("""{ "name": "Two", "stack": [ ${card.format("#ff0000")}, ${card.format("#00ff00")} ] }""")!!
+        val data = mapOf("card" to kotlinx.serialization.json.Json.parseToJsonElement("""{ "value": 1 }"""))
+        val drawing = dev.tessera.core.motion.MotionPainter(motion, app.graph.stages.stage(170f, 170f, data, before = mapOf("card" to 0.0))).paint()
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val player = androidx.compose.remote.player.view.RemoteComposePlayer(activity)
+        activity.setContentView(player, android.view.ViewGroup.LayoutParams(170, 170))
+        player.setDocument(drawing.bytes)
+        player.measure(View.MeasureSpec.makeMeasureSpec(170, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(170, View.MeasureSpec.EXACTLY))
+        player.layout(0, 0, 170, 170)
+        val tops = List(12) {
+            val picture = Bitmap.createBitmap(170, 170, Bitmap.Config.ARGB_8888)
+            player.draw(Canvas(picture))
+            // The player goes by the real time.
+            Thread.sleep(60)
+            (0 until 170).indexOfFirst { y -> Color.green(picture.getPixel(60, y)) > 200 }
+        }
+        assertTrue("It begins below: $tops", tops.first() == -1 || tops.first() > 20)
+        assertEquals("It only goes up: $tops", tops.map { if (it < 0) 170 else it }.sortedDescending(), tops.map { if (it < 0) 170 else it })
+        assertEquals("It is there: $tops", 0, tops.last())
     }
 }

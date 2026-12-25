@@ -1,0 +1,55 @@
+{
+  "name": "Heads or tails",
+  "size": [170, 170],
+  "loop": 12,
+  "data": {
+    "coin": { "type": "counter", "resets": "never", "sample": 1 },
+    "flips": { "type": "counter", "resets": "never", "sample": 6 }
+  },
+  "let": {
+    "x": "clamp(flips_age / 1.5, 0, 1)",
+    "turn": "8 * pi * (1 - easeOut(x))",
+    "up": "sin(pi * x)",
+    "c": "cos(turn)",
+    "tall": "max(abs(c), 0.05)",
+    "side": "coin.value == 0 ? 0 : coin.value",
+    "front": "c >= 0",
+    "one": "side == 0 ? 0 : side == 1 ? front : !front",
+    "two": "side == 0 ? 0 : side == 2 ? front : !front"
+  },
+  "draw": [
+    { "type": "group", "translate": [85, "85 - 8 * up"], "scale": "1 - 0.2 * up", "draw": [
+      { "type": "group", "translate": [0, "9 * abs(sin(turn))"], "scale": [1, "tall"], "draw": [
+        { "type": "flower", "cx": 0, "cy": 0, "r": 80, "petals": 40, "depth": 0.035, "fill": "#7C4A16" }
+      ] },
+      { "type": "group", "scale": [1, "tall"], "draw": [
+        { "type": "flower", "cx": 0, "cy": 0, "r": 80, "petals": 40, "depth": 0.035, "fill": { "linear": [-60, -60, 60, 60], "colors": ["#E3AC4C", "#A8691F"] } },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 72, "fill": { "linear": [-55, -55, 55, 55], "colors": ["#FBE3A0", "#E9B955", "#D59B3A"] } },
+        { "type": "repeat", "count": 36, "draw": [ { "type": "circle", "cx": "65 * sin(rad(i * 10))", "cy": "65 * cos(rad(i * 10))", "r": 1.7, "fill": "#A8691F" } ] },
+        { "type": "group", "if": "one", "draw": [
+          { "type": "path", "d": "M-33 -41 C-29 -43 -20 -35 -14 -29 C-5 -31 5 -31 14 -29 C20 -35 29 -43 33 -41 C38 -37 37 -20 38 -10 C40 14 24 28 0 28 C-24 28 -40 14 -38 -10 C-37 -20 -38 -37 -33 -41 Z", "fill": "#8A5418" },
+          { "type": "repeat", "count": 2, "draw": [
+            { "type": "ellipse", "cx": "i * 32 - 16", "cy": -4, "rx": 4.6, "ry": 6, "fill": "#FBE3A0", "scale": [1, "1 - 0.9 * pulse(clamp((fract(t / 6) - 0.94) / 0.06, 0, 1))"] },
+            { "type": "path", "d": "M0 0 L22 -4 M0 5 L22 6", "translate": ["i * 44 - 22", 7], "scale": ["i * 2 - 1", 1], "stroke": "#FBE3A0", "strokeWidth": 2, "cap": "round" }
+          ] },
+          { "type": "path", "d": "M-4 6 L4 6 L0 10 Z", "fill": "#FBE3A0", "stroke": "#FBE3A0", "strokeWidth": 2, "join": "round" },
+          { "type": "path", "d": "M-8 14 C-6 18 -1 17 0 11 C1 17 6 18 8 14", "stroke": "#FBE3A0", "strokeWidth": 2.2, "cap": "round" },
+          { "type": "text", "x": 0, "y": 48, "text": "HEADS", "size": 14, "weight": 800, "anchor": "middle", "fill": "#7C4A16" }
+        ] },
+        { "type": "group", "if": "two", "draw": [
+          { "type": "path", "d": "M-20 28 C-24 4 -14 -8 -13 -18 C-19 -26 -19 -36 -18 -42 L-9 -36 C-5 -38 2 -38 5 -36 L14 -42 C15 -36 15 -26 9 -18 C10 -8 20 4 16 28 Z", "fill": "#8A5418" },
+          { "type": "path", "d": "M8 22 C34 26 42 8 32 -4 C24 -13 14 -4 22 3", "to": "M8 22 C36 24 42 4 30 -8 C20 -15 12 -5 21 0", "by": "0.5 + 0.5 * sin(t * pi / 3)", "stroke": "#8A5418", "strokeWidth": 9, "cap": "round" },
+          { "type": "text", "x": 0, "y": 48, "text": "TAILS", "size": 14, "weight": 800, "anchor": "middle", "fill": "#7C4A16" }
+        ] },
+        { "type": "group", "if": "side == 0", "draw": [
+          { "type": "text", "x": 0, "y": 16, "text": "?", "size": 78, "weight": 800, "anchor": "middle", "fill": "#8A5418" },
+          { "type": "text", "x": 0, "y": 42, "text": "Tap to flip", "size": 14, "weight": 700, "anchor": "middle", "fill": "#7C4A16" }
+        ] },
+        { "type": "group", "clip": { "type": "circle", "cx": 0, "cy": 0, "r": 72 }, "draw": [
+          { "type": "path", "d": "M0 -90 L26 -90 L-34 90 L-60 90 Z", "translate": ["-130 + 260 * clamp(fract(t / 6) * 1.7, 0, 1)", 0], "fill": "#FFFFFF", "opacity": 0.2 }
+        ] }
+      ] }
+    ] }
+  ],
+  "taps": [ { "do": ["roll:coin:2", "add:flips"], "label": "Flip the coin" } ]
+}

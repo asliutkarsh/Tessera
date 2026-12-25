@@ -1,0 +1,31 @@
+{
+  "name": "Kaleidoscope",
+  "size": [360, 360],
+  "loop": 12,
+  "let": { "a": "t * pi / 6", "gem": "'M0 -30L17 -6L0 30L-17 -6Z'" },
+  "background": "#120A33",
+  "draw": [
+    { "type": "group", "translate": [180, 180], "rotate": "sin(a) * 14", "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 340, "fill": { "radial": [0, 0, 300], "colors": ["#FF9E5E", "#D42C6A", "#5A1A7C", "#1D1250", "#0C0A2C"], "stops": [0, 0.2, 0.45, 0.72, 1] } },
+      { "type": "repeat", "count": 16, "draw": [
+        { "type": "group", "rotate": "floor(i / 2) * 45", "scale": [1, "i % 2 ? 1 : -1"], "clip": "M-1 -0.5L330 -0.5L305 127L-1 0.3Z", "draw": [
+          { "type": "path", "d": "{gem}", "translate": ["232 + 10 * cos(a)", "10 + 14 * sin(a + 2)"], "rotate": "90 + 30 * sin(a + 1)", "scale": 1.25, "fill": { "linear": [-17, 0, 17, 0], "colors": ["#FFCB45", "#F2662B"] }, "stroke": "#FFEFC9", "strokeWidth": 1, "opacity": 0.92 },
+          { "type": "ellipse", "cx": "166 + 14 * sin(a + 2)", "cy": "58 + 8 * cos(a)", "rx": 46, "ry": 15, "rotate": "30 + 34 * sin(a)", "fill": { "linear": [120, 0, 210, 0], "colors": ["#5B7BFF", "#2B2FB8"] }, "stroke": "#FFEFC9", "strokeWidth": 1.2, "opacity": 0.85 },
+          { "type": "path", "d": "M0 -24L22 14L-22 14Z", "translate": ["142 + 12 * cos(a + 1)", "12 + 10 * sin(a)"], "rotate": "t * 30", "fill": { "linear": [0, -24, 0, 14], "colors": ["#FF9CC2", "#E8286F"] }, "stroke": "#FFEFC9", "strokeWidth": 1.2, "opacity": 0.92 },
+          { "type": "path", "d": "{gem}", "translate": ["92 + 8 * sin(a + 4)", "30 + 5 * cos(a)"], "rotate": "110 + 36 * sin(a)", "scale": 0.8, "fill": { "linear": [-17, 0, 17, 0], "colors": ["#19D3BD", "#0F7FA6"] }, "stroke": "#FFEFC9", "strokeWidth": 1.4, "opacity": 0.95 },
+          { "type": "circle", "cx": "56 + 4 * cos(a)", "cy": "23 + 2 * sin(a)", "r": 5, "fill": "#FF4F8B", "stroke": "#FFEFC9", "strokeWidth": 1.2 }
+        ] }
+      ] },
+      { "type": "repeat", "count": 8, "draw": [
+        { "type": "group", "rotate": "i * 45", "draw": [
+          { "type": "path", "d": "M34 0L58 -12L90 0L58 12Z", "translate": ["6 * sin(a * 2 + 1)", 0], "fill": { "linear": [34, 0, 90, 0], "colors": ["#FFF3D2", "#FFB52E"] }, "stroke": "#FFEFC9", "strokeWidth": 1 },
+          { "type": "circle", "cx": "196 + 6 * sin(a * 2)", "cy": 0, "r": 9, "fill": "#17C9B4", "stroke": "#FFEFC9", "strokeWidth": 1.4 }
+        ] }
+      ] },
+      { "type": "repeat", "count": 8, "draw": [
+        { "type": "path", "d": "M0 -4L9 -18L0 -34L-9 -18Z", "rotate": "i * 45 + 22.5", "scale": "1 + 0.08 * sin(a * 2)", "fill": "#FFF3D2", "stroke": "#D42C6A", "strokeWidth": 1.4 }
+      ] },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 8, "fill": "#FFCB45", "stroke": "#D42C6A", "strokeWidth": 1.4 }
+    ] }
+  ]
+}

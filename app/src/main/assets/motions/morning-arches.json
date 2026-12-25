@@ -1,0 +1,326 @@
+{
+ "name": "Morning arches",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 10,
+ "data": {
+  "d": {
+   "type": "device"
+  }
+ },
+ "let": {
+  "sun": "42 + 276 * clamp((minutes - 300) / 540, 0, 1)",
+  "night": "minutes < 300 || minutes > 1230"
+ },
+ "draw": [
+  {
+   "type": "path",
+   "d": "M11 41 A31 31 0 0 1 73 41 V148 Q73 160 61 160 H23 Q11 160 11 148 Z",
+   "fill": "#2F3A72"
+  },
+  {
+   "type": "path",
+   "d": "M80 41 A31 31 0 0 1 142 41 V148 Q142 160 130 160 H92 Q80 160 80 148 Z",
+   "fill": "#83538F"
+  },
+  {
+   "type": "path",
+   "d": "M149 41 A31 31 0 0 1 211 41 V148 Q211 160 199 160 H161 Q149 160 149 148 Z",
+   "fill": "#D9626B"
+  },
+  {
+   "type": "path",
+   "d": "M218 41 A31 31 0 0 1 280 41 V148 Q280 160 268 160 H230 Q218 160 218 148 Z",
+   "fill": "#F29A55"
+  },
+  {
+   "type": "path",
+   "d": "M287 41 A31 31 0 0 1 349 41 V148 Q349 160 337 160 H299 Q287 160 287 148 Z",
+   "fill": "#FAD583"
+  },
+  {
+   "type": "group",
+   "clip": "M11 41 A31 31 0 0 1 73 41 V148 Q73 160 61 160 H23 Q11 160 11 148 Z M80 41 A31 31 0 0 1 142 41 V148 Q142 160 130 160 H92 Q80 160 80 148 Z M149 41 A31 31 0 0 1 211 41 V148 Q211 160 199 160 H161 Q149 160 149 148 Z M218 41 A31 31 0 0 1 280 41 V148 Q280 160 268 160 H230 Q218 160 218 148 Z M287 41 A31 31 0 0 1 349 41 V148 Q349 160 337 160 H299 Q287 160 287 148 Z",
+   "if": "!night",
+   "draw": [
+    {
+     "type": "circle",
+     "cx": "sun",
+     "cy": 52,
+     "r": "31 + 3 * sin(t * pi / 5)",
+     "fill": "#FFF3C4",
+     "opacity": 0.42
+    },
+    {
+     "type": "circle",
+     "cx": "sun",
+     "cy": 52,
+     "r": 22,
+     "fill": "#FFF6D6"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "if": "night",
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 42,
+     "cy": 52,
+     "r": 17,
+     "fill": "#F4EFD8"
+    },
+    {
+     "type": "circle",
+     "cx": 50,
+     "cy": 47,
+     "r": 15,
+     "fill": "#2F3A72"
+    },
+    {
+     "type": "circle",
+     "cx": 28,
+     "cy": 74,
+     "r": "1.1 + 0.6 * pulse(t / 5)",
+     "fill": "#F4EFD8"
+    },
+    {
+     "type": "circle",
+     "cx": 56,
+     "cy": 60,
+     "r": "0.9 + 0.7 * pulse(t / 5 + 0.4)",
+     "fill": "#F4EFD8"
+    },
+    {
+     "type": "circle",
+     "cx": 54,
+     "cy": 34,
+     "r": "0.9 + 0.7 * pulse(t / 5 + 0.7)",
+     "fill": "#F4EFD8"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "draw": [
+    {
+     "type": "text",
+     "x": 42,
+     "y": 98,
+     "text": "{has(d.alarm.next) ? '' : 'Alarm'}",
+     "size": 14,
+     "weight": 700,
+     "fill": "#E9E6FF",
+     "anchor": "middle",
+     "maxWidth": 54
+    },
+    {
+     "type": "circle",
+     "cx": 42,
+     "cy": 131,
+     "r": 21,
+     "fill": "#FFFAEE"
+    },
+    {
+     "type": "icon",
+     "name": "alarm",
+     "cx": 42,
+     "cy": 131,
+     "size": 24,
+     "fill": "#3A2340"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "draw": [
+    {
+     "type": "text",
+     "x": 111,
+     "y": 98,
+     "text": "4 min",
+     "size": 14,
+     "weight": 700,
+     "fill": "#FFE6F2",
+     "anchor": "middle",
+     "maxWidth": 54
+    },
+    {
+     "type": "circle",
+     "cx": 111,
+     "cy": 131,
+     "r": 21,
+     "fill": "#FFFAEE"
+    },
+    {
+     "type": "icon",
+     "name": "coffee",
+     "cx": 111,
+     "cy": 131,
+     "size": 24,
+     "fill": "#3A2340"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "draw": [
+    {
+     "type": "text",
+     "x": 180,
+     "y": 98,
+     "text": "{date('EEE d')}",
+     "size": 14,
+     "weight": 700,
+     "fill": "#FFF1E6",
+     "anchor": "middle",
+     "maxWidth": 54
+    },
+    {
+     "type": "circle",
+     "cx": 180,
+     "cy": 131,
+     "r": 21,
+     "fill": "#FFFAEE"
+    },
+    {
+     "type": "icon",
+     "name": "calendar",
+     "cx": 180,
+     "cy": 131,
+     "size": 24,
+     "fill": "#3A2340"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "draw": [
+    {
+     "type": "text",
+     "x": 249,
+     "y": 98,
+     "text": "Music",
+     "size": 14,
+     "weight": 700,
+     "fill": "#4A1F2B",
+     "anchor": "middle",
+     "maxWidth": 54
+    },
+    {
+     "type": "circle",
+     "cx": 249,
+     "cy": 131,
+     "r": 21,
+     "fill": "#FFFAEE"
+    },
+    {
+     "type": "icon",
+     "name": "music",
+     "cx": 249,
+     "cy": 131,
+     "size": 24,
+     "fill": "#3A2340"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "draw": [
+    {
+     "type": "text",
+     "x": 318,
+     "y": 98,
+     "text": "Maps",
+     "size": 14,
+     "weight": 700,
+     "fill": "#4A1F2B",
+     "anchor": "middle",
+     "maxWidth": 54
+    },
+    {
+     "type": "circle",
+     "cx": 318,
+     "cy": 131,
+     "r": 21,
+     "fill": "#FFFAEE"
+    },
+    {
+     "type": "icon",
+     "name": "location",
+     "cx": 318,
+     "cy": 131,
+     "size": 24,
+     "fill": "#3A2340"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "x": 42,
+   "y": 98,
+   "text": "{d.alarm.next|time}",
+   "size": 14,
+   "weight": 700,
+   "fill": "#E9E6FF",
+   "anchor": "middle",
+   "maxWidth": 54,
+   "if": "has(d.alarm.next)"
+  }
+ ],
+ "taps": [
+  {
+   "area": [
+    8,
+    6,
+    68,
+    158
+   ],
+   "do": "open:alarms",
+   "label": "Alarms"
+  },
+  {
+   "area": [
+    77,
+    6,
+    68,
+    158
+   ],
+   "do": "open:timer:4",
+   "label": "Tea for four minutes"
+  },
+  {
+   "area": [
+    146,
+    6,
+    68,
+    158
+   ],
+   "do": "open:calendar",
+   "label": "Calendar"
+  },
+  {
+   "area": [
+    215,
+    6,
+    68,
+    158
+   ],
+   "do": "open:music",
+   "label": "Music"
+  },
+  {
+   "area": [
+    284,
+    6,
+    68,
+    158
+   ],
+   "do": "open:maps",
+   "label": "Maps"
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+{
+  "name": "Rock paper scissors",
+  "size": [360, 170],
+  "loop": 12,
+  "data": {
+    "you": { "type": "counter", "resets": "never", "sample": 3 },
+    "phone": { "type": "counter", "resets": "never", "sample": 2 },
+    "wins": { "type": "counter", "resets": "never", "sample": 2 },
+    "lost": { "type": "counter", "resets": "never", "sample": 1 },
+    "rounds": { "type": "counter", "resets": "never", "sample": 5 }
+  },
+  "let": {
+    "rockA": "'M-38 12 L-29 -15 L-8 -31 L20 -28 L38 -5 L34 21 L12 31 L-22 29 Z'",
+    "rockB": "'M-38 12 L-29 -15 L-8 -31 L20 -28 L38 -5 L34 21 L12 31 L-22 29 Z M-29 -15 L-4 -6 L20 -28 M-4 -6 L2 12 M38 -5 L16 4'",
+    "paperA": "'M-28 -36 L10 -36 L28 -18 L28 36 L-28 36 Z'",
+    "paperB": "'M-28 -36 L10 -36 L28 -18 L28 36 L-28 36 Z M10 -36 L10 -18 L28 -18 M-14 -4 L14 -4 M-14 9 L14 9 M-14 22 L4 22'",
+    "cutA": "'M-14 10 L12 -38 C17 -38 19 -33 17 -28 L-2 16 Z M14 10 L-12 -38 C-17 -38 -19 -33 -17 -28 L2 16 Z M-30 24 A13 13 0 1 1 -4 24 A13 13 0 1 1 -30 24 Z M4 24 A13 13 0 1 1 30 24 A13 13 0 1 1 4 24 Z'",
+    "cutB": "'M-11 14 L12 -38 C17 -38 19 -33 17 -28 L-4 16 M11 14 L-12 -38 C-17 -38 -19 -33 -17 -28 L4 16 M-30 24 A13 13 0 1 1 -4 24 A13 13 0 1 1 -30 24 Z M4 24 A13 13 0 1 1 30 24 A13 13 0 1 1 4 24 Z M0 -6 L0 -5'",
+    "played": "you.value > 0",
+    "result": "played ? (you.value - phone.value + 3) % 3 : -1",
+    "w": "wins.value + (result == 1)",
+    "l": "lost.value + (result == 2)",
+    "end": "w > 4 || l > 4",
+    "shown": "rounds_age > 1.1",
+    "k": "clamp((rounds_age - 1.1) / 0.6, 0, 1)",
+    "blink": "floor(rounds_age / 0.11) % 3"
+  },
+  "draw": [
+    { "type": "rect", "x": 8, "y": 6, "width": 60, "height": 158, "rx": 30, "fill": "#2E3DB8" },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "group", "translate": [38, "34 + i * 51"], "draw": [
+        { "type": "circle", "if": "you.value == i + 1", "cx": 0, "cy": 0, "r": 25, "fill": "#FFD23F" },
+        { "type": "path", "d": "{i == 0 ? rockA : i == 1 ? paperA : cutA}", "scale": 0.43, "fill": "{you.value == i + 1 ? '#FF6F6F' : '#FF8FA3'}", "translate": [1.2, 1.2] },
+        { "type": "path", "d": "{i == 0 ? rockB : i == 1 ? paperB : cutB}", "scale": 0.43, "stroke": "{you.value == i + 1 ? '#2E3DB8' : '#FFF4DF'}", "strokeWidth": 6.5, "cap": "round", "join": "round" }
+      ] }
+    ] },
+    { "type": "repeat", "count": 2, "draw": [
+      { "type": "group", "translate": ["143 + i * 141", 85], "draw": [
+        { "type": "rect", "x": -67, "y": -79, "width": 134, "height": 158, "rx": 42, "fill": "#FFF4DF" },
+        { "type": "rect", "if": "result == i + 1", "x": -67, "y": -79, "width": 134, "height": 158, "rx": 42, "fill": "#FFD23F", "opacity": "ease(k * 2)" },
+        { "type": "repeat", "count": 5, "index": "j", "draw": [
+          { "type": "circle", "cx": "j * 14 - 28", "cy": 59, "r": 4.5, "stroke": "#2E3DB8", "strokeWidth": 2 },
+          { "type": "circle", "if": "j < (i == 0 ? wins.value : lost.value)", "cx": "j * 14 - 28", "cy": 59, "r": 4.5, "fill": "#2E3DB8" },
+          { "type": "circle", "if": "result == i + 1 && j == (i == 0 ? wins.value : lost.value)", "cx": "j * 14 - 28", "cy": 59, "r": "4.5 * spring(k)", "fill": "#2E3DB8" }
+        ] }
+      ] }
+    ] },
+    { "type": "text", "if": "!shown || result == 2 || !played", "x": 143, "y": 37, "text": "You", "size": 17, "weight": 800, "anchor": "middle", "fill": "#2E3DB8" },
+    { "type": "text", "if": "shown && (result == 1 || result == 0)", "x": 143, "y": 37, "text": "{result == 0 ? 'A draw' : end ? 'Champion' : 'You win'}", "size": 17, "weight": 800, "anchor": "middle", "maxWidth": 104, "fill": "#2E3DB8" },
+    { "type": "text", "if": "!shown || result == 1 || !played", "x": 284, "y": 37, "text": "Phone", "size": 17, "weight": 800, "anchor": "middle", "fill": "#2E3DB8" },
+    { "type": "text", "if": "shown && (result == 2 || result == 0)", "x": 284, "y": 37, "text": "{result == 0 ? 'A draw' : end ? 'Champion' : 'Phone wins'}", "size": 17, "weight": 800, "anchor": "middle", "maxWidth": 104, "fill": "#2E3DB8" },
+    { "type": "group", "if": "played", "translate": [143, 89], "rotate": "3 * sin(t * pi / 3) + (result == 1 ? 10 * sin(k * 4 * pi) * (1 - k) : 0)", "scale": "spring(clamp(rounds_age / 0.5, 0, 1)) * (result == 2 ? 1 - 0.18 * ease(k) : 1)", "draw": [
+      { "type": "path", "d": "{you.value == 1 ? rockA : you.value == 2 ? paperA : cutA}", "translate": [4, 3], "fill": "#FF5D7A", "blend": "multiply" },
+      { "type": "path", "d": "{you.value == 1 ? rockB : you.value == 2 ? paperB : cutB}", "stroke": "#2E3DB8", "strokeWidth": 4.5, "cap": "round", "join": "round" }
+    ] },
+    { "type": "repeat", "if": "played", "count": 3, "draw": [
+      { "type": "group", "if": "shown ? phone.value == i + 1 : blink == i", "translate": [284, 89], "rotate": "-3 * sin(t * pi / 3) + (result == 2 ? 10 * sin(k * 4 * pi) * (1 - k) : 0)", "scale": "shown ? (result == 1 ? 1 - 0.18 * ease(k) : 1) : 0.8", "draw": [
+        { "type": "path", "d": "{i == 0 ? rockA : i == 1 ? paperA : cutA}", "translate": [4, 3], "fill": "#FF5D7A", "blend": "multiply" },
+        { "type": "path", "d": "{i == 0 ? rockB : i == 1 ? paperB : cutB}", "stroke": "#2E3DB8", "strokeWidth": 4.5, "cap": "round", "join": "round" }
+      ] }
+    ] },
+    { "type": "group", "if": "!played", "draw": [
+      { "type": "text", "x": 143, "y": 88, "text": "Pick one", "size": 22, "weight": 800, "anchor": "middle", "valign": "middle", "fill": "#FF5D7A" },
+      { "type": "path", "d": "M12 -10 L0 0 L12 10 M0 0 L30 0", "translate": ["128 + 4 * sin(t * pi / 1.5)", 113], "stroke": "#FF5D7A", "strokeWidth": 4.5, "cap": "round", "join": "round" },
+      { "type": "text", "x": 284, "y": 91, "text": "?", "size": 70, "weight": 800, "anchor": "middle", "valign": "middle", "fill": "#FF5D7A", "rotate": "6 * sin(t * pi / 3)" }
+    ] }
+  ],
+  "taps": [
+    { "count": 3, "area": [0, "8 + i * 51", 74, 52], "do": ["set:wins:{end ? 0 : w}", "set:lost:{end ? 0 : l}", "set:you:{i + 1}", "roll:phone:3", "add:rounds"], "label": "{i == 0 ? 'Rock' : i == 1 ? 'Paper' : 'Scissors'}" }
+  ]
+}

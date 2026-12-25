@@ -36,6 +36,15 @@ class FitTest {
         assertEquals("a single long word too", listOf("Donaudampf…"), fit.into("Donaudampfschifffahrt", 20f, 77f, 1).lines)
     }
 
+    @Test fun `a number is never cut, because it would look like another one`() {
+        val fitted = fit.into("1,234,500", 20f, 45f, 1)
+        assertEquals(listOf("1,234,500"), fitted.lines)
+        assertEquals(10f, fitted.size, 0.01f)
+        assertEquals(listOf("Leave at…"), fit.into("Leave at 10:35", 20f, 85f, 1).lines)
+        assertEquals("a year at the end that fits stays", listOf("Trip to Rome 2027 and…"), fit.into("Trip to Rome 2027 and more", 20f, 157f, 1).lines)
+        assertEquals("no width, no size", 14f, fit.into("1500", 20f, 0f, 1).size, 0.01f)
+    }
+
     @Test fun `line breaks are kept, and what they push out is not lost without a sign`() {
         assertEquals(listOf("a", "b"), fit.into("a\nb", 20f, 100f, 3).lines)
         assertEquals(listOf("a", "b c d"), fit.into("a\nb\nc\nd", 20f, 100f, 2).lines)

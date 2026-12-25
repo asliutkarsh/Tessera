@@ -1,0 +1,56 @@
+{
+  "name": "Jar of fireflies",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "b": { "type": "device" } },
+  "let": {
+    "ok": "has(b.battery.level)",
+    "lv": "ok ? clamp(b.battery.level / 100, 0, 1) : 0.5",
+    "ch": "b.battery.charging ? 1 : 0",
+    "bugs": "ceil(lv * 24)",
+    "glow": "(0.12 + 0.88 * lv) * (0.9 + 0.1 * sin(t * pi / 2))",
+    "a": "t * pi / 6"
+  },
+  "background": { "linear": [0, -10, 0, 180], "colors": ["#0B2B2C", "#15483F", "#2C6A48"] },
+  "draw": [
+    { "type": "repeat", "count": 8, "draw": [
+      { "type": "circle", "cx": "rnd(i, -20, 190)", "cy": "rnd(i + 9, -10, 110)", "r": "6 + rnd(i + 20) * 14", "fill": "#A8D672", "opacity": "0.05 + 0.06 * pulse(t / 12 + rnd(i))" }
+    ] },
+    { "type": "path", "d": "M -70 -60 L 12 -60 C -2 0 4 60 -8 118 L -70 130 Z M 240 -60 L 152 -60 C 168 -10 160 60 176 120 L 240 130 Z", "fill": "#082322", "opacity": 0.85 },
+    { "type": "circle", "cx": 85, "cy": 92, "r": 98, "fill": { "radial": [85, 92, 98], "colors": ["#F3FF9A", "#D9F56A77", "#D9F56A00"], "stops": [0, 0.45, 1] }, "opacity": "glow * 0.55" },
+
+    { "type": "path", "d": "M -70 138 C -20 128 20 136 40 140 L 130 140 C 150 134 200 130 240 138 L 240 260 L -70 260 Z", "fill": "#0A2A24" },
+    { "type": "ellipse", "cx": 85, "cy": 148, "rx": 62, "ry": 11, "fill": "#8A6B3E" },
+    { "type": "ellipse", "cx": 85, "cy": 148, "rx": 46, "ry": 7.5, "stroke": "#6B4F2C", "strokeWidth": 1.6 },
+    { "type": "path", "d": "M 23 148 C 23 162 147 162 147 148 L 154 260 L 14 260 Z", "fill": { "linear": [20, 0, 150, 0], "colors": ["#4A3520", "#6E5230", "#33240F"] } },
+    { "type": "ellipse", "cx": 85, "cy": 148, "rx": 44, "ry": 6, "fill": "#F3FF9A", "opacity": "glow * 0.6" },
+
+    { "type": "path", "d": "M 47 46 C 40 52 36 58 36 68 L 36 134 C 36 144 42 149 52 149 L 118 149 C 128 149 134 144 134 134 L 134 68 C 134 58 130 52 123 46 Z", "fill": { "linear": [36, 0, 134, 0], "colors": ["#D7FFE44A", "#D7FFE416", "#D7FFE438"] }, "stroke": "#CFF5DC", "strokeWidth": 2.2, "opacity": 0.85 },
+
+    { "type": "circle", "cx": 85, "cy": 98, "r": 47, "fill": { "radial": [85, 98, 47], "colors": ["#12403ADD", "#12403AB0", "#12403A00"], "stops": [0, 0.5, 1] } },
+    { "type": "repeat", "count": "bugs", "draw": [
+      { "type": "group", "translate": ["85 + sin(i * 2.4) * (32 + rnd(i) * 7) + sin(a * (1 + i % 3) + i * 2) * 5", "96 + cos(i * 2.4) * (33 + rnd(i + 31) * 11) + cos(a * (1 + i % 2) + i * 1.3) * 5"], "opacity": "0.45 + 0.55 * pulse(t / 4 + rnd(i + 60))", "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": 13, "fill": { "radial": [0, 0, 13], "colors": ["#FFF8A8CC", "#E9FF6A00"] } },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 2.7, "fill": "#FFFFE0" }
+      ] }
+    ] },
+
+    { "type": "path", "d": "M 47 70 L 47 126", "stroke": "#FFFFFF", "strokeWidth": 5, "opacity": 0.4 },
+    { "type": "path", "d": "M 47 136 L 47 137", "stroke": "#FFFFFF", "strokeWidth": 5, "opacity": 0.4 },
+    { "type": "path", "d": "M 124 66 L 124 84", "stroke": "#FFFFFF", "strokeWidth": 3, "opacity": 0.3 },
+
+    { "type": "group", "rotate": "ch ? -20 + sin(t * pi / 3) * 2 : 0", "pivot": [44, 46], "draw": [
+      { "type": "rect", "x": 45, "y": 29, "width": 80, "height": 9, "rx": 3, "fill": { "linear": [45, 0, 125, 0], "colors": ["#C98A4A", "#FFD79A", "#9A6230"] } },
+      { "type": "rect", "x": 43, "y": 37, "width": 84, "height": 11, "rx": 3, "fill": { "linear": [43, 0, 127, 0], "colors": ["#B5763A", "#F4C07C", "#83501F"] } },
+      { "type": "path", "d": "M 47 42.5 L 123 42.5", "stroke": "#6E4218", "strokeWidth": 1.4, "opacity": 0.6 }
+    ] },
+    { "type": "repeat", "if": "ch", "count": 4, "draw": [
+      { "type": "group", "translate": ["mix(right + 12, 112, easeOut(fract(t / 6 + i / 4))) + sin(t * pi + i) * 3", "mix(10 + i * 9, 66, easeIn(fract(t / 6 + i / 4)))"], "opacity": "smoothstep(0, 0.15, fract(t / 6 + i / 4)) * (1 - smoothstep(0.85, 1, fract(t / 6 + i / 4)))", "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": 10, "fill": { "radial": [0, 0, 10], "colors": ["#FFF8A8CC", "#E9FF6A00"] } },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 2.4, "fill": "#FFFFE0" }
+      ] }
+    ] },
+
+    { "type": "text", "x": 85, "y": 109, "anchor": "middle", "text": "{b.battery.level|0}{ok ? '%' : ''}", "size": 34, "weight": 700, "font": "serif", "maxWidth": 70, "fill": "#FFFDE6" }
+  ]
+}

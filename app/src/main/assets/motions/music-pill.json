@@ -1,0 +1,36 @@
+{
+  "name": "Music pill",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "phone": { "type": "device" } },
+  "let": {
+    "panel": "dark ? '@primary900' : '@primary100'",
+    "sea": "dark ? '@primary800' : '@primary200'",
+    "ink": "dark ? '@primary50' : '@primary900'",
+    "key": "dark ? '@primary200' : '@primary600'",
+    "keyInk": "dark ? '@primary900' : '@primary50'",
+    "side": "dark ? '@third700' : '@third200'",
+    "sideInk": "dark ? '@third100' : '@third900'",
+    "on": "phone.playing",
+    "level": "128 - 84 * clamp(phone.volume / 100, 0, 1)"
+  },
+  "draw": [
+    { "type": "group", "clip": { "type": "rect", "x": 6, "y": 41, "width": 348, "height": 88, "rx": 44 }, "draw": [
+      { "type": "rect", "x": 6, "y": 41, "width": 348, "height": 88, "fill": "{panel}" },
+      { "type": "wave", "if": "phone.volume > 0", "y": "level + 2", "height": "on ? 5 : 1.5", "length": 87, "speed": "on ? 29 : 7.25", "fill": "{sea}" }
+    ] },
+    { "type": "flower", "cx": 51, "cy": 85, "r": 38, "petals": 9, "depth": 0.1, "rotate": "on ? t * 30 : 0", "fill": "{key}" },
+    { "type": "icon", "name": "{on ? 'pause' : 'play'}", "cx": 51, "cy": 85, "size": 36, "fill": "{keyInk}" },
+    { "type": "text", "x": 106, "y": 82, "text": "{on ? 'Playing' : 'Paused'}", "size": 24, "weight": 800, "fill": "{ink}" },
+    { "type": "text", "x": 107, "y": 104, "text": "{has(phone.volume) ? 'Volume ' + phone.volume : 'Tap to play'}", "size": 14, "weight": 600, "fill": "{ink}" },
+    { "type": "repeat", "count": 2, "draw": [
+      { "type": "rect", "x": "234 + i * 58", "y": 59, "width": 52, "height": 52, "rx": 26, "fill": "{side}" },
+      { "type": "icon", "name": "{i == 0 ? 'previous' : 'next'}", "cx": "260 + i * 58", "cy": 85, "size": 32, "fill": "{sideInk}" }
+    ] }
+  ],
+  "taps": [
+    { "area": [6, 41, 224, 88], "do": "media:play", "label": "Play or pause" },
+    { "area": [230, 41, 59, 88], "do": "media:previous", "label": "Previous song" },
+    { "area": [289, 41, 65, 88], "do": "media:next", "label": "Next song" }
+  ]
+}

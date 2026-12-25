@@ -1,0 +1,31 @@
+{
+  "name": "Quick note bar",
+  "size": [360, 170],
+  "loop": 6,
+  "data": {
+    "note": {"type": "text", "label": "Your note", "sample": "Ask Noor about the garden key"}
+  },
+  "let": {
+    "panel": "dark ? '@primary900' : '@primary100'",
+    "ink": "dark ? '@primary100' : '@primary900'",
+    "soft": "dark ? '@primary200' : '@primary700'",
+    "block": "dark ? '@primary800' : '@primary50'",
+    "strong": "dark ? '@primary200' : '@primary600'",
+    "onStrong": "dark ? '@primary900' : '@primary50'"
+  },
+  "draw": [
+    {"type": "rect", "x": 8, "y": 43, "width": 344, "height": 84, "rx": 42, "fill": "{panel}"},
+    {"type": "text", "x": 36, "y": 85, "text": "{note.value}", "size": "len(note.value) > 44 ? 16 : 17", "weight": 600, "fill": "{ink}", "maxWidth": 162, "lines": "len(note.value) > 44 ? 3 : len(note.value) > 19 ? 2 : 1", "valign": "middle", "if": "has(note.value)"},
+    {"type": "rect", "x": 33, "y": 71, "width": 3, "height": 28, "rx": 1.5, "fill": "{strong}", "opacity": "0.15 + 0.85 * smoothstep(0.1, 0.35, pingpong(t / 1.5))", "if": "!has(note.value)"},
+    {"type": "text", "x": 44, "y": 85, "text": "Take a note", "size": 21, "weight": 600, "fill": "{soft}", "valign": "middle", "if": "!has(note.value)"},
+    {"type": "circle", "cx": 239, "cy": 85, "r": 31, "fill": "{block}"},
+    {"type": "icon", "name": "camera", "cx": 239, "cy": 85, "size": 27, "fill": "{ink}"},
+    {"type": "flower", "cx": 309, "cy": 85, "r": 35, "petals": 9, "depth": 0.12, "fill": "{strong}", "rotate": "t * 40 / 6"},
+    {"type": "icon", "name": "mic", "cx": 309, "cy": 85, "size": 30, "fill": "{onStrong}"}
+  ],
+  "taps": [
+    {"area": [8, 43, 196, 84], "do": "edit:note", "label": "Write a note"},
+    {"area": [206, 48, 66, 74], "do": "open:camera", "label": "Take a picture"},
+    {"area": [272, 43, 80, 84], "do": "open:voice", "label": "Say it"}
+  ]
+}

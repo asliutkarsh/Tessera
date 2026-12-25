@@ -1,0 +1,39 @@
+{
+  "name": "Window light",
+  "size": [360, 170],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "sun": "clamp((minutes - 360) / 720, 0, 1)",
+    "day": "smoothstep(330, 480, minutes) * (1 - smoothstep(1050, 1170, minutes))",
+    "gold": "clamp(1 - abs(minutes - 1080) / 110, 0, 1)",
+    "sway": "sin(a) * 2 + sin(a * 2 + 1) * 1.2"
+  },
+  "background": { "linear": [0, 0, 360, 170], "colors": ["#1C2444", "#2B3560", "#232B50"] },
+  "draw": [
+    { "type": "rect", "x": -80, "y": -80, "width": 520, "height": 340, "fill": { "linear": [0, 0, 360, 170], "colors": ["#D98E6B", "#CF7F60", "#B9674F"] }, "opacity": "day" },
+    { "type": "group", "translate": ["-156 + (0.5 - sun) * 26", "abs(sun - 0.5) * 10"], "draw": [
+      { "type": "path", "d": "M190 -6L330 28L300 214L160 182Z", "fill": { "mix": ["#8FA6E8", "#FFD9A6"], "by": "day" }, "opacity": 0.16 },
+      { "type": "group", "clip": "M196 2L256 17L247 69L187 54Z M263 19L323 34L314 86L254 71Z M186 61L246 76L237 128L177 113Z M253 78L313 93L304 145L244 130Z M176 120L236 135L227 187L167 172Z M243 136L303 151L294 203L234 188Z", "draw": [
+        { "type": "rect", "x": 150, "y": -10, "width": 190, "height": 230, "fill": { "linear": [190, 0, 290, 200], "colors": ["#AEBFF2", "#6F86CE"] } },
+        { "type": "rect", "x": 150, "y": -10, "width": 190, "height": 230, "fill": { "linear": [190, 0, 290, 200], "colors": ["#FFF1CF", "#FFD79B"] }, "opacity": "day" },
+        { "type": "rect", "x": 150, "y": -10, "width": 190, "height": 230, "fill": "#FF9C57", "opacity": "gold * 0.7" },
+
+        { "type": "group", "translate": [345, 196], "rotate": "-34 + sway", "opacity": 0.8, "draw": [
+          { "type": "path", "d": "M0 0C-8 -60 2 -110 -14 -190", "stroke": { "mix": ["#2B3560", "#C9795B"], "by": "day" }, "strokeWidth": 3 },
+          { "type": "repeat", "count": 13, "draw": [
+            { "type": "path", "d": "M0 0C6 -10 24 -13 40 -2C26 9 9 9 0 0Z", "translate": ["-3 - i * 0.7", "-22 - i * 13"], "rotate": "(i % 2 ? -28 : -152) + sin(a * 2 + i * 0.9) * 4", "scale": "1.15 - i * 0.04", "fill": { "mix": ["#2B3560", "#C9795B"], "by": "day" } }
+          ] }
+        ] },
+        { "type": "group", "translate": [140, 150], "rotate": "50 + sin(a + 1) * 2.4", "opacity": 0.42, "draw": [
+          { "type": "path", "d": "M0 0C6 -40 -4 -80 6 -120", "stroke": { "mix": ["#2B3560", "#C9795B"], "by": "day" }, "strokeWidth": 4 },
+          { "type": "repeat", "count": 8, "draw": [
+            { "type": "path", "d": "M0 0C8 -14 30 -18 50 -3C32 12 12 12 0 0Z", "translate": ["2 + i * 0.4", "-26 - i * 13"], "rotate": "(i % 2 ? -24 : -156) + sin(a * 2 + i) * 4", "fill": { "mix": ["#2B3560", "#C9795B"], "by": "day" } }
+          ] }
+        ] }
+      ] }
+    ] },
+    { "type": "text", "x": 336, "y": 92, "anchor": "end", "text": "{time}", "size": 54, "weight": 600, "maxWidth": 150, "fill": { "mix": ["#F4F6FF", "#421810"], "by": "(day - 0.78) * 60" } },
+    { "type": "text", "x": 338, "y": 114, "anchor": "end", "text": "{date('EEEE d MMMM')}", "size": 13, "weight": 600, "maxWidth": 146, "fill": { "mix": ["#E3E8FF", "#421810"], "by": "(day - 0.78) * 60" } }
+  ]
+}

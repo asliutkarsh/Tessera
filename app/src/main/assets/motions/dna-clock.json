@@ -1,0 +1,27 @@
+{
+  "name": "DNA clock",
+  "size": [360, 170],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "h": "minutes / 60",
+    "left_m": "1440 - minutes"
+  },
+  "background": { "linear": [0, 0, 300, 170], "colors": ["#F6FBF4", "#DFF3EC", "#C5E6E4"] },
+  "draw": [
+    { "type": "repeat", "count": 7, "draw": [
+      { "type": "path", "d": "M 0 -14 L 12.1 -7 L 12.1 7 L 0 14 L -12.1 7 L -12.1 -7 Z", "translate": ["rnd(i, 10, 350) + 3 * sin(a + i)", "rnd(i + 20, top, bottom) + 3 * cos(a + i * 2)"], "rotate": "rnd(i + 40) * 60", "scale": "1 + rnd(i + 60) * 1.4", "stroke": "#FFFFFF", "strokeWidth": 2, "opacity": 0.55 }
+    ] },
+    { "type": "repeat", "count": 33, "draw": [
+      { "type": "line", "x1": "i * 14 - 51", "y1": "112 + 36 * sin(a * 2 + i * 0.42 - 1.89)", "x2": "i * 14 - 37", "y2": "112 + 36 * sin(a * 2 + i * 0.42 - 1.47)", "stroke": "#2F6F86", "strokeWidth": 3.4, "cap": "round" },
+      { "type": "line", "x1": "i * 14 - 51", "y1": "112 - 36 * sin(a * 2 + i * 0.42 - 1.89)", "x2": "i * 14 - 37", "y2": "112 - 36 * sin(a * 2 + i * 0.42 - 1.47)", "stroke": "#8CC3C9", "strokeWidth": 3.4, "cap": "round" }
+    ] },
+    { "type": "repeat", "count": 24, "draw": [
+      { "type": "line", "x1": "19 + i * 14", "y1": 112, "x2": "19 + i * 14", "y2": "112 + 33 * sin(a * 2 + i * 0.42 + 0.21)", "stroke": { "mix": ["#BFDCDC", "{i % 4 == 0 ? '#F2644E' : i % 4 == 1 ? '#2FA39A' : i % 4 == 2 ? '#F5AE34' : '#7A5BC4'}"], "by": "clamp(h - i, 0, 1)" }, "strokeWidth": 5, "cap": "butt" },
+      { "type": "line", "x1": "19 + i * 14", "y1": 112, "x2": "19 + i * 14", "y2": "112 - 33 * sin(a * 2 + i * 0.42 + 0.21)", "stroke": { "mix": ["#D3E8E6", "{i % 4 == 0 ? '#F5AE34' : i % 4 == 1 ? '#7A5BC4' : i % 4 == 2 ? '#F2644E' : '#2FA39A'}"], "by": "clamp(h - i, 0, 1)" }, "strokeWidth": 5, "cap": "butt" }
+    ] },
+    { "type": "text", "x": 24, "y": 54, "text": "{time}", "size": 40, "weight": 800, "fill": "#1D4657" },
+    { "type": "text", "x": 336, "y": 36, "anchor": "end", "text": "{floor(left_m / 60)} h {left_m % 60|00} min", "size": 16, "weight": 800, "fill": "#1D4657" },
+    { "type": "text", "x": 336, "y": 53, "anchor": "end", "text": "left of today", "size": 12, "weight": 600, "fill": "#3E7383" }
+  ]
+}

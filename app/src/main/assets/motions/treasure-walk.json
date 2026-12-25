@@ -1,0 +1,83 @@
+{
+  "name": "Treasure walk",
+  "size": [360, 360],
+  "loop": 12,
+  "data": { "steps": { "type": "steps", "goal": 8000 } },
+  "let": {
+    "coast": "'M58 222 C40 206 52 178 76 174 C92 170 92 152 110 150 C126 148 134 156 150 144 C164 132 172 114 196 116 C214 116 220 100 242 97 C262 94 276 106 292 103 C316 100 336 124 330 148 C326 166 342 178 338 202 C334 222 314 226 322 246 C332 268 312 296 288 294 C268 292 262 312 240 318 C220 322 208 306 188 312 C166 320 150 332 126 326 C108 322 104 308 84 308 C62 308 46 288 56 266 C64 250 72 236 58 222 Z'",
+    "trail": "'M84 262 C112 306 178 300 172 256 C166 222 100 236 104 194 C108 160 168 172 188 194 C206 214 200 274 244 274 C296 274 310 214 288 192 C270 174 262 166 270 146'",
+    "goal": "has(steps.goal) ? max(steps.goal, 1) : 8000",
+    "share": "min(steps_shown / goal, 1)",
+    "found": "steps.value >= goal ? 1 : 0",
+    "a": "t * pi / 6"
+  },
+  "background": { "radial": [180, 170, 300], "colors": ["#FBE9BF", "#EFCF94", "#C99A5E"] },
+  "draw": [
+    { "type": "repeat", "count": 20, "draw": [
+      { "type": "path", "d": "M-9 0 Q-4.5 -5 0 0 Q4.5 -5 9 0", "translate": ["left + 14 + (i % 5) * (right - left) / 5 + (floor(i / 5) % 2) * 34 + 4 * sin(a * 2 + i)", "top + 100 + floor(i / 5) * (bottom - top - 100) / 4"], "stroke": "#8A5A34", "strokeWidth": 1.6, "cap": "round", "opacity": 0.4 }
+    ] },
+    { "type": "path", "d": "{coast}", "stroke": "#8A5A34", "strokeWidth": 22, "opacity": 0.13 },
+    { "type": "path", "d": "{coast}", "stroke": "#8A5A34", "strokeWidth": 11, "opacity": 0.2 },
+    { "type": "path", "d": "{coast}", "fill": { "linear": [80, 110, 280, 320], "colors": ["#DDD08C", "#C9BE78", "#E9C988"] }, "stroke": "#6B4226", "strokeWidth": 2.4 },
+
+    { "type": "path", "d": "M150 176 L172 128 C176 122 184 122 188 128 L206 162 L216 146 C219 142 224 142 227 147 L242 174 Z", "fill": { "linear": [150, 122, 240, 176], "colors": ["#F6E2AE", "#B98C56"] }, "stroke": "#6B4226", "strokeWidth": 2 },
+    { "type": "path", "d": "M172 128 C176 122 184 122 188 128 L192 136 L184 134 L179 141 L173 134 L168 137 Z", "fill": "#D9512C", "stroke": "#6B4226", "strokeWidth": 1.6 },
+    { "type": "path", "d": "M186 146 L198 174 M181 152 L186 174 M224 156 L231 174", "stroke": "#6B4226", "strokeWidth": 1.6, "cap": "round", "opacity": 0.6 },
+    { "type": "repeat", "count": 4, "draw": [
+      { "type": "circle", "cx": "180 + fract(t / 6 + i / 4) * 16 + 3 * sin(a * 2 + i)", "cy": "122 - fract(t / 6 + i / 4) * 34", "r": "4 + fract(t / 6 + i / 4) * 7", "fill": "#A07A58", "opacity": "0.4 * pulse(t / 6 + i / 4)" }
+    ] },
+    { "type": "path", "d": "M118 202 C112 192 128 184 142 188 C156 186 162 198 154 206 C146 214 126 214 118 202 Z", "fill": "#7FBDB4", "stroke": "#6B4226", "strokeWidth": 1.8 },
+    { "type": "path", "d": "M127 200 Q132 196 137 200 M139 205 Q144 201 149 205", "stroke": "#FBE9BF", "strokeWidth": 1.5, "cap": "round" },
+    { "type": "repeat", "count": 5, "draw": [
+      { "type": "group", "translate": ["i < 3 ? 226 + i * 18 : 60 + i * 17", "i < 3 ? 234 + (i % 2) * 11 : 274 + (i % 2) * 8"], "scale": "0.85 + rnd(i) * 0.25", "draw": [
+        { "type": "path", "d": "M0 0 C1 -8 0 -14 -3 -21", "stroke": "#7A4A28", "strokeWidth": 3, "cap": "round" },
+        { "type": "path", "d": "M0 0 C-6 -6 -14 -5 -18 2 C-12 0 -6 1 0 0 C-3 -9 -10 -14 -17 -11 C-10 -9 -5 -5 0 0 C3 -10 10 -14 17 -11 C10 -9 5 -5 0 0 C6 -6 14 -4 17 4 C11 1 6 1 0 0 Z", "translate": [-3, -21], "rotate": "5 * sin(a * 2 + i * 1.7)", "fill": "#5E8A4C", "stroke": "#4A5A2C", "strokeWidth": 1 }
+      ] }
+    ] },
+
+    { "type": "repeat", "count": 34, "draw": [
+      { "type": "path", "d": "{trail}", "trim": ["i / 34", "i / 34 + 0.016"], "stroke": "{share * 34 > i ? '#C2272D' : '#6B4226'}", "strokeWidth": "share * 34 > i ? 4.6 : 3", "cap": "round", "opacity": "share * 34 > i ? 1 : 0.42" }
+    ] },
+    { "type": "group", "translate": [272, 128], "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 26, "fill": { "radial": [0, 0, 26], "colors": ["#FFF6CE", "#FFF6CE00"] }, "opacity": "0.6 + 0.35 * sin(a * 4)" },
+      { "type": "path", "d": "M-10 -10 C-3 -4 4 4 11 10 M10 -11 C4 -4 -4 3 -10 11", "stroke": "#C2272D", "strokeWidth": 6, "cap": "round", "scale": "1 + 0.06 * sin(a * 4)" },
+      { "type": "group", "if": "found", "translate": [0, "-2 - 2 * abs(sin(a * 4))"], "draw": [
+        { "type": "path", "d": "M-17 -2 C-17 -15 17 -15 17 -2 Z", "fill": "#A5603A", "stroke": "#5A2E1A", "strokeWidth": 2 },
+        { "type": "path", "d": "M-17 0 Q0 -9 17 0 L17 13 L-17 13 Z", "fill": "#C67C4A", "stroke": "#5A2E1A", "strokeWidth": 2 },
+        { "type": "path", "d": "M-13 1 Q0 -8 13 1 Z", "fill": "#FFD34F" },
+        { "type": "rect", "x": -3.5, "y": 2, "width": 7, "height": 7, "rx": 1.5, "fill": "#FFD34F", "stroke": "#5A2E1A", "strokeWidth": 1.4 }
+      ] }
+    ] },
+    { "type": "path", "if": "1 - found", "d": "{trail}", "trim": ["min(share, 0.999)", "min(share, 0.999) + 0.0006"], "stroke": "#C2272D", "strokeWidth": "14 + 20 * fract(t / 3)", "cap": "round", "opacity": "0.4 * (1 - fract(t / 3))" },
+    { "type": "path", "if": "1 - found", "d": "{trail}", "trim": ["min(share, 0.999)", "min(share, 0.999) + 0.0006"], "stroke": "#FFF6DF", "strokeWidth": 18, "cap": "round" },
+    { "type": "path", "if": "1 - found", "d": "{trail}", "trim": ["min(share, 0.999)", "min(share, 0.999) + 0.0006"], "stroke": "#C2272D", "strokeWidth": 11, "cap": "round" },
+
+    { "type": "group", "translate": ["40 + 5 * sin(a)", "318 + 1.5 * sin(a * 3)"], "rotate": "4 * sin(a * 2)", "draw": [
+      { "type": "path", "d": "M-17 2 L17 2 C15 10 9 13 0 13 C-9 13 -15 10 -17 2 Z", "fill": "#8A4E2C", "stroke": "#5A2E1A", "strokeWidth": 1.6 },
+      { "type": "path", "d": "M0 2 L0 -26 M2 -24 C16 -20 17 -8 15 -2 L2 -2 Z", "fill": "#FFF6DF", "stroke": "#5A2E1A", "strokeWidth": 1.8 },
+      { "type": "path", "d": "M-2 -18 C-11 -14 -13 -7 -12 -2 L-2 -2 Z", "fill": "#E9A07A", "stroke": "#5A2E1A", "strokeWidth": 1.6 }
+    ] },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "path", "d": "M-9 6 C-9 -9 9 -9 9 6", "translate": ["308 + i * 19 + 3 * sin(a)", "330 + 2.5 * sin(a * 3 - i)"], "scale": "1 - i * 0.2", "stroke": "#3F8580", "strokeWidth": 6, "cap": "round" }
+    ] },
+    { "type": "group", "translate": ["287 + 3 * sin(a)", "330 + 2 * sin(a * 3 + 1)"], "rotate": "4 * sin(a * 3)", "draw": [
+      { "type": "path", "d": "M4 6 C6 -4 4 -12 -2 -15", "stroke": "#3F8580", "strokeWidth": 7, "cap": "round" },
+      { "type": "path", "d": "M4 -20 C-2 -25 -10 -21 -15 -16 C-13 -11 -4 -10 2 -12 Z", "fill": "#3F8580" },
+      { "type": "circle", "cx": -4, "cy": -18, "r": 1.4, "fill": "#FFF6DF" }
+    ] },
+    { "type": "path", "d": "M272 338 Q278 333 284 338 Q290 333 296 338 Q302 333 308 338 Q314 333 320 338 Q326 333 332 338 Q338 333 344 338 Q350 333 356 338", "stroke": "#8A5A34", "strokeWidth": 1.8, "cap": "round", "opacity": 0.7 },
+    { "type": "group", "translate": [312, 50], "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 25, "stroke": "#6B4226", "strokeWidth": 1.6, "opacity": 0.7 },
+      { "type": "path", "d": "M0 -21 L4 -4 L21 0 L4 4 L0 21 L-4 4 L-21 0 L-4 -4 Z", "fill": "#EFD29A", "stroke": "#6B4226", "strokeWidth": 1.4 },
+      { "type": "group", "rotate": "24 * sin(a * 2) * sin(a) - 12", "draw": [
+        { "type": "path", "d": "M0 -20 L4.5 0 L-4.5 0 Z", "fill": "#C2272D" },
+        { "type": "path", "d": "M0 20 L4.5 0 L-4.5 0 Z", "fill": "#5A2E1A" },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 2.6, "fill": "#FFF6DF" }
+      ] }
+    ] },
+    { "type": "path", "d": "M180 -90 L180 450 M-90 180 L450 180", "stroke": "#7A4A28", "strokeWidth": 5, "opacity": 0.09 },
+    { "type": "path", "d": "M182.5 -90 L182.5 450 M-90 182.5 L450 182.5", "stroke": "#FFF9E6", "strokeWidth": 1.4, "opacity": 0.6 },
+    { "type": "text", "x": 26, "y": 72, "text": "{steps.value|#,##0}", "size": 58, "weight": 800, "maxWidth": 230, "fill": "#5A2414" },
+    { "type": "text", "x": 28, "y": 94, "text": "{found ? 'steps, treasure found!' : (has(steps.value) ? 'steps on the red trail' : 'Walk to find the treasure')}", "size": 13, "weight": 600, "maxWidth": 230, "fill": "#6B3A20" }
+  ]
+}

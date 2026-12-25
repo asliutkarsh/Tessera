@@ -1,0 +1,83 @@
+{
+  "name": "Planets today",
+  "size": [360, 360],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "d": "367 * year - floor(7 * (year + floor((month + 9) / 12)) / 4) + floor(275 * month / 9) + day - 730531",
+    "m1": "rad(174.795 + 4.0923344 * d)", "p1": "rad(77.456) + m1 + 0.4112 * sin(m1) + 0.0529 * sin(2 * m1)",
+    "p2": "rad(181.98 + 1.6021302 * d)",
+    "m3": "rad(357.529 + 0.9856 * d)", "p3": "rad(102.94) + m3 + 0.0334 * sin(m3)",
+    "m4": "rad(19.41 + 0.5240208 * d)", "p4": "rad(336.04) + m4 + 0.1868 * sin(m4)",
+    "m5": "rad(19.65 + 0.0830853 * d)", "p5": "rad(14.75) + m5 + 0.0968 * sin(m5)",
+    "m6": "rad(317.51 + 0.0334596 * d)", "p6": "rad(92.43) + m6 + 0.1078 * sin(m6)",
+    "p7": "rad(313.23 + 0.0117284 * d) + 0.0946 * sin(rad(142.27 + 0.0117 * d))",
+    "p8": "rad(304.88 + 0.005981 * d)",
+    "vx": "45 * cos(p2)",
+    "aside": "sin(p1) * sin(p2) < 0 && abs(vx) < 38 && abs(sin(p2)) < 0.99 ? (vx < 0 ? max(0, vx + 33) : min(0, vx - 33)) : 0",
+    "kx": "88 * (cos(a) - 0.78)",
+    "ky": "55 * sin(a)"
+  },
+  "background": { "radial": [180, 170, 290], "colors": ["#FCEFD3", "#F2D9A8", "#D8AE6C"] },
+  "draw": [
+    { "type": "repeat", "count": 12, "draw": [
+      { "type": "path", "d": "M 0 -7 L 1.6 -1.6 L 7 0 L 1.6 1.6 L 0 7 L -1.6 1.6 L -7 0 L -1.6 -1.6 Z", "translate": ["(i % 2 == 0 ? 1 : -1) * (145 + rnd(i) * 62) + 180", "(i % 4 < 2 ? 1 : -1) * (146 + rnd(i + 20) * 60) + 180"], "scale": "(0.35 + rnd(i + 40) * 0.6) * (0.85 + 0.25 * sin(a * (1 + i % 3) + i))", "fill": "#B5843A", "opacity": 0.75 }
+    ] },
+    { "type": "group", "translate": [180, 186], "draw": [
+      { "type": "circle", "cx": 2, "cy": 7, "r": 163, "fill": { "radial": [2, 7, 163], "colors": ["#5A3410", "#5A341099", "#5A341000"], "stops": [0, 0.94, 1] }, "opacity": 0.6 },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 158, "fill": { "linear": [-110, -120, 110, 120], "colors": ["#FFF0C4", "#E2B961", "#F6DC9A", "#B98639"] } },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 139, "fill": { "radial": [-30, -40, 190], "colors": ["#33498C", "#1B2A61", "#0C1538"] }, "stroke": "#8A5F22", "strokeWidth": 2 },
+      { "type": "repeat", "count": 12, "draw": [
+        { "type": "line", "x1": 0, "y1": -141, "x2": 0, "y2": -157, "rotate": ["-10 - i * 30", 0, 0], "stroke": "#6B4716", "strokeWidth": 1 },
+        { "type": "group", "rotate": "-25 - i * 30", "draw": [
+          { "type": "text", "x": 0, "y": -144.5, "anchor": "middle", "text": "{i==0?'Jan':i==1?'Feb':i==2?'Mar':i==3?'Apr':i==4?'May':i==5?'Jun':i==6?'Jul':i==7?'Aug':i==8?'Sep':i==9?'Oct':i==10?'Nov':'Dec'}", "size": 12, "weight": "i + 1 == month ? 800 : 600", "font": "serif", "fill": "{i + 1 == month ? '#9E2B1E' : '#4A300F'}" }
+        ] }
+      ] },
+      { "type": "repeat", "count": 30, "draw": [
+        { "type": "circle", "cx": "sin(i * 2.4) * sqrt(rnd(i + 2)) * 132", "cy": "cos(i * 2.4) * sqrt(rnd(i + 2)) * 132", "r": "0.5 + rnd(i + 30) * 0.7", "fill": "#FFFFFF", "opacity": "0.35 + 0.3 * sin(a * (1 + i % 3) + i)" }
+      ] },
+      { "type": "repeat", "count": 8, "draw": [
+        { "type": "arc", "cx": 0, "cy": 0, "r": "i==0?30:i==1?45:i==2?60:i==3?75:i==4?92:i==5?106:i==6?119:131", "from": "(sin(i==0?p1:i==1?p2:i==2?p3:i==3?p4:i==4?p5:i==5?p6:i==6?p7:p8) > 0 ? 180 : 0) + 1350 / (i==0?30:i==1?45:i==2?60:i==3?75:i==4?92:i==5?106:i==6?119:131)", "sweep": "360 - 2700 / (i==0?30:i==1?45:i==2?60:i==3?75:i==4?92:i==5?106:i==6?119:131)", "stroke": "#E9C77C", "strokeWidth": "i == 2 ? 1.6 : 0.9", "opacity": "i == 2 ? 0.95 : 0.55" },
+        { "type": "arc", "cx": 0, "cy": 0, "r": "i==0?30:i==1?45:i==2?60:i==3?75:i==4?92:i==5?106:i==6?119:131", "from": "90 - deg(i==0?p1:i==1?p2:i==2?p3:i==3?p4:i==4?p5:i==5?p6:i==6?p7:p8)", "sweep": "i < 4 ? 48 : 34", "stroke": "{i==0?'#C9B7A6':i==1?'#FFD98A':i==2?'#7FD0F0':i==3?'#F27B55':i==4?'#F0C08A':i==5?'#F3D58E':i==6?'#A6EBDD':'#7FA5FF'}", "strokeWidth": "i == 4 ? 6 : 4", "cap": "round", "opacity": 0.32 }
+      ] },
+      { "type": "path", "d": "M 129 0 L 141 -5 L 141 5 Z", "rotate": "0 - deg(p3)", "fill": "#E9543C" },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 46, "fill": { "radial": [0, 0, 46], "colors": ["#FFC65C99", "#FFC65C00"] }, "scale": "1 + 0.06 * sin(a * 2)" },
+      { "type": "group", "rotate": "t * 7.5", "draw": [
+        { "type": "repeat", "count": 8, "draw": [
+          { "type": "path", "d": "M -4 -12 Q 0 -16 0 -22 Q 0 -16 4 -12 Z", "rotate": "i * 45", "fill": "#FFD36B" },
+          { "type": "path", "d": "M -3.4 -12 Q -1 -15 1.5 -18 Q 1.4 -14 3.4 -12 Z", "rotate": "i * 45 + 22.5", "fill": "#F08A3C" }
+        ] }
+      ] },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 13.5, "fill": { "radial": [-4, -5, 18], "colors": ["#FFF6C9", "#FFD15C", "#F09A35"] } },
+      { "type": "group", "rotate": -35, "draw": [
+        { "type": "group", "translate": ["kx", "ky"], "rotate": "deg(atan2(ky, kx))", "draw": [
+          { "type": "path", "d": "M 0 -2.4 C 16 -3 34 -6 52 -9 C 42 -3 42 -2 58 1 C 38 2 18 3 0 2.4 Z", "fill": { "linear": [0, 0, 54, 0], "colors": ["#D8F6FFCC", "#8FDFFF00"] } },
+          { "type": "circle", "cx": 0, "cy": 0, "r": 2.8, "fill": "#FFFFFF" }
+        ] }
+      ] },
+      { "type": "circle", "cx": "30 * cos(p1)", "cy": "-30 * sin(p1)", "r": 5, "fill": { "radial": ["30 * cos(p1) - 2", "-30 * sin(p1) - 2", 8], "colors": ["#EADCCB", "#94806F"] } },
+      { "type": "circle", "cx": "45 * cos(p2)", "cy": "-45 * sin(p2)", "r": 7.5, "fill": { "radial": ["45 * cos(p2) - 2", "-45 * sin(p2) - 3", 11], "colors": ["#FFF3C9", "#E8AC4A"] } },
+      { "type": "group", "translate": ["60 * cos(p3)", "-60 * sin(p3)"], "scale": 1.35, "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": 6.4, "fill": { "radial": [-2, -2, 9], "colors": ["#8FDCF5", "#2B7FB0"] } },
+        { "type": "path", "d": "M -4 -3 C -1 -6 2 -4 1 -1 C -1 1 1 3 -2 4 C -5 3 -6 -1 -4 -3 Z M 3 1 C 5 0 6 2 4 4 C 2 4 2 2 3 1 Z", "fill": "#79C36F" },
+        { "type": "circle", "cx": "9.5 * cos(a * 2)", "cy": "-9.5 * sin(a * 2)", "r": 1.6, "fill": "#F4EFE6" }
+      ] },
+      { "type": "circle", "cx": "75 * cos(p4)", "cy": "-75 * sin(p4)", "r": 6.4, "fill": { "radial": ["75 * cos(p4) - 2", "-75 * sin(p4) - 2", 9], "colors": ["#FF9E78", "#C03D28"] } },
+      { "type": "group", "translate": ["92 * cos(p5)", "-92 * sin(p5)"], "scale": 1.25, "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": 11, "fill": { "linear": [0, -11, 0, 11], "colors": ["#FBE8C6", "#D79A68", "#F6DDB0", "#BF7A50", "#F0D0A2", "#A56645"] } },
+        { "type": "ellipse", "cx": "3 * sin(a) + 1", "cy": 4, "rx": 3, "ry": 1.8, "fill": "#C2452F" }
+      ] },
+      { "type": "group", "translate": ["106 * cos(p6)", "-106 * sin(p6)"], "rotate": -18, "scale": 1.2, "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": 8, "fill": { "linear": [0, -8, 0, 8], "colors": ["#FBEBC0", "#D9B06A", "#F3D69A", "#B6853F"] } },
+        { "type": "path", "d": "M -8 -1.5 C -18 1 -14 5 0 4.4 C 14 4 18 -2 8 -2.5", "stroke": "#F3D9A0", "strokeWidth": 2, "cap": "round" }
+      ] },
+      { "type": "circle", "cx": "119 * cos(p7)", "cy": "-119 * sin(p7)", "r": 8, "fill": { "radial": ["119 * cos(p7) - 2", "-119 * sin(p7) - 3", 12], "colors": ["#D3F7EF", "#55B3AE"] } },
+      { "type": "circle", "cx": "131 * cos(p8)", "cy": "-131 * sin(p8)", "r": 8, "fill": { "radial": ["131 * cos(p8) - 2", "-131 * sin(p8) - 3", 12], "colors": ["#A9C6FF", "#3B5CC4"] } },
+      { "type": "repeat", "count": 8, "draw": [
+        { "type": "text", "x": "i == 0 ? aside : 0", "y": "(sin(i==0?p1:i==1?p2:i==2?p3:i==3?p4:i==4?p5:i==5?p6:i==6?p7:p8) > 0 ? 1 : -1) * (i==0?30:i==1?45:i==2?60:i==3?75:i==4?92:i==5?106:i==6?119:131) + 3.8", "anchor": "middle", "text": "{i==0?'Mercury':i==1?'Venus':i==2?'Earth':i==3?'Mars':i==4?'Jupiter':i==5?'Saturn':i==6?'Uranus':'Neptune'}", "size": 11, "weight": 600, "font": "serif", "fill": "#F8E6BC" }
+      ] }
+    ] },
+    { "type": "text", "x": 22, "y": 36, "text": "The planets", "size": 15, "weight": 700, "font": "serif", "fill": "#4A300F" },
+    { "type": "text", "x": 338, "y": 36, "anchor": "end", "text": "{date('d MMM')}", "size": 15, "weight": 700, "font": "serif", "fill": "#9E2B1E" }
+  ]
+}

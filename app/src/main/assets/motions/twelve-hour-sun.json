@@ -1,0 +1,33 @@
+{
+  "name": "Twelve hour sun",
+  "size": [170, 170],
+  "loop": 12,
+  "data": {"w": {"type": "weather", "place": "Seville, Spain"}, "spin": {"type": "counter", "resets": "never"}},
+  "let": {
+    "ok": "has(w.hours)",
+    "low": "ok ? min(w.hours, 'temp') : 0",
+    "span": "ok ? max(1, max(w.hours, 'temp') - low) : 1",
+    "soft": "dark ? '@third700' : '@third200'",
+    "ink": "dark ? '@third50' : '@third900'",
+    "wet": "dark ? '@primary300' : '@primary600'",
+    "wetInk": "dark ? '@primary900' : '@primary50'",
+    "core": "dark ? '@third200' : '@third700'",
+    "coreInk": "dark ? '@third900' : '@third50'"
+  },
+  "draw": [
+    {"type": "repeat", "over": "w.hours", "as": "h", "count": 12, "draw": [
+      {"type": "group", "translate": [85, 85], "rotate": "time(h.time, 'H') * 30", "draw": [
+        {"type": "rect", "x": -9.5, "y": "-49 - 13 - 19 * (h.temp - low) / span - 0.9 * sin(t * pi / 3 - i * 0.52)", "width": 19, "height": "13 + 6 + 19 * (h.temp - low) / span + 0.9 * sin(t * pi / 3 - i * 0.52)", "rx": 9.5, "fill": "{i == 0 ? core : (h.rain >= 30 ? wet : soft)}"},
+        {"type": "text", "if": "i % 3 == 0", "x": 0, "y": -49.5, "anchor": "middle", "text": "{time(h.time, 'H') * 1 % 12 == 0 ? 12 : time(h.time, 'H') % 12}", "size": 12, "weight": 800, "fill": "{i == 0 ? coreInk : (h.rain >= 30 ? wetInk : ink)}", "valign": "middle", "rotate": "0 - time(h.time, 'H') * 30"}
+      ] }
+    ] },
+    {"type": "repeat", "count": 12, "if": "!ok", "draw": [{"type": "rect", "x": -9.5, "y": -74, "width": 19, "height": 31, "rx": 9.5, "fill": "{soft}", "translate": [85, 85], "rotate": ["i * 30", 0, 0]}]},
+    {"type": "circle", "cx": 85, "cy": 85, "r": 37, "fill": "{core}", "scale": "1 + 0.09 * pulse(clamp(spin_age / 0.7, 0, 1))"},
+    {"type": "text", "if": "ok", "x": 88, "y": 87, "anchor": "middle", "text": "{w.now.temp|0}°", "size": 31, "weight": 800, "maxWidth": 62, "fill": "{coreInk}", "valign": "middle"},
+    {"type": "text", "if": "!ok", "x": 85, "y": 82, "anchor": "middle", "text": "Tap", "size": 16, "weight": 800, "fill": "{coreInk}"},
+    {"type": "text", "if": "!ok", "x": 85, "y": 99, "anchor": "middle", "text": "to load", "size": 13, "weight": 600, "fill": "{coreInk}"}
+  ],
+  "taps": [
+    {"do": ["refresh", "add:spin"], "label": "Update the weather"}
+  ]
+}

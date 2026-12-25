@@ -1,0 +1,355 @@
+{
+ "name": "Lotus verse",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "more": {
+   "type": "counter",
+   "resets": "daily"
+  }
+ },
+ "let": {
+  "i": "(yearday + more.value) % 16",
+  "on": "min(enter, easeOut(clamp(more_age / 0.6, 0, 1)))",
+  "fs": "i == 0 ? 17 : i == 1 ? 17 : i == 2 ? 15.5 : i == 3 ? 21 : i == 4 ? 16.5 : i == 5 ? 21 : i == 6 ? 15.5 : i == 7 ? 21 : i == 8 ? 21 : i == 9 ? 19 : i == 10 ? 21 : i == 11 ? 21 : i == 12 ? 21 : i == 13 ? 17 : i == 14 ? 16.5 : 21",
+  "y0": "i == 0 ? 45.9 : i == 1 ? 35.7 : i == 2 ? 46.3 : i == 3 ? 45 : i == 4 ? 46 : i == 5 ? 45 : i == 6 ? 37 : i == 7 ? 45 : i == 8 ? 45 : i == 9 ? 45.4 : i == 10 ? 45 : i == 11 ? 45 : i == 12 ? 45 : i == 13 ? 35.7 : i == 14 ? 36.1 : 45",
+  "q": "i == 0 ? 'Never the spirit was born;\nthe spirit shall cease to be never.' : i == 1 ? 'Birthless and deathless\nand changeless remaineth\nthe spirit for ever.' : i == 2 ? 'Let right deeds be thy motive,\nnot the fruit which comes from them.' : i == 3 ? 'Seek refuge in thy soul;\nhave there thy heaven!' : i == 4 ? 'That man alone is wise\nwho keeps the mastery of himself!' : i == 5 ? 'Make thine acts thy piety,\ncasting all self aside.' : i == 6 ? 'He who sees how action may be rest,\nrest action – he is wisest\n’mid his kind.' : i == 7 ? 'Steadfast a lamp burns\nsheltered from the wind.' : i == 8 ? 'I am the good sweet smell\nof the moistened earth.' : i == 9 ? 'All these hang on me as hangs\na row of pearls upon its string.' : i == 10 ? 'Be certain none can perish,\ntrusting Me!' : i == 11 ? 'But them that worship Me\nwith love, I love.' : i == 12 ? 'I am the Spirit seated deep\nin every creature’s heart.' : i == 13 ? 'The Light of Lights He is,\nin the heart of the Dark\nshining eternally.' : i == 14 ? 'Better thine own work is,\nthough done with fault, than doing\nothers’ work, ev’n excellently.' : 'In thy thoughts\ndo all thou dost for Me!'",
+  "ref": "i == 0 ? '2' : i == 1 ? '2' : i == 2 ? '2' : i == 3 ? '2' : i == 4 ? '2' : i == 5 ? '2' : i == 6 ? '4' : i == 7 ? '6' : i == 8 ? '7' : i == 9 ? '7' : i == 10 ? '9' : i == 11 ? '9' : i == 12 ? '10' : i == 13 ? '13' : i == 14 ? '18' : '18'",
+  "petal": "'M0 0 C-20 -14 -21 -42 0 -66 C21 -42 20 -14 0 0 Z'",
+  "bg": "dark ? '@second800' : '@second100'",
+  "ink": "dark ? '@second50' : '@second900'",
+  "back": "dark ? '@third700' : '@third200'",
+  "mid": "dark ? '@third500' : '@third300'",
+  "front": "dark ? '@primary300' : '@primary400'",
+  "heart": "dark ? '@primary200' : '@primary600'",
+  "water": "dark ? '@primary700' : '@primary200'",
+  "water2": "dark ? '@primary600' : '@primary300'",
+  "open": "0.95 + 0.05 * sin(t * pi / 6) - 0.45 * pulse(clamp(more_age / 1.4, 0, 1))"
+ },
+ "draw": [
+  {
+   "type": "rect",
+   "x": 5,
+   "y": 5,
+   "width": 350,
+   "height": 160,
+   "rx": 60,
+   "fill": "{bg}"
+  },
+  {
+   "type": "group",
+   "clip": {
+    "type": "rect",
+    "x": 5,
+    "y": 5,
+    "width": 350,
+    "height": 160,
+    "rx": 60
+   },
+   "draw": [
+    {
+     "type": "group",
+     "translate": [
+      180,
+      190
+     ],
+     "rotate": "-80 * open",
+     "scale": [
+      1.5,
+      1.62
+     ],
+     "draw": [
+      {
+       "type": "path",
+       "d": "{petal}",
+       "fill": "{back}"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "translate": [
+      180,
+      190
+     ],
+     "rotate": "80 * open",
+     "scale": [
+      1.5,
+      1.62
+     ],
+     "draw": [
+      {
+       "type": "path",
+       "d": "{petal}",
+       "fill": "{back}"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "translate": [
+      180,
+      190
+     ],
+     "rotate": "-60 * open",
+     "scale": [
+      1.5,
+      1.62
+     ],
+     "draw": [
+      {
+       "type": "path",
+       "d": "{petal}",
+       "fill": "{back}"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "translate": [
+      180,
+      190
+     ],
+     "rotate": "60 * open",
+     "scale": [
+      1.5,
+      1.62
+     ],
+     "draw": [
+      {
+       "type": "path",
+       "d": "{petal}",
+       "fill": "{back}"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "translate": [
+      180,
+      190
+     ],
+     "rotate": "-68 * open",
+     "scale": [
+      1.4,
+      1.45
+     ],
+     "draw": [
+      {
+       "type": "path",
+       "d": "{petal}",
+       "fill": "{mid}"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "translate": [
+      180,
+      190
+     ],
+     "rotate": "68 * open",
+     "scale": [
+      1.4,
+      1.45
+     ],
+     "draw": [
+      {
+       "type": "path",
+       "d": "{petal}",
+       "fill": "{mid}"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "translate": [
+      180,
+      190
+     ],
+     "rotate": "-43 * open",
+     "scale": [
+      1.4,
+      1.45
+     ],
+     "draw": [
+      {
+       "type": "path",
+       "d": "{petal}",
+       "fill": "{mid}"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "translate": [
+      180,
+      190
+     ],
+     "rotate": "43 * open",
+     "scale": [
+      1.4,
+      1.45
+     ],
+     "draw": [
+      {
+       "type": "path",
+       "d": "{petal}",
+       "fill": "{mid}"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "translate": [
+      180,
+      190
+     ],
+     "rotate": "-50 * open",
+     "scale": [
+      1.25,
+      1.28
+     ],
+     "draw": [
+      {
+       "type": "path",
+       "d": "{petal}",
+       "fill": "{front}"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "translate": [
+      180,
+      190
+     ],
+     "rotate": "50 * open",
+     "scale": [
+      1.25,
+      1.28
+     ],
+     "draw": [
+      {
+       "type": "path",
+       "d": "{petal}",
+       "fill": "{front}"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "translate": [
+      180,
+      190
+     ],
+     "rotate": "-24 * open",
+     "scale": [
+      1.25,
+      1.28
+     ],
+     "draw": [
+      {
+       "type": "path",
+       "d": "{petal}",
+       "fill": "{front}"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "translate": [
+      180,
+      190
+     ],
+     "rotate": "24 * open",
+     "scale": [
+      1.25,
+      1.28
+     ],
+     "draw": [
+      {
+       "type": "path",
+       "d": "{petal}",
+       "fill": "{front}"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "translate": [
+      180,
+      190
+     ],
+     "rotate": "0 * open",
+     "scale": [
+      1.2,
+      1.24
+     ],
+     "draw": [
+      {
+       "type": "path",
+       "d": "{petal}",
+       "fill": "{heart}"
+      }
+     ]
+    },
+    {
+     "type": "wave",
+     "y": 151,
+     "height": 2.2,
+     "length": 90,
+     "speed": 7.5,
+     "x": 0,
+     "width": 360,
+     "depth": 30,
+     "fill": "{water}"
+    },
+    {
+     "type": "wave",
+     "y": 157,
+     "height": 2,
+     "length": 120,
+     "speed": -10,
+     "x": 0,
+     "width": 360,
+     "depth": 30,
+     "fill": "{water2}"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "x": 180,
+   "y": "y0",
+   "text": "{q}",
+   "size": "fs",
+   "weight": 700,
+   "fill": "{ink}",
+   "font": "serif",
+   "anchor": "middle",
+   "lineHeight": 1.2,
+   "opacity": "on"
+  },
+  {
+   "type": "text",
+   "x": 180,
+   "y": 102,
+   "text": "Bhagavad Gita, chapter {ref}",
+   "size": 12.5,
+   "weight": 600,
+   "fill": "{ink}",
+   "anchor": "middle",
+   "opacity": "on * 0.9"
+  }
+ ],
+ "taps": [
+  {
+   "do": "add:more",
+   "label": "Next verse"
+  }
+ ]
+}

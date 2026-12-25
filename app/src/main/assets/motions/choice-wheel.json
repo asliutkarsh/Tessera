@@ -1,0 +1,46 @@
+{
+  "name": "Wheel of choices",
+  "size": [170, 170],
+  "loop": 12,
+  "data": {
+    "food": { "type": "list", "label": "Choices for the wheel", "sample": ["Pizza", "Sushi", "Tacos", "Pasta", "Salad", "Curry"] },
+    "pick": { "type": "counter", "resets": "never", "sample": 3 },
+    "spins": { "type": "counter", "resets": "never", "sample": 2 }
+  },
+  "let": {
+    "n": "min(food.count, 8)",
+    "parts": "n > 0 ? n : 6",
+    "wide": "360 / parts",
+    "won": "n > 0 && pick.value > 0 ? min(pick.value, n) : 0",
+    "long": "won > 0 && len(food.items[max(won - 1, 0)].text) > 10",
+    "x": "clamp(spins_age / 3.2, 0, 1)",
+    "end": "won > 0 ? 0 - (won - 0.5 + rnd(spins.value, -0.3, 0.3)) * wide : 0",
+    "turn": "end - 1800 * (1 - easeOut(x)) + 1.6 * sin(t * pi / 3)",
+    "still": "spins_age > 2.7"
+  },
+  "draw": [
+    { "type": "circle", "cx": 83, "cy": 87, "r": 81, "fill": "#22315C" },
+    { "type": "group", "translate": [83, 87], "rotate": "turn", "draw": [
+      { "type": "repeat", "count": "parts", "draw": [
+        { "type": "arc", "pie": true, "cx": 0, "cy": 0, "r": 76, "from": "i * wide", "sweep": "wide", "fill": "{i == parts - 1 && parts % 6 == 1 ? '#F59BB5' : i % 6 == 0 ? '#EE5A3A' : i % 6 == 1 ? '#F8B52C' : i % 6 == 2 ? '#1F9E8E' : i % 6 == 3 ? '#FBEBCB' : i % 6 == 4 ? '#F59BB5' : '#5B7FDB'}" },
+        { "type": "group", "if": "n > 0", "rotate": "(i + 0.5) * wide", "draw": [
+          { "type": "text", "x": 0, "y": -51, "text": "{food.items[i].text}", "size": 13, "weight": 700, "anchor": "middle", "valign": "middle", "maxWidth": "min(98 * tan(rad(min(wide, 90) / 2)), 58)", "fill": "#22315C" }
+        ] }
+      ] }
+    ] },
+    { "type": "circle", "cx": 83, "cy": 87, "r": "33 + 3 * pulse(clamp((spins_age - 2.7) / 0.6, 0, 1))", "fill": "#22315C" },
+    { "type": "text", "if": "won > 0 && still", "x": 83, "y": 87, "text": "{won > 0 ? food.items[won - 1].text : ''}", "size": 16, "weight": 800, "anchor": "middle", "valign": "middle", "maxWidth": 58, "lines": "1 + long", "fill": "#FFF6E2" },
+    { "type": "icon", "if": "won > 0 && !still", "name": "star", "cx": 83, "cy": 87, "size": 28, "fill": "#F8B52C", "rotate": "turn" },
+    { "type": "text", "if": "won == 0 && n > 0", "x": 83, "y": 88, "text": "Spin", "size": 21, "weight": 800, "anchor": "middle", "valign": "middle", "fill": "#FFF6E2" },
+    { "type": "text", "if": "n == 0", "x": 83, "y": 88, "text": "Add choices", "size": 13, "weight": 700, "anchor": "middle", "valign": "middle", "maxWidth": 50, "lines": 2, "fill": "#FFF6E2" },
+    { "type": "path", "d": "M0 13 C-3 9 -11 6 -11 -2 C-11 -8 -6 -11 0 -11 C6 -11 11 -8 11 -2 C11 6 3 9 0 13 Z", "translate": [83, 13], "rotate": "14 * sin(spins_age * 40) * (1 - x)", "fill": "#FFF6E2", "stroke": "#22315C", "strokeWidth": 3.5, "join": "round" },
+    { "type": "circle", "cx": 148, "cy": 148, "r": 19, "fill": "#FFF6E2", "stroke": "#22315C", "strokeWidth": 3.5 },
+    { "type": "icon", "name": "{n > 0 ? 'edit' : 'plus'}", "cx": 148, "cy": 148, "size": 19, "fill": "#22315C" }
+  ],
+  "taps": [
+    { "do": "edit:food", "if": "n == 0", "label": "Add choices" },
+    { "if": "n > 1", "do": ["roll:pick:{n}", "add:spins"], "label": "Spin the wheel" },
+    { "if": "n == 1", "do": ["set:pick:1", "add:spins"], "label": "Spin the wheel" },
+    { "area": [120, 120, 50, 50], "do": "edit:food", "label": "Change the choices" }
+  ]
+}

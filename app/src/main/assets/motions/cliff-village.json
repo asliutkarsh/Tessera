@@ -1,0 +1,73 @@
+{
+"name":"Cliff village",
+"size":[360,360],
+"loop":12,
+"data":{"w":{"type":"weather","place":"Manarola, Italy"}},
+"let":{
+"a":"t * pi / 6",
+"night":"has(w.now.temp) ? w.now.night : (hour < 6 || hour > 19)",
+"sky":"w.now.sky",
+"wet":"sky == 'rain' || sky == 'drizzle' || sky == 'storm'",
+"dull":"wet || sky == 'snow' || sky == 'cloudy' || sky == 'fog'"
+},
+"background":{"linear":[0,-40,0,280],"colors":["#2E9CCB","#86D0DC","#FBE6C0"],"stops":[0,0.5,0.95]},
+"draw":[
+{"type":"rect","x":-80,"y":-80,"width":520,"height":520,"fill":{"linear":[0,-40,0,300],"colors":["#6C8EA6","#A9BEC4","#D9DAD0"]},"opacity":"dull * 0.92"},
+{"type":"repeat","count":3,"draw":[
+{"type":"path","d":"M-62 0C-66 -14 -46 -22 -36 -16C-32 -34 -4 -38 4 -22C14 -32 38 -26 36 -12C52 -14 60 -6 58 0Z","translate":["48 + i * 118 + sin(a + i * 2) * 8","222 - i * 62"],"scale":"1.15 - i * 0.12","fill":{"linear":[0,-34,0,2],"colors":["#FFFDF5","#FFFDF500"]},"opacity":"0.9 - i * 0.15"}
+]},
+{"type":"path","d":"M-80 262C-40 236 -10 240 22 226C50 214 70 228 96 246C110 256 130 262 150 266L150 300L-80 300Z","fill":{"linear":[0,214,0,270],"colors":["#7FB3AE","#B9D3C2"]}},
+{"type":"wave","y":264,"height":1.2,"length":60,"speed":5,"fill":{"linear":[0,262,0,370],"colors":["#4DB6BE","#1C7FA0","#14527C"]}},
+{"type":"path","d":"M146 330C158 280 176 236 204 190C226 150 238 104 270 84C300 64 350 70 460 36L460 340Z","fill":{"linear":[180,60,260,300],"colors":["#79AC5C","#4F8557","#7A5F55"],"stops":[0,0.5,1]}},
+{"type":"path","d":"M262 92C300 72 350 80 460 50M252 106C300 84 350 92 460 64M242 122C290 98 350 104 460 78M232 140C250 126 262 120 280 116","stroke":"#D3E694","strokeWidth":3,"cap":"round","opacity":0.55},
+{"type":"path","d":"M146 330C158 290 172 246 196 204L214 236L206 300Z","fill":"#5B4650","opacity":0.5},
+{"type":"path","d":"M306 104V60H324V104Z","fill":"#FBE3BE"},
+{"type":"path","d":"M303 61L315 42L327 61ZM311 68h8v12h-8z","fill":"#A8513F"},
+{"type":"path","d":"M262 112h32v60h-32zM294 100h36v70h-36zM332 108h36v70h-36zM369 96h84v80h-84z","fill":{"linear":[262,0,453,0],"colors":["#F2A77E","#F2A77E","#F6CE7A","#F6CE7A","#E98A84","#E98A84","#F7DFB8","#F7DFB8"],"stops":[0.0,0.168,0.168,0.356,0.366,0.555,0.56,1.0]}},
+{"type":"path","d":"M272 121v8m0 8v8M284 121v8m0 8v8M305 109v8m0 8v8M319 109v8m0 8v8M343 117v8m0 8v8M357 117v8m0 8v8M379 105v8m0 8v8M392 105v8m0 8v8M405 105v8m0 8v8M417 105v8m0 8v8M430 105v8m0 8v8M443 105v8m0 8v8","stroke":"#3E6660","strokeWidth":5,"cap":"butt"},
+{"type":"path","d":"M291 112v60M327 100v70M365 108v70M450 96v80","stroke":"#5B2A4029","strokeWidth":5,"cap":"butt"},
+{"type":"path","d":"M260 113l5 -8h26l5 8zM292 101l5 -8h30l5 8zM330 109l5 -8h30l5 8zM367 97l5 -8h78l5 8z","fill":"#B4563F"},
+{"type":"path","d":"M226 152h32v64h-32zM258 146h32v70h-32zM291 154h36v70h-36zM328 144h34v80h-34zM363 156h40v80h-40zM404 148h50v80h-50z","fill":{"linear":[226,0,454,0],"colors":["#F0B45F","#F0B45F","#E67C7C","#E67C7C","#FBE3BE","#FBE3BE","#EF9759","#EF9759","#A9C9AE","#A9C9AE","#F6CE7A","#F6CE7A"],"stops":[0.0,0.14,0.14,0.281,0.285,0.443,0.447,0.596,0.601,0.776,0.781,1.0]}},
+{"type":"path","d":"M236 161v8m0 8v8M248 161v8m0 8v8M268 155v8m0 8v8M280 155v8m0 8v8M302 163v8m0 8v8M316 163v8m0 8v8M338 153v8m0 8v8M352 153v8m0 8v8M372 165v8m0 8v8M383 165v8m0 8v8M394 165v8m0 8v8M415 157v8m0 8v8M429 157v8m0 8v8M443 157v8m0 8v8","stroke":"#3E6660","strokeWidth":5,"cap":"butt"},
+{"type":"path","d":"M255 152v64M287 146v70M324 154v70M359 144v80M400 156v80M451 148v80","stroke":"#5B2A4029","strokeWidth":5,"cap":"butt"},
+{"type":"path","d":"M224 153l5 -8h26l5 8zM256 147l5 -8h26l5 8zM289 155l5 -8h30l5 8zM326 145l5 -8h28l5 8zM361 157l5 -8h34l5 8zM402 149l5 -8h44l5 8z","fill":"#B4563F"},
+{"type":"path","d":"M196 194h31v66h-31zM228 202h34v62h-34zM263 196h32v70h-32zM296 206h36v64h-36zM333 198h36v70h-36zM370 204h82v70h-82z","fill":{"linear":[196,0,452,0],"colors":["#E98A84","#E98A84","#FBE3BE","#FBE3BE","#F6CE7A","#F6CE7A","#D86A66","#D86A66","#F7C79A","#F7C79A","#E98A84","#E98A84"],"stops":[0.0,0.121,0.125,0.258,0.262,0.387,0.391,0.531,0.535,0.676,0.68,1.0]}},
+{"type":"path","d":"M206 203v8m0 8v8M218 203v8m0 8v8M238 211v8m0 8v8M252 211v8m0 8v8M273 205v8m0 8v8M285 205v8m0 8v8M307 215v8m0 8v8M321 215v8m0 8v8M344 207v8m0 8v8M358 207v8m0 8v8M380 213v8m0 8v8M392 213v8m0 8v8M405 213v8m0 8v8M417 213v8m0 8v8M430 213v8m0 8v8M442 213v8m0 8v8","stroke":"#3E6660","strokeWidth":5,"cap":"butt"},
+{"type":"path","d":"M224 194v66M259 202v62M292 196v70M329 206v64M366 198v70M449 204v70","stroke":"#5B2A4029","strokeWidth":5,"cap":"butt"},
+{"type":"path","d":"M194 195l5 -8h25l5 8zM226 203l5 -8h28l5 8zM261 197l5 -8h26l5 8zM294 207l5 -8h30l5 8zM331 199l5 -8h30l5 8zM368 205l5 -8h76l5 8z","fill":"#B4563F"},
+{"type":"path","d":"M212 240h34v46h-34zM247 248h36v38h-36zM284 242h34v46h-34zM319 250h36v40h-36zM356 244h90v50h-90z","fill":{"linear":[212,0,446,0],"colors":["#F5C56B","#F5C56B","#EC8B62","#EC8B62","#FBE3BE","#FBE3BE","#7FB5B0","#7FB5B0","#F6CE7A","#F6CE7A"],"stops":[0.0,0.145,0.15,0.303,0.308,0.453,0.457,0.611,0.615,1.0]}},
+{"type":"path","d":"M222 249v8m0 8v8M236 249v8m0 8v8M258 257v8m0 8v8M272 257v8m0 8v8M294 251v8m0 8v8M308 251v8m0 8v8M330 259v8m0 8v8M344 259v8m0 8v8M367 253v8m0 8v8M381 253v8m0 8v8M394 253v8m0 8v8M408 253v8m0 8v8M421 253v8m0 8v8M435 253v8m0 8v8","stroke":"#3E6660","strokeWidth":5,"cap":"butt"},
+{"type":"path","d":"M243 240v46M280 248v38M315 242v46M352 250v40M443 244v50","stroke":"#5B2A4029","strokeWidth":5,"cap":"butt"},
+{"type":"path","d":"M210 241l5 -8h28l5 8zM245 249l5 -8h30l5 8zM282 243l5 -8h28l5 8zM317 251l5 -8h30l5 8zM354 245l5 -8h84l5 8z","fill":"#B4563F"},
+{"type":"path","d":"M150 304C180 284 220 286 300 286L460 288V330H140Z","fill":{"linear":[0,284,0,316],"colors":["#C9A98C","#7D5A5C"]}},
+{"type":"wave","y":306,"height":2.5,"length":90,"speed":-15,"fill":{"linear":[0,304,0,380],"colors":["#6CD0CB","#2391AB","#155A84"]}},
+{"type":"repeat","count":14,"draw":[
+{"type":"ellipse","cx":"rnd(i) * 420 - 30 + sin(a * 2 + i) * 4","cy":"318 + rnd(i + 20) * 70","rx":"10 + rnd(i + 40) * 14","ry":1.1,"fill":"#D8FBF0","opacity":"0.15 + 0.35 * pulse(t / 6 + rnd(i + 60))"}
+]},
+{"type":"repeat","count":3,"draw":[
+{"type":"group","translate":["58 + i * 78 + sin(a + i * 2) * 3","322 + (i % 2) * 14 + sin(a * 2 + i * 1.9) * 1.6"],"rotate":"sin(a * 2 + i * 2.2) * 3","draw":[
+{"type":"ellipse","cx":0,"cy":8,"rx":27,"ry":3,"fill":"#0F3E5E","opacity":0.35},
+{"type":"path","d":"M-26 -5C-12 -2 12 -2 27 -7C24 4 16 8 8 8H-12C-20 8 -25 2 -26 -5Z","fill":{"mix":["#F7F0DF","#E4573D"],"by":"i == 1"}},
+{"type":"path","d":"M-26 -5C-12 -2 12 -2 27 -7L26 -3C12 2 -12 2 -25 -1Z","fill":{"mix":["#1F7F9E","#FBE3BE"],"by":"i == 1"}},
+{"type":"path","d":"M-10 -3L-7 -10H5L8 -3Z","fill":"#5B4650"}
+]}
+]},
+{"type":"rect","x":-80,"y":-80,"width":520,"height":520,"fill":{"linear":[0,0,0,330],"colors":["#1B2458","#3E3B78","#54407A"]},"blend":"multiply","opacity":"night * 0.94"},
+{"type":"group","if":"night","draw":[
+{"type":"circle","cx":310,"cy":210,"r":150,"fill":{"radial":[310,210,150],"colors":["#FFB45A55","#FFB45A00"]}},
+{"type":"path","d":"M272 121v8M272 137v8M284 121v8M284 137v8M305 109v8M343 133v8M357 133v8M379 105v8M379 121v8M392 105v8M417 121v8M430 105v8M236 177v8M268 171v8M280 171v8M316 179v8M394 165v8M394 181v8M415 173v8M429 157v8M443 157v8M206 219v8M218 219v8M238 227v8M252 227v8M273 205v8M285 205v8M307 231v8M321 215v8M321 231v8M358 207v8M358 223v8M380 213v8M392 213v8M430 213v8M430 229v8M258 257v8M258 273v8M272 273v8M294 251v8M308 251v8M308 267v8M330 259v8M330 275v8M344 275v8M367 253v8M367 269v8M394 253v8M394 269v8M408 253v8M408 269v8M421 269v8M435 253v8","stroke":"#FFD67E","strokeWidth":5,"cap":"butt"},
+{"type":"repeat","count":12,"draw":[
+{"type":"ellipse","cx":"196 + i * 17 + sin(a * 2 + i) * 2","cy":"312 + rnd(i) * 30","rx":"6 + rnd(i + 9) * 8","ry":1.3,"fill":"#FFC867","opacity":"0.35 + 0.35 * pulse(t / 4 + rnd(i + 30))"}
+]}
+]},
+{"type":"repeat","if":"wet","count":45,"draw":[
+{"type":"line","x1":0,"y1":0,"x2":-3,"y2":13,"translate":["left + rnd(i) * (right - left + 60) - fract(t * (1 + i % 2 * 0.25) + rnd(i + 50)) * 60","top - 20 + fract(t * (1 + i % 2 * 0.25) + rnd(i + 50)) * (bottom - top + 30)"],"stroke":"#E6F4FF","strokeWidth":1.2,"cap":"round","opacity":"0.25 + rnd(i + 80) * 0.4"}
+]},
+{"type":"repeat","if":"sky == 'snow'","count":36,"draw":[
+{"type":"circle","cx":"left + rnd(i) * (right - left) + sin(a * 2 + i) * 8","cy":"top - 10 + fract(t / 12 * (1 + i % 2) + rnd(i + 50)) * (bottom - top + 20)","r":"1 + rnd(i + 80) * 1.8","fill":"#FFFFFF","opacity":0.85}
+]},
+{"type":"text","x":26,"y":44,"text":"{has(w.place) ? w.place : 'Manarola'}","size":17,"weight":600,"font":"serif","italic":true,"maxWidth":170,"fill":"#FFFFFF"},
+{"type":"text","x":22,"y":112,"text":"{w.now.temp|0}°","size":76,"weight":600,"font":"serif","maxWidth":190,"fill":"#FFFFFF"},
+{"type":"text","x":27,"y":136,"text":"{has(w.now.temp) ? w.now.text : 'No weather yet'}","size":15,"weight":600,"maxWidth":180,"fill":"#FFFFFF"}
+]
+}

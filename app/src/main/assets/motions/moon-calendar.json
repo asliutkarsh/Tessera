@@ -1,0 +1,49 @@
+{
+  "name": "Moon calendar",
+  "size": [360, 360],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "one": "367 * year - floor(7 * (year + floor((month + 9) / 12)) / 4) + floor(275 * month / 9) - 730530",
+    "far": "(297.85 + 12.190749 * one) % 360",
+    "near": "(134.963 + 13.064993 * one) % 360",
+    "leap": "(year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) ? 1 : 0",
+    "count": "month == 2 ? 28 + leap : 30 + (month + floor(month / 8)) % 2",
+    "first": "(weekday - day) % 7",
+    "rows": "ceil((first + count) / 7)",
+    "step": "rows > 5 ? 41 : 47",
+    "phase": "(far + 6.29 * sin(rad(near))) % 360",
+    "guess": "((180 - phase) % 360) / 12.19",
+    "full": "1 + round(guess - 0.516 * (sin(rad(near + 13.065 * guess)) - sin(rad(near))))"
+  },
+  "background": { "linear": [0, 0, 200, 360], "colors": ["#FBE3D6", "#F3C3B8", "#D995A0"] },
+  "draw": [
+    { "type": "circle", "cx": 322, "cy": 6, "r": 128, "fill": "#FFF1E3", "opacity": 0.55, "scale": "1 + 0.02 * sin(a)" },
+    { "type": "circle", "cx": 322, "cy": 6, "r": 92, "fill": "#FFF6EC", "opacity": 0.6, "scale": "1 + 0.025 * sin(a + 1)" },
+    { "type": "wave", "y": 292, "height": 12, "length": 420, "speed": 35, "fill": "#C67E92", "opacity": 0.35 },
+    { "type": "wave", "y": 326, "height": 9, "length": 300, "speed": -25, "fill": "#A85F80", "opacity": 0.32 },
+    { "type": "text", "x": 24, "y": 52, "text": "{date('MMMM')}", "size": 30, "weight": 800, "font": "serif", "fill": "#4A1F40" },
+    { "type": "text", "x": 336, "y": 40, "anchor": "end", "text": "Full moon", "size": 12, "weight": 500, "fill": "#7D3F5B" },
+    { "type": "text", "x": 336, "y": 56, "anchor": "end", "text": "{full > count ? 'next month' : full == day ? 'tonight' : full == day + 1 ? 'tomorrow night' : 'on the ' + full + (full % 10 == 1 && full != 11 ? 'st' : full % 10 == 2 && full != 12 ? 'nd' : full % 10 == 3 && full != 13 ? 'rd' : 'th')}", "size": 12, "weight": 700, "fill": "#4A1F40" },
+    { "type": "repeat", "count": 7, "draw": [
+      { "type": "text", "x": "36 + i * 48", "y": 84, "anchor": "middle", "text": "{i==0?'Mon':i==1?'Tue':i==2?'Wed':i==3?'Thu':i==4?'Fri':i==5?'Sat':'Sun'}", "size": 11, "weight": 700, "fill": "{i > 4 ? '#B23A55' : '#7D3F5B'}" }
+    ] },
+    { "type": "repeat", "count": "count", "draw": [
+      { "type": "group", "translate": ["36 + ((first + i) % 7) * 48", "109 + floor((first + i) / 7) * step"], "draw": [
+        { "type": "circle", "if": "i + 1 == day", "cx": 0, "cy": 0, "r": 27, "fill": { "radial": [0, 0, 27], "colors": ["#FFF3C4", "#FFE7A0B3", "#FFE7A000"], "stops": [0, 0.6, 1] }, "scale": "1 + 0.1 * sin(a * 3)" },
+        { "type": "group", "scale": "(i + 1 == day && rows < 6 ? 1.12 : 1) + 0.035 * sin(a * 2 - (first + i) % 7 * 0.7 - i * 0.12)", "draw": [
+          { "type": "circle", "cx": 0, "cy": 0, "r": 13.5, "fill": { "radial": [-4, -4, 20], "colors": ["#6E3560", "#43203F"] } },
+          { "type": "path", "d": "M 0 -13.5 A 13.5 13.5 0 0 {sin(rad(far + 12.1907 * i + 6.29 * sin(rad(near + 13.065 * i)))) > 0 ? 1 : 0} 0 13.5 A {max(0.1, 13.5 * abs(cos(rad(far + 12.1907 * i + 6.29 * sin(rad(near + 13.065 * i))))))} 13.5 0 0 {(cos(rad(far + 12.1907 * i + 6.29 * sin(rad(near + 13.065 * i)))) > 0) == (sin(rad(far + 12.1907 * i + 6.29 * sin(rad(near + 13.065 * i)))) > 0) ? 0 : 1} 0 -13.5 Z", "fill": { "radial": [-3, -4, 19], "colors": ["#FFFBEA", "#FFEFC6", "#F2CF92"] } },
+          { "type": "circle", "if": "i + 1 == day", "cx": 0, "cy": 0, "r": 16, "stroke": "#B23A55", "strokeWidth": 1.8 }
+        ] },
+        { "type": "text", "x": 0, "y": "i + 1 == day && rows < 6 ? 28 : 25.5", "anchor": "middle", "text": "{i + 1}", "size": 11, "weight": "i + 1 == day ? 800 : 600", "fill": "{i + 1 == day ? '#B23A55' : '#4A1F40'}", "opacity": "i + 1 < day ? 0.75 : 1" }
+      ] }
+    ] },
+    { "type": "group", "translate": ["36 + ((first + day - 1) % 7) * 48 + 27 * cos(a * 2) + 4 * sin(a * 5)", "106 + floor((first + day - 1) / 7) * step + 17 * sin(a * 2)"], "rotate": "20 * cos(a * 2)", "draw": [
+      { "type": "repeat", "count": 2, "draw": [
+        { "type": "path", "d": "M 0 -1 C 3 -7 10 -8 10 -4 C 10 -1 7 0 5 0 C 8 1 8 6 5 6 C 2 6 1 3 0 1 Z", "scale": ["(i * 2 - 1) * (0.6 + 0.4 * sin(t * pi * 5))", 1], "fill": { "linear": [0, -7, 8, 6], "colors": ["#FFFDF4", "#F6D9B8"] }, "stroke": "#A85F6B", "strokeWidth": 0.7 }
+      ] },
+      { "type": "path", "d": "M 0 -3 L 0 4 M 0 -3 L -2 -7 M 0 -3 L 2 -7", "stroke": "#6E3560", "strokeWidth": 1.2, "cap": "round" }
+    ] }
+  ]
+}

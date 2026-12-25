@@ -1,0 +1,197 @@
+{
+ "name": "Blossom and time",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 12,
+ "let": {
+  "h": "hour % 12 * 30 + minute * 0.5",
+  "m": "minute * 6 + second * 0.1",
+  "s": "second * 6",
+  "dial": "dark ? '@primary200' : '@primary600'",
+  "mark": "dark ? '@primary500' : '@primary300'",
+  "hourc": "dark ? '@primary900' : '@primary50'",
+  "minc": "dark ? '@primary700' : '@primary200'",
+  "sec": "dark ? '@third700' : '@third200'",
+  "block": "dark ? '@primary900' : '@primary100'",
+  "num": "dark ? '@primary100' : '@primary700'",
+  "pill": "dark ? '@third700' : '@third200'",
+  "pillt": "dark ? '@third100' : '@third900'"
+ },
+ "draw": [
+  {
+   "type": "group",
+   "translate": [
+    85,
+    85
+   ],
+   "draw": [
+    {
+     "type": "group",
+     "rotate": "t * 3.75",
+     "draw": [
+      {
+       "type": "repeat",
+       "count": 8,
+       "draw": [
+        {
+         "type": "circle",
+         "cx": 0,
+         "cy": -54.5,
+         "r": 27,
+         "fill": "{dial}",
+         "rotate": [
+          "i * 45 + 0",
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": 54.5,
+       "fill": "{dial}"
+      }
+     ]
+    },
+    {
+     "type": "repeat",
+     "count": 12,
+     "draw": [
+      {
+       "type": "circle",
+       "cx": "sin(i * pi / 6) * 54",
+       "cy": "0 - cos(i * pi / 6) * 54",
+       "r": "i % 3 ? 2 : 3.6",
+       "fill": "{mark}"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "h",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 0,
+       "x2": 0,
+       "y2": -30,
+       "stroke": "{hourc}",
+       "strokeWidth": 13,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "m",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 0,
+       "x2": 0,
+       "y2": -47,
+       "stroke": "{minc}",
+       "strokeWidth": 7.5,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "s",
+     "if": "live",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 12,
+       "x2": 0,
+       "y2": -50,
+       "stroke": "{sec}",
+       "strokeWidth": 2.2,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 5,
+     "fill": "{sec}"
+    }
+   ]
+  },
+  {
+   "type": "rect",
+   "x": 176,
+   "y": 8,
+   "width": 180,
+   "height": 98,
+   "rx": 36,
+   "fill": "{block}"
+  },
+  {
+   "type": "text",
+   "x": 266,
+   "y": 57.5,
+   "text": "{time}",
+   "size": 57,
+   "weight": 800,
+   "anchor": "middle",
+   "fill": "{num}",
+   "valign": "middle",
+   "maxWidth": 156
+  },
+  {
+   "type": "rect",
+   "x": 176,
+   "y": 114,
+   "width": 180,
+   "height": 48,
+   "rx": 24,
+   "fill": "{pill}"
+  },
+  {
+   "type": "text",
+   "x": 266,
+   "y": 138.5,
+   "text": "{date('EEE d MMM')}",
+   "size": 20,
+   "weight": 700,
+   "anchor": "middle",
+   "fill": "{pillt}",
+   "valign": "middle",
+   "maxWidth": 150
+  }
+ ],
+ "taps": [
+  {
+   "area": [
+    0,
+    0,
+    360,
+    110
+   ],
+   "do": "open:alarms",
+   "label": "Open alarms"
+  },
+  {
+   "area": [
+    176,
+    110,
+    184,
+    56
+   ],
+   "do": "open:calendar",
+   "label": "Open calendar"
+  }
+ ]
+}

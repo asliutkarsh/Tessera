@@ -1,0 +1,78 @@
+{
+  "name": "Swimming laps",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "laps": { "type": "counter", "goal": 20, "resets": "daily" } },
+  "let": {
+    "shape": "'M0 20 C14 8 30 14 40 2 C52 -10 74 -4 84 8 C96 20 110 8 120 20 M40 2 C36 22 52 34 44 54 C36 66 12 58 0 72 M84 8 C78 28 96 40 88 58 C76 70 60 50 44 54 M88 58 C100 66 112 60 120 72'",
+    "other": "'M0 20 C10 14 24 4 34 10 C50 18 66 2 78 2 C96 4 108 16 120 20 M34 10 C44 26 36 40 52 48 C46 62 16 66 0 72 M78 2 C90 24 80 44 94 50 C82 62 66 60 52 48 M94 50 C104 58 116 66 120 72'",
+    "a": "t * pi / 6",
+    "dir": "clamp(sin(a) * 9, -1, 1)",
+    "sx": "left + 46 + pingpong(t / 12) * (right - left - 92)",
+    "k": "a * 8"
+  },
+  "background": { "linear": [0, -30, 0, 200], "colors": ["#4FD3DA", "#23A9CC", "#1586B4"] },
+  "draw": [
+    { "type": "rect", "x": -90, "y": 113, "width": 540, "height": 15, "fill": "#0B5E94", "opacity": 0.35 },
+    { "type": "repeat", "count": 15, "draw": [
+      { "type": "path", "d": "{shape}", "to": "{other}", "by": "0.5 + 0.5 * sin(a * 3 + i * 1.7)", "translate": ["-90 + (i % 5) * 120 + 8 * sin(a)", "-66 + floor(i / 5) * 84 + 4 * sin(a + 1)"], "stroke": "#E4FFFB", "strokeWidth": 1.6, "opacity": 0.32 }
+    ] },
+
+    { "type": "repeat", "count": 15, "draw": [
+      { "type": "path", "d": "{shape}", "to": "{other}", "by": "0.5 - 0.5 * sin(a * 3 + i * 1.7)", "translate": ["440 - (i % 5) * 120 - 10 * sin(a + 2)", "-30 + floor(i / 5) * 84"], "scale": [-1, 1], "stroke": "#E4FFFB", "strokeWidth": 3.4, "opacity": 0.13 }
+    ] },
+
+    { "type": "group", "translate": ["sx", 122], "scale": ["dir", 1], "draw": [
+      { "type": "ellipse", "cx": -8, "cy": 15, "rx": 44, "ry": 9, "fill": "#07456F", "opacity": 0.28 },
+      { "type": "path", "d": "M34 0 C10 -20 -30 -27 -96 -32 M34 0 C10 20 -30 27 -96 32", "stroke": { "linear": [34, 0, -96, 0], "colors": ["#FFFFFFB3", "#FFFFFF00"] }, "strokeWidth": 2.4, "cap": "round" },
+      { "type": "repeat", "count": 9, "draw": [
+        { "type": "circle", "cx": "-48 - fract(t * 0.75 + rnd(i)) * 34", "cy": "rnd(i + 10, -8, 8) * (1 + fract(t * 0.75 + rnd(i)))", "r": "2.5 + 3 * rnd(i + 5)", "fill": "#FFFFFF", "opacity": "0.75 * (1 - fract(t * 0.75 + rnd(i)))" }
+      ] },
+      { "type": "line", "x1": -22, "y1": -4.5, "x2": -52, "y2": "-5 + 3 * sin(k * 2)", "stroke": "#E9A77E", "strokeWidth": 6.5, "cap": "round" },
+      { "type": "line", "x1": -22, "y1": 4.5, "x2": -52, "y2": "5 + 3 * sin(k * 2 + 2.6)", "stroke": "#E9A77E", "strokeWidth": 6.5, "cap": "round" },
+      { "type": "line", "x1": 8, "y1": -10, "x2": "8 + 30 * cos(k)", "y2": "-13 - 8 * abs(sin(k))", "stroke": { "mix": ["#8FB3AE", "#F6BC93"], "by": "0.5 + 0.9 * sin(k)" }, "strokeWidth": 6.5, "cap": "round" },
+      { "type": "line", "x1": 8, "y1": 10, "x2": "8 - 30 * cos(k)", "y2": "13 + 8 * abs(sin(k))", "stroke": { "mix": ["#8FB3AE", "#F6BC93"], "by": "0.5 - 0.9 * sin(k)" }, "strokeWidth": 6.5, "cap": "round" },
+      { "type": "group", "scale": [1, "1 + 0.05 * sin(k)"], "draw": [
+        { "type": "path", "d": "M14 0 C15 -9 10 -14 4 -13 C-6 -11 -14 -9 -26 -8 C-31 -5 -31 5 -26 8 C-14 9 -6 11 4 13 C10 14 15 9 14 0 Z", "fill": { "linear": [0, -13, 0, 13], "colors": ["#FFCBA4", "#E39A70"] } },
+        { "type": "path", "d": "M-4 -11.3 C-12 -9.4 -18 -8.8 -26 -8 C-31 -5 -31 5 -26 8 C-18 8.8 -12 9.4 -4 11.3 C0 5 0 -5 -4 -11.3 Z", "fill": { "linear": [0, -12, 0, 12], "colors": ["#FF6E7F", "#D8415F"] } }
+      ] },
+      { "type": "circle", "cx": 20, "cy": 0, "r": 9.5, "fill": { "radial": [17, -4, 14], "colors": ["#FFF2A6", "#FFC93C"] } },
+      { "type": "path", "d": "M11 -2 Q20 -4.4 29 -2 M11 2 Q20 4.4 29 2", "stroke": "#E8871E", "strokeWidth": 1.6, "cap": "round" },
+      { "type": "path", "d": "M31 -11 C36 -5 36 5 31 11", "stroke": "#FFFFFF", "strokeWidth": 2.4, "cap": "round", "opacity": "0.55 + 0.35 * sin(k * 2)" }
+    ] },
+
+    { "type": "repeat", "count": 6, "draw": [
+      { "type": "circle", "cx": "sx + rnd(i, -30, 30)", "cy": "122 + rnd(i + 9, -14, 14)", "r": "3 + 9 * (1 - abs(dir))", "fill": "#FFFFFF", "opacity": "0.8 * (1 - abs(dir))" }
+    ] },
+    { "type": "repeat", "index": "r", "count": 2, "draw": [
+      { "type": "path", "d": "M-90 0 L450 0", "translate": [0, "86 + r * 74"], "stroke": "#0B5E94", "strokeWidth": 2, "opacity": 0.6 },
+      { "type": "repeat", "count": 14, "draw": [
+        { "type": "group", "translate": ["-84 + i * 40", "86 + r * 74 + 1.6 * sin(a * 3 + i * 0.8 + r)"], "draw": [
+          { "type": "rect", "x": 0, "y": -2, "width": 38, "height": 8, "rx": 4, "fill": "#0B5E94", "opacity": 0.3 },
+          { "type": "rect", "x": 0, "y": -4.5, "width": 11.6, "height": 9, "rx": 3.5, "fill": "{i % 2 == 0 ? '#F2546B' : '#FFFFFF'}" },
+          { "type": "rect", "x": 13, "y": -4.5, "width": 11.6, "height": 9, "rx": 3.5, "fill": "{i % 2 == 0 ? '#F2546B' : '#FFFFFF'}" },
+          { "type": "rect", "x": 26, "y": -4.5, "width": 11.6, "height": 9, "rx": 3.5, "fill": "{i % 2 == 0 ? '#F2546B' : '#FFFFFF'}" },
+          { "type": "rect", "x": 2, "y": -3, "width": 34, "height": 2, "rx": 1, "fill": "#FFFFFF", "opacity": 0.45 }
+        ] }
+      ] }
+    ] },
+
+    { "type": "group", "translate": ["306 + 4 * sin(a)", "42 + 2.5 * sin(a * 2)"], "rotate": "14 * sin(a + 2)", "draw": [
+      { "type": "circle", "cx": 5, "cy": 10, "r": 27, "stroke": "#07456F", "strokeWidth": 13, "opacity": 0.22 },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 25, "stroke": { "linear": [-20, -26, 20, 28], "colors": ["#FFFFFF", "#D6E8EE"] }, "strokeWidth": 14 },
+      { "type": "repeat", "count": 4, "draw": [ { "type": "arc", "cx": 0, "cy": 0, "r": 25, "from": "i * 90 + 24", "sweep": 42, "stroke": "#FF8A3C", "strokeWidth": 14, "cap": "butt" } ] },
+      { "type": "arc", "cx": 0, "cy": 0, "r": 28, "from": 290, "sweep": 70, "stroke": "#FFFFFF", "strokeWidth": 2.4, "cap": "round", "opacity": 0.7 }
+    ] },
+    { "type": "text", "x": 24, "y": 68, "text": "{laps.value}", "size": 60, "weight": 800, "fill": "#FFFFFF" },
+    { "type": "text", "x": "laps.value >= 100 ? 134 : laps.value >= 10 ? 100 : 66", "y": 48, "text": "{laps.value == 1 ? 'lap' : 'laps'}", "size": 16, "weight": 700, "fill": "#FFFFFF" },
+    { "type": "text", "x": "laps.value >= 100 ? 134 : laps.value >= 10 ? 100 : 66", "y": 67, "text": "of 20 today", "size": 14, "weight": 600, "fill": "#07456F" },
+    { "type": "group", "if": "laps.value > 0", "translate": ["306 + 4 * sin(a)", "42 + 2.5 * sin(a * 2)"], "opacity": 0.85, "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 7.5, "stroke": "#FFFFFF", "strokeWidth": 1.4 },
+      { "type": "line", "x1": -3.375, "y1": 0, "x2": 3.375, "y2": 0, "stroke": "#FFFFFF", "strokeWidth": 1.8, "cap": "round" }
+    ] }
+  ],
+  "taps": [
+    { "do": "add:laps", "label": "Add a lap" },
+    { "area": [270, -60, 150, 138], "do": "{laps.value > 0 ? 'add:laps:-1' : 'add:laps'}", "label": "Take one back" }
+  ]
+}

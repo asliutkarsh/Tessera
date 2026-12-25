@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher shows the one that suits the phone at the moment, without having to ask the app for another. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:id="@+id/day"
+        style="@style/Widget.Day"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <FrameLayout
+        android:id="@+id/night"
+        style="@style/Widget.Night"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</FrameLayout>

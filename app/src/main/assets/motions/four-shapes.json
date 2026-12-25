@@ -1,0 +1,167 @@
+{
+ "name": "Four shapes",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "mine": {
+   "type": "apps",
+   "label": "Apps",
+   "count": 4
+  }
+ },
+ "let": {
+  "n": "mine.count",
+  "a": "dark ? '@primary200' : '@primary600'",
+  "onA": "dark ? '@primary900' : '@primary50'",
+  "b": "dark ? '@third700' : '@third200'",
+  "onB": "dark ? '@third100' : '@third900'",
+  "c": "dark ? '@second700' : '@second200'",
+  "onC": "dark ? '@second100' : '@second900'",
+  "d": "dark ? '@primary800' : '@primary200'",
+  "onD": "dark ? '@primary100' : '@primary900'",
+  "mid": "dark ? '@neutral800' : '@neutral50'",
+  "onMid": "dark ? '@neutral100' : '@neutral800'"
+ },
+ "draw": [
+  {
+   "type": "flower",
+   "cx": 43,
+   "cy": 43,
+   "r": 41,
+   "petals": 12,
+   "depth": 0.11,
+   "fill": "{a}",
+   "rotate": "t * 2.5"
+  },
+  {
+   "type": "flower",
+   "cx": 127,
+   "cy": 43,
+   "r": 43,
+   "petals": 4,
+   "depth": 0.36,
+   "fill": "{b}",
+   "rotate": "8 * sin(t * pi / 6)"
+  },
+  {
+   "type": "flower",
+   "cx": 43,
+   "cy": 127,
+   "r": 42,
+   "petals": 8,
+   "depth": 0.22,
+   "fill": "{c}",
+   "rotate": "0 - t * 3.75"
+  },
+  {
+   "type": "rect",
+   "x": 86,
+   "y": 98,
+   "width": 82,
+   "height": 58,
+   "rx": 29,
+   "fill": "{d}",
+   "rotate": "-40 + 8 * sin(t * pi / 6 + 2)"
+  },
+  {
+   "type": "repeat",
+   "count": 4,
+   "draw": [
+    {
+     "type": "group",
+     "if": "i < n",
+     "translate": [
+      "43 + i % 2 * 84",
+      "43 + floor(i / 2) * 84"
+     ],
+     "scale": "1 + 0.04 * sin(t * pi / 3 + i * 1.6)",
+     "draw": [
+      {
+       "type": "image",
+       "src": "mine.items[i].glyph",
+       "x": -21,
+       "y": -21,
+       "width": 42,
+       "height": 42,
+       "tint": "{i == 0 ? onA : i == 1 ? onB : i == 2 ? onC : onD}"
+      }
+     ]
+    },
+    {
+     "type": "icon",
+     "name": "plus",
+     "cx": "43 + i % 2 * 84",
+     "cy": "43 + floor(i / 2) * 84",
+     "size": 30,
+     "fill": "{i == 0 ? onA : i == 1 ? onB : i == 2 ? onC : onD}",
+     "if": "i >= n && n > 0"
+    },
+    {
+     "type": "text",
+     "x": "43 + i % 2 * 84",
+     "y": "43 + floor(i / 2) * 84",
+     "text": "{i == 0 ? 'Pick' : i == 1 ? 'your' : i == 2 ? 'four' : 'apps'}",
+     "size": 17,
+     "weight": 800,
+     "fill": "{i == 0 ? onA : i == 1 ? onB : i == 2 ? onC : onD}",
+     "anchor": "middle",
+     "valign": "middle",
+     "if": "!n"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "if": "n > 0",
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 85,
+     "cy": 85,
+     "r": 14,
+     "fill": "{mid}"
+    },
+    {
+     "type": "icon",
+     "name": "edit",
+     "cx": 85,
+     "cy": 85,
+     "size": 15,
+     "fill": "{onMid}"
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "edit:mine",
+   "label": "Choose apps"
+  },
+  {
+   "count": 4,
+   "if": "has(mine.items[i])",
+   "area": [
+    "2 + i % 2 * 84",
+    "2 + floor(i / 2) * 84",
+    82,
+    82
+   ],
+   "do": "open:mine:{i}",
+   "label": "Open {mine.items[i].name}"
+  },
+  {
+   "if": "n > 0",
+   "area": [
+    64,
+    64,
+    42,
+    42
+   ],
+   "do": "edit:mine",
+   "label": "Choose apps"
+  }
+ ]
+}

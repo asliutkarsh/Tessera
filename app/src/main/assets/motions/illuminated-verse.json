@@ -1,0 +1,618 @@
+{
+ "name": "Illuminated verse",
+ "size": [
+  360,
+  360
+ ],
+ "loop": 12,
+ "data": {
+  "more": {
+   "type": "counter",
+   "resets": "daily"
+  }
+ },
+ "let": {
+  "i": "(yearday + more.value) % 16",
+  "on": "min(enter, easeOut(clamp(more_age / 0.6, 0, 1)))",
+  "c": "i % 3",
+  "letter": "i == 0 ? 'B' : i == 1 ? 'T' : i == 2 ? 'L' : i == 3 ? 'S' : i == 4 ? 'B' : i == 5 ? 'T' : i == 6 ? 'C' : i == 7 ? 'W' : i == 8 ? 'L' : i == 9 ? 'Y' : i == 10 ? 'C' : i == 11 ? 'T' : i == 12 ? 'T' : i == 13 ? 'I' : i == 14 ? 'G' : 'W'",
+  "ls": "i == 0 ? 104 : i == 1 ? 104 : i == 2 ? 104 : i == 3 ? 104 : i == 4 ? 104 : i == 5 ? 104 : i == 6 ? 104 : i == 7 ? 86 : i == 8 ? 104 : i == 9 ? 104 : i == 10 ? 104 : i == 11 ? 104 : i == 12 ? 104 : i == 13 ? 104 : i == 14 ? 104 : 86",
+  "a": "i == 0 ? 'e still,\nand' : i == 1 ? 'he\nLORD is' : i == 2 ? 'et\nthere' : i == 3 ? 'eek,\nand ye' : i == 4 ? 'lessed are\nthe pure' : i == 5 ? 'he\ntruth' : i == 6 ? 'harity\nsuffereth' : i == 7 ? 'eeping\nmay\nendure for' : i == 8 ? 'et all\nyour' : i == 9 ? 'e are\nthe' : i == 10 ? 'ome unto\nme, all ye\nthat' : i == 11 ? 'his is the\nday which\nthe LORD' : i == 12 ? 'o every\nthing\nthere is a' : i == 13 ? 'will lift up\nmine eyes\nunto the' : i == 14 ? 'od is' : 'ith\nGod all'",
+  "b": "i == 0 ? 'know that I\nam God.' : i == 1 ? 'my shepherd; I\nshall not want.' : i == 2 ? 'be light.' : i == 3 ? 'shall find.' : i == 4 ? 'in heart: for they\nshall see God.' : i == 5 ? 'shall make\nyou free.' : i == 6 ? 'long, and is kind.' : i == 7 ? 'a night, but joy\ncometh in the\nmorning.' : i == 8 ? 'things be done\nwith charity.' : i == 9 ? 'light of the\nworld.' : i == 10 ? 'labour and are\nheavy laden, and I\nwill give you rest.' : i == 11 ? 'hath made; we will\nrejoice and be glad\nin it.' : i == 12 ? 'season, and a time\nto every purpose\nunder the heaven.' : i == 13 ? 'hills, from whence\ncometh my help.' : i == 14 ? 'love.' : 'things are\npossible.'",
+  "fs": "i == 0 ? 45 : i == 1 ? 38 : i == 2 ? 45 : i == 3 ? 45 : i == 4 ? 32 : i == 5 ? 45 : i == 6 ? 34 : i == 7 ? 30 : i == 8 ? 39 : i == 9 ? 45 : i == 10 ? 30 : i == 11 ? 30 : i == 12 ? 30 : i == 13 ? 31 : i == 14 ? 46 : 45",
+  "na": "i == 0 ? 2 : i == 1 ? 2 : i == 2 ? 2 : i == 3 ? 2 : i == 4 ? 2 : i == 5 ? 2 : i == 6 ? 2 : i == 7 ? 3 : i == 8 ? 2 : i == 9 ? 2 : i == 10 ? 3 : i == 11 ? 3 : i == 12 ? 3 : i == 13 ? 3 : i == 14 ? 1 : 2",
+  "nb": "i == 0 ? 2 : i == 1 ? 2 : i == 2 ? 1 : i == 3 ? 1 : i == 4 ? 2 : i == 5 ? 2 : i == 6 ? 1 : i == 7 ? 3 : i == 8 ? 2 : i == 9 ? 2 : i == 10 ? 3 : i == 11 ? 3 : i == 12 ? 3 : i == 13 ? 2 : i == 14 ? 1 : 2",
+  "ref": "i == 0 ? 'Psalm 46:10' : i == 1 ? 'Psalm 23:1' : i == 2 ? 'Genesis 1:3' : i == 3 ? 'Matthew 7:7' : i == 4 ? 'Matthew 5:8' : i == 5 ? 'John 8:32' : i == 6 ? '1 Corinthians 13:4' : i == 7 ? 'Psalm 30:5' : i == 8 ? '1 Corinthians 16:14' : i == 9 ? 'Matthew 5:14' : i == 10 ? 'Matthew 11:28' : i == 11 ? 'Psalm 118:24' : i == 12 ? 'Ecclesiastes 3:1' : i == 13 ? 'Psalm 121:1' : i == 14 ? '1 John 4:8' : 'Matthew 19:26'",
+  "field": "c == 0 ? '#1F3F94' : c == 1 ? '#A3222F' : '#1D6B4B'",
+  "deep": "c == 0 ? '#142C6E' : c == 1 ? '#7C1522' : '#124B34'",
+  "gold": "'#D9A62E'",
+  "glint": "fract(t / 6)",
+  "leaf": "'M0 0 C-6 -2 -13 -8 -10 -15 C-7 -16 -5 -15 -3 -13 C-6 -19 -4 -25 0 -29 C4 -25 6 -19 3 -13 C5 -15 7 -16 10 -15 C13 -8 6 -2 0 0 Z'",
+  "light": "c == 0 ? '#4F78CF' : c == 1 ? '#CE5560' : '#4E9E75'"
+ },
+ "background": "#F7ECD2",
+ "draw": [
+  {
+   "type": "rect",
+   "x": 20,
+   "y": 30,
+   "width": 8,
+   "height": 280,
+   "rx": 4,
+   "fill": "{gold}"
+  },
+  {
+   "type": "rect",
+   "x": 28,
+   "y": 30,
+   "width": 4,
+   "height": 280,
+   "rx": 2,
+   "fill": "{field}"
+  },
+  {
+   "type": "path",
+   "d": "M24 300 C24 338 62 336 94 322 C132 306 152 336 190 326 C226 316 240 302 272 314 C296 323 318 322 326 304",
+   "stroke": "{gold}",
+   "strokeWidth": 3.6
+  },
+  {
+   "type": "group",
+   "translate": [
+    60,
+    332
+   ],
+   "rotate": "-10 + sin(t * pi / 6 + 0) * 2.5",
+   "scale": [
+    1,
+    1
+   ],
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 0 C6 -10 14 -18 12 -27",
+     "stroke": "{gold}",
+     "strokeWidth": 2
+    },
+    {
+     "type": "circle",
+     "cx": 12,
+     "cy": -29,
+     "r": 4,
+     "fill": "{gold}"
+    },
+    {
+     "type": "circle",
+     "cx": 10.8,
+     "cy": -30.2,
+     "r": 1.2,
+     "fill": "#FFF6D8"
+    },
+    {
+     "type": "path",
+     "d": "{leaf}",
+     "rotate": -38,
+     "fill": "{field}"
+    },
+    {
+     "type": "path",
+     "d": "{leaf}",
+     "rotate": 72,
+     "scale": 0.8,
+     "fill": "{light}"
+    },
+    {
+     "type": "path",
+     "d": "M0 -4 L0 -21",
+     "rotate": -38,
+     "stroke": "#F7ECD2",
+     "strokeWidth": 1.2,
+     "opacity": 0.55
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    97,
+    321
+   ],
+   "rotate": "175 + sin(t * pi / 6 + 1.2) * 2.5",
+   "scale": [
+    1,
+    1
+   ],
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 0 C6 -10 14 -18 12 -27",
+     "stroke": "{gold}",
+     "strokeWidth": 2
+    },
+    {
+     "type": "circle",
+     "cx": 12,
+     "cy": -29,
+     "r": 4,
+     "fill": "{gold}"
+    },
+    {
+     "type": "circle",
+     "cx": 10.8,
+     "cy": -30.2,
+     "r": 1.2,
+     "fill": "#FFF6D8"
+    },
+    {
+     "type": "path",
+     "d": "{leaf}",
+     "rotate": -38,
+     "fill": "{field}"
+    },
+    {
+     "type": "path",
+     "d": "{leaf}",
+     "rotate": 72,
+     "scale": 0.8,
+     "fill": "{light}"
+    },
+    {
+     "type": "path",
+     "d": "M0 -4 L0 -21",
+     "rotate": -38,
+     "stroke": "#F7ECD2",
+     "strokeWidth": 1.2,
+     "opacity": 0.55
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    140,
+    319
+   ],
+   "rotate": "-8 + sin(t * pi / 6 + 2.1) * 2.5",
+   "scale": [
+    1,
+    1
+   ],
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 0 C6 -10 14 -18 12 -27",
+     "stroke": "{gold}",
+     "strokeWidth": 2
+    },
+    {
+     "type": "circle",
+     "cx": 12,
+     "cy": -29,
+     "r": 4,
+     "fill": "{gold}"
+    },
+    {
+     "type": "circle",
+     "cx": 10.8,
+     "cy": -30.2,
+     "r": 1.2,
+     "fill": "#FFF6D8"
+    },
+    {
+     "type": "path",
+     "d": "{leaf}",
+     "rotate": -38,
+     "fill": "{field}"
+    },
+    {
+     "type": "path",
+     "d": "{leaf}",
+     "rotate": 72,
+     "scale": 0.8,
+     "fill": "{light}"
+    },
+    {
+     "type": "path",
+     "d": "M0 -4 L0 -21",
+     "rotate": -38,
+     "stroke": "#F7ECD2",
+     "strokeWidth": 1.2,
+     "opacity": 0.55
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    180,
+    328
+   ],
+   "rotate": "190 + sin(t * pi / 6 + 3) * 2.5",
+   "scale": [
+    1,
+    0.8
+   ],
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 0 C6 -10 14 -18 12 -27",
+     "stroke": "{gold}",
+     "strokeWidth": 2
+    },
+    {
+     "type": "circle",
+     "cx": 12,
+     "cy": -29,
+     "r": 4,
+     "fill": "{gold}"
+    },
+    {
+     "type": "circle",
+     "cx": 10.8,
+     "cy": -30.2,
+     "r": 1.2,
+     "fill": "#FFF6D8"
+    },
+    {
+     "type": "path",
+     "d": "{leaf}",
+     "rotate": -38,
+     "fill": "{field}"
+    },
+    {
+     "type": "path",
+     "d": "{leaf}",
+     "rotate": 72,
+     "scale": 0.8,
+     "fill": "{light}"
+    },
+    {
+     "type": "path",
+     "d": "M0 -4 L0 -21",
+     "rotate": -38,
+     "stroke": "#F7ECD2",
+     "strokeWidth": 1.2,
+     "opacity": 0.55
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    222,
+    316
+   ],
+   "rotate": "-20 + sin(t * pi / 6 + 4) * 2.5",
+   "scale": [
+    1,
+    1
+   ],
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 0 C6 -10 14 -18 12 -27",
+     "stroke": "{gold}",
+     "strokeWidth": 2
+    },
+    {
+     "type": "circle",
+     "cx": 12,
+     "cy": -29,
+     "r": 4,
+     "fill": "{gold}"
+    },
+    {
+     "type": "circle",
+     "cx": 10.8,
+     "cy": -30.2,
+     "r": 1.2,
+     "fill": "#FFF6D8"
+    },
+    {
+     "type": "path",
+     "d": "{leaf}",
+     "rotate": -38,
+     "fill": "{field}"
+    },
+    {
+     "type": "path",
+     "d": "{leaf}",
+     "rotate": 72,
+     "scale": 0.8,
+     "fill": "{light}"
+    },
+    {
+     "type": "path",
+     "d": "M0 -4 L0 -21",
+     "rotate": -38,
+     "stroke": "#F7ECD2",
+     "strokeWidth": 1.2,
+     "opacity": 0.55
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    262,
+    311
+   ],
+   "rotate": "170 + sin(t * pi / 6 + 5) * 2.5",
+   "scale": [
+    1,
+    1
+   ],
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 0 C6 -10 14 -18 12 -27",
+     "stroke": "{gold}",
+     "strokeWidth": 2
+    },
+    {
+     "type": "circle",
+     "cx": 12,
+     "cy": -29,
+     "r": 4,
+     "fill": "{gold}"
+    },
+    {
+     "type": "circle",
+     "cx": 10.8,
+     "cy": -30.2,
+     "r": 1.2,
+     "fill": "#FFF6D8"
+    },
+    {
+     "type": "path",
+     "d": "{leaf}",
+     "rotate": -38,
+     "fill": "{field}"
+    },
+    {
+     "type": "path",
+     "d": "{leaf}",
+     "rotate": 72,
+     "scale": 0.8,
+     "fill": "{light}"
+    },
+    {
+     "type": "path",
+     "d": "M0 -4 L0 -21",
+     "rotate": -38,
+     "stroke": "#F7ECD2",
+     "strokeWidth": 1.2,
+     "opacity": 0.55
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    326,
+    303
+   ],
+   "rotate": "sin(t * pi / 6) * 4",
+   "draw": [
+    {
+     "type": "flower",
+     "cx": 0,
+     "cy": 0,
+     "r": 13,
+     "petals": 5,
+     "depth": 0.45,
+     "fill": "{field}"
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 4.5,
+     "fill": "{gold}"
+    }
+   ]
+  },
+  {
+   "type": "rect",
+   "x": 42,
+   "y": 30,
+   "width": 118,
+   "height": 118,
+   "rx": 6,
+   "fill": "{gold}"
+  },
+  {
+   "type": "rect",
+   "x": 48,
+   "y": 36,
+   "width": 106,
+   "height": 106,
+   "rx": 3,
+   "fill": {
+    "linear": [
+     42,
+     30,
+     160,
+     148
+    ],
+    "colors": [
+     "{field}",
+     "{deep}"
+    ]
+   }
+  },
+  {
+   "type": "group",
+   "translate": [
+    101.0,
+    89.0
+   ],
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 0 C10 -16 32 -16 34 0 C35 11 21 14 19 5 C18 0 24 -2 25 2",
+     "translate": [
+      -49,
+      -40
+     ],
+     "scale": [
+      1,
+      -1
+     ],
+     "stroke": "#EBCB74",
+     "strokeWidth": 2.2,
+     "opacity": 0.75
+    },
+    {
+     "type": "path",
+     "d": "M0 0 C10 -16 32 -16 34 0 C35 11 21 14 19 5 C18 0 24 -2 25 2",
+     "translate": [
+      -49,
+      40
+     ],
+     "scale": [
+      1,
+      1
+     ],
+     "stroke": "#EBCB74",
+     "strokeWidth": 2.2,
+     "opacity": 0.75
+    },
+    {
+     "type": "path",
+     "d": "M0 0 C10 -16 32 -16 34 0 C35 11 21 14 19 5 C18 0 24 -2 25 2",
+     "translate": [
+      49,
+      -40
+     ],
+     "scale": [
+      -1,
+      -1
+     ],
+     "stroke": "#EBCB74",
+     "strokeWidth": 2.2,
+     "opacity": 0.75
+    },
+    {
+     "type": "path",
+     "d": "M0 0 C10 -16 32 -16 34 0 C35 11 21 14 19 5 C18 0 24 -2 25 2",
+     "translate": [
+      49,
+      40
+     ],
+     "scale": [
+      -1,
+      1
+     ],
+     "stroke": "#EBCB74",
+     "strokeWidth": 2.2,
+     "opacity": 0.75
+    },
+    {
+     "type": "circle",
+     "cx": 47,
+     "cy": 8,
+     "r": 2.4,
+     "fill": "#EBCB74"
+    },
+    {
+     "type": "circle",
+     "cx": 47,
+     "cy": -8,
+     "r": 2.4,
+     "fill": "#EBCB74"
+    },
+    {
+     "type": "circle",
+     "cx": -47,
+     "cy": 8,
+     "r": 2.4,
+     "fill": "#EBCB74"
+    },
+    {
+     "type": "circle",
+     "cx": -47,
+     "cy": -8,
+     "r": 2.4,
+     "fill": "#EBCB74"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "x": 101.0,
+   "y": "89.0 + ls * 0.357",
+   "text": "{letter}",
+   "size": "ls",
+   "weight": 700,
+   "fill": "#FBF1DA",
+   "font": "serif",
+   "anchor": "middle",
+   "opacity": "on"
+  },
+  {
+   "type": "group",
+   "clip": {
+    "type": "rect",
+    "x": 42,
+    "y": 30,
+    "width": 118,
+    "height": 118,
+    "rx": 6
+   },
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 -10 H16 L-34 140 H-50 Z",
+     "translate": [
+      "22 + glint * 420",
+      30
+     ],
+     "fill": "#FFF6D8",
+     "opacity": 0.28
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "x": 172,
+   "y": "145 - (na - 1) * fs * 1.2",
+   "text": "{a}",
+   "size": "fs",
+   "weight": 700,
+   "fill": "#2A1A12",
+   "font": "serif",
+   "lineHeight": 1.2,
+   "opacity": "on"
+  },
+  {
+   "type": "text",
+   "x": 42,
+   "y": "145 + fs * 1.2",
+   "text": "{b}",
+   "size": "fs",
+   "weight": 700,
+   "fill": "#2A1A12",
+   "font": "serif",
+   "lineHeight": 1.2,
+   "opacity": "on"
+  },
+  {
+   "type": "text",
+   "x": 43,
+   "y": "145 + nb * fs * 1.2 + 25",
+   "text": "{ref}",
+   "size": 14,
+   "weight": 700,
+   "fill": "{field}",
+   "font": "serif",
+   "opacity": "on"
+  }
+ ],
+ "taps": [
+  {
+   "do": "add:more",
+   "label": "Next verse"
+  }
+ ]
+}

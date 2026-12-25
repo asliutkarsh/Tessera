@@ -1,0 +1,160 @@
+{
+ "name": "Sunny numerals",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "look": {
+   "type": "counter",
+   "resets": "never"
+  }
+ },
+ "let": {
+  "h": "hour % 12 * 30 + minute * 0.5",
+  "m": "minute * 6 + second * 0.1",
+  "s": "second * 6",
+  "sun": "look.value % 4 == 0 ? '#FFC72E' : look.value % 4 == 1 ? '#FF7A59' : look.value % 4 == 2 ? '#9ADBB3' : '#C9B6F2'",
+  "num": "look.value % 4 == 0 ? '#E8743B' : look.value % 4 == 1 ? '#FFE3CF' : look.value % 4 == 2 ? '#1F7A5C' : '#6B4BC4'",
+  "ink": "look.value % 4 == 0 ? '#3B1730' : look.value % 4 == 1 ? '#4A1022' : look.value % 4 == 2 ? '#0F3B33' : '#2A1858'",
+  "sec": "look.value % 4 == 0 ? '#FFFDF2' : look.value % 4 == 1 ? '#FFD166' : look.value % 4 == 2 ? '#FFF7E8' : '#FFFFFF'"
+ },
+ "draw": [
+  {
+   "type": "group",
+   "translate": [
+    85,
+    85
+   ],
+   "draw": [
+    {
+     "type": "flower",
+     "cx": 0,
+     "cy": 0,
+     "r": 84,
+     "petals": 8,
+     "depth": 0.16,
+     "fill": "{sun}",
+     "rotate": "t * 3.75 + 45 * spring(clamp(look_age / 0.9, 0, 1))"
+    },
+    {
+     "type": "text",
+     "x": 0,
+     "y": -37,
+     "text": "12",
+     "size": 40,
+     "weight": 900,
+     "anchor": "middle",
+     "fill": "{num}"
+    },
+    {
+     "type": "text",
+     "x": 50,
+     "y": 14,
+     "text": "3",
+     "size": 40,
+     "weight": 900,
+     "anchor": "middle",
+     "fill": "{num}"
+    },
+    {
+     "type": "text",
+     "x": 0,
+     "y": 66,
+     "text": "6",
+     "size": 40,
+     "weight": 900,
+     "anchor": "middle",
+     "fill": "{num}"
+    },
+    {
+     "type": "text",
+     "x": -50,
+     "y": 14,
+     "text": "9",
+     "size": 40,
+     "weight": 900,
+     "anchor": "middle",
+     "fill": "{num}"
+    },
+    {
+     "type": "group",
+     "rotate": "h",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 0,
+       "x2": 0,
+       "y2": -31,
+       "stroke": "{ink}",
+       "strokeWidth": 12,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "m",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 13,
+       "x2": 0,
+       "y2": -54,
+       "stroke": "{ink}",
+       "strokeWidth": 6,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "s",
+     "if": "live",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 14,
+       "x2": 0,
+       "y2": -54,
+       "stroke": "{sec}",
+       "strokeWidth": 2.2,
+       "cap": "round"
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": -54,
+       "r": 4.5,
+       "fill": "{sec}"
+      }
+     ]
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 8.5,
+     "fill": "{ink}"
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 3.2,
+     "fill": "{sun}"
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "add:look",
+   "label": "Next colours"
+  }
+ ]
+}

@@ -7,11 +7,17 @@ Bug reports, ideas, widgets and code are all welcome.
 The widgets under **Ready to use** are in [`app/src/main/assets/motions`](app/src/main/assets/motions).
 [The guide for AI models](core/src/main/resources/dev/tessera/core/motion/guide.md) describes the format. To add yours:
 
-1. Put it there as `your-widget.json`, and its name into the list in `ReadyMade.kt`.
-2. Give each `rest` source a small `sample` with made-up data, so that the widget looks right before anything is read.
+1. Put it there as `your-widget.json`, and a line about it into `gallery.json` next to that folder: its name and size, the
+   theme that suits it best, others under `more`, and the words people may look for. Add `"live": true` if it needs the
+   compass or the tilt of the phone, which only Android 16 has.
+2. Give each `rest` source a small `sample` with made-up data, and what the user fills in too, so that the widget looks
+   right before anything is there. It also has to look right with nothing at all.
 3. Run `./gradlew :app:testDebugUnitTest --tests '*ReadyMadeTest'`, which draws it in several shapes, and look at it on a phone.
 
-Do not include keys, personal data, or addresses that only work for you.
+A stack is a file with a `name` and the ids of up to eight widgets of the same size, such as
+`{ "name": "Watch box", "stack": ["station-clock", "one-hand"] }`.
+
+Quotes need a source that anybody may use, so add them to [the list](docs/quotes.md). Do not include logos, keys, personal data, or addresses that only work for you.
 
 ## Change the code
 
@@ -25,6 +31,20 @@ You need Android Studio, or JDK 21 and the Android SDK (platform 36).
 
 `core` has everything that does not need Android. A new kind of shape, formula or data source belongs there, and needs a line
 in the guide, or no AI will ever use it.
+
+### The page
+
+[`site`](site) is the page about Tessera. It draws the widgets itself, from the same files as the app, with invented data. So
+what is new in the drawing language also needs a few lines in `site/src/player`. You need Node 22.
+
+```
+cd site
+npm ci
+npm run dev
+```
+
+`npm run build` puts the finished page into `dist`. It is at [tessera-5hf.pages.dev](https://tessera-5hf.pages.dev), on Cloudflare
+Pages, and changes there only when somebody uploads it.
 
 ### Branches
 

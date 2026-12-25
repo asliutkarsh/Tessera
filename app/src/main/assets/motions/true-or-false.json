@@ -1,0 +1,91 @@
+{
+  "name": "True or false",
+  "size": [170, 170],
+  "loop": 12,
+  "data": {
+    "guess": { "type": "counter", "resets": "daily", "sample": 0 },
+    "right": { "type": "counter", "resets": "never", "sample": 7 }
+  },
+  "let": {
+    "panel": "'M42 5 L128 5 C152 5 165 18 165 42 L165 70 C165 94 152 107 128 107 L42 107 C18 107 5 94 5 70 L5 42 C5 18 18 5 42 5 Z'",
+    "facts": [
+      { "say": "Dolphins sleep with one eye open.", "is": 1 },
+      { "say": "Vikings wore helmets with horns.", "is": 0 },
+      { "say": "Australia is wider than the Moon.", "is": 1 },
+      { "say": "We use only ten percent of our brain.", "is": 0 },
+      { "say": "Ants have no lungs.", "is": 1 },
+      { "say": "Bulls get angry when they see red.", "is": 0 },
+      { "say": "Spiders are insects.", "is": 0 },
+      { "say": "Honey can stay good for hundreds of years.", "is": 1 },
+      { "say": "Jellyfish have no brain.", "is": 1 },
+      { "say": "Sugar makes children hyperactive.", "is": 0 },
+      { "say": "Water always boils at 100 degrees.", "is": 0 },
+      { "say": "Mars has two moons.", "is": 1 },
+      { "say": "Cashews grow on the outside of a fruit.", "is": 1 },
+      { "say": "Tomatoes are fruits.", "is": 1 },
+      { "say": "Lightning never strikes twice.", "is": 0 },
+      { "say": "The Sahara is the largest desert on Earth.", "is": 0 },
+      { "say": "The unicorn is the national animal of Scotland.", "is": 1 },
+      { "say": "Butterflies taste with their feet.", "is": 1 },
+      { "say": "Penguins live at the North Pole.", "is": 0 },
+      { "say": "Saturn is less dense than water.", "is": 1 },
+      { "say": "A day on Venus is longer than its year.", "is": 1 },
+      { "say": "Bananas are berries.", "is": 1 },
+      { "say": "Oxford University is older than the Aztec Empire.", "is": 1 },
+      { "say": "Gold sticks to a magnet.", "is": 0 },
+      { "say": "Snakes are slimy.", "is": 0 },
+      { "say": "Cleopatra saw the pyramids being built.", "is": 0 },
+      { "say": "Glass is a very slow liquid.", "is": 0 },
+      { "say": "Wombats make droppings shaped like cubes.", "is": 1 },
+      { "say": "Goldfish forget everything after three seconds.", "is": 0 },
+      { "say": "Pineapples grow on trees.", "is": 0 },
+      { "say": "Owls can turn their heads all the way round.", "is": 0 },
+      { "say": "Koalas are bears.", "is": 0 },
+      { "say": "Owls cannot move their eyes.", "is": 1 },
+      { "say": "Strawberries are berries.", "is": 0 },
+      { "say": "Peanuts are nuts.", "is": 0 },
+      { "say": "Bats are blind.", "is": 0 },
+      { "say": "Giraffes have as many neck bones as we do.", "is": 1 },
+      { "say": "Sharks are older than trees.", "is": 1 },
+      { "say": "Sound is faster in water than in air.", "is": 1 },
+      { "say": "The Eiffel Tower is taller in summer.", "is": 1 },
+      { "say": "Flamingos are born pink.", "is": 0 },
+      { "say": "Lightning is hotter than the surface of the Sun.", "is": 1 },
+      { "say": "Venus is the hottest planet.", "is": 1 },
+      { "say": "Frogs drink through their skin.", "is": 1 },
+      { "say": "Camels keep water in their humps.", "is": 0 },
+      { "say": "Octopuses have three hearts.", "is": 1 },
+      { "say": "Hair grows back thicker after shaving.", "is": 0 },
+      { "say": "Polar bears have black skin.", "is": 1 },
+      { "say": "You can see the Great Wall from the Moon.", "is": 0 },
+      { "say": "Ostriches bury their heads in the sand.", "is": 0 }
+    ],
+    "fact": "facts[yearday % len(facts)]",
+    "good": "(guess.value == 1) == (fact.is == 1)",
+    "k": "clamp(guess_age / 0.55, 0, 1)"
+  },
+  "draw": [
+    { "type": "path", "d": "{panel}", "fill": "#FFD72E" },
+    { "type": "group", "clip": "{panel}", "draw": [
+      { "type": "text", "x": 132, "y": 112, "text": "?", "size": 136, "weight": 900, "anchor": "middle", "fill": "#F7C600", "rotate": "8 + 4 * sin(t * pi / 6)" }
+    ] },
+    { "type": "text", "x": 21, "y": 29, "text": "{right.value > 0 ? 'Right so far: ' + right.value : 'Your guess today'}", "size": 12, "weight": 700, "fill": "#5C4A00" },
+    { "type": "text", "x": 21, "y": 53, "text": "{fact.say}", "size": 18, "weight": 800, "maxWidth": 132, "lines": 3, "lineHeight": 1.12, "fill": "#17150F" },
+    { "type": "repeat", "if": "guess.value == 0", "count": 2, "draw": [
+      { "type": "rect", "x": "5 + i * 82", "y": 113, "width": 78, "height": 52, "rx": 26, "fill": "#17150F" },
+      { "type": "text", "x": "44 + i * 82", "y": 139.5, "text": "{i == 0 ? 'True' : 'False'}", "size": 18, "weight": 800, "anchor": "middle", "valign": "middle", "fill": "#FFD72E" }
+    ] },
+    { "type": "group", "if": "guess.value > 0", "draw": [
+      { "type": "rect", "x": "guess.value == 1 ? 5 : mix(87, 5, easeOut(k))", "y": 113, "width": "mix(78, 160, easeOut(k))", "height": 52, "rx": 26, "fill": "{good ? '#118A52' : '#D8412F'}" },
+      { "type": "icon", "name": "{good ? 'check' : 'close'}", "cx": 31, "cy": 139, "size": 26, "fill": "#FFFFFF", "scale": "spring((guess_age - 0.3) / 0.6)" },
+      { "type": "text", "x": 97, "y": 139.5, "text": "{fact.is ? 'It is true' : 'It is false'}", "size": 18, "weight": 800, "anchor": "middle", "valign": "middle", "fill": "#FFFFFF", "opacity": "clamp(guess_age * 4 - 1, 0, 1)" },
+      { "type": "repeat", "if": "good && guess_age < 1.3", "count": 14, "draw": [
+        { "type": "rect", "x": "85 + (rnd(i) - 0.5) * 170 * easeOut(guess_age / 1.2)", "y": "120 - rnd(i + 20, 50, 150) * sin(guess_age * 2.4) + 40 * guess_age", "width": 6, "height": 9, "rx": 2, "rotate": "rnd(i + 40) * 360 + guess_age * 300", "fill": "{i % 3 == 0 ? '#118A52' : i % 3 == 1 ? '#17150F' : '#FFFFFF'}", "opacity": "clamp((1.3 - guess_age) * 3, 0, 1)" }
+      ] }
+    ] }
+  ],
+  "taps": [
+    { "if": "guess.value == 0", "area": [0, 110, 85, 60], "do": ["set:guess:1", "set:right:{right.value + (fact.is == 1)}"], "label": "True" },
+    { "if": "guess.value == 0", "area": [85, 110, 85, 60], "do": ["set:guess:2", "set:right:{right.value + (fact.is == 0)}"], "label": "False" }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+ "name": "Prayer beads",
+ "size": [
+  360,
+  360
+ ],
+ "loop": 12,
+ "data": {
+  "beads": {
+   "type": "counter",
+   "resets": "daily",
+   "sample": 21
+  },
+  "string": {
+   "type": "counter",
+   "resets": "never",
+   "sample": 0
+  }
+ },
+ "let": {
+  "kind": "string.value % 3",
+  "total": "kind == 0 ? 33 : kind == 1 ? 99 : 108",
+  "ring": "kind == 2 ? 27 : 33",
+  "laps": "total / ring",
+  "n": "beads.value",
+  "cur": "n == 0 ? 0 : (n - 1) % total + 1",
+  "lap": "cur == 0 ? 0 : floor((cur - 1) / ring)",
+  "got": "cur == 0 ? 0 : (cur - 1) % ring + 1",
+  "sets": "floor(n / total)",
+  "full": "n > 0 && cur == total",
+  "step": "360 / ring",
+  "size": "ring == 27 ? 13.4 : 11.2",
+  "one": "dark ? '@primary200' : '@primary600'",
+  "none": "dark ? '@primary700' : '@primary200'",
+  "cord": "dark ? '@third500' : '@third400'",
+  "mark": "dark ? '@third200' : '@third600'",
+  "disc": "dark ? '@primary900' : '@primary50'",
+  "ink": "dark ? '@primary50' : '@primary900'",
+  "soft": "dark ? '@primary200' : '@primary700'",
+  "move": "easeOut(clamp(beads_age / 0.35, 0, 1))",
+  "shake": "beads_age < 1 ? sin(beads_age * 48) * exp(0 - beads_age * 7) * 1.8 : 0",
+  "pop": "1 + 0.09 * pulse(clamp(beads_age / 0.35, 0, 1))"
+ },
+ "draw": [
+  {
+   "type": "circle",
+   "cx": 180,
+   "cy": 180,
+   "r": 136,
+   "stroke": "{cord}",
+   "strokeWidth": 3
+  },
+  {
+   "type": "circle",
+   "if": "full && beads_age < 2",
+   "cx": 180,
+   "cy": 180,
+   "r": "112 + 60 * easeOut(clamp(beads_age / 1.6, 0, 1))",
+   "stroke": "{mark}",
+   "strokeWidth": 5,
+   "opacity": "1 - clamp(beads_age / 1.6, 0, 1)"
+  },
+  {
+   "type": "group",
+   "translate": [
+    180,
+    180
+   ],
+   "rotate": "(1 - got) * step - (1 - move) * step * -1 + shake + sin(t * pi / 6) * 0.35",
+   "draw": [
+    {
+     "type": "group",
+     "rotate": "0 - step / 2",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": -138,
+       "x2": 0,
+       "y2": -158,
+       "stroke": "{mark}",
+       "strokeWidth": 4
+      },
+      {
+       "type": "repeat",
+       "index": "k",
+       "count": 5,
+       "draw": [
+        {
+         "type": "line",
+         "x1": 0,
+         "y1": -158,
+         "x2": "(k - 2) * 3.4",
+         "y2": -174,
+         "stroke": "{mark}",
+         "strokeWidth": 2.4
+        }
+       ]
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": -156,
+       "r": 4.6,
+       "fill": "{mark}"
+      }
+     ]
+    },
+    {
+     "type": "repeat",
+     "count": "ring",
+     "draw": [
+      {
+       "type": "group",
+       "rotate": "i * step",
+       "draw": [
+        {
+         "type": "circle",
+         "cx": 0,
+         "cy": -136,
+         "r": "size",
+         "fill": "{i < got ? one : none}"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "if": "n > 0",
+   "translate": [
+    180,
+    44
+   ],
+   "scale": "pop",
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": "size + 4",
+     "fill": "{mark}"
+    },
+    {
+     "type": "circle",
+     "cx": "0 - size * 0.35",
+     "cy": "0 - size * 0.4",
+     "r": "size * 0.24",
+     "fill": "{disc}",
+     "opacity": 0.7
+    }
+   ]
+  },
+  {
+   "type": "circle",
+   "cx": 180,
+   "cy": 180,
+   "r": 112,
+   "fill": "{disc}"
+  },
+  {
+   "type": "text",
+   "x": 180,
+   "y": 105,
+   "text": "{n == 0 ? 'Tap for each prayer' : sets == 0 ? 'Prayer beads' : sets == 1 ? 'Once around today' : sets + ' times around today'}",
+   "size": 13,
+   "weight": 700,
+   "fill": "{soft}",
+   "anchor": "middle",
+   "maxWidth": 150
+  },
+  {
+   "type": "text",
+   "x": 180,
+   "y": 150,
+   "text": "{cur}",
+   "size": 92,
+   "weight": 900,
+   "fill": "{ink}",
+   "anchor": "middle",
+   "valign": "middle",
+   "scale": "pop"
+  },
+  {
+   "type": "text",
+   "x": 180,
+   "y": 206,
+   "text": "of {total}",
+   "size": 15,
+   "weight": 700,
+   "fill": "{soft}",
+   "anchor": "middle"
+  },
+  {
+   "type": "repeat",
+   "count": 3,
+   "draw": [
+    {
+     "type": "rect",
+     "x": "101 + i * 54",
+     "y": 218,
+     "width": 50,
+     "height": 32,
+     "rx": 16,
+     "fill": "{i == kind ? one : none}"
+    },
+    {
+     "type": "text",
+     "x": "126 + i * 54",
+     "y": 234,
+     "text": "{i == 0 ? 33 : i == 1 ? 99 : 108}",
+     "size": 14,
+     "weight": 800,
+     "fill": "{i == kind ? disc : ink}",
+     "anchor": "middle",
+     "valign": "middle"
+    }
+   ]
+  },
+  {
+   "type": "repeat",
+   "if": "laps > 1",
+   "count": "laps",
+   "draw": [
+    {
+     "type": "circle",
+     "cx": "180 + (i - (laps - 1) / 2) * 15",
+     "cy": 266,
+     "r": 4,
+     "fill": "{i < lap + (got == ring) ? mark : none}"
+    }
+   ]
+  },
+  {
+   "type": "circle",
+   "cx": 36,
+   "cy": 324,
+   "r": 25,
+   "fill": "{none}"
+  },
+  {
+   "type": "icon",
+   "name": "undo",
+   "cx": 36,
+   "cy": 324,
+   "size": 24,
+   "fill": "{ink}"
+  },
+  {
+   "type": "circle",
+   "cx": 324,
+   "cy": 324,
+   "r": 25,
+   "fill": "{none}"
+  },
+  {
+   "type": "icon",
+   "name": "reset",
+   "cx": 324,
+   "cy": 324,
+   "size": 24,
+   "fill": "{ink}"
+  }
+ ],
+ "taps": [
+  {
+   "do": "add:beads",
+   "label": "Next bead"
+  },
+  {
+   "count": 3,
+   "area": [
+    "99 + i * 54",
+    210,
+    54,
+    48
+   ],
+   "do": [
+    "set:string:{i}",
+    "reset:beads"
+   ],
+   "label": "{i == 0 ? 33 : i == 1 ? 99 : 108} beads"
+  },
+  {
+   "area": [
+    8,
+    296,
+    56,
+    56
+   ],
+   "do": "add:beads:-1",
+   "label": "One bead back"
+  },
+  {
+   "area": [
+    296,
+    296,
+    56,
+    56
+   ],
+   "do": "reset:beads",
+   "label": "Start again"
+  }
+ ]
+}

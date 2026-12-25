@@ -1,0 +1,158 @@
+{
+ "name": "Stoic frieze",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "more": {
+   "type": "counter",
+   "resets": "daily"
+  }
+ },
+ "let": {
+  "i": "(yearday + more.value) % 15",
+  "on": "min(enter, easeOut(clamp(more_age / 0.6, 0, 1)))",
+  "fs": "i == 0 ? 18 : i == 1 ? 18 : i == 2 ? 21 : i == 3 ? 21 : i == 4 ? 18 : i == 5 ? 23 : i == 6 ? 18 : i == 7 ? 17 : i == 8 ? 23 : i == 9 ? 18 : i == 10 ? 17.5 : i == 11 ? 18 : i == 12 ? 19 : i == 13 ? 18 : 23",
+  "y0": "i == 0 ? 57.9 : i == 1 ? 57.9 : i == 2 ? 68 : i == 3 ? 68 : i == 4 ? 57.9 : i == 5 ? 67.5 : i == 6 ? 57.9 : i == 7 ? 58.7 : i == 8 ? 67.5 : i == 9 ? 57.9 : i == 10 ? 58.3 : i == 11 ? 57.9 : i == 12 ? 68.4 : i == 13 ? 57.9 : 67.5",
+  "q": "i == 0 ? 'The best way of avenging\nthyself is not to become\nlike the wrong-doer.' : i == 1 ? 'Men are disturbed not by things,\nbut by the views\nwhich they take of things.' : i == 2 ? 'Fire tries gold,\nmisfortune tries brave men.' : i == 3 ? 'If it is not right, do not do it:\nif it is not true, do not say it.' : i == 4 ? 'Everything has two handles:\none by which it may be borne,\nanother by which it cannot.' : i == 5 ? 'Life is long enough,\nif you know how to use it.' : i == 6 ? 'Within is the fountain of good,\nand it will ever bubble up,\nif thou wilt ever dig.' : i == 7 ? 'Demand not that events should\nhappen as you wish; but wish them\nto happen as they do happen.' : i == 8 ? 'Anger often comes to us,\nbut we often go to it.' : i == 9 ? 'That which is not good\nfor the swarm, neither is it\ngood for the bee.' : i == 10 ? 'If you would improve,\nbe content to be thought foolish\nand dull with regard to externals.' : i == 11 ? 'The mind is strong enough\nto bear those evils\nfor which it is prepared.' : i == 12 ? 'The universe is transformation:\nlife is opinion.' : i == 13 ? 'No longer talk at all about\nthe kind of man that a good\nman ought to be, but be such.' : 'The soul is dyed\nby the thoughts.'",
+  "who": "i == 0 ? 'Marcus Aurelius  ·  Meditations 6.6' : i == 1 ? 'Epictetus  ·  Enchiridion 5' : i == 2 ? 'Seneca  ·  Of Providence 5' : i == 3 ? 'Marcus Aurelius  ·  Meditations 12.17' : i == 4 ? 'Epictetus  ·  Enchiridion 43' : i == 5 ? 'Seneca  ·  Shortness of Life 2' : i == 6 ? 'Marcus Aurelius  ·  Meditations 7.59' : i == 7 ? 'Epictetus  ·  Enchiridion 8' : i == 8 ? 'Seneca  ·  Of Anger 3.12' : i == 9 ? 'Marcus Aurelius  ·  Meditations 6.54' : i == 10 ? 'Epictetus  ·  Enchiridion 13' : i == 11 ? 'Seneca  ·  Of Anger 3.37' : i == 12 ? 'Marcus Aurelius  ·  Meditations 4.3' : i == 13 ? 'Marcus Aurelius  ·  Meditations 10.16' : 'Marcus Aurelius  ·  Meditations 5.16'",
+  "key": "'M28 18 H0 V2 H22 V12.5 H7 V7.5 H15.5'"
+ },
+ "background": "#CF6236",
+ "draw": [
+  {
+   "type": "rect",
+   "x": "left",
+   "y": 0,
+   "width": "right - left",
+   "height": "2.5",
+   "fill": "#1D1412"
+  },
+  {
+   "type": "group",
+   "translate": [
+    "left - 28 + fract(t / 12) * 28",
+    6
+   ],
+   "draw": [
+    {
+     "type": "repeat",
+     "count": "ceil((right - left) / 28) + 2",
+     "draw": [
+      {
+       "type": "path",
+       "d": "{key}",
+       "translate": [
+        "i * 28",
+        0
+       ],
+       "scale": [
+        1,
+        1
+       ],
+       "stroke": "#1D1412",
+       "strokeWidth": 3.2,
+       "join": "miter",
+       "cap": "square"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "rect",
+   "x": "left",
+   "y": 30,
+   "width": "right - left",
+   "height": 110,
+   "fill": "#1D1412"
+  },
+  {
+   "type": "rect",
+   "x": "left",
+   "y": 33,
+   "width": "right - left",
+   "height": 1.5,
+   "fill": "#CF6236"
+  },
+  {
+   "type": "rect",
+   "x": "left",
+   "y": 135.5,
+   "width": "right - left",
+   "height": 1.5,
+   "fill": "#CF6236"
+  },
+  {
+   "type": "group",
+   "translate": [
+    "left - 28 + (1 - fract(t / 12)) * 28",
+    144
+   ],
+   "draw": [
+    {
+     "type": "repeat",
+     "count": "ceil((right - left) / 28) + 2",
+     "draw": [
+      {
+       "type": "path",
+       "d": "{key}",
+       "translate": [
+        "i * 28",
+        20
+       ],
+       "scale": [
+        1,
+        -1
+       ],
+       "stroke": "#1D1412",
+       "strokeWidth": 3.2,
+       "join": "miter",
+       "cap": "square"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "rect",
+   "x": "left",
+   "y": 167.5,
+   "width": "right - left",
+   "height": "2.5",
+   "fill": "#1D1412"
+  },
+  {
+   "type": "text",
+   "x": 180,
+   "y": "y0",
+   "text": "{q}",
+   "size": "fs",
+   "weight": 700,
+   "fill": "#F6DDBF",
+   "font": "serif",
+   "anchor": "middle",
+   "lineHeight": 1.2,
+   "opacity": "on"
+  },
+  {
+   "type": "text",
+   "x": 180,
+   "y": 126,
+   "text": "{who}",
+   "size": 12.5,
+   "weight": 700,
+   "fill": "#E8854F",
+   "anchor": "middle",
+   "opacity": "on"
+  }
+ ],
+ "taps": [
+  {
+   "do": "add:more",
+   "label": "Next thought"
+  }
+ ]
+}

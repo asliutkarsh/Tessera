@@ -1,0 +1,153 @@
+{
+ "name": "Clover pills",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 6,
+ "let": {
+  "h": "hour % 12 * 30 + minute * 0.5",
+  "m": "minute * 6 + second * 0.1",
+  "s": "second * 6",
+  "panel": "dark ? '@primary200' : '@primary600'",
+  "off": "dark ? '@primary300' : '@primary500'",
+  "on": "dark ? '@third700' : '@third200'",
+  "hourc": "dark ? '@primary900' : '@primary50'",
+  "minc": "dark ? '@primary700' : '@primary200'"
+ },
+ "draw": [
+  {
+   "type": "group",
+   "translate": [
+    85,
+    85
+   ],
+   "draw": [
+    {
+     "type": "group",
+     "scale": "1 - 0.012 * pulse(t / 6)",
+     "draw": [
+      {
+       "type": "repeat",
+       "count": 4,
+       "draw": [
+        {
+         "type": "circle",
+         "cx": 0,
+         "cy": -43,
+         "r": 41,
+         "fill": "{panel}",
+         "rotate": [
+          "i * 90 + 0",
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": 43,
+       "fill": "{panel}"
+      }
+     ]
+    },
+    {
+     "type": "repeat",
+     "count": 4,
+     "draw": [
+      {
+       "type": "group",
+       "rotate": "i * 90",
+       "draw": [
+        {
+         "type": "rect",
+         "x": -6.5,
+         "y": -75,
+         "width": 13,
+         "height": 25,
+         "rx": 6.5,
+         "fill": "{off}"
+        },
+        {
+         "type": "rect",
+         "x": -6.5,
+         "y": -75,
+         "width": 13,
+         "height": 25,
+         "rx": 6.5,
+         "fill": "{on}",
+         "if": "minute >= i * 15"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "h",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 0,
+       "x2": 0,
+       "y2": -28,
+       "stroke": "{hourc}",
+       "strokeWidth": 17,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "m",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 0,
+       "x2": 0,
+       "y2": -50,
+       "stroke": "{minc}",
+       "strokeWidth": 7,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "s",
+     "if": "live",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 14,
+       "x2": 0,
+       "y2": -42,
+       "stroke": "{on}",
+       "strokeWidth": 2.4,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 5.5,
+     "fill": "{on}"
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "open:alarms",
+   "label": "Open alarms"
+  }
+ ]
+}

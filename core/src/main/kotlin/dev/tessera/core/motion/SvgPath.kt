@@ -85,6 +85,33 @@ internal class PathBuilder {
         close()
     }
 
+    /** A round shape with so many [petals]: a cookie, a clover, a sun or a flower, depending on how deep the dents are. [depth] is from 0 to 1. */
+    fun flower(cx: Float, cy: Float, radius: Float, petals: Int, depth: Float) {
+        val steps = petals * 8
+        val turn = 2 * PI / steps
+        fun at(i: Int) = i * turn - PI / 2
+        fun reach(i: Int) = radius * (1 - depth / 2 + depth / 2 * cos(i * 2 * PI / 8))
+        fun point(i: Int) = cx + reach(i) * cos(at(i)) to cy + reach(i) * sin(at(i))
+
+        /** Where the outline goes at a point, as far as it gets in a third of a step. */
+        fun way(i: Int): Pair<Double, Double> {
+            val change = -radius * depth / 2 * petals * sin(i * 2 * PI / 8)
+            val (x, y) = cos(at(i)) to sin(at(i))
+            return (change * x - reach(i) * y) * turn / 3 to (change * y + reach(i) * x) * turn / 3
+        }
+        point(0).let { (x, y) -> move(x.toFloat(), y.toFloat()) }
+        for (i in 0 until steps) {
+            val (from, to) = point(i) to point(i + 1)
+            val (start, stop) = way(i) to way(i + 1)
+            cubic(
+                (from.first + start.first).toFloat(), (from.second + start.second).toFloat(),
+                (to.first - stop.first).toFloat(), (to.second - stop.second).toFloat(),
+                to.first.toFloat(), to.second.toFloat(),
+            )
+        }
+        close()
+    }
+
     /** A curve through all points that does not swing past them. */
     fun smooth(points: List<Pair<Float, Float>>, from: Boolean = true) {
         if (from) points.first().let { move(it.first, it.second) }

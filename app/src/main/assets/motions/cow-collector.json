@@ -1,0 +1,54 @@
+{
+  "name": "Cow collector",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "cows": { "type": "counter", "resets": "daily" } },
+  "let": {
+    "a": "t * pi / 6",
+    "n": "cows.value",
+    "ux": "108 + 5 * sin(a)",
+    "uy": "44 + 3 * sin(a * 2 + 1)",
+    "lift": "fract(t / 6)",
+    "show": "smoothstep(0, 0.12, lift) * (1 - smoothstep(0.86, 0.96, lift))"
+  },
+  "background": { "linear": [0, -20, 0, 130], "colors": ["#6C5FC7", "#B58BDB", "#FFC1CF"] },
+  "draw": [
+    { "type": "repeat", "count": 14, "draw": [
+      { "type": "circle", "cx": "rnd(i + 5, left, right)", "cy": "rnd(i + 40, top, 60)", "r": "0.7 + rnd(i + 60) * 0.8", "fill": "#FFF4D9", "opacity": "0.5 + 0.35 * sin(a * (2 + i % 3) + i)" }
+    ] },
+    { "type": "path", "d": "M -90 112 C -40 96 0 98 40 108 C 90 120 140 96 260 104 L 260 260 L -90 260 Z", "fill": "#5E9E8F" },
+    { "type": "path", "d": "M -90 126 C -20 104 50 112 100 122 C 140 130 190 118 260 124 L 260 260 L -90 260 Z", "fill": { "linear": [0, 112, 0, 175], "colors": ["#3C7F72", "#1F4F55"] } },
+    { "type": "group", "translate": ["ux", "uy"], "draw": [
+      { "type": "path", "d": "M -13 8 L 13 8 L 32 80 L -32 80 Z", "fill": { "linear": [0, 8, 0, 80], "colors": ["#F4FF9ED9", "#E9FF8C40"] }, "opacity": "0.85 + 0.12 * sin(a * 6)" },
+      { "type": "ellipse", "cx": 0, "cy": 80, "rx": 32, "ry": 7, "fill": "#F1FFA8", "opacity": 0.6 }
+    ] },
+    { "type": "group", "translate": ["ux + 3 * sin(a * 4)", "uy + 70 - easeIn(lift) * 54"], "rotate": "(lift - 0.1) * 60", "scale": "1.05 - easeIn(lift) * 0.75", "opacity": "show", "draw": [
+      { "type": "path", "d": "M -10 6 L -10 14 M -5 6 L -5 14 M 6 6 L 6 14 M 11 6 L 11 14", "stroke": "#F6E9E0", "strokeWidth": 3, "cap": "round" },
+      { "type": "path", "d": "M -13 -4 C -18 -2 -18 4 -17 8", "stroke": "#4A2F4F", "strokeWidth": 1.6, "cap": "round" },
+      { "type": "path", "d": "M -13 -6 C -8 -9 8 -9 13 -6 C 16 0 14 8 11 9 L -11 9 C -15 6 -15 -2 -13 -6 Z", "fill": "#FFFAF2" },
+      { "type": "path", "d": "M -8 -7.6 C -2 -9 0 -4 -4 -1 C -9 2 -12 -3 -8 -7.6 Z M 4 2 C 9 0 11 6 7 9 L 2 9 C 0 6 1 3 4 2 Z", "fill": "#4A2F4F" },
+      { "type": "path", "d": "M 12 -14 C 18 -17 25 -14 25 -8 C 25 -2 21 1 17 1 C 12 0 10 -8 12 -14 Z", "fill": "#FFFAF2" },
+      { "type": "path", "d": "M 13 -13 L 7 -14 L 11 -9 Z M 22 -15 L 27 -18 L 26 -12 Z", "fill": "#4A2F4F" },
+      { "type": "ellipse", "cx": 20.5, "cy": -3, "rx": 5, "ry": 3.4, "fill": "#F5A3A8" },
+      { "type": "path", "d": "M 15.5 -9 h 0.1 M 21.5 -9.5 h 0.1", "stroke": "#2A1733", "strokeWidth": 2.6, "cap": "round" }
+    ] },
+    { "type": "group", "translate": ["ux", "uy"], "rotate": "4 * sin(a + 1)", "draw": [
+      { "type": "path", "d": "M -21 -3 A 21 22 0 0 1 21 -3 Z", "fill": { "linear": [-18, -24, 18, 0], "colors": ["#E3FBFF", "#8FD9E8"] } },
+      { "type": "path", "d": "M -10 -2 C -12 -16 12 -16 10 -2 Z", "fill": "#7BD66A" },
+      { "type": "group", "translate": ["sin(a) * 1.5", -8], "scale": [1, "1 - 0.9 * pulse(clamp((fract(t / 6 + 0.4) - 0.95) / 0.05, 0, 1))"], "draw": [
+        { "type": "ellipse", "cx": -4, "cy": 0, "rx": 2.6, "ry": 3.4, "fill": "#22183C" },
+        { "type": "ellipse", "cx": 4, "cy": 0, "rx": 2.6, "ry": 3.4, "fill": "#22183C" },
+        { "type": "path", "d": "M -4.6 -1.4 h 0.1 M 3.4 -1.4 h 0.1", "stroke": "#FFFFFF", "strokeWidth": 1.6, "cap": "round" }
+      ] },
+      { "type": "path", "d": "M -15 -8 A 17 18 0 0 1 -6 -19", "stroke": "#FFFFFF", "strokeWidth": 2.4, "cap": "round", "opacity": 0.8 },
+      { "type": "path", "d": "M -44 4 C -34 -7 34 -7 44 4 C 34 16 -34 16 -44 4 Z", "fill": { "linear": [0, -5, 0, 14], "colors": ["#F6F0FF", "#A89AD8", "#5C4C9C"] } },
+      { "type": "path", "d": "M -44 4 C -30 9 30 9 44 4", "stroke": "#4A3B86", "strokeWidth": 1.2, "opacity": 0.6 },
+      { "type": "repeat", "count": 7, "draw": [
+        { "type": "circle", "cx": "(i - 3) * 11", "cy": "4 - 0.35 * (i - 3) * (i - 3) + 4", "r": 2.5, "fill": { "mix": ["#FF8C6B", "#FFF27A"], "by": "pulse(t / 2 - i / 7)" } }
+      ] }
+    ] },
+    { "type": "text", "x": 20, "y": 134, "text": "{cows.value}", "size": "n > 99 ? 32 : n > 9 ? 42 : 50", "weight": 800, "maxWidth": 58, "fill": "#FFFDF0" },
+    { "type": "text", "x": 21, "y": 152, "text": "{n == 0 ? 'Tap to beam one up' : n == 1 ? 'cow beamed up today' : 'cows beamed up today'}", "size": 11, "weight": 600, "maxWidth": 132, "fill": "#D8F3E3" }
+  ],
+  "taps": [ { "do": "add:cows", "label": "Beam up a cow" } ]
+}

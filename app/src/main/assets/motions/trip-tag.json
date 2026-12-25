@@ -1,0 +1,36 @@
+{
+  "name": "Trip countdown",
+  "size": [170, 170],
+  "loop": 6,
+  "data": {
+    "where": {"type": "text", "label": "Where to?", "sample": "Lisbon"},
+    "trip": {"type": "date", "label": "Day of the trip"}
+  },
+  "let": {
+    "panel": "dark ? '@third900' : '@third100'",
+    "ink": "dark ? '@third100' : '@third900'",
+    "soft": "dark ? '@third200' : '@third700'",
+    "strong": "dark ? '@third200' : '@third600'",
+    "onStrong": "dark ? '@third900' : '@third50'",
+    "track": "dark ? '@third700' : '@third300'",
+    "near": "has(trip.days) ? clamp(1 - trip.days / 60, 0.08, 1) : 0.08",
+    "digits": "abs(trip.days) > 99 ? 3 : abs(trip.days) > 9 ? 2 : 1",
+    "half": "digits * 15.5 + (trip.days < 0 ? 34 : 18)"
+  },
+  "draw": [
+    {"type": "path", "d": "M56 6 H114 Q121 6 126 11 L153 38 Q158 43 158 50 V144 Q158 164 138 164 H32 Q12 164 12 144 V50 Q12 43 17 38 L44 11 Q49 6 56 6 Z M85 15 A9 9 0 0 0 85 33 A9 9 0 0 0 85 15 Z", "fill": "{panel}"},
+    {"type": "circle", "cx": 85, "cy": 24, "r": 13, "stroke": "{strong}", "strokeWidth": 4},
+    {"type": "text", "x": 85, "y": 55, "text": "{has(where.value) ? where.value : 'My trip'}", "size": 16, "weight": 700, "fill": "{soft}", "anchor": "middle", "maxWidth": 122},
+    {"type": "group", "if": "has(trip.days) && trip.days != 0", "draw": [{"type": "text", "x": "85 - half", "y": 103, "text": "{abs(trip.days)|0}", "size": 54, "weight": 900, "fill": "{ink}", "maxWidth": 104}, {"type": "text", "x": "85 - half + digits * 31 + 5", "y": 103, "text": "{abs(trip.days) == 1 ? 'day' : 'days'}{trip.days < 0 ? ' ago' : ''}", "size": 15, "weight": 700, "fill": "{soft}"}]},
+    {"type": "text", "x": 85, "y": 101, "text": "Today", "size": 42, "weight": 900, "fill": "{ink}", "anchor": "middle", "if": "has(trip.days) && trip.days == 0"},
+    {"type": "text", "x": 85, "y": 80, "text": "Tap to\npick a day", "size": 21, "weight": 800, "fill": "{ink}", "anchor": "middle", "lineHeight": 1.15, "if": "!has(trip.days)"},
+    {"type": "line", "x1": "30 + 100 * (near) + 10", "y1": 128, "x2": 130, "y2": 128, "stroke": "{track}", "strokeWidth": 4, "cap": "round", "if": "(near) < 0.9"},
+    {"type": "path", "d": "M-20 0 c3.64 -5 6.36 -5 10 0 c3.64 5 6.36 5 10 0 c3.64 -5 6.36 -5 10 0 c3.64 5 6.36 5 10 0 c3.64 -5 6.36 -5 10 0 c3.64 5 6.36 5 10 0 c3.64 -5 6.36 -5 10 0 c3.64 5 6.36 5 10 0 c3.64 -5 6.36 -5 10 0 c3.64 5 6.36 5 10 0 c3.64 -5 6.36 -5 10 0 c3.64 5 6.36 5 10 0", "stroke": "{strong}", "strokeWidth": 6, "cap": "round", "translate": ["30 + 20 * fract(t / 3) * (1)", 128], "trim": ["(1 - fract(t / 3) * (1)) / 6", "(1 - fract(t / 3) * (1) + 5.0 * (near)) / 6"], "if": "(near) > 0.015"},
+    {"type": "group", "translate": ["30 + 110 * near", 128], "draw": [{"type": "circle", "cx": 0, "cy": 0, "r": 13.5, "fill": "{strong}"}, {"type": "icon", "name": "plane", "cx": 0, "cy": 0, "size": 19, "fill": "{onStrong}", "rotate": "5 * sin(t * pi / 1.5)"}]},
+    {"type": "text", "x": 85, "y": 156, "text": "{has(trip.value) ? date(trip.value, 'EEE d MMM') : ''}", "size": 13, "weight": 600, "fill": "{soft}", "anchor": "middle"}
+  ],
+  "taps": [
+    {"do": "edit:trip", "label": "Change the day"},
+    {"area": [0, 0, 170, 64], "do": "edit:where", "label": "Change the place"}
+  ]
+}

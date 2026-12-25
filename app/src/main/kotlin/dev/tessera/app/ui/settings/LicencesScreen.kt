@@ -13,6 +13,7 @@ private class Library(val name: String, val owner: String, val url: String)
 private val LIBRARIES = listOf(
     Library("Kotlin, coroutines and serialization", "JetBrains", "https://github.com/JetBrains/kotlin"),
     Library("Jetpack Compose, Remote Compose, Room, WorkManager, Activity and Lifecycle", "The Android Open Source Project", "https://github.com/androidx/androidx"),
+    Library("Material Symbols", "Google", "https://github.com/google/material-design-icons"),
     Library("OkHttp and Okio", "Square", "https://github.com/square/okhttp"),
 )
 
@@ -20,7 +21,7 @@ private val LIBRARIES = listOf(
 fun LicencesScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     ScrollingPage("Open-source licences", onBack) {
-        Hint("Tessera is built with these libraries. All of them are under the Apache License 2.0.")
+        Hint("Tessera is built with these libraries and icons. All of them are under the Apache License 2.0.")
         LinkButton("Read the licence", "https://www.apache.org/licenses/LICENSE-2.0")
         LIBRARIES.forEach { library ->
             PageRow(library.name, library.owner) { context.openPage(library.url) }

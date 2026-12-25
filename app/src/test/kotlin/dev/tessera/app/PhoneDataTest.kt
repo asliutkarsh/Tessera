@@ -120,7 +120,7 @@ class PhoneDataTest {
         ).forEach { now ->
             val data = read(1, now)
             assertEquals(now, listOf("Tuesday"), data.titles())
-            val start = data.getValue("next").jsonObject.getValue("start").jsonPrimitive.content
+            val start = data.getValue("events").jsonArray.single().jsonObject.getValue("start").jsonPrimitive.content
             assertEquals("2026-03-10T00:00:00" + now.substring(19, 25), start)
         }
     }
@@ -129,9 +129,11 @@ class PhoneDataTest {
         installCalendar()
         assertEquals("""{"events":[]}""", read(1, "2026-03-10T10:00:00Z").toString())
         event("Holiday", "2026-03-10T00:00:00Z", "2026-03-11T00:00:00Z", allDay = true)
+        assertEquals(listOf("Holiday"), read(1, "2026-03-10T10:00:00Z").titles())
+        assertFalse("A holiday has no time to be there", "next" in read(1, "2026-03-10T10:00:00Z"))
         fun next() = read(1, "2026-03-10T10:00:00Z").getValue("next").jsonObject.getValue("title").jsonPrimitive.content
-        assertEquals("Holiday", next())
         event("Going on", "2026-03-10T09:30:00Z", "2026-03-10T10:30:00Z")
+        assertEquals("Going on", next())
         repeat(25) { event("Call $it", "2026-03-10T1${1 + it / 5}:${10 + it % 5}:00Z", "2026-03-10T18:00:00Z") }
         assertEquals("Call 0", next())
         assertEquals(20, read(1, "2026-03-10T10:00:00Z").titles().size)
@@ -166,11 +168,11 @@ class PhoneDataTest {
         val connectivity = app.getSystemService(ConnectivityManager::class.java)
         val capabilities = ShadowNetworkCapabilities.newInstance()
         shadowOf(connectivity).setNetworkCapabilities(connectivity.activeNetwork, capabilities)
-        assertFalse(DeviceReader(app).isOnline())
+        assertFalse(DeviceReader(app) { false }.isOnline())
         shadowOf(capabilities).addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-        assertTrue(DeviceReader(app).isOnline())
+        assertTrue(DeviceReader(app) { false }.isOnline())
         shadowOf(connectivity).setActiveNetworkInfo(null)
-        assertFalse(DeviceReader(app).isOnline())
+        assertFalse(DeviceReader(app) { false }.isOnline())
     }
 
     private val everything = listOf(CalendarSource(), StepsSource(), DeviceSource)

@@ -1,0 +1,393 @@
+{
+ "name": "Day ahead",
+ "size": [
+  360,
+  360
+ ],
+ "loop": 12,
+ "data": {
+  "cal": {
+   "type": "calendar",
+   "days": 2
+  }
+ },
+ "let": {
+  "h": "hour % 12 * 30 + minute * 0.5",
+  "m": "minute * 6 + second * 0.1",
+  "s": "second * 6",
+  "wait": "has(cal.next) ? until(cal.next.start) : 0",
+  "panel": "dark ? '@primary900' : '@primary100'",
+  "track": "dark ? '@primary800' : '@primary50'",
+  "mark": "dark ? '@primary500' : '@primary300'",
+  "num": "dark ? '@primary500' : '@primary500'",
+  "ink": "dark ? '@primary50' : '@primary900'",
+  "minc": "dark ? '@primary300' : '@primary600'",
+  "sec": "dark ? '@third300' : '@third500'",
+  "next": "dark ? '@third300' : '@third200'",
+  "other": "dark ? '@primary500' : '@primary300'",
+  "ont": "dark ? '@third900' : '@third900'",
+  "block": "dark ? '@primary800' : '@primary700'",
+  "onb": "dark ? '@primary50' : '@primary50'",
+  "softb": "dark ? '@primary200' : '@primary200'"
+ },
+ "draw": [
+  {
+   "type": "group",
+   "translate": [
+    180,
+    138
+   ],
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 134,
+     "fill": "{panel}"
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 117,
+     "stroke": "{track}",
+     "strokeWidth": 20
+    },
+    {
+     "type": "repeat",
+     "over": "cal.events",
+     "as": "e",
+     "count": 6,
+     "draw": [
+      {
+       "type": "arc",
+       "cx": 0,
+       "cy": 0,
+       "r": 117,
+       "from": "h + until(e.start) / 120 + 4.8",
+       "sweep": "max((min(until(e.end), 43200) - until(e.start)) / 120 - 9.6, 0.1)",
+       "stroke": "{e.start == cal.next.start ? next : other}",
+       "strokeWidth": 20,
+       "cap": "round",
+       "if": "!e.allDay && until(e.end) > 60 && until(e.start) < 42000"
+      }
+     ]
+    },
+    {
+     "type": "repeat",
+     "count": 12,
+     "draw": [
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": -117,
+       "r": "i % 3 ? 1.8 : 3",
+       "fill": "{mark}",
+       "rotate": [
+        "i * 30",
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "x": 0,
+     "y": -84,
+     "text": "12",
+     "size": 30,
+     "weight": 800,
+     "anchor": "middle",
+     "fill": "{num}",
+     "valign": "middle"
+    },
+    {
+     "type": "text",
+     "x": 88,
+     "y": 0,
+     "text": "3",
+     "size": 30,
+     "weight": 800,
+     "anchor": "middle",
+     "fill": "{num}",
+     "valign": "middle"
+    },
+    {
+     "type": "text",
+     "x": 0,
+     "y": 84,
+     "text": "6",
+     "size": 30,
+     "weight": 800,
+     "anchor": "middle",
+     "fill": "{num}",
+     "valign": "middle"
+    },
+    {
+     "type": "text",
+     "x": -88,
+     "y": 0,
+     "text": "9",
+     "size": 30,
+     "weight": 800,
+     "anchor": "middle",
+     "fill": "{num}",
+     "valign": "middle"
+    },
+    {
+     "type": "group",
+     "rotate": "h",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 0,
+       "x2": 0,
+       "y2": -48,
+       "stroke": "{ink}",
+       "strokeWidth": 18,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "m",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 0,
+       "x2": 0,
+       "y2": -80,
+       "stroke": "{minc}",
+       "strokeWidth": 10,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "rotate": "s",
+     "if": "live",
+     "draw": [
+      {
+       "type": "line",
+       "x1": 0,
+       "y1": 20,
+       "x2": 0,
+       "y2": -88,
+       "stroke": "{sec}",
+       "strokeWidth": 3,
+       "cap": "round"
+      }
+     ]
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 8,
+     "fill": "{sec}"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    38,
+    38
+   ],
+   "draw": [
+    {
+     "type": "flower",
+     "cx": 0,
+     "cy": 0,
+     "r": 29,
+     "petals": 8,
+     "depth": 0.12,
+     "fill": "{next}",
+     "rotate": "t * 3.75"
+    },
+    {
+     "type": "text",
+     "x": 0,
+     "y": 0.5,
+     "text": "{date('d')}",
+     "size": 25,
+     "weight": 800,
+     "anchor": "middle",
+     "fill": "{ont}",
+     "valign": "middle"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    322,
+    38
+   ],
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 28,
+     "fill": "{block}"
+    },
+    {
+     "type": "text",
+     "x": 0,
+     "y": 0.5,
+     "text": "{date('EEE')}",
+     "size": 17,
+     "weight": 800,
+     "anchor": "middle",
+     "fill": "{onb}",
+     "valign": "middle",
+     "maxWidth": 46
+    }
+   ]
+  },
+  {
+   "type": "rect",
+   "x": 10,
+   "y": 282,
+   "width": 340,
+   "height": 70,
+   "rx": 35,
+   "fill": "{block}"
+  },
+  {
+   "type": "circle",
+   "cx": 45,
+   "cy": 317,
+   "r": 25,
+   "fill": "{next}"
+  },
+  {
+   "type": "icon",
+   "name": "calendar",
+   "cx": 45,
+   "cy": 317,
+   "size": 25,
+   "fill": "{ont}"
+  },
+  {
+   "type": "group",
+   "if": "has(cal.next)",
+   "draw": [
+    {
+     "type": "text",
+     "x": 82,
+     "y": 313,
+     "text": "{cal.next.title}",
+     "size": 20,
+     "weight": 800,
+     "anchor": "start",
+     "fill": "{onb}",
+     "maxWidth": 168
+    },
+    {
+     "type": "text",
+     "x": 82,
+     "y": 334,
+     "text": "{cal.next.start|time} to {cal.next.end|time}",
+     "size": 14,
+     "weight": 600,
+     "anchor": "start",
+     "fill": "{softb}",
+     "maxWidth": 168
+    },
+    {
+     "type": "text",
+     "x": 326,
+     "y": 324,
+     "text": "{ceil(until(cal.next.start) / 60)|0} min",
+     "size": 20,
+     "weight": 800,
+     "anchor": "end",
+     "fill": "{next}",
+     "maxWidth": 74,
+     "if": "wait > 0 && wait <= 5400"
+    },
+    {
+     "type": "text",
+     "x": 326,
+     "y": 324,
+     "text": "{until(cal.next.start) / 3600|0} h",
+     "size": 20,
+     "weight": 800,
+     "anchor": "end",
+     "fill": "{next}",
+     "maxWidth": 74,
+     "if": "wait > 5400"
+    },
+    {
+     "type": "text",
+     "x": 326,
+     "y": 324,
+     "text": "now",
+     "size": 20,
+     "weight": 800,
+     "anchor": "end",
+     "fill": "{next}",
+     "if": "wait <= 0"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "if": "!has(cal.next)",
+   "draw": [
+    {
+     "type": "text",
+     "x": 82,
+     "y": 313,
+     "text": "{has(cal.events) ? 'Nothing planned' : 'Your day goes here'}",
+     "size": 20,
+     "weight": 800,
+     "anchor": "start",
+     "fill": "{onb}",
+     "maxWidth": 250
+    },
+    {
+     "type": "text",
+     "x": 82,
+     "y": 334,
+     "text": "{has(cal.events) ? 'The next hours are yours' : 'Tap to connect the calendar'}",
+     "size": 14,
+     "weight": 600,
+     "anchor": "start",
+     "fill": "{softb}",
+     "maxWidth": 250
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "area": [
+    40,
+    0,
+    280,
+    276
+   ],
+   "do": "open:alarms",
+   "label": "Open alarms"
+  },
+  {
+   "if": "has(cal.events)",
+   "area": [
+    10,
+    280,
+    340,
+    74
+   ],
+   "do": "open:calendar",
+   "label": "Open calendar"
+  }
+ ]
+}

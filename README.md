@@ -5,6 +5,7 @@
 [![Licence](https://img.shields.io/github/license/asliutkarsh/Tessera)](LICENSE)
 
 Describe a widget, watch an AI draw it, and put it on your home screen, where it moves.
+**[Try the widgets in your browser](https://tessera-5hf.pages.dev)**
 
 ![Widgets made with Tessera, moving](docs/widgets.gif)
 
@@ -16,7 +17,8 @@ words and pick a size. The widget appears while the AI is still drawing it. Not 
   numbers from the web, or something you count by tapping.
 - **You choose the AI**: OpenCode, OpenCode Go, Gemini, Anthropic, Azure Foundry, OpenAI, a ChatGPT plan, or any other AI
   app by copy and paste.
-- **Fourteen widgets are ready to use**, without any AI. Change them to your liking.
+- **More than 400 widgets are ready to use**, without any AI. Search them, or change them to your liking.
+- **Many of them do something**: switch on the torch, roll dice, tick off a list, start a timer, open the apps you picked.
 
 There is no Tessera account, no server and no tracking.
 
@@ -36,30 +38,28 @@ Tessera is not on Google Play, so Android asks a few questions the first time:
 
 [`SECURITY.md`](SECURITY.md) shows how to check that an APK really came from here.
 
-## A template
+## What a widget can be
+
+- **Something to look at**: a clock, the sky over your city, the days until your trip, a photo.
+- **Something to use**: a torch, a volume dial, a timer, a list to tick off, a counter, a game of tic-tac-toe.
+- **A way into your apps**: a shelf of the ones you pick, the people you call most, search, the camera.
+- **Quiet**: pills, cookies and dials in the colours of your wallpaper, light by day and dark at night.
+- **A stack**: up to eight widgets in one place. A tap at the edge turns to the next one.
+
+What a widget needs to know, such as your list or which photos to show, you fill in once below it in the app. Tapping the
+widget does the same.
+
+This is all there is to a scalloped clock that turns slowly:
 
 ```json
 {
-  "schema": 1,
-  "name": "Gold",
-  "theme": { "mode": "oled", "accent": "#F5C451", "font": "mono" },
-  "sources": {
-    "gold": {
-      "type": "rest",
-      "url": "https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=inr&include_24hr_change=true",
-      "refreshMinutes": 30
-    }
-  },
-  "alerts": [
-    { "when": "$gold['pax-gold'].inr < 300000", "message": "Gold is {{ $gold['pax-gold'].inr | currency:INR }}" }
+  "name": "Cookie clock",
+  "size": [170, 170],
+  "draw": [
+    { "type": "flower", "cx": 85, "cy": 85, "r": 83, "petals": 12, "depth": 0.1, "fill": "@primary200", "rotate": "t * 2.5" },
+    { "type": "text", "x": 85, "y": 85, "text": "{time}", "size": 46, "weight": 800, "anchor": "middle", "valign": "middle", "fill": "@primary900" }
   ],
-  "layout": {
-    "type": "metric",
-    "label": "GOLD / OZ",
-    "value": "{{ $gold['pax-gold'].inr | currency:INR }}",
-    "delta": "{{ $gold['pax-gold'].inr_24h_change | signed:2 }}%",
-    "chart": { "track": "$gold['pax-gold'].inr", "days": 14 }
-  }
+  "taps": [{ "do": "open:alarms", "label": "Open alarms" }]
 }
 ```
 
@@ -94,11 +94,13 @@ Launchers differ, and some stop widgets from moving to save battery.
 ## What leaves your phone
 
 - **To the AI you chose**: your description, the widget you are changing, and what the addresses in your description send.
-  Never your keys, calendar, steps or counts.
+  Never your keys, calendar, steps or counts, nor what you filled in: notes, lists, photos, apps and people.
 - **To Open-Meteo**: the place whose weather a widget shows.
 - **To other addresses**: a widget with numbers from the web reads them from there. The address comes from your description
   or from the AI, and is contacted once while the widget is being made, to check it. Below the widget you can see which
   hosts it uses.
+
+Photos you pick are copied, smaller, into the app's own storage, and the copies go when no widget shows them any more.
 
 [`SECURITY.md`](SECURITY.md) says how keys are kept.
 
@@ -129,9 +131,12 @@ Android 16.
 
 - Data refreshes every 15 minutes at most, and later when the phone is saving battery.
 - Widgets can only use fonts that are already on the phone: sans, serif and mono.
+- A widget cannot show what song is playing. For that an app has to read all your notifications, which Tessera does not ask for.
+- Compasses and spirit levels need Android 16, which is why older versions do not list them.
 - Steps are counted in the background from Android 12. Before that they catch up when you open the app.
 
 ## Licence
 
 [Apache License 2.0](LICENSE). Weather data by [Open-Meteo.com](https://open-meteo.com), under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Icons by
+[Material Symbols](https://github.com/google/material-design-icons), under the Apache License 2.0.

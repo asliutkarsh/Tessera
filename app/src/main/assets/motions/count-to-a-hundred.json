@@ -1,0 +1,49 @@
+{
+  "name": "Count to a hundred",
+  "size": [360, 170],
+  "loop": 7,
+  "data": {
+    "n": {"type": "counter", "goal": 100, "resets": "never", "sample": 64},
+    "what": {"type": "text", "label": "What do you count?", "sample": "push-ups"}
+  },
+  "let": {
+    "edge": "8 + min(n_shown / 100, 1) * 346",
+    "full": "n.value >= 100",
+    "panel": "dark ? '@primary900' : '@primary100'",
+    "fill": "dark ? '@primary200' : '@primary600'",
+    "onPanel": "dark ? '@primary50' : '@primary900'",
+    "softPanel": "dark ? '@primary200' : '@primary700'",
+    "onFill": "dark ? '@primary900' : '@primary50'",
+    "softFill": "dark ? '@primary800' : '@primary50'",
+    "plus": "dark ? '@third700' : '@third200'",
+    "plusText": "dark ? '@third50' : '@third900'",
+    "minus": "dark ? '@third800' : '@third100'",
+    "minusText": "dark ? '@third100' : '@third800'",
+    "press": "pulse(clamp(n_age / 0.45, 0, 1))",
+    "up": "(n_shown < n.value) * press",
+    "down": "(n_shown > n.value) * press"
+  },
+  "draw": [
+    { "type": "rect", "x": 10, "y": 43, "width": 340, "height": 84, "rx": 42, "fill": "{panel}" },
+    { "type": "text", "x": 38, "y": 90, "text": "{n.value}", "size": 46, "weight": 800, "anchor": "start", "fill": "{onPanel}" },
+    { "type": "text", "x": 39, "y": 111, "text": "{n.value >= 100 ? 'All done, well counted' : has(what.value) ? 'of 100 ' + what.value : 'of 100, tap to name'}", "size": 13, "weight": 600, "anchor": "start", "fill": "{softPanel}", "maxWidth": 172 },
+    {"type": "group", "if": "n.value > 0 || n_shown > 0", "clip": {"type": "rect", "x": 10, "y": 43, "width": 340, "height": 84, "rx": 42}, "draw": [
+      {"type": "group", "translate": ["edge", "85 + t * 6 % 42"], "draw": [
+        { "type": "path", "d": "M-360 -90 L0 -90 C4.52 -82.36 4.52 -76.64 0 -69 C-4.52 -61.36 -4.52 -55.64 0 -48 C4.52 -40.36 4.52 -34.64 0 -27 C-4.52 -19.36 -4.52 -13.64 0 -6 C4.52 1.64 4.52 7.36 0 15 C-4.52 22.64 -4.52 28.36 0 36 C4.52 43.64 4.52 49.36 0 57 C-4.52 64.64 -4.52 70.36 0 78 C4.52 85.64 4.52 91.36 0 99 C-4.52 106.64 -4.52 112.36 0 120 C4.52 127.64 4.52 133.36 0 141 C-4.52 148.64 -4.52 154.36 0 162 L-360 162 Z", "fill": "{fill}" }
+      ] },
+      {"type": "group", "clip": {"type": "rect", "x": 0, "y": 43, "width": "edge", "height": 84}, "draw": [
+        { "type": "text", "x": 38, "y": 90, "text": "{n.value}", "size": 46, "weight": 800, "anchor": "start", "fill": "{onFill}" },
+        { "type": "text", "x": 39, "y": 111, "text": "{n.value >= 100 ? 'All done, well counted' : has(what.value) ? 'of 100 ' + what.value : 'of 100, tap to name'}", "size": 13, "weight": 600, "anchor": "start", "fill": "{softFill}", "maxWidth": 172 }
+      ] }
+    ] },
+    { "type": "circle", "cx": 243, "cy": 85, "r": "25 * (1 - 0.14 * down)", "fill": "{minus}" },
+    { "type": "icon", "name": "minus", "cx": 243, "cy": 85, "size": 24, "fill": "{minusText}" },
+    { "type": "flower", "cx": 307, "cy": 85, "r": 35, "petals": 9, "depth": 0.12, "fill": "{plus}", "rotate": "n_shown * 20", "scale": "1 - 0.12 * up" },
+    { "type": "icon", "name": "{full ? 'refresh' : 'plus'}", "cx": 307, "cy": 85, "size": 32, "fill": "{plusText}", "scale": "1 + 0.25 * up" }
+  ],
+  "taps": [
+    { "area": [10, 36, 206, 98], "do": "edit:what", "label": "What do you count?" },
+    { "area": [216, 36, 55, 98], "do": "add:n:-1", "label": "Take one back" },
+    { "area": [271, 36, 85, 98], "do": "{full ? 'reset:n' : 'add:n'}", "label": "{full ? 'Start again' : 'Count one'}" }
+  ]
+}

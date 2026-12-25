@@ -1,0 +1,28 @@
+{
+  "name": "Days together",
+  "size": [360, 360],
+  "loop": 6,
+  "data": {
+    "names": {"type": "text", "label": "Your names", "sample": "Maya and Sam"},
+    "since": {"type": "date", "label": "Together since", "sample": "2019-06-14"}
+  },
+  "let": {
+    "big": "abs(since.days) < 1000 ? 118 : abs(since.days) < 10000 ? 98 : 82"
+  },
+  "draw": [
+    {"type": "circle", "cx": 131, "cy": 131, "r": 125, "fill": "#F9566C", "translate": ["3.5 * sin(t * pi / 3)", "3.5 * sin(t * pi / 3)"]},
+    {"type": "circle", "cx": 229, "cy": 229, "r": 125, "fill": "#3563EE", "translate": ["0 - 3.5 * sin(t * pi / 3)", "0 - 3.5 * sin(t * pi / 3)"]},
+    {"type": "group", "translate": ["3.5 * sin(t * pi / 3)", "3.5 * sin(t * pi / 3)"], "clip": {"type": "circle", "cx": 131, "cy": 131, "r": 125}, "draw": [{"type": "circle", "cx": 229, "cy": 229, "r": 125, "fill": "#3B1F87", "translate": ["-2 * 3.5 * sin(t * pi / 3)", "-2 * 3.5 * sin(t * pi / 3)"]}]},
+    {"type": "text", "x": 128, "y": 78, "text": "{has(names.value) ? names.value : 'You two'}", "size": 25, "weight": 800, "fill": "#2A1060", "anchor": "middle", "maxWidth": 172},
+    {"type": "text", "x": 128, "y": 103, "text": "{!has(since.days) ? 'since when?' : since.days > 0 ? 'together in' : since.days == 0 ? 'together since' : 'together for'}", "size": 17, "weight": 600, "fill": "#2A1060", "anchor": "middle"},
+    {"type": "group", "if": "has(since.days) && since.days != 0", "draw": [{"type": "text", "x": 180, "y": "180 + big * 0.36", "text": "{abs(since.days)|#,##0}", "size": "big", "weight": 900, "fill": "#FFF6E8", "anchor": "middle"}]},
+    {"type": "text", "x": 180, "y": 196, "text": "{has(since.days) ? 'Today' : 'Tap to pick'}", "size": "has(since.days) ? 72 : 44", "weight": 900, "fill": "#FFF6E8", "anchor": "middle", "if": "!has(since.days) || since.days == 0"},
+    {"type": "text", "x": "has(since.days) ? 238 : 200", "y": "has(since.days) ? 254 : 228", "text": "{!has(since.days) ? 'your first day' : since.days == 0 ? 'is day one' : abs(since.days) == 1 ? 'day' : 'days'}", "size": 25, "weight": 800, "fill": "#FFF6E8", "anchor": "middle"},
+    {"type": "text", "x": 238, "y": 282, "text": "{!has(since.days) || since.days > 0 ? '' : since.days == 0 ? '' : since.nextDays == 0 ? since.years + (since.years == 1 ? ' year today' : ' years today') : (since.years + 1) + (since.years == 0 ? ' year in ' : ' years in ') + since.nextDays + (since.nextDays == 1 ? ' day' : ' days')}", "size": 17, "weight": 600, "fill": "#FFF6E8", "anchor": "middle", "maxWidth": 186},
+    {"type": "group", "translate": [238, 318], "scale": "1.1 + 0.12 * pulse(t / 1.5)", "draw": [{"type": "path", "d": "M0 9 C-16 -2 -11 -14 -4 -13 C-1 -13 0 -10 0 -8 C0 -10 1 -13 4 -13 C11 -14 16 -2 0 9 Z", "fill": "#FFF6E8"}]}
+  ],
+  "taps": [
+    {"do": "edit:since", "label": "Change the day"},
+    {"area": [20, 30, 230, 86], "do": "edit:names", "label": "Change the names"}
+  ]
+}

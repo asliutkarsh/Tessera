@@ -1,0 +1,54 @@
+{
+  "name": "Cable car forecast",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "w": { "type": "weather", "place": "Innsbruck, Austria" } },
+  "let": {
+    "sky": "has(w.now.sky) ? w.now.sky : 'clear'",
+    "n": "has(w.now) ? w.now.night : (date('H') < 6 || date('H') > 18)",
+    "fair": "sky == 'clear' || sky == 'partly'",
+    "wet": "sky == 'rain' || sky == 'storm' || sky == 'drizzle'",
+    "a": "t * pi / 6",
+    "flash": "sky == 'storm' ? pulse(clamp((fract(t / 6) - 0.6) / 0.2, 0, 1)) : 0",
+    "h0": "has(w.now) ? w.hours[3].temp : 1", "h1": "has(w.now) ? w.hours[6].temp : 3", "h2": "has(w.now) ? w.hours[9].temp : 2", "h3": "has(w.now) ? w.hours[12].temp : 4",
+    "lo": "min(min(h0, h1), min(h2, h3))",
+    "span": "max(max(max(h0, h1), max(h2, h3)) - lo, 4)",
+    "y0": "72 - (h0 - lo) / span * 42", "y1": "72 - (h1 - lo) / span * 42", "y2": "72 - (h2 - lo) / span * 42", "y3": "72 - (h3 - lo) / span * 42"
+  },
+  "background": { "linear": [0, 0, 0, 150], "colors": ["{n ? '#101B45' : (fair ? '#F28D8D' : '#7F8FA8')}", "{n ? '#3A4A8C' : (fair ? '#FFD9A8' : '#C3CCD6')}"] },
+  "draw": [
+    { "type": "repeat", "if": "n && fair", "count": 22, "draw": [ { "type": "circle", "cx": "rnd(i, left, right)", "cy": "rnd(i + 20, top, 80)", "r": "0.6 + rnd(i + 40) * 0.8", "fill": "#FFF1D2", "opacity": "0.3 + 0.7 * pulse(t / 6 + rnd(i + 60))" } ] },
+    { "type": "path", "d": "M-90 96 L-50 84 L0 112 L50 90 L90 106 L142 58 L176 88 L206 66 L232 86 L268 42 L304 84 L334 62 L380 100 L450 60 V260 H-90 Z", "fill": "{n ? '#3D4E94' : (fair ? '#E99A9C' : '#9AA8BC')}" },
+    { "type": "path", "d": "M142 58 L155 69 L147 78 L140 71 L132 77 L126 73 Z M268 42 L286 63 L276 72 L267 62 L258 74 L249 66 Z M334 62 L346 72 L337 80 L329 74 L320 77 Z", "fill": "{n ? '#A9B8EA' : '#FFF4EA'}", "opacity": 0.85 },
+    { "type": "wave", "y": "sky == 'fog' ? 74 : 104", "height": 5, "length": 180, "speed": 7.5, "depth": "sky == 'fog' ? 80 : 50", "fill": { "linear": [0, "sky == 'fog' ? 68 : 98", 0, 146], "colors": ["{n ? '#6F7FC477' : '#FFF1E4BB'}", "{n ? '#6F7FC400' : '#FFF1E400'}"] } },
+    { "type": "path", "if": "sky == 'storm'", "d": "M6 0 L-10 28 H0 L-8 54 L16 20 H5 L14 0 Z", "translate": [232, 64], "scale": 0.9, "fill": "#FFDB6B", "opacity": "0.7 + 0.3 * flash" },
+    { "type": "path", "d": "M-90 140 L-30 108 L24 134 L84 104 L130 132 L190 112 L240 138 L300 106 L350 128 L450 96 V260 H-90 Z", "fill": "{n ? '#27336F' : (fair ? '#B65C7E' : '#66758F')}" },
+    { "type": "repeat", "if": "wet || sky == 'snow'", "count": 36, "draw": [
+      { "type": "rect", "x": 0, "y": 0, "width": "wet ? 1.5 : 3.2", "height": "wet ? 10 : 3.2", "rx": 1.6, "rotate": 10, "translate": ["rnd(i, left, right + 20) - fract(t / 12 * (wet ? 9 + i % 5 : 1 + i % 2) + rnd(i + 50)) * 26", "top - 14 + fract(t / 12 * (wet ? 9 + i % 5 : 1 + i % 2) + rnd(i + 50)) * (bottom - top + 28)"], "fill": "#FFFFFF", "opacity": "0.3 + rnd(i + 9) * 0.4" }
+    ] },
+    { "type": "path", "d": "M-90 260 V150 C-40 138 20 156 80 150 C150 142 200 154 260 150 C320 146 380 154 450 142 V260 Z", "fill": "{sky == 'snow' ? (n ? '#8D9BD6' : '#FFFFFF') : (n ? '#151D4A' : (fair ? '#5E2F5C' : '#3C4A63'))}" },
+    { "type": "repeat", "count": 22, "draw": [ { "type": "path", "d": "M0 -20 L6 -7 H3 L8 2 H-8 L-3 -7 H-6 Z", "translate": ["left + (i + rnd(i) * 0.6) * (right - left) / 21", "152 + rnd(i + 9) * 5"], "scale": "0.6 + rnd(i + 30) * 0.7", "fill": "{sky == 'snow' ? (n ? '#4E5DA0' : '#A9BFD6') : (n ? '#151D4A' : (fair ? '#5E2F5C' : '#3C4A63'))}" } ] },
+
+    { "type": "path", "d": "M112 36 C120 42 126 {y0} 140 {y0} S180 {y1} 202 {y1} S242 {y2} 264 {y2} S304 {y3} 326 {y3} S370 {y3 - 10} 450 {y3 - 16}", "stroke": "{n ? '#D5DCFF' : '#4A2348'}", "strokeWidth": 1.8, "opacity": 0.9 },
+    { "type": "path", "d": "M112 36 V152 M104 152 L112 60 L120 152 M107 112 H117 M105 134 H119", "stroke": "{n ? '#D5DCFF' : '#4A2348'}", "strokeWidth": 2, "cap": "round" },
+    { "type": "circle", "cx": 112, "cy": 36, "r": 5, "fill": "{n ? '#D5DCFF' : '#4A2348'}" },
+    { "type": "repeat", "count": 4, "draw": [
+      { "type": "group", "translate": ["140 + i * 62", "i == 0 ? y0 : (i == 1 ? y1 : (i == 2 ? y2 : y3))"], "rotate": "sin(a * 2 + i * 1.7) * (1.8 + min(w.now.wind, 40) * 0.08)", "draw": [
+        { "type": "path", "d": "M0 0 V14 M-6 0 H6", "stroke": "{n ? '#D5DCFF' : '#4A2348'}", "strokeWidth": 3, "cap": "round" },
+        { "type": "rect", "x": -23, "y": 13, "width": 46, "height": 42, "rx": 11, "fill": "{i == 0 ? '#E8453C' : (i == 1 ? '#F5A623' : (i == 2 ? '#2A9D8F' : '#4A6FD0'))}" },
+        { "type": "path", "d": "M-23 42 H23 V44 C23 50 18 55 12 55 H-12 C-18 55 -23 50 -23 44 Z", "fill": "#2A0F2C", "opacity": 0.22 },
+        { "type": "rect", "x": -18, "y": 18, "width": 36, "height": 22, "rx": 6, "fill": { "linear": [0, 18, 0, 40], "colors": ["{n ? '#FFF3C4' : '#F4FDFF'}", "{n ? '#FFD98A' : '#C9EAF4'}"] } },
+        { "type": "text", "if": "has(w.now)", "x": 1.5, "y": 34, "anchor": "middle", "text": "{w.hours[i * 3 + 3].temp|0}°", "size": 15, "weight": 800, "maxWidth": 34, "fill": "#3B1B3C" },
+        { "type": "text", "x": 0, "y": 52, "anchor": "middle", "text": "{has(w.now) ? date(w.hours[i * 3 + 3].time, 'time') : ''}", "size": 11, "weight": 700, "maxWidth": 40, "fill": "#FFFFFF" },
+        { "type": "group", "if": "has(w.now) && w.hours[i * 3 + 3].rain >= 30", "translate": [21, 14], "draw": [
+          { "type": "circle", "cx": 0, "cy": 0, "r": 8, "fill": "#FFFFFF" },
+          { "type": "path", "d": "M0 -5.5 C3 -1.5 4 0.5 4 2 A4 4 0 0 1 -4 2 C-4 0.5 -3 -1.5 0 -5.5 Z", "fill": "#2F86D6" }
+        ] }
+      ] }
+    ] },
+
+    { "type": "text", "x": 22, "y": 36, "text": "{has(w.now) ? w.place : ''}", "size": 13, "weight": 700, "maxWidth": 84, "fill": "{n ? '#DDE3FF' : '#4A1B3F'}" },
+    { "type": "text", "x": 19, "y": 88, "text": "{w.now.temp|0}°", "size": 46, "weight": 800, "maxWidth": 80, "fill": "{n ? '#FFFFFF' : '#4A1B3F'}" },
+    { "type": "text", "x": 22, "y": 106, "text": "{has(w.now) ? w.now.text : 'No weather yet'}", "size": 12, "weight": 700, "maxWidth": 78, "lines": 2, "fill": "{n ? '#DDE3FF' : '#4A1B3F'}" }
+  ]
+}

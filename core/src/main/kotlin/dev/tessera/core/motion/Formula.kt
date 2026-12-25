@@ -24,8 +24,8 @@ sealed interface Value {
     /** An object or a list from a data source. */
     data class Data(val json: JsonElement) : Value
 
-    /** Text that the player puts together. [clock] is its pattern when it is nothing but a clock. */
-    data class LiveText(val id: Int, val clock: String? = null) : Value
+    /** Text that the player puts together. [clock] is its pattern when it is nothing but a clock, and [ticker] what it counts when it only counts. */
+    data class LiveText(val id: Int, val clock: String? = null, val ticker: Ticker? = null) : Value
 
     /** A number that keeps changing on the home screen, in the reverse Polish notation of the player. */
     class Live(val code: FloatArray) : Value

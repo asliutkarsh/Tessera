@@ -1,0 +1,45 @@
+{
+  "name": "Element of the day",
+  "size": [170, 170],
+  "loop": 12,
+  "let": {
+    "z": "day",
+    "n4": "z < 19 ? 0 : (z == 19 || z == 24 || z == 29) ? 1 : z == 31 ? 3 : 2",
+    "n1": "min(z, 2)",
+    "n2": "clamp(z - 2, 0, 8)",
+    "n3": "max(z - 10 - n4, 0)",
+    "shells": "n4 > 0 ? 4 : n3 > 0 ? 3 : n2 > 0 ? 2 : 1",
+    "gap": "40 / shells",
+    "symbol": "z==1?'H':z==2?'He':z==3?'Li':z==4?'Be':z==5?'B':z==6?'C':z==7?'N':z==8?'O':z==9?'F':z==10?'Ne':z==11?'Na':z==12?'Mg':z==13?'Al':z==14?'Si':z==15?'P':z==16?'S':z==17?'Cl':z==18?'Ar':z==19?'K':z==20?'Ca':z==21?'Sc':z==22?'Ti':z==23?'V':z==24?'Cr':z==25?'Mn':z==26?'Fe':z==27?'Co':z==28?'Ni':z==29?'Cu':z==30?'Zn':'Ga'",
+    "name": "z==1?'Hydrogen':z==2?'Helium':z==3?'Lithium':z==4?'Beryllium':z==5?'Boron':z==6?'Carbon':z==7?'Nitrogen':z==8?'Oxygen':z==9?'Fluorine':z==10?'Neon':z==11?'Sodium':z==12?'Magnesium':z==13?'Aluminium':z==14?'Silicon':z==15?'Phosphorus':z==16?'Sulfur':z==17?'Chlorine':z==18?'Argon':z==19?'Potassium':z==20?'Calcium':z==21?'Scandium':z==22?'Titanium':z==23?'Vanadium':z==24?'Chromium':z==25?'Manganese':z==26?'Iron':z==27?'Cobalt':z==28?'Nickel':z==29?'Copper':z==30?'Zinc':'Gallium'"
+  },
+  "background": { "linear": [0, 0, 60, 170], "colors": ["#F8ECD2", "#EFD9B0"] },
+  "draw": [
+    { "type": "path", "d": "M 96 -90 C 120 -30 150 -8 260 -20 L 260 78 C 196 88 150 76 128 40 C 112 12 90 -20 60 -90 Z", "fill": "#F0B43C" },
+    { "type": "path", "d": "M -90 96 C -40 84 0 92 20 112 C 36 128 30 146 8 150 C -20 154 -50 160 -90 150 Z", "translate": ["sin(t * pi / 6) * 2", 0], "fill": "#8CC5BC" },
+    { "type": "group", "translate": [89, 74], "draw": [
+      { "type": "circle", "cx": 0, "cy": 0, "r": 59, "fill": "#F9F0DC" },
+      { "type": "circle", "if": "shells > 1", "cx": 0, "cy": 0, "r": "19 + gap * (shells - 1)", "fill": "#F6D9A8" },
+      { "type": "circle", "if": "shells > 2", "cx": 0, "cy": 0, "r": "19 + gap * (shells - 2)", "fill": "#F2BE93" },
+      { "type": "circle", "if": "shells > 3", "cx": 0, "cy": 0, "r": "19 + gap", "fill": "#EE9F7C" }
+    ] },
+    { "type": "group", "translate": [85, 70], "draw": [
+      { "type": "repeat", "count": "shells", "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": "19 + gap * (i + 1)", "stroke": "#1E3B4C", "strokeWidth": 1.3 }
+      ] },
+      { "type": "circle", "cx": 1.5, "cy": 1.5, "r": 18, "fill": "#C5391F" },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 18, "fill": "#E8532F", "scale": "1 + 0.03 * sin(t * pi / 2)" },
+      { "type": "text", "x": 0, "y": 0, "anchor": "middle", "valign": "middle", "text": "{symbol}", "size": 20, "weight": 800, "fill": "#FFF6E2" },
+      { "type": "group", "rotate": "t * 60", "draw": [ { "type": "repeat", "count": "n1", "draw": [
+        { "type": "circle", "cx": 0, "cy": "-19 - gap", "r": 4, "rotate": ["i * 360 / n1", 0, 0], "fill": "#1E3B4C" } ] } ] },
+      { "type": "group", "rotate": "20 - t * 30", "draw": [ { "type": "repeat", "count": "n2", "draw": [
+        { "type": "circle", "cx": 0, "cy": "-19 - gap * 2", "r": 4, "rotate": ["i * 360 / n2", 0, 0], "fill": "#2A8C82", "stroke": "#F9F0DC", "strokeWidth": 1 } ] } ] },
+      { "type": "group", "rotate": "t * 30", "draw": [ { "type": "repeat", "count": "n3", "draw": [
+        { "type": "circle", "cx": 0, "cy": "-19 - gap * 3", "r": 3.8, "rotate": ["i * 360 / n3", 0, 0], "fill": "#E8532F", "stroke": "#F9F0DC", "strokeWidth": 1 } ] } ] },
+      { "type": "group", "rotate": "50 - t * 30", "draw": [ { "type": "repeat", "count": "n4", "draw": [
+        { "type": "circle", "cx": 0, "cy": "-19 - gap * 4", "r": 4.8, "rotate": ["i * 360 / n4", 0, 0], "fill": "#1E3B4C", "stroke": "#F9F0DC", "strokeWidth": 1 } ] } ] }
+    ] },
+    { "type": "text", "x": 20, "y": 151, "text": "{name}", "size": 17, "weight": 800, "maxWidth": 104, "fill": "#1E3B4C" },
+    { "type": "text", "x": 150, "y": 151, "anchor": "end", "text": "{z}", "size": 17, "weight": 500, "fill": "#C5391F" }
+  ]
+}

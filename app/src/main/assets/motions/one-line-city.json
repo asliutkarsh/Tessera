@@ -1,0 +1,27 @@
+{
+  "name": "Day in one line",
+  "size": [360, 170],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "day": "(minutes + second / 60) / 1440",
+    "now": "day * enter",
+    "run": "fract(t / 6)",
+    "line": "'M22 128L40 98L52 118L60 105L74 128H83V94L86 86L89 94V128H95V111C95 97 101 97 105 88C109 97 115 97 115 111V128H126V118H119L129 110V104H123L132 96V92H127L135 84V73V84L143 92H138V96L147 104H141V110L151 118H144V128H157C168 116 172 92 173 60C174 82 175 95 178 106H168H178C181 116 184 123 189 128H197V88Q216 124 235 88V128V120H197V128H246V80H256V70H260V55V70H266V128H273V96H285V128H292V102C292 80 301 76 308 66V128H318L321 100L311 90L323 99L333 88L324 100L335 110L323 101L313 111L322 101L327 128H340'"
+  },
+  "background": { "linear": [0, 0, 360, 170], "colors": ["#FCF9F2", "#F3EDE1"] },
+  "draw": [
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "path", "d": "M-24 0C-28 -9 -16 -14 -11 -8C-8 -19 10 -18 11 -7C18 -11 26 -5 22 0Z", "translate": ["208 + i * 62 + sin(a + i * 2) * 9", "50 - (i % 2) * 14"], "scale": "0.62 + (i % 2) * 0.3", "stroke": "#CFC6B4", "strokeWidth": 1.5, "join": "round" }
+    ] },
+    { "type": "path", "d": "M-80 128H22M340 128H440", "stroke": "#D8CFBD", "strokeWidth": 2.4 },
+    { "type": "path", "d": "{line}", "stroke": "#D8CFBD", "strokeWidth": 2.4, "join": "round" },
+    { "type": "path", "d": "M-80 128H22", "stroke": "#E4472B", "strokeWidth": 3 },
+    { "type": "path", "d": "{line}", "trim": [0, "now"], "stroke": "#E4472B", "strokeWidth": 3, "cap": "round", "join": "round" },
+    { "type": "path", "d": "{line}", "trim": ["max(0, now * run - 0.012)", "now * run"], "stroke": "#FFC9A8", "strokeWidth": 3, "cap": "round", "join": "round", "opacity": "pulse(run)" },
+    { "type": "path", "d": "{line}", "trim": ["max(0, now - 0.0008)", "now"], "stroke": "#E4472B", "strokeWidth": "14 + 6 * pulse(t / 3)", "cap": "round", "opacity": 0.22 },
+    { "type": "path", "d": "{line}", "trim": ["max(0, now - 0.0008)", "now"], "stroke": "#E4472B", "strokeWidth": 9, "cap": "round" },
+    { "type": "text", "x": 22, "y": 62, "text": "{day * 100|0}%", "size": 50, "weight": 300, "fill": "#2B2A33" },
+    { "type": "text", "x": 25, "y": 152, "text": "of today is behind you", "size": 13, "weight": 500, "fill": "#6F6A66" }
+  ]
+}

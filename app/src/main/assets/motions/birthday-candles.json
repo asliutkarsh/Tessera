@@ -1,0 +1,27 @@
+{
+  "name": "Birthday candles",
+  "size": [170, 170],
+  "loop": 6,
+  "data": {
+    "who": {"type": "text", "label": "Whose birthday?", "sample": "Maya"},
+    "born": {"type": "date", "label": "Date of birth", "sample": "1996-02-18"}
+  },
+  "let": {
+    "age": "born.nextDays == 0 ? born.years : born.years + 1",
+    "known": "has(born.value) && age > 0",
+    "digits": "age > 99 ? 3 : age > 9 ? 2 : 1"
+  },
+  "draw": [
+    {"type": "flower", "cx": 85, "cy": 85, "r": 83, "petals": 16, "depth": 0.07, "fill": "#FFD3E1"},
+    {"type": "group", "clip": {"type": "flower", "cx": 85, "cy": 85, "r": 83, "petals": 16, "depth": 0.07}, "draw": [{"type": "rect", "x": 0, "y": 113, "width": 170, "height": 60, "rx": 0, "fill": "#E3326F"}, {"type": "path", "d": "M0 110 H170 V121 C164 121 164 132 156 132 C148 132 149 123 142 123 C135 123 136 138 128 138 C120 138 121 125 113 125 C105 125 106 131 99 131 C92 131 92 123 85 123 C78 123 79 135 71 135 C63 135 64 124 57 124 C50 124 50 139 42 139 C34 139 35 123 28 123 C21 123 22 130 14 130 C6 130 6 121 0 121 Z", "fill": "#FFF7EA"}, {"type": "repeat", "count": 22, "draw": [{"type": "rect", "x": "rnd(i) * 164", "y": "113 + rnd(i + 9) * 6", "width": 6, "height": 2.4, "rx": 1.2, "fill": "{i % 3 == 0 ? '#6D28D9' : i % 3 == 1 ? '#FF5C8D' : '#19B5A5'}", "rotate": "rnd(i + 40) * 180"}]}]},
+    {"type": "group", "if": "known", "draw": [{"type": "repeat", "count": "digits", "draw": [{"type": "line", "x1": "85 + (i - (digits - 1) / 2) * 36", "y1": 60, "x2": "85 + (i - (digits - 1) / 2) * 36", "y2": 66, "stroke": "#4A2A1A", "strokeWidth": 2.4, "cap": "round"}, {"type": "group", "translate": ["85 + (i - (digits - 1) / 2) * 36", 60], "scale": ["1 + 0.06 * sin(t * pi * 2 + i)", "1 + 0.1 * sin(t * pi * 5 / 3 + i * 2)"], "rotate": "4 * sin(t * pi + i * 1.7)", "draw": [{"type": "path", "d": "M0 0 C-8 -3 -7 -12 0 -21 C7 -12 8 -3 0 0 Z", "fill": "#FF9F1C"}, {"type": "path", "d": "M0 -1 C-5 -3 -4 -8 0 -14 C4 -8 5 -3 0 -1 Z", "fill": "#FFF1B8"}]}]}, {"type": "text", "x": 85, "y": 111, "text": "{age|0}", "size": 61, "weight": 900, "fill": {"linear": [0, 48, 40, 118], "colors": ["#6D28D9", "#6D28D9", "#A66BFF", "#A66BFF", "#6D28D9", "#6D28D9", "#A66BFF", "#A66BFF", "#6D28D9", "#6D28D9", "#A66BFF", "#A66BFF", "#6D28D9", "#6D28D9", "#A66BFF", "#A66BFF", "#6D28D9", "#6D28D9", "#A66BFF", "#A66BFF", "#6D28D9", "#6D28D9"], "stops": [0.0, 0.0909, 0.0909, 0.1818, 0.1818, 0.2727, 0.2727, 0.3636, 0.3636, 0.4545, 0.4545, 0.5455, 0.5455, 0.6364, 0.6364, 0.7273, 0.7273, 0.8182, 0.8182, 0.9091, 0.9091, 1.0]}, "anchor": "middle"}]},
+    {"type": "group", "if": "!known", "draw": [{"type": "repeat", "count": 3, "draw": [{"type": "line", "x1": "55 + i * 30", "y1": 60, "x2": "55 + i * 30", "y2": 66, "stroke": "#4A2A1A", "strokeWidth": 2.4, "cap": "round"}, {"type": "group", "translate": ["55 + i * 30", 60], "scale": ["1 + 0.06 * sin(t * pi * 2 + i)", "1 + 0.1 * sin(t * pi * 5 / 3 + i * 2)"], "rotate": "4 * sin(t * pi + i * 1.7)", "draw": [{"type": "path", "d": "M0 0 C-8 -3 -7 -12 0 -21 C7 -12 8 -3 0 0 Z", "fill": "#FF9F1C"}, {"type": "path", "d": "M0 -1 C-5 -3 -4 -8 0 -14 C4 -8 5 -3 0 -1 Z", "fill": "#FFF1B8"}]}, {"type": "rect", "x": "49 + i * 30", "y": 65, "width": 12, "height": 47, "rx": 4, "fill": "{i == 1 ? '#19B5A5' : '#6D28D9'}"}]}]},
+    {"type": "repeat", "count": 16, "clip": {"type": "flower", "cx": 85, "cy": 85, "r": 83, "petals": 16, "depth": 0.07}, "if": "has(born.value) && born.nextDays == 0", "draw": [{"type": "rect", "x": "16 + rnd(i) * 138", "y": "14 + fract(t / 6 * (1 + floor(rnd(i + 5) * 2)) + rnd(i + 50)) * 96", "width": 5, "height": 8, "rx": 1.5, "fill": "{i % 3 == 0 ? '#6D28D9' : i % 3 == 1 ? '#FF9F1C' : '#19B5A5'}", "rotate": "t * 120 + i * 50", "opacity": "pulse(fract(t / 6 * (1 + floor(rnd(i + 5) * 2)) + rnd(i + 50)))"}]},
+    {"type": "text", "x": 85, "y": 31, "text": "{has(who.value) ? who.value : 'Birthday'}", "size": 16, "weight": 800, "fill": "#7A1744", "anchor": "middle", "maxWidth": 100},
+    {"type": "text", "x": 85, "y": 155, "text": "{!has(born.value) ? 'Tap to add' : born.nextDays == 0 ? 'Today' : born.nextDays == 1 ? 'Tomorrow' : 'in ' + born.nextDays + ' days'}", "size": 15, "weight": 800, "fill": "#FFFFFF", "anchor": "middle", "maxWidth": 92}
+  ],
+  "taps": [
+    {"do": "edit:born", "label": "Change the birthday"},
+    {"area": [20, 0, 130, 46], "do": "edit:who", "label": "Change the name"}
+  ]
+}

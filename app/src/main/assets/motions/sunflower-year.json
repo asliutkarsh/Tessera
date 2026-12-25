@@ -1,0 +1,51 @@
+{
+  "name": "Sunflower year",
+  "size": [360, 360],
+  "loop": 12,
+  "let": {
+    "a": "t * pi / 6",
+    "leap": "year % 4 == 0 ? 1 : 0",
+    "len": "365 + leap",
+    "n": "floor(275 * month / 9) - floor((month + 9) / 12) * (2 - leap) + day - 30",
+    "ga": "2.399963",
+    "nx": "6 * sqrt(n) * cos(n * ga)",
+    "ny": "6 * sqrt(n) * sin(n * ga)"
+  },
+  "background": { "linear": [0, 0, 360, 360], "colors": ["#2F9BE0", "#1C6FC4"] },
+  "draw": [
+    { "type": "circle", "cx": 242, "cy": 234, "r": 250, "fill": { "radial": [242, 234, 250], "colors": ["#8FD8F5B3", "#8FD8F500"] } },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "group", "translate": ["i == 0 ? 34 + 8 * sin(a) : (i == 1 ? 330 + 6 * sin(a + 2) : 20 + 7 * sin(a + 4))", "i == 0 ? 176 : (i == 1 ? 34 : 318)"], "scale": "i == 0 ? 0.9 : (i == 1 ? 1.1 : 1.5)", "opacity": 0.32, "draw": [
+        { "type": "path", "d": "M-38 12 C-50 12 -50 -4 -37 -5 C-36 -20 -14 -24 -7 -12 C2 -22 22 -17 22 -3 C38 -6 42 12 28 12 Z", "fill": "#FFFFFF" }
+      ] }
+    ] },
+    { "type": "group", "translate": [242, 234], "rotate": "2 * sin(a)", "draw": [
+      { "type": "repeat", "count": 22, "draw": [
+        { "type": "path", "d": "M-13 -98 C-26 -130 -14 -156 0 -174 C14 -156 26 -130 13 -98 Z", "rotate": "i * 16.364 + 8 + 1.2 * sin(a * 2 + i * 0.7)", "scale": "0.97 + rnd(i) * 0.06", "fill": { "linear": [0, -98, 0, -174], "colors": ["#D9730A", "#F59A12", "#FFB91F"] } }
+      ] },
+      { "type": "repeat", "count": 22, "draw": [
+        { "type": "path", "d": "M-13 -96 C-25 -126 -14 -146 0 -164 C14 -146 25 -126 13 -96 Z", "rotate": "i * 16.364 + 1.4 * sin(a * 2 + i * 0.7 + 1)", "scale": "0.95 + rnd(i + 30) * 0.08", "fill": { "linear": [0, -96, 0, -164], "colors": ["#EE930F", "#FFC928", "#FFE05A"] } }
+      ] },
+      { "type": "repeat", "count": 22, "draw": [
+        { "type": "path", "d": "M0 -112 L0 -146", "rotate": "i * 16.364", "stroke": "#E08A0C", "strokeWidth": 1.6, "cap": "round", "opacity": 0.55 }
+      ] },
+      { "type": "circle", "cx": 2, "cy": 5, "r": 121, "fill": "#8A4306", "opacity": 0.35 },
+      { "type": "circle", "cx": 0, "cy": 0, "r": 119, "fill": { "radial": [0, 0, 119], "colors": ["#8C5A1E", "#6B3D12", "#3E1F0A"], "stops": [0, 0.7, 1] } },
+      { "type": "repeat", "count": 183, "draw": [
+        { "type": "circle", "cx": "6 * sqrt(i * 2 + 1) * cos((i * 2 + 1) * ga)", "cy": "6 * sqrt(i * 2 + 1) * sin((i * 2 + 1) * ga)", "r": "2.5 + i / 240", "fill": "{i * 2 + 1 <= n ? (i < 40 ? '#FFD35A' : (i < 95 ? '#FFB52E' : '#F48A1C')) : '#7D4C1C'}" },
+        { "type": "circle", "if": "i * 2 + 2 <= len", "cx": "6 * sqrt(i * 2 + 2) * cos((i * 2 + 2) * ga)", "cy": "6 * sqrt(i * 2 + 2) * sin((i * 2 + 2) * ga)", "r": "2.5 + i / 240", "fill": "{i * 2 + 2 <= n ? (i < 40 ? '#FFE07A' : (i < 95 ? '#FFC247' : '#F99A2C')) : '#7D4C1C'}" }
+      ] },
+      { "type": "circle", "cx": "nx", "cy": "ny", "r": "10 + 9 * fract(t / 3)", "stroke": "#FFFFFF", "strokeWidth": 1.8, "opacity": "1 - fract(t / 3)" },
+      { "type": "group", "translate": ["nx", "ny"], "rotate": "30 * sin(a) + 12 * sin(a * 5)", "draw": [
+        { "type": "ellipse", "cx": 1.5, "cy": 2.5, "rx": 9, "ry": 10, "fill": "#2A1206", "opacity": 0.4 },
+        { "type": "path", "d": "M-3 -9 L-5 -14 M3 -9 L5 -14 M-7 -4 L-11 -6 M7 -4 L11 -6 M-8 1 L-12 2 M8 1 L12 2 M-6 6 L-9 9 M6 6 L9 9", "stroke": "#1E1326", "strokeWidth": 1.4, "cap": "round" },
+        { "type": "circle", "cx": 0, "cy": -7.5, "r": 5, "fill": "#1E1326" },
+        { "type": "ellipse", "cx": 0, "cy": 0, "rx": 8.4, "ry": 9, "fill": { "radial": [-3, -3, 13], "colors": ["#FF7A5C", "#E0262E"] } },
+        { "type": "path", "d": "M0 -9 L0 9", "stroke": "#1E1326", "strokeWidth": 1.3 },
+        { "type": "path", "d": "M-4.2 -3.6 L-4.2 -3.5 M4.2 -3.6 L4.2 -3.5 M-3.6 3.6 L-3.6 3.7 M3.6 3.6 L3.6 3.7", "stroke": "#1E1326", "strokeWidth": 3.8, "cap": "round" }
+      ] }
+    ] },
+    { "type": "text", "x": 24, "y": 76, "text": "{n}", "size": 66, "weight": 800, "fill": "#FFFFFF" },
+    { "type": "text", "x": 27, "y": 97, "text": "of {len} days", "size": 15, "weight": 700, "fill": "#FFFFFF" }
+  ]
+}
