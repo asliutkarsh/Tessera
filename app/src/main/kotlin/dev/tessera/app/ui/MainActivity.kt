@@ -9,10 +9,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.core.content.IntentCompat
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import dev.tessera.app.data.addressOfWidget
 import dev.tessera.app.graph
 import dev.tessera.app.work.RefreshWorker
 
@@ -42,12 +42,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun receive(intent: Intent) {
-        // Opening the app from the list of recent ones brings the same intent again.
-        if (intent.action == Intent.ACTION_SEND && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
-            IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let(model::receive)
-        }
-        val address = intent.data?.takeIf { it.scheme == WIDGET } ?: return
-        model.open(Subject(id = address.schemeSpecificPart))
+        intent.data?.takeIf { it.scheme == WIDGET }?.let { return model.arrive(Subject(id = it.schemeSpecificPart)) }
+        val address = addressOfWidget(intent) ?: return
+        if (intent.action == Intent.ACTION_SEND && intent.type?.startsWith("image/") == true) model.receivePicture(address) else model.receive(address)
     }
 
     companion object {

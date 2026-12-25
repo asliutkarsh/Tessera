@@ -272,7 +272,7 @@ class MakerTest {
     @Test fun `a picture goes to the AI without the place where it was taken, and is gone afterwards`() = runBlocking<Unit> {
         connect()
         assertFalse(model.hasRequest)
-        model.receive(OtherApp.photo())
+        model.receivePicture(OtherApp.photo())
         waitUntil("the picture is there") { model.picture != null }
         assertTrue("a picture says enough", model.hasRequest)
         assertEquals("it is still there when Android has stopped the app", model.picture, model(state).picture)
@@ -308,9 +308,9 @@ class MakerTest {
 
         model.removePicture()
         assertTrue(pictures.isEmpty() && !model.hasRequest)
-        model.receive(Uri.parse("content://other.app/nothing"))
+        model.receivePicture(Uri.parse("content://other.app/nothing"))
         waitUntil("it says so") { model.notice?.isError == true }
-        model.receive(Uri.fromFile(app.getDatabasePath("tessera.db")))
+        model.receivePicture(Uri.fromFile(app.getDatabasePath("tessera.db")))
         assertNull(model.picture)
     }
 

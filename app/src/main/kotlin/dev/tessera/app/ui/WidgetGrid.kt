@@ -66,7 +66,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
 
 /** A widget to pick. [id] is null for one that comes with the app, and only [read] tells what it looks like. */
-class GridItem(val key: String, val id: String?, val readyMade: String?, val name: String, val width: Float, val height: Float, val json: String?, val isStack: Boolean = false, private val read: () -> String? = { json }) {
+class GridItem(val key: String, val id: String?, val readyMade: String?, val name: String, val width: Float, val height: Float, val json: String?, val isStack: Boolean = false, val by: String? = null, private val read: suspend () -> String? = { json }) {
     val isSmall = width < 250
 
     suspend fun json(): String? = json ?: withContext(Dispatchers.IO) { read() }
@@ -170,7 +170,7 @@ private fun ShelfHeader(title: String, shelf: Shelf, state: LazyGridState) {
 }
 
 @Composable
-private fun SearchField(search: String, onChange: (String) -> Unit, onClose: () -> Unit) {
+fun SearchField(search: String, onChange: (String) -> Unit, onClose: () -> Unit) {
     val field = remember { FocusRequester() }
     val focus = LocalFocusManager.current
     // Not when it comes back into view with something in it.
@@ -190,7 +190,7 @@ private fun SearchField(search: String, onChange: (String) -> Unit, onClose: () 
     )
 }
 
-private fun LazyGridScope.widgets(list: List<GridItem>, picked: List<String>, onPick: (GridItem) -> Unit) {
+fun LazyGridScope.widgets(list: List<GridItem>, picked: List<String> = emptyList(), onPick: (GridItem) -> Unit) {
     items(list, { it.key }, span = { GridItemSpan(if (it.isSmall) 1 else maxLineSpan) }, contentType = { "widget" }) { item ->
         val json by produceState(item.json, item) { value = item.json() }
         val place = picked.indexOf(item.key)
@@ -209,7 +209,10 @@ private fun LazyGridScope.widgets(list: List<GridItem>, picked: List<String>, on
                     }
                 }
             }
-            Text(item.name, Modifier.padding(horizontal = 8.dp).padding(bottom = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column(Modifier.padding(horizontal = 8.dp).padding(bottom = 6.dp)) {
+                Text(item.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                item.by?.let { Hint("by $it") }
+            }
         }
     }
 }

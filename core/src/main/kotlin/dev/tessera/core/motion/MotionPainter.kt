@@ -341,7 +341,9 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         root.known("name", "size", "loop", "data", "let", "background", "draw", "taps", "description", "version", "author")
         attempt("let") {
             val let = motion.root["let"] ?: return@attempt
-            (let as? JsonObject ?: throw FormulaException("Expected an object with a formula for each name")).forEach { (name, value) -> attempt("let.$name") { names[name] = root.value(value) } }
+            val all = let as? JsonObject ?: throw FormulaException("Expected an object with a formula for each name")
+            if (all.size > MAX_NAMES) throw FormulaException("There are more than $MAX_NAMES names")
+            all.forEach { (name, value) -> attempt("let.$name") { names[name] = root.value(value) } }
         }
         var isSeeThrough = true
         attempt("background") {
@@ -1082,7 +1084,7 @@ class MotionPainter private constructor(private val motion: Motion, private val 
             if (piece is Value.Text) {
                 length += piece.value.length
                 // The text of one { } is short, but there may be very many of them.
-                if (length > MAX_WORDS) throw FormulaException("This text is too long")
+                if (length > Motion.MAX_LENGTH) throw FormulaException("This text is too long")
                 known.append(piece.value)
             } else {
                 finish()
@@ -1160,6 +1162,7 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         val taps = motion.root["taps"] ?: return
         val list = taps as? JsonArray ?: throw FormulaException("Expected a list of taps")
         list.forEachIndexed { i, entry ->
+            if (this.taps.size > MAX_TAPS) return@forEachIndexed
             attempt("taps[$i]") {
                 val json = entry as? JsonObject ?: throw FormulaException("Expected an object with \"do\"")
                 val all = Fields(json, "taps[$i]", root.names)
@@ -1169,7 +1172,7 @@ class MotionPainter private constructor(private val motion: Motion, private val 
             }
         }
         // A launcher gets one more view for each of them.
-        if (this.taps.size > MAX_TAPS) problems += Problem("taps", "There are ${this.taps.size} places to tap, and at most $MAX_TAPS are possible")
+        if (this.taps.size > MAX_TAPS) problems += Problem("taps", "There are more than $MAX_TAPS places to tap, which is as many as are possible")
     }
 
     /** Writes the places to tap into the document. A player says nothing about which of two goes first, so none may cover another. */
@@ -1296,6 +1299,7 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         private const val MAX_TEXT = 1000
         private const val MAX_LABEL = 100
         private const val MAX_TAPS = 40
+        private const val MAX_NAMES = 500
 
         /** Gaps between places to tap that are narrower than this, in dp, do nothing. */
         private const val MIN_ELSEWHERE = 10f
@@ -1309,9 +1313,6 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         private const val TAPS = "add:name, add:name:-1, set:name:3, roll:name:6, reset:name, start:name, stop:name, toggle:name, tick:name:0, edit:name, " +
             "open:name:0, open:camera, call:name:0, message:name:0, torch, ringer, volume:up, media:play, refresh and an https:// address"
         private const val MAX_PATH = 20_000
-
-        /** What { } may make of a text, such as a path. */
-        private const val MAX_WORDS = 200_000
         private const val MAX_COLORS = 30
         private const val MAX_WAVES = 200
 

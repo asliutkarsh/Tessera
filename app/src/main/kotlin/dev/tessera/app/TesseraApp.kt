@@ -6,6 +6,7 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import androidx.room.Room
 import dev.tessera.app.data.AiAccounts
+import dev.tessera.app.data.Backups
 import dev.tessera.app.data.CalendarReader
 import dev.tessera.app.data.DeviceReader
 import dev.tessera.app.data.HealthReader
@@ -76,6 +77,7 @@ class AppGraph(context: Context) {
     )
     val home = HomeWidgets(context, store, stages)
     val photos = PhotoShelf(context)
+    val backups = Backups(context, db)
 }
 
 val Context.graph: AppGraph get() = (applicationContext as TesseraApp).graph

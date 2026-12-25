@@ -1,5 +1,6 @@
 package dev.tessera.app.ui.settings
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
@@ -25,6 +26,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onProvider: (AiProvider) -> Unit,
     onLicences: () -> Unit,
+    onWidget: (Uri) -> Unit,
 ) {
     val context = LocalContext.current
     val graph = context.graph
@@ -48,6 +50,9 @@ fun SettingsScreen(
                 )
             }
         }
+
+        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+        FilesSection(onWidget)
 
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         SectionTitle("About")
