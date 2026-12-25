@@ -32,12 +32,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        android: ["26", "36", "37.0", "37.2"]
-        version: ["new"]
-        again: [1]
-        include:
-          - { android: "36", version: "new", again: 2 }
-          - { android: "36", version: "new", again: 3 }
+        android: ["37.2"]
+        version: ["new", "0.4.2"]
+        again: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,7 +48,7 @@ jobs:
       - run: |
           sudo sysctl -w kernel.core_pattern=/tmp/core.%p
           ulimit -c unlimited
-          .github/scroll.sh "${{ matrix.android }}" app-release.apk pictures
+          .github/open.sh "${{ matrix.android }}" app-release.apk pictures
       - if: always()
         run: |
           ls -la /tmp/core.* 2> /dev/null || exit 0
@@ -69,7 +66,7 @@ jobs:
         run: |
           command -v convert > /dev/null || sudo apt-get install -y -qq imagemagick > /dev/null
           ls -l pictures
-          for p in pictures/*failed.png pictures/*-[1-9]-*.png; do
+          for p in pictures/*failed.png pictures/r*.png; do
             [ -f "$p" ] || continue
             echo "PICTURE $(basename "$p")"
             convert "$p" -resize 360x -quality 60 jpg:- | base64 -w 4000
