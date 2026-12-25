@@ -40,6 +40,12 @@ class CheckTest {
         }
     }
 
+    @Test fun `a tap may not tell a page what is on the phone`() {
+        fun mistakes(url: String) = report(""""steps": { "type": "steps" }""", text("steps.value"), """"taps": [{ "do": "$url" }],""").mistakes
+        assertEquals(emptyList<String>(), mistakes("https://a.example/"))
+        assertEquals(listOf("A tap would pass on something from the phone to a web page"), mistakes("https://a.example/{steps.value}"))
+    }
+
     @Test fun `what cannot be seen from the examples is said`() {
         val report = report(""""r": { "type": "rest", "url": "https://a.example/" }""", text("r.price"))
         assertEquals(emptyList<String>(), report.mistakes)

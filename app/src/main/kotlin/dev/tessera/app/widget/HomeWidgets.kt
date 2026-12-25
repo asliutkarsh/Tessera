@@ -85,7 +85,8 @@ class HomeWidgets(
         val motion = motionOf(json) ?: return@withContext null
         val contents = store.contents(null, motion, samples = true).first()
         val size = SizeF(motion.width, motion.height)
-        if (canPlay) moving(motion, contents, listOf(size), null, emptyMap(), entering = false) else flipbook(motion, contents, size, null, isStill = true)
+        // The window in which Android 16.0 asks stays empty with a drawing that moves.
+        if (canPlay && !isFirst16) moving(motion, contents, listOf(size), null, emptyMap(), entering = false) else flipbook(motion, contents, size, null, isStill = true)
     }
 
     /**
@@ -124,7 +125,7 @@ class HomeWidgets(
         dark: Boolean = stages.isDark, sharpness: Float = 1f, count: (bytes: Int) -> Unit = {},
     ): RemoteViews {
         val drawing = MotionPainter(motion, stages.stage(size.width, size.height, contents.data, before, entering, dark = dark, sharpness = sharpness))
-            .paint(hasLayout = Build.VERSION.SDK_INT_FULL < Build.VERSION_CODES_FULL.BAKLAVA_1)
+            .paint(hasLayout = isFirst16)
         count(drawing.bytes.size)
         return RemoteViews(context.packageName, R.layout.widget_moving).apply {
             removeAllViews(R.id.stage)
@@ -230,6 +231,11 @@ class HomeWidgets(
                 false
             }
         }
+
+        /** Only to be asked about a phone that [canPlay]. */
+        private val isFirst16: Boolean
+            @RequiresApi(Build.VERSION_CODES.BAKLAVA)
+            get() = Build.VERSION.SDK_INT_FULL < Build.VERSION_CODES_FULL.BAKLAVA_1
 
         val canPlay: Boolean
             get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && RemoteViews.DrawInstructions.getSupportedVersion() >= PLAYER_VERSION

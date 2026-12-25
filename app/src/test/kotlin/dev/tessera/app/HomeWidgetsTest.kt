@@ -14,6 +14,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Chronometer
 import android.widget.FrameLayout
+import android.widget.RemoteViews
 import android.widget.TextClock
 import android.widget.ViewFlipper
 import dev.tessera.app.ui.Gallery
@@ -68,10 +69,12 @@ class HomeWidgetsTest {
         store.add(json).also { store.place(appWidgetId, it) }
     }
 
-    private fun show(appWidgetId: Int, size: SizeF, home: HomeWidgets = app.graph.home): View {
+    private fun show(appWidgetId: Int, size: SizeF, home: HomeWidgets = app.graph.home): View =
+        show(runBlocking { home.run { views(store.placed(appWidgetId)!!, appWidgetId) } }, size)
+
+    private fun show(views: RemoteViews, size: SizeF): View {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val parent = FrameLayout(activity)
-        val views = runBlocking { home.run { views(store.placed(appWidgetId)!!, appWidgetId) } }
         val view = views.apply(activity, parent)
         parent.addView(view)
         activity.setContentView(parent)
@@ -227,6 +230,12 @@ class HomeWidgetsTest {
         val views = all(show(1, size))
         views.forEach { view -> assertNotNull(view.accessibilityNodeProvider?.createAccessibilityNodeInfo(View.NO_ID) ?: view.createAccessibilityNodeInfo()) }
         assertTrue(views.any { it.contentDescription == "Add a win" })
+    }
+
+    @Test fun `the window that asks where to put a widget shows it`() {
+        val picture = picture(show(runBlocking { app.graph.home.preview(gallery.json("scoreboard")!!)!! }, SizeF(371f, 160f)), "asking")
+        val colours = (0 until 500).map { picture.getPixel(it * 7919 % picture.width, it * 104729 % picture.height) }.toSet()
+        assertTrue("${colours.size} colours", colours.size > 50)
     }
 
     /** Android 17 has this since version 37.2, and so far there is no such phone here. The player of the others can do the same. */
