@@ -13,6 +13,18 @@ const DROPS = { baseline: 0, middle: 0.36, center: 0.36, top: 0.74 }
 const SHARES = { start: 0, left: 0, middle: 0.5, center: 0.5, end: 1, right: 1 }
 const FAR = 10000
 const MAX_SHAPES = 700
+const MAX_TAPS = 40
+const MAX_TEXT = 1000
+const MAX_COLORS = 30
+const MAX_PATH = 20_000
+/** What `{ }` may make of a text, such as a path. */
+const MAX_WORDS = 200_000
+/** How much there may be to do for one frame, in parts of a formula. The largest widgets of the app need an eighth of it. */
+const MAX_WORK = 400_000
+/** In milliseconds, for everything that is only worked out once. */
+const MAX_TIME = 600
+/** An outline crosses itself more often the longer it is, and every crossing is work for the browser. */
+const tangled = (parts) => parts.length * 4 + parts.length ** 2 / 40
 const DURATION = /^(h+:)?m+:ss$/
 /** How the dots of a stack stand at its edge. */
 const DOTS = 9
@@ -36,6 +48,7 @@ export class Painter {
     this.loop = Math.min(Math.max(design.loop ?? 4, 1), 20)
     Object.assign(this, { now, feels, card })
     this.frame = { number: 0, t: 0, age: 0, minutes: 0 }
+    Object.assign(this, { count: 0, work: 0, begun: performance.now(), isFull: false })
     this.ruler = new OffscreenCanvas(1, 1).getContext('2d')
     this.functions = {
       'date/1': (pattern) => formatDate(now, String(pattern)),
@@ -52,10 +65,9 @@ export class Painter {
     for (const name of Object.keys(design.data ?? {})) names[name] = data[name] ?? {}
     for (const [name, value] of Object.entries(design.let ?? {})) {
       this.attempt(() => {
-        names[name] = typeof value === 'string' ? this.named(formula(value, this.functions), names) : value
+        names[name] = typeof value === 'string' ? this.named(this.formula(value), names) : value
       })
     }
-    this.count = 0
     this.steps = []
     if (design.background) {
       const whole = new Path2D()
@@ -69,7 +81,8 @@ export class Painter {
     this.ground = this.steps.splice(0)
     this.steps.push(...this.all(design.draw, names))
     this.taps = []
-    for (const tap of list(design.taps)) this.attempt(() => this.taps.push(...this.tapped(tap, names)))
+    for (const tap of list(design.taps)) if (this.taps.length < MAX_TAPS) this.attempt(() => this.taps.push(...this.tapped(tap, names)))
+    this.taps.splice(MAX_TAPS)
     if (card) this.taps.push({ left: width - 40, top: (height - card.count * DOTS - 40) / 2, width: 40, height: card.count * DOTS + 40, orders: [['add', 'card', 1]], label: `Next in ${card.name}` })
   }
 
@@ -111,7 +124,24 @@ export class Painter {
     c.restore()
   }
 
+  /**
+   * A drawing can come from anybody, and must not keep the page busy, neither now nor in every frame. What is too much for it is left out.
+   * `work` is what the part that comes now takes in a frame.
+   */
+  spend(work) {
+    this.work += work
+    if (this.work > MAX_WORK || performance.now() - this.begun > MAX_TIME) this.isFull = true
+    if (this.isFull) fail('This is too much for one widget')
+  }
+
+  formula(text) {
+    const node = formula(text, this.functions)
+    this.spend(node.work)
+    return node
+  }
+
   attempt(block) {
+    if (this.isFull) return
     try {
       block()
     } catch (e) {
@@ -166,7 +196,7 @@ export class Painter {
   value(json, scope) {
     if (json === true || json === false) return still(json ? 1 : 0)
     if (typeof json !== 'string') return still(json ?? undefined)
-    const node = formula(json, this.functions)
+    const node = this.formula(json)
     if (!node.moves(scope)) return still(node.of(scope))
     return { moves: true, of: () => node.of(scope) }
   }
@@ -188,7 +218,7 @@ export class Painter {
       if (i % 2 === 0) return still(part)
       const bar = [...part.matchAll(/(?<!\|)\|(?!\|)/g)].at(-1)?.index
       const pattern = bar === undefined ? undefined : part.slice(bar + 1).trim() || undefined
-      const node = formula(bar === undefined ? part : part.slice(0, bar), this.functions)
+      const node = this.formula(bar === undefined ? part : part.slice(0, bar))
       const moves = node.moves(scope)
       const of = () => {
         const value = node.of(scope)
@@ -205,24 +235,38 @@ export class Painter {
       }
       return moves ? { moves, of } : still(of())
     })
-    if (parts.some((it) => it.moves)) return { moves: true, of: () => parts.map((it) => it.of()).join('') }
-    return still(parts.map((it) => it.of()).join(''))
+    // Only text that is shown can move, and that is cut anyway.
+    if (parts.some((it) => it.moves)) {
+      const pieces = parts.map((it) => (it.moves ? it : still(it.of().slice(0, MAX_TEXT))))
+      return { moves: true, of: () => pieces.map((it) => it.of()).join('') }
+    }
+    let all = ''
+    for (const part of parts) if ((all += part.of()).length > MAX_WORDS) fail('This text is too long')
+    return still(all)
   }
 
   path(d, scope) {
-    return parsePath(d.includes('{') ? this.words(d, scope).of() : d)
+    const text = d.includes('{') ? this.words(d, scope).of() : d
+    this.spend(text.length / 2)
+    return parsePath(text)
   }
 
   // Shapes
 
   all(elements, scope) {
-    return list(elements).flatMap((element) => this.element(element, scope) ?? [])
+    const steps = []
+    for (const element of list(elements)) {
+      if (this.isFull || this.count > MAX_SHAPES) break
+      steps.push(this.element(element, scope))
+    }
+    return steps.filter(Boolean)
   }
 
   element(json, scope) {
     let step = null
     this.attempt(() => {
       if (++this.count > MAX_SHAPES) return
+      this.spend(20)
       const condition = json.if === undefined ? still(1) : this.value(json.if, scope)
       if (!condition.moves && !isTrue(condition.of())) return
       const opacity = this.number(json.opacity, scope, 1)
@@ -295,7 +339,9 @@ export class Painter {
       }
     }
     if (json.type === 'path' || json.type === 'flower') {
-      const path = solid(json.type === 'path' ? this.path(json.d, scope) : this.flower(json, scope))
+      const parts = json.type === 'path' ? this.path(json.d, scope) : this.flower(json, scope)
+      this.spend(tangled(parts))
+      const path = solid(parts)
       return (c) => c.clip(path)
     }
     const [cx, cy, rx, ry] = json.type === 'circle' ? [of('cx'), of('cy'), of('r'), of('r')] : [of('cx'), of('cy'), of('rx'), of('ry')]
@@ -379,6 +425,7 @@ export class Painter {
     const name = this.words(json.name, scope).of().trim()
     const scale = this.number(json.size, scope, 24).of() / GRID
     const outline = icon(name) ?? fail(`There is no icon "${name}"`)
+    this.spend(outline.length * 2)
     const path = solid(outline.map(([command, ...numbers]) => [command, ...numbers.map((it) => it * scale)]))
     const [cx, cy] = [this.number(json.cx, scope, 0), this.number(json.cy, scope, 0)]
     const moved = { x: 0, y: 0 }
@@ -419,7 +466,7 @@ export class Painter {
     const count = Math.min(Math.max(Math.trunc(this.number(json.count, scope, entries?.length ?? 0).of()), 0), entries?.length ?? 200)
     const index = json.index ?? (entries ? 'i' : (json.as ?? 'i'))
     const steps = []
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < count && !this.isFull && this.count <= MAX_SHAPES; i++) {
       const inner = Object.create(scope)
       inner[index] = i
       if (entries) inner[json.as ?? 'item'] = entries[i]
@@ -433,6 +480,10 @@ export class Painter {
     const trim = this.numbers(json.trim, scope)
     const start = trim.length > 1 ? trim[0] : still(0)
     const stop = trim.at(-1) ?? still(1)
+    // As the app counts it: each part has its command, two numbers for where it starts, and its own.
+    if (from.reduce((sum, part) => sum + part.length + 2, 0) > MAX_PATH) fail('This path is too long. Draw it with fewer points')
+    this.spend(from.length * (trim.length ? 30 : to ? 10 : 2))
+    if (json.stroke) this.spend(tangled(from))
     const parts = to ? () => between(from, to, by.of()) : () => from
     const fixed = to && by.moves ? null : solid(parts())
     let line
@@ -474,6 +525,7 @@ export class Painter {
       path.line(x - length, depth)
       path.close()
     }
+    this.spend(path.parts.length * 2)
     const outline = solid(path.parts)
     const narrow = x > -this.marginX || x + width < this.w + this.marginX
     const [speed, shift, y] = [this.number(json.speed, scope, 20), this.number(json.shift, scope, 0), this.number(json.y, scope, 0)]
@@ -502,7 +554,7 @@ export class Painter {
       if (json.value === undefined) return entry === null || entry === undefined ? [] : [number(entry)]
       const inner = Object.create(scope)
       inner[json.as ?? 'item'] = entry
-      const value = formula(json.value, this.functions).of(inner)
+      const value = this.formula(json.value).of(inner)
       return value === undefined ? [] : [number(value)]
     })
     if (numbers.length < 2) return null
@@ -553,10 +605,13 @@ export class Painter {
     let size = this.number(json.size, scope, 16)
     let rows = null
     if (!content.moves) {
-      const text = content.of()
+      const text = content.of().slice(0, MAX_TEXT)
       if (!text.trim()) return null
+      this.spend(text.length)
       rows = text.split('\n')
       if (json.maxWidth !== undefined && !size.moves) {
+        // Each row is measured again with every word.
+        this.spend(text.length ** 2 / 20)
         const fitted = this.fit(text, size.of(), this.number(json.maxWidth, scope, 0).of(), Math.min(Math.max(Math.trunc(this.number(json.lines, scope, 1).of()), 1), 12), style, family)
         rows = fitted.rows
         size = still(fitted.size)
@@ -571,7 +626,7 @@ export class Painter {
       if (!(height > 0) || !paint(c, opacity)) return
       c.font = `${style} ${height}px ${family}, sans-serif`
       c.textAlign = align
-      const lines = rows ?? [content.of()]
+      const lines = rows ?? [content.of().slice(0, MAX_TEXT)]
       // All lines together are in the middle, not just the first.
       const above = drop === DROPS.middle ? (lines.length - 1) / 2 : 0
       for (let i = 0; i < lines.length; i++) c.fillText(lines[i], x.of(), y.of() + height * drop + height * lineHeight.of() * (i - above))
@@ -676,7 +731,7 @@ export class Painter {
       return () => style
     }
     const colors = list(spec.mix ?? spec.colors).map((it) => color(it.includes('{') ? this.words(it, scope).of() : it))
-    if (colors.length < 2) fail('A gradient needs at least two "colors"')
+    if (colors.length < 2 || colors.length > MAX_COLORS) fail(`A gradient needs 2 to ${MAX_COLORS} "colors"`)
     if (spec.mix) {
       const by = this.number(spec.by, scope, 0)
       if (!by.moves) {
@@ -687,6 +742,7 @@ export class Painter {
     }
     const stops = spec.stops ? this.numbers(spec.stops, scope).map((it) => it.of()) : null
     const all = gradientStops(colors, stops)
+    this.spend(all.length * 10)
     const kind = ['linear', 'radial', 'sweep'].find((it) => spec[it]) ?? fail('A gradient is "linear", "radial" or "sweep"')
     const points = this.numbers(spec[kind], scope)
     const make = (c) => {
@@ -718,6 +774,7 @@ export class Painter {
 
   /** The one place of a tap, or none if there is nothing to do for now. */
   tap(json, scope) {
+    this.spend(20)
     if (json.if !== undefined && !isTrue(this.value(json.if, scope).of())) return []
     const orders = list(json.do).map((it) => this.words(it, scope).of().trim()).filter((it) => it && it !== 'none')
     if (!orders.length) return []

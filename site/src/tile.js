@@ -2,14 +2,14 @@
 import { animate, hover, press } from 'motion'
 import { example, tick, turn } from './player/own.js'
 import { Painter } from './player/painter.js'
-import { pictures } from './player/pictures.js'
 import { counted, sampleData } from './player/samples.js'
 import { world } from './world.js'
-import { first } from 'virtual:gallery'
 
 const FRAME = 1000 / 60
 /** What all widgets together may take of a frame, in milliseconds, so that scrolling stays smooth. */
 const BUDGET = 7
+/** Milliseconds for one picture of one widget, after which something is wrong with it. */
+const SLOW = 120
 const start = performance.now()
 /** Goes on when the page is paused, but the widgets then stay where they were. */
 let clock = 40
@@ -26,29 +26,6 @@ const watcher = new IntersectionObserver((entries) => {
   }
 }, { rootMargin: '120px' })
 const sizes = new ResizeObserver((entries) => entries.forEach(({ target }) => target.tile.resize()))
-
-const designs = new Map()
-/** A design with everything it needs: its pictures, and for a stack the designs in it. */
-export function load(id) {
-  if (!designs.has(id)) designs.set(id, read(id))
-  return designs.get(id)
-}
-
-async function read(id) {
-  const design = first[id] ?? (await fetched(id))
-  if (design.stack) {
-    const cards = await Promise.all(design.stack.map(load))
-    return { size: cards[0].size, ...design, stack: cards }
-  }
-  await pictures(design)
-  return design
-}
-
-async function fetched(id) {
-  const response = await fetch(`/widgets/${id}.json`)
-  if (!response.ok) throw new Error(`No widget ${id}`)
-  return response.json()
-}
 
 /** Taps that change something on the phone itself. Here all widgets share one that is made up. */
 const SWITCHES = {
@@ -67,7 +44,7 @@ const PLACES = { alarms: 'your alarms', calendar: 'your calendar', phone: 'the p
 
 /** What a tap would open on a phone, in words. */
 function opens([act, name, index], data) {
-  if (act === 'https') return `opens ${new URL(`https:${name}`).host}`
+  if (act.startsWith('https://')) return `opens ${URL.parse?.(act)?.host || 'a page on the web'}`
   if (act === 'edit') return 'lets you fill this in'
   if (act === 'call' || act === 'message') return `${act === 'call' ? 'calls' : 'writes to'} ${data[name]?.items?.[index ?? 0]?.name ?? 'them'}`
   if (act === 'refresh') return 'reads everything again'
@@ -77,15 +54,18 @@ function opens([act, name, index], data) {
 }
 
 export class Tile {
-  /** `sharp` is for a tile that is shown larger than it is laid out. */
-  constructor({ id, design, label, sharp = 1, tappable = true }) {
+  /**
+   * `read` gets the design once it is needed. `sharp` is for a tile that is shown larger than it is laid out,
+   * and `isGuest` for a drawing that anybody can have made.
+   */
+  constructor({ read, design, label, sharp = 1, tappable = true, isGuest = false }) {
     this.element = document.createElement('div')
     this.element.className = 'tile'
     this.element.tile = this
     this.canvas = this.element.appendChild(document.createElement('canvas'))
     this.canvas.setAttribute('role', 'img')
     this.canvas.setAttribute('aria-label', label ?? design?.name ?? '')
-    Object.assign(this, { id, design, sharp, tappable, counts: {}, answers: {}, card: 0, since: null, last: 0, context: this.canvas.getContext('2d') })
+    Object.assign(this, { read, design, sharp, tappable, trials: isGuest ? 2 : 0, counts: {}, answers: {}, card: 0, since: null, last: 0, context: this.canvas.getContext('2d') })
     tiles.add(this)
     watcher.observe(this.element)
     sizes.observe(this.element)
@@ -102,10 +82,10 @@ export class Tile {
   /** The design is only fetched once the tile comes near. */
   async seen(isVisible) {
     if (!isVisible) return
-    if (!this.design && this.id) {
-      const id = this.id
-      const design = await load(id).catch(() => null)
-      if (design && id === this.id) this.show(design)
+    if (!this.design && this.read) {
+      const design = await this.read().catch(() => null)
+      if (!design) return this.fail()
+      if (!this.design) this.show(design)
     }
     await fonts
     this.compile()
@@ -118,7 +98,7 @@ export class Tile {
     if (entering) this.since = null
     this.resize()
     this.compile()
-    this.touch()
+    if (!this.isBroken) this.touch()
   }
 
   /** A drawing that is still growing does not come in again with every shape. */
@@ -163,8 +143,24 @@ export class Tile {
     return data
   }
 
-  compile({ before = {}, entering = this.since === null && this.entering !== false, isNew = false } = {}) {
-    if (!this.design) return
+  compile(how) {
+    if (!this.design || this.isBroken) return
+    try {
+      this.prepare(how)
+    } catch {
+      this.fail()
+    }
+  }
+
+  /** What has a mistake in it must not stop the others. */
+  fail() {
+    this.isBroken = true
+    this.painter = null
+    this.element.classList.add('broken')
+    this.element.dispatchEvent(new Event('broken'))
+  }
+
+  prepare({ before = {}, entering = this.since === null && this.entering !== false, isNew = false } = {}) {
     const [width, height] = this.design.size
     const { stack, name } = this.design
     const data = this.data
@@ -172,12 +168,25 @@ export class Tile {
     this.painter = new Painter(this.top, { width, height, data, before, entering, card, dark: world.night, now: world.now(), feels: world.feels })
     this.element.classList.toggle('clear', this.painter.isSeeThrough)
     // Something else is drawn once a timer has run out.
-    this.ends = Math.min(...Object.values(data).map((it) => it?.end ?? Infinity))
+    this.ends = Math.min(...Object.entries(this.top.data ?? {}).map(([name, { type }]) => (['timer', 'music'].includes(type) && data[name].end) || Infinity))
     this.dirty = true
   }
 
   uses(...types) {
     return this.design && Object.values(this.top.data ?? {}).some((source) => types.includes(source.type))
+  }
+
+  /**
+   * The browser draws later than it is told to, unless somebody asks for a dot of the picture. If that takes long, it is tried
+   * once more, as it looks when everything has come in, and that picture stays if it takes long again, so that the page can go on.
+   */
+  tryOut() {
+    const from = performance.now()
+    this.draw()
+    this.context.getImageData(0, 0, 1, 1)
+    this.isStill = performance.now() - from > SLOW
+    this.trials = this.isStill ? this.trials - 1 : 0
+    this.dirty = this.trials > 0
   }
 
   draw() {
@@ -188,7 +197,7 @@ export class Tile {
     const c = this.context
     c.reset()
     c.scale(this.canvas.width / this.design.size[0], this.canvas.height / this.design.size[1])
-    this.painter.draw(c, world.now().getTime(), world.paused ? 1000 : clock - this.since, clock % 3600)
+    this.painter.draw(c, world.now().getTime(), world.paused || this.isStill ? 1000 : clock - this.since, clock % 3600)
   }
 
   /** Does what the place that was tapped is for. Returns what to say about it, or null if there is nothing to tap there. */
@@ -275,7 +284,7 @@ export class Tile {
   /** Taps can lead to others, such as the next card or a field of a game. Whichever button is in use stays where it is. */
   label() {
     const [width, height] = this.design.size
-    const { taps } = this.painter
+    const taps = this.painter?.taps ?? []
     while (this.buttons.children.length > taps.length) this.buttons.lastChild.remove()
     taps.forEach((area, i) => {
       let button = this.buttons.children[i]
@@ -336,11 +345,16 @@ function frame(time) {
     world.feel(passed)
   }
   // Whoever has waited longest goes first. When there are too many for one frame, all of them move a little less often.
-  const waiting = [...visible].filter((tile) => tile.painter && (tile.dirty || !world.paused)).sort((a, b) => a.last - b.last)
+  const waiting = [...visible].filter((tile) => tile.painter && (tile.dirty || !(world.paused || tile.isStill))).sort((a, b) => a.last - b.last)
   const begun = performance.now()
   for (const tile of waiting) {
     if (time - tile.last < FRAME * 0.9 && !tile.dirty) break
-    tile.draw()
+    try {
+      if (tile.trials) tile.tryOut()
+      else tile.draw()
+    } catch {
+      tile.fail()
+    }
     tile.last = time
     if (performance.now() - begun > BUDGET) break
   }

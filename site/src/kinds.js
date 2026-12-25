@@ -1,6 +1,7 @@
 import { animate } from 'motion'
+import { load } from './designs.js'
 import { KINDS } from './picks.js'
-import { lively, load, Tile } from './tile.js'
+import { lively, Tile } from './tile.js'
 import { world } from './world.js'
 
 export function kinds(section) {
@@ -8,7 +9,7 @@ export function kinds(section) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   for (const { id, name, words } of KINDS) {
     const figure = document.createElement('figure')
-    const tile = new Tile({ id, label: name })
+    const tile = new Tile({ read: () => load(id), label: name })
     const caption = document.createElement('figcaption')
     const title = document.createElement('strong')
     title.textContent = name
@@ -24,15 +25,6 @@ export function kinds(section) {
       if (stack && !calm) turn(tile)
     })
   }
-
-  // The torch of the made-up phone lights the page, around the pointer.
-  const light = (x, y) => {
-    document.body.style.setProperty('--x', `${x}px`)
-    document.body.style.setProperty('--y', `${y}px`)
-  }
-  addEventListener('pointermove', ({ clientX, clientY }) => world.phone.torch && light(clientX, clientY), { passive: true })
-  addEventListener('pointerdown', ({ clientX, clientY }) => light(clientX, clientY), { passive: true })
-  world.onChange((changed) => changed.includes('phone') && document.documentElement.classList.toggle('lit', !!world.phone.torch))
 }
 
 /** Shows what a stack is by turning to the next card now and then, until somebody does it themselves. */

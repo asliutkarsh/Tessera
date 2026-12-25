@@ -36,7 +36,7 @@
     ] },
 
     { "type": "repeat", "count": 34, "draw": [
-      { "type": "path", "d": "{trail}", "trim": ["i / 34", "i / 34 + 0.016"], "stroke": "{share * 34 > i ? '#C2272D' : '#6B4226'}", "strokeWidth": "share * 34 > i ? 4.6 : 3", "cap": "round", "opacity": "share * 34 > i ? 1 : 0.42" }
+      { "type": "path", "d": "{trail}", "trim": ["i / 34", "i / 34 + 0.016"], "stroke": "{steps.value / goal * 34 > i ? '#C2272D' : '#6B4226'}", "strokeWidth": "share * 34 > i ? 4.6 : 3", "cap": "round", "opacity": "share * 34 > i ? 1 : 0.42" }
     ] },
     { "type": "group", "translate": [272, 128], "draw": [
       { "type": "circle", "cx": 0, "cy": 0, "r": 26, "fill": { "radial": [0, 0, 26], "colors": ["#FFF6CE", "#FFF6CE00"] }, "opacity": "0.6 + 0.35 * sin(a * 4)" },

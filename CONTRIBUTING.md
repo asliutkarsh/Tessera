@@ -2,6 +2,11 @@
 
 Bug reports, ideas, widgets and code are all welcome.
 
+## Publish a widget
+
+The quickest way to give a widget to others is the [community](https://tessera-5hf.pages.dev/community/): in the app, choose **Share** and
+**Publish to the community**. That needs no code. The next part is about the widgets that come with the app itself.
+
 ## Add a ready-made widget
 
 The widgets under **Ready to use** are in [`app/src/main/assets/motions`](app/src/main/assets/motions).
@@ -100,6 +105,26 @@ If you publish your own version of Tessera, sign it with your own key, change `a
 your certificate into `.github/signing-certificate.sha256`. Also rename `dev.tessera.permission.MUSIC`,
 `dev.tessera.action.MUSIC_CHANGED` and `dev.tessera.music` in both apps. Android does not install two apps with different
 keys that declare the same permission.
+
+## Look after the community
+
+Widgets that people publish come as issues with the label `widget`. [A workflow](.github/workflows/community.yml) draws each one as the
+app would and writes what it found into a comment: its name, what it reads, all addresses and words in it, and a link to see it move.
+
+Four labels have to exist, under **Issues > Labels**: `widget` and `report`, which the forms set, and `approved` and `removed`, which
+only work for somebody with write access.
+
+1. Open the link in the comment and look at the widget. Read its words and addresses, too, because some may only show up later.
+   Do not approve logos or characters of others, names of private people, or addresses you would not open yourself.
+2. Set `approved`. The widget then goes to the branch `community`, which the page and the app read, and the issue is closed. If
+   the author changed the text after the check, nothing is published and a comment says so.
+3. To take a widget down, set `removed` on its issue, also when that is closed. The number at the end of its address, such as 12 in
+   `sleepy-fox-12`, is the number of the issue. Reports come as issues with the label `report`.
+
+What was removed can still be found in the history of the branch, and phones keep what people have added. If something private was
+published, also delete the branch and make it again without that commit, and ask GitHub to clear its copies.
+
+Do not edit the comment with the check. It holds the fingerprint of the drawing that was looked at.
 
 ## Licence
 

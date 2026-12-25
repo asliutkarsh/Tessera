@@ -1,7 +1,8 @@
 import { gsap } from 'gsap'
 import { animate } from 'motion'
+import { load } from './designs.js'
 import { MOSAIC } from './picks.js'
-import { load, Tile } from './tile.js'
+import { Tile } from './tile.js'
 import { world } from './world.js'
 
 const SKIES = { clear: 'Clear', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow', storm: 'Storm' }
@@ -10,7 +11,7 @@ const kind = ([width, height]) => (width > height * 1.4 ? 'wide' : width > 300 ?
 export function day(section) {
   const mosaic = section.querySelector('.mosaic')
   const tiles = MOSAIC.map((id, i) => {
-    const tile = new Tile({ id, label: id, sharp: i ? 1 : 1.6 })
+    const tile = new Tile({ read: () => load(id), label: id, sharp: i ? 1 : 1.6 })
     mosaic.append(tile.element)
     return tile
   })

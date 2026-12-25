@@ -1,8 +1,9 @@
 import { gsap } from 'gsap'
 import { animate } from 'motion'
+import { load } from './designs.js'
 import { REPLAYS } from './picks.js'
 import { close } from './player/unfinished.js'
-import { load, Tile } from './tile.js'
+import { Tile } from './tile.js'
 
 /** Types a description and draws the answer shape by shape, as in the app while the AI is still writing. */
 export function hero(stage) {

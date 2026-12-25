@@ -1,10 +1,11 @@
+import { load } from './designs.js'
 import { KNOWS } from './picks.js'
-import { lively, load, Tile } from './tile.js'
+import { lively, Tile } from './tile.js'
 
 export function knows(list) {
   KNOWS.forEach(({ id, name, words }) => {
     const figure = document.createElement('figure')
-    const tile = new Tile({ id, label: name })
+    const tile = new Tile({ read: () => load(id), label: name })
     const caption = document.createElement('figcaption')
     const title = document.createElement('strong')
     title.textContent = name
