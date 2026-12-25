@@ -41,7 +41,7 @@ fail() {
   exit 1
 }
 process() { adb shell pidof "$app" | tr -d '\r' || true; }
-# The middle of the first thing on the screen that says this.
+# The middle of the first thing on the screen that says this, in Tessera or, with "launcher", anywhere but in Tessera.
 place() {
   adb shell uiautomator dump /sdcard/screen.xml > /dev/null 2>&1 || true
   adb exec-out cat /sdcard/screen.xml 2> /dev/null | python3 -c '
@@ -52,20 +52,24 @@ try:
 except tree.ParseError:
     sys.exit()
 for node in screen.iter("node"):
+    if (node.get("package") == sys.argv[3]) == (sys.argv[2] == "launcher"):
+        continue
     if any(re.search(sys.argv[1], node.get(key) or "", re.I) for key in ("text", "content-desc")):
         left, top, right, bottom = map(int, re.findall(r"-?[0-9]+", node.get("bounds")))
         print((left + right) // 2, (top + bottom) // 2)
         break
-' "$1"
+' "$1" "${2:-app}" "$app"
 }
 press() {
   local at
   for _ in $(seq 12); do
-    at=$(place "$1")
+    at=$(place "$1" "${2:-app}")
     # shellcheck disable=SC2086 # These are two numbers.
     if [ -n "$at" ]; then adb shell input tap $at; return; fi
     sleep 2
   done
+  echo "What the phone knows of the widgets:"
+  adb shell dumpsys appwidget | grep -B2 -A12 "$app" | head -60 || true
   fail "There is no \"$1\" on the screen"
 }
 swipe() { for _ in $(seq "$3"); do adb shell input swipe 540 "$1" 540 "$2" 150; done; }
@@ -108,21 +112,21 @@ press '^Add to home screen$'
 sleep 4
 [ "$(process)" = "$started" ] || fail "The app closed while a widget was put on the home screen"
 adb exec-out screencap -p > "$pictures/$android-6-asking.png"
-press '^add( automatically| to home screen)?$'
+press '^add( automatically| to home screen)?$' launcher
 sleep 5
 [ "$(process)" = "$started" ] || fail "The app closed after a widget was put on the home screen"
 adb shell input keyevent KEYCODE_HOME
 sleep 5
 for _ in 1 2 3; do
-  if [ -n "$(place '^Add a win$')" ]; then break; fi
+  if [ -n "$(place '^Add a win$' launcher)" ]; then break; fi
   adb exec-out screencap -p > "$pictures/$android-7-page.png"
   adb shell input swipe 950 1200 100 1200 200
   sleep 2
 done
-press '^Add a win$'
+press '^Add a win$' launcher
 sleep 4
 adb exec-out screencap -p > "$pictures/$android-8-home.png"
-[ -z "$(place '(can.t|couldn.t|problem) .*(load|add|show)')" ] || fail "The launcher cannot show the widget"
+[ -z "$(place '(can.t|couldn.t|problem) .*(load|add|show)' launcher)" ] || fail "The launcher cannot show the widget"
 press '^Table Tennis$'
 sleep 5
 check "opening it from the home screen" 9-from-home

@@ -309,8 +309,9 @@ class MotionPainter private constructor(private val motion: Motion, private val 
      * With [night], the drawing for the dark is in the same document, and the player shows the one that suits the phone.
      * With [density], the places to tap are in it too, for a player that nothing can lie on top of. When one is tapped, it
      * tells the number from [tapId], or [ELSEWHERE].
+     * [hasLayout] adds a layout with nothing in it, for a player that looks for one without checking that it is there.
      */
-    fun paint(night: Stage? = null, density: Float? = null): Drawing {
+    fun paint(night: Stage? = null, density: Float? = null, hasLayout: Boolean = false): Drawing {
         // Fills the widget, even if the launcher makes it a little larger than it said.
         writer.setRootContentBehavior(0, ALIGN_CENTER, SIZING_SCALE, SCALE_FILL_BOUNDS)
         if (night != null) paper.theme = Theme.LIGHT
@@ -324,6 +325,7 @@ class MotionPainter private constructor(private val motion: Motion, private val 
             paper.theme = Theme.UNSPECIFIED
         }
         if (density != null) day.attempt("taps") { day.places(motion.name, density) }
+        if (hasLayout) writer.run { startRoot(); endRoot() }
         return day.finish(isSeeThrough)
     }
 

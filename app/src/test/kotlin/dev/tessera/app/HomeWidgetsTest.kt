@@ -220,6 +220,15 @@ class HomeWidgetsTest {
         assertEquals(listOf(1, 1), listOf(day.childCount, night.childCount))
     }
 
+    /** What the phone does as soon as an app may read the screen. The launcher of Android 16.0 closed at this. */
+    @Test fun `a screen reader can look at the home screen`() {
+        val size = SizeF(371f, 160f)
+        place(1, gallery.json("scoreboard")!!, size)
+        val views = all(show(1, size))
+        views.forEach { view -> assertNotNull(view.accessibilityNodeProvider?.createAccessibilityNodeInfo(View.NO_ID) ?: view.createAccessibilityNodeInfo()) }
+        assertTrue(views.any { it.contentDescription == "Add a win" })
+    }
+
     /** Android 17 has this since version 37.2, and so far there is no such phone here. The player of the others can do the same. */
     @Test @Config(sdk = [36, 37]) fun `a drawing can go to the launcher by itself`() = runBlocking {
         val home = HomeWidgets(app, store, app.graph.stages, standsAlone = true)
