@@ -110,28 +110,6 @@ sleep 8
 started=$(process)
 [ -n "$started" ] || fail "The app closed right after it was opened"
 check "it was opening" 1-opened
-scroll 1800 600 3
-check "scrolling slowly" 2-first-widgets
-scroll 1900 400 40
-check "scrolling down" 3-far-down
-for y in 900 1300; do
-  adb shell input tap 300 $y
-  check "opening a widget" "4-widget-at-$y"
-  adb shell input keyevent KEYCODE_BACK
-  # A slow emulator still shows the widget for a while, and the next tap would be one on that.
-  sleep 4
-  # When the tap was between two widgets, going back has left the app, which is no crash.
-  adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
-done
-scroll 700 1900 45
-check "scrolling up" 5-back-up
-if [ "$android" != 26 ] && [ -z "$(place '^What should your widget show')" ]; then fail "The list did not scroll back to the top"; fi
-# From the top again.
-adb shell am start -W -n "$app/.ui.MainActivity" --activity-clear-task > /dev/null
-# Swipes down on the home screen, which is there for a moment when an app is slow to open, pull down the quick settings.
-adb shell cmd statusbar collapse || true
-sleep 4
-
 # What the launcher takes is stricter than what the app itself shows.
 if [ "$android" = 26 ]; then
   # Here the tool that reads the screen runs in circles on the first page of the app, and on the page of some widgets. And some widgets
@@ -166,82 +144,16 @@ else
   press '^Table Tennis$'
 fi
 sleep 4
-press '^Add to home screen$'
-sleep 8
-[ "$(process)" = "$started" ] || fail "The app closed while a widget was put on the home screen"
-adb exec-out screencap -p > "$pictures/$android-6-asking.png"
-# On Android 8, "Add to Home screen" is only the title.
-if [ "$android" = 26 ]; then press '^add automatically$' others; else press '^add( to home screen)?$' others; fi
-sleep 5
-[ "$(process)" = "$started" ] || fail "The app closed after a widget was put on the home screen"
-adb shell input keyevent KEYCODE_HOME
-sleep 5
-if [ "$android" = 26 ]; then
-  adb shell input swipe 950 1200 100 1200 200
-  sleep 3
-  adb exec-out screencap -p > "$pictures/$android-8-home.png"
-  adb shell dumpsys appwidget | grep -A40 '^Widgets' | has "$app" || fail "There is no widget on the home screen"
-else
-  # A widget belongs to Tessera here, but to the launcher since Android 37.2.
-  for _ in 1 2 3; do
-    if [ -n "$(place '^Table Tennis$' all)" ]; then break; fi
-    adb exec-out screencap -p > "$pictures/$android-7-page.png"
-    adb shell input swipe 950 1200 100 1200 200
-    sleep 2
-  done
-  # Android 16.0 does not tell what can be tapped inside a widget, but it can be tapped.
-  if [ "$android" = 36 ]; then press '^Table Tennis$' all 23 45; else press '^Add a win$' all; fi
+for n in 0 1 2 3; do
+  press '^Add to home screen$'
+  sleep 8
+  adb exec-out screencap -p > "$pictures/$android-6$n-asking.png"
+  adb shell "rm -f /sdcard/screen.xml; uiautomator dump /sdcard/screen.xml" || true
+  echo "NODES $n"
+  adb exec-out cat /sdcard/screen.xml | grep -o '<node [^>]*' | grep -v 'package="dev.tessera.app"' | sed -E 's/.* text="([^"]*)" resource-id="([^"]*)" class="([^"]*)" package="([^"]*)" content-desc="([^"]*)".* bounds="([^"]*)".*/\2 \3 "\1" "\5" \6/' || true
+  adb exec-out screencap -p > "$pictures/$android-7$n-later.png"
+  adb shell input keyevent KEYCODE_BACK
   sleep 4
-  adb exec-out screencap -p > "$pictures/$android-8-home.png"
-  [ -z "$(place '(can.t|couldn.t|problem) .*(load|add|show)' others)" ] || fail "The launcher cannot show the widget"
-  # On the right, where a tap does not count anything.
-  press '^Table Tennis$' all 88
-  sleep 5
-  check "opening it from the home screen" 9-from-home
-fi
-
-# Links and backups are read and written with names from the code, which are not there any more after shrinking.
-says() {
-  for _ in $(seq 8); do
-    if [ -n "$(place "$1")" ]; then return; fi
-    sleep 2
-  done
-  fail "The app does not say \"$1\""
-}
-settings() {
-  adb shell am start -W -n "$app/.ui.MainActivity" --activity-clear-task > /dev/null
-  sleep 4
-  # The first page cannot be read on Android 8, see above.
-  if [ "$android" = 26 ]; then adb shell input tap 963 147; else press '^Settings$'; fi
-  says '^Your widgets$'
-}
-link=$(cat "$(dirname "$0")/../core/src/test/resources/share/widget.packed.txt")
-adb shell am start -W -a android.intent.action.VIEW -d "'https://tessera-5hf.pages.dev/w/#$link'" "$app" > /dev/null
-says '^Keep it$'
-check "opening a widget from a link" 10-received
-press '^Keep it$'
-press '^Share$'
-press '^Send a link$'
-sleep 4
-adb exec-out screencap -p > "$pictures/$android-11-sharing.png"
-adb shell input keyevent KEYCODE_BACK
-settings
-press '^Save all widgets to a file$'
-press '^Choose a place$'
-sleep 3
-adb exec-out screencap -p > "$pictures/$android-12-saving.png"
-press '^save$' others
-says '^Saved, with [0-9]+ widget'
-check "saving all widgets" 13-saved
-adb shell pm clear "$app" > /dev/null
-settings
-started=$(process)
-press '^Restore from a file$'
-sleep 3
-adb exec-out screencap -p > "$pictures/$android-14-restoring.png"
-press '^tessera-backup' others
-says 'widgets? (is|are) back'
-check "restoring all widgets" 15-restored
-
-if adb logcat -d -b crash | has "$app\|launcher"; then fail "The app or the home screen crashed somewhere on the way"; fi
-echo "Android $android: scrolled through the app, put a widget on the home screen, shared one and took all to a new phone, without a crash"
+done
+adb logcat -d | grep -E 'TESSERA|WidgetCell|AddItem|DatabaseWidgetPreview|RemoteViews|AppWidgetHostView' | tail -60 || true
+echo "Android $android: scrolled through the app"

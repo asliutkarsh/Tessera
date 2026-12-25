@@ -80,6 +80,19 @@ class HomeWidgets(
         if (gone.isNotEmpty()) store.removePlaces(gone)
     }
 
+    suspend fun variant(json: String, turn: Int): RemoteViews? = withContext(Dispatchers.Default) {
+        val motion = motionOf(json) ?: return@withContext null
+        val contents = store.contents(null, motion, samples = true).first()
+        val size = SizeF(motion.width, motion.height)
+        android.util.Log.w("TESSERA", "variant $turn")
+        when (turn) {
+            0 -> null
+            1 -> flipbook(motion, contents, size, null, isStill = true)
+            2 -> if (canPlay) moving(motion, contents, listOf(size), null, emptyMap(), entering = false) else null
+            else -> RemoteViews(context.packageName, R.layout.widget_empty)
+        }
+    }
+
     /** What the launcher shows while it asks where to put the widget. */
     suspend fun preview(json: String): RemoteViews? = withContext(Dispatchers.Default) {
         val motion = motionOf(json) ?: return@withContext null

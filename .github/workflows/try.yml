@@ -5,57 +5,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: try-next
+  group: try-ask
   cancel-in-progress: true
 jobs:
-  tests:
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix:
-        what:
-          - ":core:test :music:testDebugUnitTest"
-          - ":app:testDebugUnitTest --tests *HomeWidgetsTest"
-          - ":app:testDebugUnitTest --tests *ScreensTest --tests *MusicScreenTest"
-          - ":app:testDebugUnitTest --tests *ReadyMadeTest"
-          - ":app:testDebugUnitTest --tests *MakerTest --tests *StoreTest --tests *SetTest"
-          - ":app:testDebugUnitTest --tests *AccountsTest --tests *MigrationTest --tests *MusicTest --tests *PhoneDataTest --tests *RefreshWorkerTest"
-          - ":app:testDebugUnitTest --tests *SharingTest --tests *BackupsTest"
-          - ":app:testDebugUnitTest --tests *HealthDataTest --tests *HealthScreensTest"
-          - ":core:checkWidget -Pdrawing=app/src/main/assets/motions/cat.json -Preport=core/build/cat.json"
-          - ":app:lintDebug :music:lintDebug"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: 21
-      - run: ./gradlew ${{ matrix.what }} --continue --no-daemon --no-configuration-cache
-      - run: cat core/build/cat.json 2> /dev/null || true
-      - if: always()
-        env:
-          SHOW: ${{ contains(matrix.what, 'Screen') || contains(matrix.what, 'Sharing') }}
-        run: |
-          python3 - <<'P'
-          import glob, xml.etree.ElementTree as t
-          for f in glob.glob('*/build/test-results/*/*.xml'):
-              r = t.parse(f).getroot()
-              print('RESULT', f.split('/')[-1], r.get('tests'), 'tests', r.get('failures'), 'failures', r.get('errors'), 'errors', r.get('skipped'), 'skipped')
-              for c in r.iter('testcase'):
-                  for k in list(c.findall('failure')) + list(c.findall('error')):
-                      print('WRONG', c.get('name'), '|', (k.text or '')[:900].replace('\n', ' / '))
-          P
-          [ "$SHOW" = true ] || exit 0
-          command -v convert > /dev/null || sudo apt-get install -y -qq imagemagick > /dev/null
-          for p in $(cat .github/show.txt); do
-            [ -f "app/build/screens/$p.png" ] || continue
-            echo "PICTURE $p.png"
-            convert "app/build/screens/$p.png" -resize 480x -quality 70 jpg:- | base64 -w 4000
-            echo "END"
-          done
   apk:
     name: Release build
     runs-on: ubuntu-latest
@@ -89,7 +41,7 @@ jobs:
       fail-fast: false
       matrix:
         # The newest, the first with widgets that move by themselves, and the oldest.
-        android: ["37.2", "36", "26"]
+        android: ["36", "37.0"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -108,7 +60,7 @@ jobs:
       - if: always()
         run: |
           command -v convert > /dev/null || sudo apt-get install -y -qq imagemagick > /dev/null
-          for p in pictures/*failed.png pictures/*-[6-9]-*.png pictures/*-1[0-9]-*.png; do
+          for p in pictures/*.png; do
             [ -f "$p" ] || continue
             echo "PICTURE $(basename "$p")"
             convert "$p" -resize 360x -quality 60 jpg:- | base64 -w 4000

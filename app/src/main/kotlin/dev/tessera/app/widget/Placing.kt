@@ -27,6 +27,8 @@ suspend fun placeWidget(context: Context, appWidgetId: Int, widgetId: String) {
 }
 
 /** Asks the launcher to add a widget. Returns false when the launcher does not support that. */
+private var turn = 0
+
 suspend fun requestPin(context: Context, widgetId: String): Boolean {
     val manager = AppWidgetManager.getInstance(context)
     if (!manager.isRequestPinAppWidgetSupported) return false
@@ -44,7 +46,7 @@ suspend fun requestPin(context: Context, widgetId: String): Boolean {
     val mutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
     return manager.requestPinAppWidget(
         ComponentName(context, provider),
-        Bundle().apply { context.graph.home.preview(saved.json)?.let { putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, it) } },
+        Bundle().apply { context.graph.home.variant(saved.json, turn++)?.let { putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, it) } },
         PendingIntent.getBroadcast(context, 0, onPinned, PendingIntent.FLAG_UPDATE_CURRENT or mutable),
     )
 }
