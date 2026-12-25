@@ -75,7 +75,7 @@ internal fun explain(connection: AiConnection, rejection: Rejection): AiExceptio
         status == 402 || has("insufficient_quota", "billing_error", "enforced_spend_limit_reached") ->
             AiException("There is no credit left at $company, or a spending limit was reached.", AiClient.keyPage(provider))
 
-        cannotLook(rejection) -> AiException(CANNOT_LOOK_TEXT)
+        cannotLook(connection.model, rejection) -> AiException(CANNOT_LOOK_TEXT)
 
         status == 401 || has("API_KEY_INVALID", "invalid_api_key", "authentication_error") ->
             if (provider == AiProvider.CHATGPT) AiException("ChatGPT no longer accepts this sign-in. Sign in again.")
@@ -119,9 +119,10 @@ internal fun explain(connection: AiConnection, rejection: Rejection): AiExceptio
     }
 }
 
-private fun cannotLook(rejection: Rejection): Boolean {
+private fun cannotLook(model: String, rejection: Rejection): Boolean {
     if (rejection.status == 401 || rejection.status == 403 || rejection.status == 429 || rejection.status >= 500) return false
-    val message = rejection.message.orEmpty().lowercase().replace(Regex("\\s+"), " ")
+    // The name of a model can have such a word in it as well.
+    val message = rejection.message.orEmpty().replace(model.trim(), "", ignoreCase = true).lowercase().replace(Regex("\\s+"), " ")
     // A plan of ChatGPT names the part of the request that the model does not take.
     if ("subscription_sharing_unsupported_capability" in rejection.codes) return listOf("image", "content").any { it in rejection.parameter.orEmpty() || it in message }
     return CANNOT_LOOK.any { it.containsMatchIn(message) }

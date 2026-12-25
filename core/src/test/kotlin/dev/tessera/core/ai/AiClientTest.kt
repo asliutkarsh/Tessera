@@ -334,6 +334,8 @@ class AiClientTest {
         internet.answer(events("""{"error":{"message":"This model does not support images"}}"""))
         assertEquals("also in the middle of a stream", cannot, failure(connection(AiProvider.OPENCODE)).message)
 
+        internet.answer("""{"error":{"message":"The model `gpt-image-2` is not supported with this API."}}""", 400)
+        assertTrue("could not answer" in failure(connection(AiProvider.OPENAI, "gpt-image-2")).message!!)
         assertTrue("other mistakes keep their own words", "could not answer" in messageFor("Unrecognized request argument supplied: fallbacks"))
         assertTrue("did not accept the key" in messageFor("Images are not supported without a key", 401))
         assertTrue("no model called" in messageFor("The model `some-model` does not exist", 404))
