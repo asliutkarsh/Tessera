@@ -25,9 +25,27 @@ const released = new RegExp(`^## \\[${version.replaceAll('.', '\\.')}\\] - (\\d{
 if (!released) throw new Error(`CHANGELOG.md has no heading with a date for version ${version}`)
 const date = new Date(released).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
 
+/** What search engines are told about the app. */
+const app = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Tessera',
+  description: 'Describe a widget, watch an AI draw it, and put it on your Android home screen, where it keeps moving.',
+  url: `${PAGE}/`,
+  image: `${PAGE}/icon-512.png`,
+  screenshot: `${PAGE}/share.png`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Android 8.0 or later',
+  softwareVersion: version,
+  dateModified: released,
+  downloadUrl: 'https://github.com/asliutkarsh/Tessera/releases/latest',
+  license: 'https://www.apache.org/licenses/LICENSE-2.0',
+  offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+}
+
 const mail = `<a href="mailto:${CONTACT}">${CONTACT}</a>`
 const words = {
-  TOP: part('top'), END: part('end'), HEAD: part('head'), COUNT: all.length, VERSION: version, RELEASED: `<time datetime="${released}">${date}</time>`,
+  TOP: part('top'), END: part('end'), HEAD: part('head'), COUNT: all.length, VERSION: version, RELEASED: `<time datetime="${released}">${date}</time>`, APP: JSON.stringify(app),
   CONTACT: CONTACT && ` ${mail}`, OR_CONTACT: CONTACT && `, or write to ${mail}`, PAGE,
 }
 /** The words can have others in them, so those come later. */
@@ -63,6 +81,9 @@ const widgets = {
   },
   generateBundle() {
     this.emitFile({ type: 'asset', fileName: 'icons.json', source: JSON.stringify(icons) })
+    this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n\nSitemap: ${PAGE}/sitemap.xml\n` })
+    const urls = pages.map((it) => it.replace(/index\.html$/, '')).filter((it) => !UNLISTED.includes(it)).map((it) => `  <url><loc>${PAGE}/${it}</loc></url>\n`)
+    this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('')}</urlset>\n` })
     for (const name of readdirSync(`${ASSETS}/samples`)) this.emitFile({ type: 'asset', fileName: `samples/${name}`, source: readFileSync(`${ASSETS}/samples/${name}`) })
     for (const name of readdirSync(`${ASSETS}/motions`).filter((it) => it.endsWith('.json'))) {
       this.emitFile({ type: 'asset', fileName: `widgets/${name}`, source: JSON.stringify(read(`motions/${name}`)) })
@@ -70,6 +91,8 @@ const widgets = {
   },
 }
 
-const pages = ['index.html', 'community/index.html', 'privacy/index.html', 'w/index.html']
+const pages = ['index.html', 'community/index.html', 'privacy/index.html', 'w/index.html', '404.html']
+/** Without a widget in its address, there is nothing to find on the page for shared ones. */
+const UNLISTED = ['w/', '404.html']
 
 export default defineConfig({ plugins: [widgets], build: { target: 'es2022', assetsInlineLimit: 0, rolldownOptions: { input: pages.map(file) } } })
