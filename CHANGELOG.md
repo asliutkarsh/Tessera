@@ -13,8 +13,16 @@ All notable changes to Tessera, newest first. Versions follow [Semantic Versioni
   Tessera itself does not ask for that.
 - **You choose what a tap opens.** Below each widget: Tessera, the app that goes with it, such as your weather app, or any
   other app on your phone.
-- **A community on the website.** Look at widgets that people made, add one with a tap, or publish your own.
-- **A page for every shared widget**, where it moves in the browser before you add it.
+- **Share a widget** as a link or a file. Before it leaves, Tessera says what others will see. What you filled in or counted
+  is never in it. The link opens in Tessera, or in a browser, where the widget moves before you add it.
+- **Save all your widgets to a file**, with their earlier versions, counts, answers and photos, and restore them on another
+  phone. You put them on the home screen again yourself.
+- **A community, in the app and on the website.** Look at widgets that people made, add one with a tap, publish your own, or
+  report one. The app loads nothing from there until you open it.
+- **Sleep, pulse and sport.** Widgets can show how you slept, your pulse and your workouts from Health Connect. Tessera only
+  reads what the widget needs, and it stays on your phone.
+- **On the lock screen.** Phones and tablets with widgets on the lock screen now offer Tessera's there. Before you put
+  something private there, the app tells you that others can see it.
 - **The website says more**: what leaves your phone, what Android asks when you install the app, and how to check your
   download.
 - 31 more widgets, for music, sleep, pulse and sport.
@@ -23,12 +31,14 @@ All notable changes to Tessera, newest first. Versions follow [Semantic Versioni
 
 - The list of OpenCode models says which ones cannot look at pictures.
 - Mistakes in a drawing that only show in dark mode are now found and corrected.
+- Drawings that would take endless time or memory are refused.
 
 ### Fixed
 
 - The trail on the treasure map shows as soon as the widget is placed.
 - On phones that do not say how full their battery is, widgets show a dash and no longer a number far below zero.
-- A drawing that doubles a text again and again can no longer use up the memory of the phone.
+- The list for choosing a widget opens at the top, with your own widgets first.
+- On the first Android 16, the window that asks where to put a widget was empty. Now it shows the widget.
 
 ## [0.4.3] - 2026-12-25
 

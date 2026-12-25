@@ -13,9 +13,13 @@ issue. Only the latest release gets fixes.
   message by itself. It opens the phone or messages app with the number, and you decide there.
 - **You, from what strangers make.** Nothing gets into the community before somebody has looked at it, and exactly the
   drawing that was checked is published. A shared widget is a drawing, not code. The page that shows it contacts none of the
-  addresses in it.
-- **Your calendar, steps, counts, notes, photos and people.** What a widget shows of them stays on the phone, is never sent
-  anywhere, and is left out of backups. You pick each photo and each number yourself, so Tessera does not get to see the
+  addresses in it. In the app, a widget from somebody else reads nothing from the network until you keep it, and one whose
+  taps would pass on something from your phone is not opened.
+- **Your calendar, steps, sleep, pulse, sport, counts, notes, photos and people.** What a widget shows of them stays on the
+  phone, is never sent anywhere, and is left out of Android's own backups. Only a file that you save yourself, with "Save all
+  widgets to a file", has your counts and what you filled in. It is not encrypted, so keep it where only you can open it.
+  Sleep, pulse and sport are only read, and only with your permission. A widget on the lock screen can be seen by anybody who
+  holds the phone. Tessera says so before it puts something private there. You pick each photo and each number yourself, so Tessera does not get to see the
   others. Only a picture that you add to a description goes to the AI you chose, without the place where it was taken.
 - **Your notifications.** Tessera has no access to them. The add-on Tessera Now Playing needs that access to learn what is
   playing, but it does not read notifications, and from Android 12 the system does not hand it any. It has no internet
