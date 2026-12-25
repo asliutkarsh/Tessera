@@ -9,13 +9,42 @@ concurrency:
   group: ${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  scroll:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - env:
+          TESSERA_SIGNING: ${{ runner.temp }}/keystore.properties
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/throwaway.p12" -storetype PKCS12 -storepass throwaway -alias throwaway -keyalg RSA -dname CN=Throwaway -validity 2
+          printf 'storeFile=%s\nstorePassword=throwaway\nkeyAlias=throwaway\nkeyPassword=throwaway\n' "$RUNNER_TEMP/throwaway.p12" > "$TESSERA_SIGNING"
+          ./gradlew :app:assembleRelease --no-daemon --no-configuration-cache
+          mkdir apks; cp app/build/outputs/apk/release/app-release.apk apks/new.apk
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: for-scrolling
+          run-id: 51791496465
+          github-token: ${{ github.token }}
+      - run: mv app-release.apk apks/old.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: both
+          path: apks
+  type:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        android: ["26", "36", "37.2"]
+        android: ["36", "37.2"]
+        field: ["old", "new"]
         again: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,11 +52,6 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: for-scrolling
-          run-id: 51791496465
-          github-token: ${{ github.token }}
-      - run: .github/scroll.sh ${{ matrix.android }} app-release.apk pictures
-      - if: always()
-        run: |
-          command -v convert > /dev/null || sudo apt-get install -y -qq imagemagick > /dev/null
-          for p in pictures/*.png; do echo "PICTURE $(basename "$p")"; convert "$p" -resize 360x -quality 60 jpg:- | base64 -w 4000; echo "END"; done
+          name: both
+      - run: for _ in 1 2; do nohup bash -c 'while :; do :; done' > /dev/null 2>&1 & done
+      - run: .github/type.sh "${{ matrix.android }}" "${{ matrix.field }}.apk"
