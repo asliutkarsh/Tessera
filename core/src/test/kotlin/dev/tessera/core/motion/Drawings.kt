@@ -31,8 +31,9 @@ internal object Drawings {
 
     fun samples(motion: Motion): Map<String, JsonElement> = motion.sources.mapNotNull { (name, source) -> source.sampleData?.let { name to it } }.toMap()
 
-    fun stage(motion: Motion, data: Map<String, JsonElement> = samples(motion), hours24: Boolean = true, clocksApart: Boolean = false, still: Double? = null) =
-        Stage(motion.width, motion.height, NOW, Locale.UK, RULER, data, hours24 = hours24, clocksApart = clocksApart, still = still)
+    fun stage(
+        motion: Motion, data: Map<String, JsonElement> = samples(motion), hours24: Boolean = true, clocksApart: Boolean = false, still: Double? = null, dark: Boolean = false,
+    ) = Stage(motion.width, motion.height, NOW, Locale.UK, RULER, data, hours24 = hours24, clocksApart = clocksApart, still = still, dark = dark)
 
     fun paint(json: String): Drawing = parse(json).let { MotionPainter(it, stage(it)).paint() }
 }

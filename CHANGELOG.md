@@ -4,6 +4,12 @@ All notable changes to Tessera, newest first. Versions follow [Semantic Versioni
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-25
+
+### Fixed
+
+- **On the newest Android 17, the app closed when you added a widget to the home screen**, and widgets that were there already stopped changing. That Android no longer accepts how Tessera handed its widgets to the home screen.
+
 ## [0.4.2] - 2026-12-25
 
 ### Fixed
