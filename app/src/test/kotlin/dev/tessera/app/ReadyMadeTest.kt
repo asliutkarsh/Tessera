@@ -8,12 +8,17 @@ import dev.tessera.core.CalendarSource
 import dev.tessera.core.CounterSource
 import dev.tessera.core.Counters
 import dev.tessera.core.DeviceSource
+import dev.tessera.core.HeartSource
+import dev.tessera.core.MusicSource
 import dev.tessera.core.PhotosSource
+import dev.tessera.core.SleepSource
 import dev.tessera.core.StepsSource
 import dev.tessera.core.WeatherSource
+import dev.tessera.core.WorkoutsSource
 import dev.tessera.core.motion.Motion
 import dev.tessera.core.motion.MotionPainter
 import dev.tessera.core.sampleData
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -74,7 +79,16 @@ class ReadyMadeTest {
                     is CounterSource -> nothing.getValue(name)
                     is StepsSource -> JsonObject(data.jsonObject + ("value" to JsonPrimitive(12)))
                     DeviceSource -> buildJsonObject { put("battery", buildJsonObject { put("level", 3); put("charging", true) }) }
-                    is CalendarSource -> buildJsonObject { put("events", kotlinx.serialization.json.JsonArray(emptyList())) }
+                    is CalendarSource -> buildJsonObject { put("events", JsonArray(emptyList())) }
+                    is MusicSource -> buildJsonObject { put("title", "Radio"); put("playing", false); put("passed", 5000); put("total", 0); put("left", 0) }
+                    // What is left when only an app on the phone writes into Health Connect.
+                    is SleepSource -> JsonObject(data.jsonObject - listOf("deep", "rem", "light", "awake", "stages"))
+                    is HeartSource -> JsonObject(data.jsonObject.filterKeys { it == "value" || it == "time" })
+                    is WorkoutsSource -> buildJsonObject {
+                        listOf("value", "goal", "history").forEach { put(it, data.jsonObject.getValue(it)) }
+                        put("count", 0)
+                        put("items", JsonArray(emptyList()))
+                    }
                     else -> data
                 }
             }
