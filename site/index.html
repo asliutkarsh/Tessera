@@ -7,32 +7,14 @@
     <meta name="description" content="Describe a widget, watch an AI draw it, and put it on your Android home screen, where it keeps moving. Free and open source, with %COUNT% widgets ready to use." />
     <meta property="og:title" content="Tessera: describe a widget, watch it come alive" />
     <meta property="og:description" content="Home screen widgets for Android that move, drawn by the AI you choose. %COUNT% are ready to use without any." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://tessera-5hf.pages.dev/" />
-    <meta property="og:image" content="https://tessera-5hf.pages.dev/share.png" />
-    <meta property="og:image:alt" content="A wall of moving widgets: clocks, weather, a cat, a harbour, a rocket" />
-    <link rel="canonical" href="https://tessera-5hf.pages.dev/" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#12132b" />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <meta property="og:url" content="%PAGE%/" />
+    <link rel="canonical" href="%PAGE%/" />
+    %HEAD%
+    <script type="application/ld+json">%APP%</script>
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
-    <a class="skip" href="#main">Skip to the page</a>
-
-    <header class="top">
-      <a class="logo" href="#main" aria-label="Tessera, to the top">
-        <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="21" height="40" rx="7" /><rect x="25" width="15" height="19" rx="6" class="lit" /><rect x="25" y="23" width="15" height="17" rx="6" class="dim" /></svg>
-        <span>Tessera</span>
-      </a>
-      <nav aria-label="On this page">
-        <a href="#widgets">Widgets</a>
-        <a href="#ai">Your AI</a>
-        <a href="#install">Install</a>
-        <a href="https://github.com/asliutkarsh/Tessera">GitHub</a>
-      </nav>
-      <button class="pause" type="button" aria-pressed="false">Pause</button>
-    </header>
+    %TOP%
 
     <main id="main">
       <section class="hero">
@@ -43,7 +25,7 @@
             <a class="button" href="https://github.com/asliutkarsh/Tessera/releases/latest">Get the app</a>
             <a class="button quiet" href="#widgets">See all %COUNT% widgets</a>
           </p>
-          <p class="small">Free and open source, for Android 8 and later. There is no account.</p>
+          <p class="small">Version %VERSION%, %RELEASED%. Free and open source, for Android 8 and later. There is no account.</p>
         </div>
 
         <div class="stage">
@@ -117,11 +99,34 @@
         <button type="button" class="button quiet more">Show more</button>
       </section>
 
+      <section class="share" id="share" aria-labelledby="share-title">
+        <div>
+          <h2 id="share-title">Too good to keep</h2>
+          <p class="lead">Send a widget to a friend as a link. They see it move in their browser and add it with a tap. Or publish it, and everybody can have it.</p>
+          <p class="actions"><a class="button" href="/community/">See the community</a> <a class="button quiet" href="/community/#publish">Publish yours</a></p>
+          <p class="small">The whole widget is inside the link, so it is not stored anywhere else. What you filled in, counted or picked is never in it.</p>
+        </div>
+        <div class="handover"></div>
+      </section>
+
+      <section class="fresh" id="new" aria-labelledby="new-title">
+        <h2 id="new-title">New in 0.5</h2>
+        <dl>
+          <div><dt>From a picture</dt><dd>Pick a photo or a screenshot, say what should be different, and the AI draws a widget in that style. It needs an AI that can see pictures.</dd></div>
+          <div><dt>Matching sets</dt><dd>Describe one style and get a clock, the weather, the battery and your calendar that belong together.</dd></div>
+          <div><dt>Now playing</dt><dd>The cover, the song and a button to pause it. This takes a second small app, because Android only tells an app about your music if it may also read your notifications.</dd></div>
+          <div><dt>Sleep, pulse and sport</dt><dd>From Health Connect, where your watch or your sports app writes them down.</dd></div>
+          <div><dt>Lock screen</dt><dd>On phones and tablets that have a place for widgets there.</dd></div>
+          <div><dt>Backup</dt><dd>All your widgets in one file, for the day you change your phone.</dd></div>
+        </dl>
+      </section>
+
       <section class="ai" id="ai" aria-labelledby="ai-title">
         <div>
           <h2 id="ai-title">Bring your own AI</h2>
           <p class="lead">Choose who draws for you, and change your mind whenever you like.</p>
-          <p>Your request goes from your phone straight to the AI you chose. Tessera has no server, no account and no tracking. Keys are encrypted on your phone. Your calendar, steps, notes, photos and people are never sent to an AI.</p>
+          <p>What you describe goes from your phone straight to the AI you chose, and a picture only if you pick one for it. Your calendar, steps, sleep, pulse, music, notes and people are never sent to an AI. Keys are encrypted on your phone.</p>
+          <p>A widget with the weather asks Open-Meteo about its place, and one with numbers or news from the web asks the address it reads them from. Tessera has no server, no account and no tracking. <a href="/privacy/">What leaves your phone</a></p>
         </div>
         <dl>
           <div><dt>Gemini</dt><dd>A key from Google AI Studio, which has a free tier</dd></div>
@@ -129,7 +134,8 @@
           <div><dt>Anthropic</dt><dd>A key from the Claude Console</dd></div>
           <div><dt>OpenAI</dt><dd>A key from the OpenAI platform</dd></div>
           <div><dt>Azure Foundry</dt><dd>A model that you deployed yourself</dd></div>
-          <div><dt>OpenCode</dt><dd>A key, paid from your balance, or an OpenCode Go subscription</dd></div>
+          <div><dt>OpenCode</dt><dd>A key from OpenCode, paid from your balance</dd></div>
+          <div><dt>OpenCode Go</dt><dd>A Go subscription. OpenCode means it for coding agents, so read its terms first</dd></div>
           <div><dt>Any other</dt><dd>Copy the request into the AI app you like, and paste its answer back. No key needed</dd></div>
         </dl>
       </section>
@@ -139,13 +145,21 @@
           <h2 id="install-title">Put it on your phone</h2>
           <ol>
             <li><strong>Download the APK</strong> from the latest release on GitHub, and open it on your phone.</li>
-            <li><strong>Allow installing from your browser.</strong> Tessera is not on Google Play, so Android asks. If Play Protect recommends a scan, choose <em>Scan app</em>.</li>
+            <li>
+              <strong>Answer what Android asks.</strong> Tessera is not on Google Play, so the first time there are a few questions.
+              <ul>
+                <li><strong>Allow from this source</strong> lets your browser or file manager install apps.</li>
+                <li><strong>App scan recommended:</strong> Play Protect has not seen this version yet. Choose <em>Scan app</em>, and install it after the scan.</li>
+                <li><strong>App from an unverified developer:</strong> Google asks for this in some countries, and later everywhere. Android's settings for developers have a way to allow it, which takes a day. Installing from a computer with <code>adb install</code> works at once.</li>
+              </ul>
+            </li>
             <li><strong>Pick a widget or describe one,</strong> and add it to your home screen.</li>
           </ol>
           <p class="actions">
             <a class="button" href="https://github.com/asliutkarsh/Tessera/releases/latest">Get the app</a>
-            <a class="button quiet" href="https://github.com/asliutkarsh/Tessera">Read the code</a>
+            <a class="button quiet" href="https://github.com/asliutkarsh/Tessera/blob/main/SECURITY.md#checking-a-download">Verify your download</a>
           </p>
+          <p class="small links">Version %VERSION%, %RELEASED%. <a href="https://github.com/asliutkarsh/Tessera/blob/main/CHANGELOG.md">What is new</a> <a href="https://github.com/asliutkarsh/Tessera">Read the code</a></p>
         </div>
         <div class="versions">
           <h3>How it moves on your Android</h3>
@@ -156,9 +170,6 @@
       </section>
     </main>
 
-    <footer>
-      <p>Tessera is open source under the Apache License 2.0. The page plays the same drawings as the app, with invented data.</p>
-      <p><a href="https://github.com/asliutkarsh/Tessera">Code</a> <a href="https://github.com/asliutkarsh/Tessera/blob/main/SECURITY.md">Security</a> <a href="https://github.com/asliutkarsh/Tessera/issues">Report a problem</a></p>
-    </footer>
+    %END%
   </body>
 </html>

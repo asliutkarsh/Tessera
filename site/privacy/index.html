@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy: what leaves your phone. Tessera</title>
+    <meta name="description" content="Tessera has no account, no server and no tracking. This is everything that leaves your phone, and who gets it." />
+    <meta property="og:title" content="What leaves your phone" />
+    <meta property="og:description" content="Tessera has no account, no server and no tracking. This is everything that leaves your phone, and who gets it." />
+    <meta property="og:url" content="%PAGE%/privacy/" />
+    <link rel="canonical" href="%PAGE%/privacy/" />
+    %HEAD%
+    <script type="module" src="/src/shell.js"></script>
+  </head>
+  <body class="plain">
+    %TOP%
+
+    <main id="main" class="reading">
+      <h1>What leaves your phone</h1>
+      <p class="lead">Tessera has no account, no server and no tracking. Here is everything that the app sends, and who gets it.</p>
+
+      <h2 id="app">The app</h2>
+      <dl>
+        <div><dt>The AI you chose</dt><dd>Gets your description, the widget you are changing, a picture if you pick one for it (without the place where it was taken), and what the addresses in your description answer. For a matching set it also gets the style you described and the city for the weather. It never gets your calendar, steps, sleep, pulse, sport, music or counts, nor what you filled in: notes, lists, photos, apps and people. A key goes only to the provider it was entered for. What happens there is up to the terms of that provider.</dd></div>
+        <div><dt>Open-Meteo</dt><dd>Gets the place whose weather a widget shows.</dd></div>
+        <div><dt>Other addresses</dt><dd>A widget with numbers or news from the web reads them from there. The address comes from your description, from the AI, or from whoever made the widget. It is contacted once while the widget is being made, to check it. Below the widget you can see which hosts it uses. Other pages open only when you tap a widget that leads to one.</dd></div>
+        <div><dt>GitHub</dt><dd>Only when you open the community: its widgets are read from there. If you publish one, you do that on GitHub, and everybody can see it with your name there.</dd></div>
+        <div><dt>People you share with</dt><dd>A link or a file has the drawing in it, with the place of its weather and the addresses it reads from. What you filled in, counted or picked is not in it.</dd></div>
+      </dl>
+      <p>Everybody who is asked over the internet also sees your IP address.</p>
+
+      <h2 id="stays">What stays on your phone</h2>
+      <p>Your calendar, steps, sleep, pulse, sport, music, counts, notes, photos, apps and people stay on your phone. Keys are encrypted there, are never shown again, and are left out of backups. Photos that you pick are copied, smaller, into the app's own storage, and the copies go when no widget shows them any more.</p>
+      <p>If you save all your widgets to a file, everything you filled in and counted is in it, with the photos, but no keys. It stays where you put it.</p>
+
+      <h2 id="website">This website</h2>
+      <p>It sets no cookies, has no analytics, and loads no scripts or fonts from others. It is delivered by Cloudflare, which sees your IP address and your browser, like everybody who delivers a website. Your browser may also tell Cloudflare when a page could not be reached.</p>
+      <p>The page of the <a href="/community/">community</a> loads its widgets from GitHub, which then sees the same. A widget that somebody sends you is inside the link itself, after the # sign. Your browser keeps that part and does not send it, and the page never contacts the addresses that a widget has in it.</p>
+
+      <h2 id="questions">Questions</h2>
+      <p>Ask them <a href="https://github.com/asliutkarsh/Tessera/issues">on GitHub</a>, where everybody can read along%OR_CONTACT%. Security problems are better <a href="https://github.com/asliutkarsh/Tessera/security/advisories/new">reported privately</a>. You can also see <a href="https://github.com/asliutkarsh/Tessera/commits/main/site/privacy/index.html">what has changed on this page</a>.</p>
+    </main>
+
+    %END%
+  </body>
+</html>

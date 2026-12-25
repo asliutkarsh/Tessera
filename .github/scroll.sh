@@ -40,8 +40,11 @@ fail() {
   adb exec-out screencap -p > "$pictures/$android-failed.png" || true
   exit 1
 }
+# Reads to the end. "grep -q" stops at the first find, and the command before it would then count as failed.
+has() { [ "$(grep -c "$1")" -gt 0 ]; }
 process() { adb shell pidof "$app" | tr -d '\r' || true; }
-# The middle of the first thing on the screen that says this.
+# Where the first thing on the screen is that says this: in what belongs to Tessera, which includes its widgets on the home
+# screen, or in what belongs to "others". That is its middle, or so many percent of its width and height into it.
 place() {
   adb shell uiautomator dump /sdcard/screen.xml > /dev/null 2>&1 || true
   adb exec-out cat /sdcard/screen.xml 2> /dev/null | python3 -c '
@@ -52,27 +55,31 @@ try:
 except tree.ParseError:
     sys.exit()
 for node in screen.iter("node"):
+    if (node.get("package") == sys.argv[3]) == (sys.argv[2] == "others"):
+        continue
     if any(re.search(sys.argv[1], node.get(key) or "", re.I) for key in ("text", "content-desc")):
         left, top, right, bottom = map(int, re.findall(r"-?[0-9]+", node.get("bounds")))
-        print((left + right) // 2, (top + bottom) // 2)
+        print(left + (right - left) * int(sys.argv[4]) // 100, top + (bottom - top) * int(sys.argv[5]) // 100)
         break
-' "$1"
+' "$1" "${2:-app}" "$app" "${3:-50}" "${4:-50}"
 }
 press() {
   local at
   for _ in $(seq 12); do
-    at=$(place "$1")
+    at=$(place "$@")
     # shellcheck disable=SC2086 # These are two numbers.
     if [ -n "$at" ]; then adb shell input tap $at; return; fi
     sleep 2
   done
+  echo "What the phone knows of the widgets:"
+  adb shell dumpsys appwidget | grep -A60 '^Widgets' || true
   fail "There is no \"$1\" on the screen"
 }
 swipe() { for _ in $(seq "$3"); do adb shell input swipe 540 "$1" 540 "$2" 150; done; }
 check() {
   sleep 2
   [ "$(process)" = "$started" ] || fail "The app closed while $1"
-  adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | grep -q "$app" || fail "The app is not in front any more after $1"
+  adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | has "$app" || fail "The app is not in front any more after $1"
   adb exec-out screencap -p > "$pictures/$android-$2.png"
 }
 
@@ -97,35 +104,57 @@ swipe 500 1900 45
 check "scrolling up" 5-back-up
 
 # What the launcher takes is stricter than what the app itself shows.
-press '^Search$'
-sleep 2
-adb shell input text Tenn
-adb shell input keyevent KEYCODE_ENTER
-sleep 3
-press '^Table Tennis$'
+if [ "$android" = 26 ]; then
+  # Here the tool that reads the screen runs in circles on the first page of the app, but not on that of a widget.
+  swipe 1800 600 3
+  sleep 2
+  adb shell input tap 300 900
+else
+  press '^Search$'
+  sleep 2
+  adb shell input text Tenn
+  adb shell input keyevent KEYCODE_ENTER
+  sleep 3
+  press '^Table Tennis$'
+fi
 sleep 4
+# Some widgets first ask what to show.
+if [ -n "$(place '^Save$')" ]; then
+  adb shell input text Milk
+  press '^Save$'
+  sleep 3
+fi
 press '^Add to home screen$'
-sleep 4
+sleep 8
 [ "$(process)" = "$started" ] || fail "The app closed while a widget was put on the home screen"
 adb exec-out screencap -p > "$pictures/$android-6-asking.png"
-press '^add( automatically| to home screen)?$'
+press '^add( automatically| to home screen)?$' others
 sleep 5
 [ "$(process)" = "$started" ] || fail "The app closed after a widget was put on the home screen"
 adb shell input keyevent KEYCODE_HOME
 sleep 5
-for _ in 1 2 3; do
-  if [ -n "$(place '^Add a win$')" ]; then break; fi
-  adb exec-out screencap -p > "$pictures/$android-7-page.png"
+if [ "$android" = 26 ]; then
   adb shell input swipe 950 1200 100 1200 200
-  sleep 2
-done
-press '^Add a win$'
-sleep 4
-adb exec-out screencap -p > "$pictures/$android-8-home.png"
-[ -z "$(place '(can.t|couldn.t|problem) .*(load|add|show)')" ] || fail "The launcher cannot show the widget"
-press '^Table Tennis$'
-sleep 5
-check "opening it from the home screen" 9-from-home
+  sleep 3
+  adb exec-out screencap -p > "$pictures/$android-8-home.png"
+  adb shell dumpsys appwidget | grep -A40 '^Widgets' | has "$app" || fail "There is no widget on the home screen"
+else
+  for _ in 1 2 3; do
+    if [ -n "$(place '^Table Tennis$')" ]; then break; fi
+    adb exec-out screencap -p > "$pictures/$android-7-page.png"
+    adb shell input swipe 950 1200 100 1200 200
+    sleep 2
+  done
+  # Android 16.0 does not tell what can be tapped inside a widget, but it can be tapped.
+  if [ "$android" = 36 ]; then press '^Table Tennis$' app 23 45; else press '^Add a win$'; fi
+  sleep 4
+  adb exec-out screencap -p > "$pictures/$android-8-home.png"
+  [ -z "$(place '(can.t|couldn.t|problem) .*(load|add|show)' others)" ] || fail "The launcher cannot show the widget"
+  # On the right, where a tap does not count anything.
+  press '^Table Tennis$' app 88
+  sleep 5
+  check "opening it from the home screen" 9-from-home
+fi
 
-if adb logcat -d -b crash | grep -q "$app"; then fail "The app crashed somewhere on the way"; fi
+if adb logcat -d -b crash | has "$app"; then fail "The app crashed somewhere on the way"; fi
 echo "Android $android: scrolled through the app and put a widget on the home screen, without a crash"

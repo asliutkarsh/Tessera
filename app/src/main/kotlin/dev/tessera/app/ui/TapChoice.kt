@@ -3,7 +3,10 @@ package dev.tessera.app.ui
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -64,11 +67,12 @@ fun TapChoice(motion: Motion, answer: JsonElement?, onPick: (JsonElement) -> Uni
                 fitting?.let { place -> Triple(place.label, chosen == Tap.Go(place)) { onPick(JsonPrimitive(place.name)) } },
                 Triple(picked ?: "Other app", chosen is Tap.App) { isPicking = true },
             )
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            // A long name takes two lines, and the others then become as tall.
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Max)) {
                 choices.forEachIndexed { i, (label, isChosen, onClick) ->
                     SegmentedButton(
                         selected = isChosen, onClick = onClick, shape = SegmentedButtonDefaults.itemShape(i, choices.size),
-                        modifier = Modifier.heightIn(min = 48.dp), icon = {},
+                        modifier = Modifier.heightIn(min = 48.dp).fillMaxHeight(), icon = {},
                     ) { Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                 }
             }

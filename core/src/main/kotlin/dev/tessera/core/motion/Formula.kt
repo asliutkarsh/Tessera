@@ -341,7 +341,7 @@ internal class Maths(private val scope: Scope) {
         return when (name) {
             "==" -> Value.of(left == right)
             "!=" -> Value.of(left != right)
-            else -> Value.Text(left + right)
+            else -> Value.Text((left + right).take(MAX_TEXT))
         }
     }
 
@@ -381,6 +381,9 @@ internal class Maths(private val scope: Scope) {
     private class Function(val now: (DoubleArray) -> Double, val live: (List<FloatArray>) -> FloatArray)
 
     companion object {
+        /** Two texts that are put together again and again double every time, and a drawing may come from a stranger. */
+        private const val MAX_TEXT = 5000
+
         /** Well below the 32 that one formula may have, so that two parts and what joins them always fit. */
         private const val MAX_PART = 9
 

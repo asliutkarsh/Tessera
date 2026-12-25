@@ -522,6 +522,15 @@ class MotionPainterTest {
         survives(widget(circle, more = """"loop": 1e999,"""))
     }
 
+    @Test fun `texts that double again and again do not use up the memory`() {
+        val doubled = (1..300).joinToString { "\"a$it\": \"a${it - 1} + a${it - 1}\"" }
+        fun drawing(more: String) = paint("""{ "size": [100, 100], "let": { "a0": "'ab'", $doubled }, "draw": [ $more ] }""")
+        assertTrue(Document(drawing("""{ "type": "text", "x": 5, "y": 50, "text": "{a300}" }""").bytes).texts.single().startsWith("abab"))
+        val many = "{a300}".repeat(3000)
+        val problem = drawing("""{ "type": "text", "x": 5, "y": 50, "text": "$many" }, { "type": "text", "x": 5, "y": 50, "text": "{time.seconds}$many" }, { "type": "path", "d": "$many" }""").problems
+        assertEquals("$problem", List(3) { true }, problem.map { "too long" in it.message })
+    }
+
     @Test fun `text without end`() {
         val words = "word ".repeat(38_000)
         val fields = listOf("", """"maxWidth": 100,""", """"maxWidth": 1e9,""", """"maxWidth": 60, "lines": 12,""", """"maxWidth": 1e-9,""")

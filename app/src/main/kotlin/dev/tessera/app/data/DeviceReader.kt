@@ -34,10 +34,13 @@ class DeviceReader(private val context: Context, private val torch: () -> Boolea
         val alarms = context.getSystemService(AlarmManager::class.java)
         return buildJsonObject {
             putJsonObject("battery") {
-                put("level", battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY))
-                put("charging", battery.isCharging)
                 // Android keeps the last message about the battery for whoever asks.
                 val last = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                // Some phones do not answer the question for the level, but with a number far below zero.
+                val level = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY).takeIf { it in 0..100 }
+                    ?: last?.run { getIntExtra(BatteryManager.EXTRA_LEVEL, -1) * 100 / getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1) }?.takeIf { it in 0..100 }
+                level?.let { put("level", it) }
+                put("charging", battery.isCharging)
                 last?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0)?.takeIf { it > 0 }?.let { put("temperature", it / 10.0) }
             }
             putJsonObject("alarm") {

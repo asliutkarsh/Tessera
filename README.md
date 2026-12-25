@@ -5,7 +5,8 @@
 [![Licence](https://img.shields.io/github/license/asliutkarsh/Tessera)](LICENSE)
 
 Describe a widget, watch an AI draw it, and put it on your home screen, where it moves.
-**[Try the widgets in your browser](https://tessera-5hf.pages.dev)**
+**[Try the widgets in your browser](https://tessera-5hf.pages.dev)**, or look at what
+**[the community](https://tessera-5hf.pages.dev/community/)** made and gave away. Add one with a tap, or publish yours.
 
 ![Widgets made with Tessera, moving](docs/widgets.gif)
 
@@ -15,10 +16,14 @@ words and pick a size. The widget appears while the AI is still drawing it. Not 
 - **It moves on the home screen**, not only in the app: waves, rain, a tail that wags, numbers that count up.
 - **It shows real things**: the time, a countdown, the weather, your battery, steps and next meeting, prices and other
   numbers from the web, or something you count by tapping.
+- **From a picture**: pick or share a screenshot or photo, and say "like this, but with my battery". It needs a model that
+  can look at pictures.
+- **Matching sets**: describe one style and get a clock, weather, battery, calendar and more that belong together.
 - **You choose the AI**: OpenCode, OpenCode Go, Gemini, Anthropic, Azure Foundry, OpenAI, a ChatGPT plan, or any other AI
   app by copy and paste.
 - **More than 400 widgets are ready to use**, without any AI. Search them, or change them to your liking.
-- **Many of them do something**: switch on the torch, roll dice, tick off a list, start a timer, open the apps you picked.
+- **Many of them do something**: switch on the torch, roll dice, tick off a list, start a timer, play the next song, open the apps
+  you picked. You also choose what a tap on a widget opens: Tessera, the weather or clock app, or any other.
 
 There is no Tessera account, no server and no tracking.
 
@@ -37,6 +42,15 @@ Tessera is not on Google Play, so Android asks a few questions the first time:
   developers have a way to allow it, which takes a day. Installing with `adb install` works at once.
 
 [`SECURITY.md`](SECURITY.md) shows how to check that an APK really came from here.
+
+### Show what is playing
+
+For widgets with the song and its cover, also install `tessera-now-playing-<version>.apk` from the same release, open it
+and switch it on. If Android says **Restricted setting**, open the app info of Tessera Now Playing, tap the menu at the
+top, choose **Allow restricted settings**, and try again.
+
+In some countries Play Protect blocks apps with access to notifications when they come from a browser. There, install it
+from a computer with `adb install`. Tessera itself is not affected, and everything else works without the add-on.
 
 ## What a widget can be
 
@@ -93,14 +107,26 @@ Launchers differ, and some stop widgets from moving to save battery.
 
 ## What leaves your phone
 
-- **To the AI you chose**: your description, the widget you are changing, and what the addresses in your description send.
-  Never your keys, calendar, steps or counts, nor what you filled in: notes, lists, photos, apps and people.
+- **To the AI you chose**: your description, a picture if you add one to it, the widget you are changing, and what the
+  addresses in your description send. For a matching set also its style and the city for the weather. Never your keys,
+  calendar, steps or counts, nor what you filled in: notes, lists, photos, apps and people.
 - **To Open-Meteo**: the place whose weather a widget shows.
 - **To other addresses**: a widget with numbers from the web reads them from there. The address comes from your description
   or from the AI, and is contacted once while the widget is being made, to check it. Below the widget you can see which
   hosts it uses.
+- **To GitHub**: only when you open the community, whose widgets are read from there. If you publish one, everybody can see
+  it with your GitHub name.
+- **To people you share with**: a link or a file has the drawing in it, with the place of its weather and the addresses it
+  reads from, but nothing you filled in, counted or picked.
+
+The website has [the same on a page of its own](https://tessera-5hf.pages.dev/privacy/).
 
 Photos you pick are copied, smaller, into the app's own storage, and the copies go when no widget shows them any more.
+A picture that you add to a description is copied, smaller and without the place where it was taken. The copy is deleted
+once the widget is drawn or you remove it.
+
+What is playing (title, artist, album, app, cover and position) stays on the phone. Tessera keeps only the latest, for your
+widgets, and never sends it anywhere, also not to the AI.
 
 [`SECURITY.md`](SECURITY.md) says how keys are kept.
 
@@ -126,12 +152,15 @@ Android 16.
 - `core` is plain Kotlin with no Android in it: the drawing format and its formulas, data sources, and the AI providers.
 - `app` is the Android side: the screens in Compose, widgets as `RemoteViews`, Room for what you made and counted, the
   Android Keystore for keys, and WorkManager for refreshing.
+- `music` is the add-on that tells Tessera what is playing. It is an app of its own, so that Tessera needs no access to
+  notifications.
 
 ## Limits that come from Android
 
 - Data refreshes every 15 minutes at most, and later when the phone is saving battery.
 - Widgets can only use fonts that are already on the phone: sans, serif and mono.
-- A widget cannot show what song is playing. For that an app has to read all your notifications, which Tessera does not ask for.
+- To show what song is playing, a widget needs the add-on Tessera Now Playing. Android only tells this to apps with access
+  to notifications, which Tessera itself never asks for.
 - Compasses and spirit levels need Android 16, which is why older versions do not list them.
 - Steps are counted in the background from Android 12. Before that they catch up when you open the app.
 

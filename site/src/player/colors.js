@@ -40,6 +40,7 @@ function parse(value) {
     const part = (i) => Number.parseInt(digits.slice(i, i + 2), 16)
     return [part(0), part(2), part(4), digits.length === 8 ? part(6) / 255 : 1]
   }
+  if (value.length > 100) fail(value.slice(0, 40))
   const parts = /^rgba?\(\s*([\d.]+)\s*[, ]\s*([\d.]+)\s*[, ]\s*([\d.]+)\s*(?:[,/]\s*([\d.]+%?)\s*)?\)$/.exec(value)
   if (parts) return [+parts[1], +parts[2], +parts[3], parts[4] === undefined ? 1 : parts[4].endsWith('%') ? Number.parseFloat(parts[4]) / 100 : +parts[4]]
   return NAMES[value.toLowerCase()] ?? fail(value)
