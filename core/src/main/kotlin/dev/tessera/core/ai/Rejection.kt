@@ -29,6 +29,20 @@ internal class Rejection(
     }
 }
 
+/**
+ * What providers say when a model cannot look at a picture. Hardly any of them has a code for it, and nobody says anything
+ * like this about a request without a picture.
+ */
+private val CANNOT_LOOK = listOf(
+    // "does not support image input", "Image input modality is not enabled", "image_url is only supported by certain models"
+    Regex("""(not|n't|only|\bno\b)\b.*\b(support|enabled|accept).*(image|vision|multimodal|modalit)"""),
+    Regex("""(image|vision|multimodal|modalit).*(not|n't|only)\b.*\b(support|enabled|accept|available)"""),
+    // What a model that only knows texts makes of the request.
+    Regex("""(unknown variant|unsupported|invalid)\b.*(image_url|input_image|content type)"""),
+    Regex("""content\b.*\b(must be|should be|expected).*\bstring"""),
+    Regex("""at most 0 image|not a multimodal model"""),
+)
+
 private const val CHATGPT_USAGE = "https://chatgpt.com/settings/usage"
 
 /** The name to use in a sentence. */
@@ -60,6 +74,8 @@ internal fun explain(connection: AiConnection, rejection: Rejection): AiExceptio
         has("content_filter", "content_policy_violation", "invalid_prompt") -> refused(company)
         status == 402 || has("insufficient_quota", "billing_error", "enforced_spend_limit_reached") ->
             AiException("There is no credit left at $company, or a spending limit was reached.", AiClient.keyPage(provider))
+
+        cannotLook(rejection) -> AiException(CANNOT_LOOK_TEXT)
 
         status == 401 || has("API_KEY_INVALID", "invalid_api_key", "authentication_error") ->
             if (provider == AiProvider.CHATGPT) AiException("ChatGPT no longer accepts this sign-in. Sign in again.")
@@ -102,6 +118,16 @@ internal fun explain(connection: AiConnection, rejection: Rejection): AiExceptio
         else -> AiException("$company could not answer${if (status > 0) " (HTTP $status)" else ""}. $reason".trim())
     }
 }
+
+private fun cannotLook(rejection: Rejection): Boolean {
+    if (rejection.status == 401 || rejection.status == 403 || rejection.status == 429 || rejection.status >= 500) return false
+    val message = rejection.message.orEmpty().lowercase().replace(Regex("\\s+"), " ")
+    // A plan of ChatGPT names the part of the request that the model does not take.
+    if ("subscription_sharing_unsupported_capability" in rejection.codes) return listOf("image", "content").any { it in rejection.parameter.orEmpty() || it in message }
+    return CANNOT_LOOK.any { it.containsMatchIn(message) }
+}
+
+internal const val CANNOT_LOOK_TEXT = "This model cannot look at pictures. Pick another one in the settings."
 
 internal fun refused(company: String) =
     AiException("$company declined this request. Describe the widget in other words, or pick another model.")

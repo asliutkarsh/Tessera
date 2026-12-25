@@ -3,13 +3,13 @@ package dev.tessera.core.ai
 import kotlinx.serialization.json.JsonArrayBuilder
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import okio.BufferedSource
+import java.util.Base64
 
 /** Gets the whole text so far, every time some more has arrived. */
 internal typealias OnText = (String) -> Unit
@@ -45,11 +45,17 @@ private fun lost(company: String) = AiException("The connection to $company was 
 
 /** OpenAI's older protocol, which OpenCode and Azure offer for every model. */
 internal object ChatCompletions {
-    fun body(model: String, system: String, user: String) = buildJsonObject {
+    fun body(model: String, system: String, user: Question) = buildJsonObject {
         put("model", model)
         putJsonArray("messages") {
             message("system", system)
-            message("user", user)
+            message(user) { picture ->
+                addJsonObject {
+                    put("type", "image_url")
+                    putJsonObject("image_url") { put("url", picture.address) }
+                }
+                text("text", user.text)
+            }
         }
         put("stream", true)
     }
@@ -75,10 +81,18 @@ internal object ChatCompletions {
 
 /** What OpenAI uses now, for both API keys and ChatGPT plans. A plan only accepts the fields that are sent here. */
 internal object Responses {
-    fun body(model: String, system: String, user: String) = buildJsonObject {
+    fun body(model: String, system: String, user: Question) = buildJsonObject {
         put("model", model)
         put("instructions", system)
-        putJsonArray("input") { message("user", user) }
+        putJsonArray("input") {
+            message(user) { picture ->
+                addJsonObject {
+                    put("type", "input_image")
+                    put("image_url", picture.address)
+                }
+                text("input_text", user.text)
+            }
+        }
         put("store", false)
         put("stream", true)
     }
@@ -117,11 +131,23 @@ internal object Messages {
 
     fun hasFallback(model: String) = WITH_FALLBACK.any(model::startsWith)
 
-    fun body(model: String, system: String, user: String, fallback: Boolean) = buildJsonObject {
+    fun body(model: String, system: String, user: Question, fallback: Boolean) = buildJsonObject {
         put("model", model)
         put("max_tokens", MAX_TOKENS)
         put("system", system)
-        putJsonArray("messages") { message("user", user) }
+        putJsonArray("messages") {
+            message(user) { picture ->
+                addJsonObject {
+                    put("type", "image")
+                    putJsonObject("source") {
+                        put("type", "base64")
+                        put("media_type", Jpeg.TYPE)
+                        put("data", picture.base64)
+                    }
+                }
+                text("text", user.text)
+            }
+        }
         if (fallback) put("fallbacks", "default")
         put("stream", true)
     }
@@ -148,12 +174,22 @@ internal object Messages {
 
 /** Gemini's `streamGenerateContent`. */
 internal object GenerateContent {
-    fun body(system: String, user: String) = buildJsonObject {
-        putJsonObject("systemInstruction") { parts(system) }
+    fun body(system: String, user: Question) = buildJsonObject {
+        putJsonObject("systemInstruction") { putJsonArray("parts") { part(system) } }
         putJsonArray("contents") {
             addJsonObject {
                 put("role", "user")
-                parts(user)
+                putJsonArray("parts") {
+                    user.picture?.let { picture ->
+                        addJsonObject {
+                            putJsonObject("inlineData") {
+                                put("mimeType", Jpeg.TYPE)
+                                put("data", picture.base64)
+                            }
+                        }
+                    }
+                    part(user.text)
+                }
             }
         }
     }
@@ -179,10 +215,36 @@ internal object GenerateContent {
         throw lost(company)
     }
 
-    private fun JsonObjectBuilder.parts(text: String) = putJsonArray("parts") { addJsonObject { put("text", text) } }
+    private fun JsonArrayBuilder.part(text: String) = addJsonObject { put("text", text) }
+}
+
+/** What is asked, and a picture to look at with it. */
+internal class Question(val text: String, val picture: Jpeg? = null)
+
+internal class Jpeg(bytes: ByteArray) {
+    val base64: String = Base64.getEncoder().encodeToString(bytes)
+    val address get() = "data:$TYPE;base64,$base64"
+
+    companion object {
+        const val TYPE = "image/jpeg"
+    }
 }
 
 private fun JsonArrayBuilder.message(role: String, content: String) = addJsonObject {
     put("role", role)
     put("content", content)
+}
+
+/** A plain text is what every model understands, so it only becomes a list of [parts] when there is a picture. That comes first. */
+private fun JsonArrayBuilder.message(user: Question, parts: JsonArrayBuilder.(Jpeg) -> Unit) {
+    if (user.picture == null) message("user", user.text)
+    else addJsonObject {
+        put("role", "user")
+        putJsonArray("content") { parts(user.picture) }
+    }
+}
+
+private fun JsonArrayBuilder.text(type: String, text: String) = addJsonObject {
+    put("type", type)
+    put("text", text)
 }

@@ -26,7 +26,8 @@ internal object ModelLists {
 
     private fun JsonElement.toAiModel(note: String?): AiModel? {
         val id = at("id").string ?: return null
-        return AiModel(id, at("name").string ?: id, note)
+        val canLook = at("modalities").at("input").items.takeIf { it.isNotEmpty() }?.any { it.string.orEmpty().startsWith("image") }
+        return AiModel(id, at("name").string ?: id, listOfNotNull(note, "Cannot look at pictures".takeIf { canLook == false }).joinToString(". ").ifEmpty { null }, canLook)
     }
 
     /** Google says which models can generate content, but not that some of them only make pictures or sound. */

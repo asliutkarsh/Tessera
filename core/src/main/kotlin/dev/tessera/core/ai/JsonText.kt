@@ -60,6 +60,21 @@ internal fun findObject(text: String, key: String): String? {
     return if (last > first) text.substring(first, last + 1) else text.substring(first).trim()
 }
 
+/** All complete objects that are [wanted], wherever they are in the [text], but none from inside another one of them. */
+internal fun findObjects(text: String, wanted: (JsonElement?) -> Boolean): List<String> {
+    val found = mutableListOf<String>()
+    var end = -1
+    for (start in OBJECT_START.findAll(text).map { it.range.first }.take(MAX_STARTS * 5)) {
+        if (start <= end) continue
+        val last = closingBrace(text, start) ?: continue
+        val candidate = text.substring(start, last + 1)
+        if (!wanted(parseOrNull(candidate))) continue
+        found += candidate
+        end = last
+    }
+    return found
+}
+
 private fun closingBrace(text: String, start: Int): Int? {
     var depth = 0
     var isInString = false
