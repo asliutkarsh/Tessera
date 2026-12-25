@@ -236,7 +236,10 @@ class HomeWidgetsTest {
     }
 
     @Test fun `the window that asks where to put a widget shows it`() {
-        val picture = picture(show(runBlocking { app.graph.home.preview(gallery.json("scoreboard")!!)!! }, SizeF(371f, 160f)), "asking")
+        val view = show(runBlocking { app.graph.home.preview(gallery.json("scoreboard")!!)!! }, SizeF(371f, 160f))
+        // One picture alone would be faded in again and again.
+        assertTrue(all(view).none { it is ViewFlipper })
+        val picture = picture(view, "asking")
         val colours = (0 until 500).map { picture.getPixel(it * 7919 % picture.width, it * 104729 % picture.height) }.toSet()
         assertTrue("${colours.size} colours", colours.size > 50)
     }

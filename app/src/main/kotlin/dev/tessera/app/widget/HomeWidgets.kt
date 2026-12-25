@@ -85,8 +85,7 @@ class HomeWidgets(
         val motion = motionOf(json) ?: return@withContext null
         val contents = store.contents(null, motion, samples = true).first()
         val size = SizeF(motion.width, motion.height)
-        // The window in which Android 16.0 asks stays empty with a drawing that moves.
-        if (canPlay && !isFirst16) moving(motion, contents, listOf(size), null, emptyMap(), entering = false) else flipbook(motion, contents, size, null, isStill = true)
+        if (canPlay) moving(motion, contents, listOf(size), null, emptyMap(), entering = false) else flipbook(motion, contents, size, null, isStill = true)
     }
 
     /**
