@@ -1,0 +1,20 @@
+name: Look at Android 8
+on:
+  push:
+    branches: ["try/android-8"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        android: ["26", "28"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: curl -fsSLo app-release.apk "https://github.com/asliutkarsh/Tessera/releases/download/v0.4.2/tessera-0.4.2.apk"
+      - run: bash .github/probe.sh "${{ matrix.android }}" app-release.apk pictures
