@@ -153,7 +153,8 @@ input[type='range']::-moz-range-thumb { width: 1.75rem; height: 1.75rem; border-
 .filters { display: grid; gap: 1rem; margin-top: 0.75rem; }
 #search { width: min(26rem, 100%); min-height: 3.25rem; padding: 0 1.2rem; border: 0; border-radius: 1.05rem; background: var(--glass); box-shadow: inset 0 0 0 1px var(--line); }
 #search::placeholder { color: var(--soft); opacity: 1; }
-.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.6rem, 42%), 1fr)); grid-auto-flow: dense; gap: 1.6rem 1.15rem; }
+/* Always an even number of columns, as most widgets take two. */
+.shelf { --columns: 6; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); grid-auto-flow: dense; gap: 1.6rem 1.15rem; }
 .shelf figure { margin: 0; min-width: 0; }
 .shelf > .wide { grid-column: span 2; }
 .shelf > .large { grid-area: span 2 / span 2; }
@@ -192,8 +193,10 @@ footer p:last-child { display: flex; gap: 1.5rem; }
   .kinds-list > .small { grid-column: span 6; }
   .knows-list > .wide { grid-column: span 12; }
   .knows-list > .small-tile { grid-column: span 6; }
+  .shelf { --columns: 4; }
 }
 @media (max-width: 40rem) {
+  .shelf { --columns: 2; }
   .top nav a:not([href*='github']) { display: none; }
   .top { gap: 1.1rem; }
   dl div { grid-template-columns: 1fr; }
