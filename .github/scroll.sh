@@ -118,6 +118,12 @@ else
   press '^Table Tennis$'
 fi
 sleep 4
+# Some widgets first ask what to show.
+if [ -n "$(place '^Save$')" ]; then
+  adb shell input text Milk
+  press '^Save$'
+  sleep 3
+fi
 press '^Add to home screen$'
 sleep 8
 [ "$(process)" = "$started" ] || fail "The app closed while a widget was put on the home screen"
