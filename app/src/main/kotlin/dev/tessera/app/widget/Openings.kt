@@ -13,9 +13,11 @@ import android.provider.Settings
 import android.speech.RecognizerIntent
 import android.widget.Toast
 import dev.tessera.app.graph
+import dev.tessera.app.ui.MainActivity
 import dev.tessera.core.motion.Place
 import dev.tessera.core.motion.Tap
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -49,7 +51,22 @@ suspend fun open(context: Context, widgetId: String, tap: Tap.Opens): Boolean {
         }
     }
     if (!opened) Toast.makeText(context, if (tap is Tap.App) "This app is no longer on your phone" else "There is no app for this on your phone", Toast.LENGTH_LONG).show()
+    // Where another app can be picked.
+    if (!opened && tap is Tap.App && tap.source == TAPPED) MainActivity.open(context, widgetId).send()
     return true
+}
+
+/** Whether the phone has something for this. */
+fun isThere(context: Context, place: Place): Boolean = intents(place, null).any { it.resolveActivity(context.packageManager) != null }
+
+/** Under this name, next to the answers for its sources, is what a widget opens when it is tapped. */
+const val TAPPED = "@tapped"
+
+/** What the person picked for a tap on the widget. Null for what it does by itself. */
+fun chosenTap(answer: JsonElement?): Tap.Opens? = when (answer) {
+    is JsonArray -> Tap.App(TAPPED, 0).takeIf { answer.isNotEmpty() }
+    is JsonPrimitive -> Place.entries.find { it.name == answer.contentOrNull }?.let { Tap.Go(it) }
+    else -> null
 }
 
 /** The first of these that the phone knows is the right one. */
@@ -77,6 +94,9 @@ private fun intents(place: Place, number: Int?): List<Intent> {
         Place.MUSIC -> listOf(app(Intent.CATEGORY_APP_MUSIC))
         Place.CALCULATOR -> listOf(app(Intent.CATEGORY_APP_CALCULATOR))
         Place.STORE -> listOf(app(Intent.CATEGORY_APP_MARKET))
+        // Android only has names for these two since version 14, but an app can use them on any.
+        Place.WEATHER -> listOf(app("android.intent.category.APP_WEATHER"))
+        Place.FITNESS -> listOf(app("android.intent.category.APP_FITNESS"))
         Place.SETTINGS -> listOf(Intent(Settings.ACTION_SETTINGS))
         Place.WIFI -> listOfNotNull(panel(Settings.Panel.ACTION_WIFI), Intent(Settings.ACTION_WIFI_SETTINGS))
         Place.INTERNET -> listOfNotNull(panel(Settings.Panel.ACTION_INTERNET_CONNECTIVITY), Intent(Settings.ACTION_WIRELESS_SETTINGS))

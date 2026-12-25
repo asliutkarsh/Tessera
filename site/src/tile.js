@@ -63,7 +63,7 @@ const COUNTS = {
   roll: (_, sides = 6) => 1 + Math.floor(Math.random() * Number(sides)),
   reset: () => 0,
 }
-const PLACES = { alarms: 'your alarms', calendar: 'your calendar', phone: 'the phone app', messages: 'your messages', maps: 'your maps', contacts: 'your contacts', settings: 'the settings', battery: 'the battery settings', apps: 'all your apps', timer: 'a timer', calculator: 'the calculator', store: 'the app store', camera: 'the camera', gallery: 'your photos', music: 'your music', mail: 'your mail', browser: 'the browser', search: 'a search', voice: 'the voice assistant' }
+const PLACES = { alarms: 'your alarms', calendar: 'your calendar', phone: 'the phone app', messages: 'your messages', maps: 'your maps', contacts: 'your contacts', settings: 'the settings', battery: 'the battery settings', apps: 'all your apps', timer: 'a timer', calculator: 'the calculator', store: 'the app store', camera: 'the camera', gallery: 'your photos', music: 'your music', weather: 'the weather app', fitness: 'the fitness app', mail: 'your mail', browser: 'the browser', search: 'a search', voice: 'the voice assistant' }
 
 /** What a tap would open on a phone, in words. */
 function opens([act, name, index], data) {

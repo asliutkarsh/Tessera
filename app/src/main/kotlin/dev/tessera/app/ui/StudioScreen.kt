@@ -70,6 +70,7 @@ import dev.tessera.app.data.MusicReader
 import dev.tessera.app.data.motionOf
 import dev.tessera.app.graph
 import dev.tessera.app.ui.settings.ConfirmDialog
+import dev.tessera.app.widget.TAPPED
 import dev.tessera.app.widget.open
 import dev.tessera.app.widget.source
 import dev.tessera.core.AskedSource
@@ -191,6 +192,7 @@ private fun Ready(model: MakerModel, motion: Motion, asker: AccessAsker, answers
             PageRow(source.question, answer ?: "What you see is an example", mark = if (answer == null) "Fill in" else "Change") { onAsk(name) }
         }
     }
+    TapChoice(motion, answers[TAPPED]) { model.answer(TAPPED, it) }
     if (missing.isNotEmpty()) {
         val isAboutData = missing.any { it != Manifest.permission.POST_NOTIFICATIONS }
         Hint(if (isAboutData) "The numbers are examples until you allow Tessera to read yours." else "Tessera can tell you when the timer is over, if you allow notifications.")

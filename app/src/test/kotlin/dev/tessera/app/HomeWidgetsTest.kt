@@ -164,6 +164,33 @@ class HomeWidgetsTest {
         assertEquals(ComponentName("a.b", "a.b.Main"), open(tap("App"))?.component)
     }
 
+    @Test fun `a tap on the widget opens what was picked for it`() = runBlocking {
+        val size = SizeF(176f, 182f)
+        val circle = """{ "type": "circle", "r": 5, "fill": "#fff" }"""
+        fun json(text: String) = kotlinx.serialization.json.Json.parseToJsonElement(text)
+        val homes = listOfNotNull(app.graph.home, if (sdk == 36) HomeWidgets(app, store, app.graph.stages, standsAlone = true) else null)
+        var place = 0
+        for (home in homes) {
+            /** What starts at a tap, once with nothing picked, then with a place of the phone and then with an app. */
+            suspend fun taps(taps: String, label: String): List<String?> {
+                val at = ++place
+                val id = place(at, kinds(""""n": { "type": "counter" }""", circle, taps), size)
+                return listOf("null", "\"WEATHER\"", """[{ "name": "Clock", "app": "a.b/a.b.Main" }]""").map { answer ->
+                    store.setAnswer(id, dev.tessera.app.widget.TAPPED, json(answer))
+                    all(show(at, size, home)).first { it.contentDescription == label && it.hasOnClickListeners() }.performClick()
+                    val intent = shadowOf(app).nextStartedActivity ?: return@map null
+                    if (intent.component?.className == TapActivity::class.java.name) intent.data?.getQueryParameter("do") else intent.component?.shortClassName ?: intent.dataString
+                }
+            }
+            val weather = dev.tessera.core.motion.writeTaps(listOf(Tap.Go(dev.tessera.core.motion.Place.WEATHER)))
+            val picked = dev.tessera.core.motion.writeTaps(listOf(Tap.App(dev.tessera.app.widget.TAPPED, 0)))
+            assertEquals(listOf(".ui.MainActivity", weather, picked), taps("", "Kinds"))
+            assertEquals("a page gives way", listOf("https://example.com", weather, picked), taps(""", "taps": [ { "do": "https://example.com", "label": "Page" } ]""", "Page"))
+            assertEquals("a count does not", listOf(null, null, null), taps(""", "taps": [ { "do": "add:n", "label": "One more" } ]""", "One more"))
+            assertEquals("a part does not", List(3) { "https://example.com" }, taps(""", "taps": [ { "area": [0, 0, 80, 80], "do": "https://example.com", "label": "Page" } ]""", "Page"))
+        }
+    }
+
     @Test fun `a timer that runs is counted by the phone itself`() = runBlocking {
         val size = SizeF(176f, 182f)
         val id = place(1, kinds(""""f": { "type": "timer", "minutes": 25 }""", """{ "type": "text", "x": 85, "y": 85, "text": "{f_left|m:ss}", "size": 40, "fill": "#fff" }""", """, "taps": [ { "do": "toggle:f", "label": "Start" } ]"""), size)

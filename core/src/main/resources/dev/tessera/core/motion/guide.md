@@ -119,7 +119,7 @@ Some sources ask the person who uses the widget. `label` is the question, in a f
 - `start:name`, `stop:name`, `toggle:name` and `reset:name` for a timer, and `tick:name:0` for the first entry of a list.
 - `edit:name` lets the person answer what a text, list, date, photos, apps or contacts asks for.
 - `open:name:0` opens the first of the apps, and `call:name:0` or `message:name:0` is for the first of the contacts.
-- `open:` with one of camera, video, gallery, phone, contacts, messages, mail, browser, search, voice, calendar, alarms, timer (`open:timer:10` sets one of 10 minutes), maps, music, calculator, store, settings, wifi, internet, bluetooth, nfc, location, airplane, sound, volume, display, battery, storage, notifications, apps. No other app can be opened by its name: use `apps` for that.
+- `open:` with one of camera, video, gallery, phone, contacts, messages, mail, browser, search, voice, calendar, alarms, timer (`open:timer:10` sets one of 10 minutes), maps, music, weather, fitness, calculator, store, settings, wifi, internet, bluetooth, nfc, location, airplane, sound, volume, display, battery, storage, notifications, apps. No other app can be opened by its name: use `apps` for that.
 - `torch`, `ringer` (between ring and vibrate), `ringer:ring`, `ringer:vibrate`, `volume:up`, `volume:down`, `volume:mute`, `media:play` (also pauses), `media:next`, `media:previous`. Show with `device` how things stand, and with `music` what plays.
 - `refresh`, or an `https://` address.
 

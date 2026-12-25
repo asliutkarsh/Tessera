@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
@@ -211,6 +212,32 @@ class ScreensTest {
         rule.onNodeWithText("Save").performClick()
         waitForText("Change")
         capture("day-mine")
+    }
+
+    @Test fun `what a tap opens can be picked`() {
+        val packages = shadowOf(org.robolectric.RuntimeEnvironment.getApplication().packageManager)
+        listOf("Forecast" to "a.weather", "Notes with a rather long name" to "c.notes").forEach { (name, address) ->
+            val activity = android.content.ComponentName(address, "$address.Main")
+            packages.addActivityIfNotPresent(activity).apply { nonLocalizedLabel = name }
+            for (category in listOfNotNull(android.content.Intent.CATEGORY_LAUNCHER, "android.intent.category.APP_WEATHER".takeIf { name == "Forecast" })) {
+                packages.addIntentFilterForActivity(activity, android.content.IntentFilter(android.content.Intent.ACTION_MAIN).apply { addCategory(category); addCategory(android.content.Intent.CATEGORY_DEFAULT) })
+            }
+        }
+        open("Weather frog")
+        rule.onNodeWithText("Tessera").performScrollTo().assertIsSelected()
+        capture("tap-usual")
+        rule.onNodeWithText("Weather app").performClick()
+        rule.waitUntil(30_000) { runCatching { rule.onNodeWithText("Weather app").assertIsSelected() }.isSuccess }
+        rule.onNodeWithText("Other app").performClick()
+        waitForText("Notes with a rather long name")
+        rule.onNodeWithText("Notes with a rather long name").performClick()
+        rule.onNodeWithText("Save").performClick()
+        rule.waitUntil(30_000) { runCatching { rule.onNodeWithText("Notes with a rather long name").assertIsSelected() }.isSuccess }
+        rule.onNodeWithText("Notes with a rather long name").performScrollTo()
+        capture("tap-other")
+        rule.onNodeWithText("Tessera").performClick()
+        rule.waitUntil(30_000) { runCatching { rule.onNodeWithText("Tessera").assertIsSelected() }.isSuccess }
+        rule.onNodeWithText("Other app").assertIsDisplayed()
     }
 
     @Test fun `without an AI it asks which one to use`() {
