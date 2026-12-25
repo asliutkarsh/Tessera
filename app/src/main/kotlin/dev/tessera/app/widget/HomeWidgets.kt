@@ -110,13 +110,17 @@ class HomeWidgets(
         error("The last plan is always taken")
     }
 
-    /** The player sits inside an ordinary layout, because some launchers of Android 16 only accept that as the outermost part. */
+    /**
+     * The player sits inside an ordinary layout, because some launchers of Android 16 only accept that as the outermost part.
+     * In Android 16.0 it brings down the launcher when a screen reader, or any app that may read the screen, comes across a drawing without a layout.
+     */
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
     private fun layer(
         motion: Motion, contents: Contents, size: SizeF, widgetId: String?, before: Map<String, Double>, entering: Boolean,
         dark: Boolean = stages.isDark, sharpness: Float = 1f, count: (bytes: Int) -> Unit = {},
     ): RemoteViews {
-        val drawing = MotionPainter(motion, stages.stage(size.width, size.height, contents.data, before, entering, dark = dark, sharpness = sharpness)).paint()
+        val drawing = MotionPainter(motion, stages.stage(size.width, size.height, contents.data, before, entering, dark = dark, sharpness = sharpness))
+            .paint(hasLayout = Build.VERSION.SDK_INT_FULL < Build.VERSION_CODES_FULL.BAKLAVA_1)
         count(drawing.bytes.size)
         return RemoteViews(context.packageName, R.layout.widget_moving).apply {
             removeAllViews(R.id.stage)
