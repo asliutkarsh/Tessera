@@ -12,7 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -20,7 +22,7 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -90,7 +92,29 @@ class ScreensTest {
         rule.onNodeWithContentDescription("Add a glass").performClick()
         capture("studio-small-tapped")
         back()
+        waitForText("Water")
+    }
+
+    @Test fun `the list is still where it was after a look at a widget, and when the phone is turned`() {
         waitForText("What should your widget show?")
+        waitForText("Ready to use, or to change")
+        rule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Mumbai harbour"))
+        rule.onNodeWithText("Mumbai harbour").performClick()
+        waitForText("Add to home screen")
+        back()
+        waitForText("Mumbai harbour")
+        rule.waitUntil(30_000) { rule.onAllNodesWithText("Add to home screen").fetchSemanticsNodes().isEmpty() }
+        rule.onNodeWithText("Mumbai harbour").assertIsDisplayed()
+        rule.onAllNodesWithText("What should your widget show?").assertCountEquals(0)
+        rule.activityRule.scenario.recreate()
+        waitForText("Mumbai harbour")
+        rule.onNodeWithText("Mumbai harbour").assertIsDisplayed()
+    }
+
+    @Test @Config(sdk = [26]) fun `the keyboard stays away until somebody wants to type`() {
+        waitForText("What should your widget show?")
+        rule.onNodeWithContentDescription("Describe your widget").assertIsNotFocused()
+        rule.onNodeWithContentDescription("Describe your widget").performClick().assertIsFocused()
     }
 
     @Test @Config(qualifiers = "w411dp-h891dp-night-xhdpi") fun `a weather widget in the dark`() {
@@ -148,9 +172,9 @@ class ScreensTest {
 
     /** Opens a widget that comes with the app. */
     private fun open(name: String) {
-        waitForText("What should your widget show?")
+        rule.waitUntil(30_000) { rule.onAllNodesWithText("Add to home screen").fetchSemanticsNodes().isEmpty() }
         val list = rule.onAllNodes(hasScrollAction()).onFirst()
-        list.performScrollToNode(hasContentDescription("Search") or hasContentDescription("Search widgets"))
+        rule.waitUntil(30_000) { runCatching { list.performScrollToNode(hasContentDescription("Search") or hasContentDescription("Search widgets")) }.isSuccess }
         val button = rule.onAllNodes(hasContentDescription("Search"))
         if (button.fetchSemanticsNodes().isNotEmpty()) button.onFirst().performClick()
         rule.onNodeWithContentDescription("Search widgets").performTextReplacement(name)
