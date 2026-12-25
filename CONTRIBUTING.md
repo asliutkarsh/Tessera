@@ -7,11 +7,17 @@ Bug reports, ideas, widgets and code are all welcome.
 The widgets under **Ready to use** are in [`app/src/main/assets/motions`](app/src/main/assets/motions).
 [The guide for AI models](core/src/main/resources/dev/tessera/core/motion/guide.md) describes the format. To add yours:
 
-1. Put it there as `your-widget.json`, and its name into the list in `ReadyMade.kt`.
-2. Give each `rest` source a small `sample` with made-up data, so that the widget looks right before anything is read.
+1. Put it there as `your-widget.json`, and a line about it into `gallery.json` next to that folder: its name and size, the
+   theme that suits it best, others under `more`, and the words people may look for. Add `"live": true` if it needs the
+   compass or the tilt of the phone, which only Android 16 has.
+2. Give each `rest` source a small `sample` with made-up data, and what the user fills in too, so that the widget looks
+   right before anything is there. It also has to look right with nothing at all.
 3. Run `./gradlew :app:testDebugUnitTest --tests '*ReadyMadeTest'`, which draws it in several shapes, and look at it on a phone.
 
-Do not include keys, personal data, or addresses that only work for you.
+A stack is a file with a `name` and the ids of up to eight widgets of the same size, such as
+`{ "name": "Watch box", "stack": ["station-clock", "one-hand"] }`.
+
+Quotes need a source that anybody may use, so name it in the pull request. Do not include logos, keys, personal data, or addresses that only work for you.
 
 ## Change the code
 

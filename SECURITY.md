@@ -8,8 +8,11 @@ issue. Only the latest release gets fixes.
 
 - **Your keys.** They are encrypted with a key from the Android Keystore, are never shown again, and are left out of
   backups. A key goes only to the AI provider it was entered for, over HTTPS.
-- **You, from what an AI writes.** A widget is a drawing, not code. It can show data and open links, and nothing else.
-- **Your calendar, steps and counts.** They are read on the phone and never sent anywhere.
+- **You, from what an AI writes.** A widget is a drawing, not code. It shows data, and only a tap of yours makes it do
+  anything: count, open an app or a page, or change the torch, the volume and what is playing. It cannot call or send a
+  message by itself. It opens the phone or messages app with the number, and you decide there.
+- **Your calendar, steps, counts, notes, photos and people.** They stay on the phone, are never sent anywhere, and are left
+  out of backups. You pick each photo and each number yourself, so Tessera does not get to see the others.
 
 A way around any of these is a security problem, and so is a widget or a response that makes the app crash again and
 again.
@@ -20,7 +23,7 @@ Every release is built by [a workflow in this repository](.github/workflows/rele
 there:
 
 ```
-gh attestation verify tessera-0.3.0.apk --repo asliutkarsh/Tessera
+gh attestation verify tessera-0.4.0.apk --repo asliutkarsh/Tessera
 ```
 
 Releases are signed with a certificate that has this SHA-256 fingerprint, which `apksigner verify --print-certs` shows:
