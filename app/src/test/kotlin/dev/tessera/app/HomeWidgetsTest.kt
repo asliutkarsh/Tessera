@@ -8,10 +8,12 @@ import android.content.ComponentName
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Rect
 import android.os.Bundle
 import android.util.SizeF
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Chronometer
 import android.widget.FrameLayout
 import android.widget.TextClock
@@ -22,11 +24,8 @@ import dev.tessera.app.widget.TapActivity
 import dev.tessera.app.widget.TapReceiver
 import dev.tessera.app.widget.TesseraWidgetReceiver
 import dev.tessera.app.widget.perform
+import dev.tessera.core.motion.MotionPainter
 import dev.tessera.core.motion.Tap
-import java.io.File
-import java.time.Duration
-import java.time.Instant
-import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -42,6 +41,10 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowSystemClock
+import java.io.File
+import java.time.Duration
+import java.time.Instant
+import kotlin.math.abs
 
 /** What the launcher gets, drawn as it would. The pictures end up in `app/build/widgets`. */
 @RunWith(RobolectricTestRunner::class)
@@ -68,10 +71,10 @@ class HomeWidgetsTest {
         store.add(json).also { store.place(appWidgetId, it) }
     }
 
-    private fun show(appWidgetId: Int, size: SizeF): View {
+    private fun show(appWidgetId: Int, size: SizeF, home: HomeWidgets = app.graph.home): View {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val parent = FrameLayout(activity)
-        val views = runBlocking { app.graph.home.run { views(store.placed(appWidgetId)!!, appWidgetId) } }
+        val views = runBlocking { home.run { views(store.placed(appWidgetId)!!, appWidgetId) } }
         val view = views.apply(activity, parent)
         parent.addView(view)
         activity.setContentView(parent)
@@ -191,6 +194,86 @@ class HomeWidgetsTest {
         val (day, night) = view.findViewById<ViewGroup>(R.id.day) to view.findViewById<ViewGroup>(R.id.night)
         assertEquals(listOf(View.VISIBLE, View.GONE), listOf(day.visibility, night.visibility))
         assertEquals(listOf(1, 1), listOf(day.childCount, night.childCount))
+    }
+
+    /** What the phone does as soon as an app may read the screen. The launcher of Android 16.0 closed at this. */
+    @Test fun `a screen reader can look at the home screen`() {
+        val size = SizeF(371f, 160f)
+        place(1, gallery.json("scoreboard")!!, size)
+        val views = all(show(1, size))
+        views.forEach { view -> assertNotNull(view.accessibilityNodeProvider?.createAccessibilityNodeInfo(View.NO_ID) ?: view.createAccessibilityNodeInfo()) }
+        assertTrue(views.any { it.contentDescription == "Add a win" })
+    }
+
+    /** Android 17 has this since version 37.2, and so far there is no such phone here. The player of the others can do the same. */
+    @Test @Config(sdk = [36, 37]) fun `a drawing can go to the launcher by itself`() = runBlocking {
+        val home = HomeWidgets(app, store, app.graph.stages, standsAlone = true)
+        val size = SizeF(371f, 182f)
+        val id = place(1, gallery.json("scoreboard")!!, size)
+        // The window of Robolectric's Android 17 waits for a drawing to stop moving, so there is only one of them at a time.
+        val before = if (sdk == 36) picture(show(1, size), "scoreboard-nested") else null
+        val view = show(1, size, home)
+        val picture = picture(view, "scoreboard-alone")
+        if (before != null) {
+            val same = (0 until 2000).count { i -> (i * 7919 % picture.width to i * 104729 % picture.height).let { (x, y) -> abs(Color.green(picture.getPixel(x, y)) - Color.green(before.getPixel(x, y))) < 12 } }
+            assertTrue("$same of 2000 points look the same, and only some of it moves", same > 1700)
+        }
+
+        val win = all(view).single { it.contentDescription == "Add a win" }
+        assertTrue("${win.width} x ${win.height}", win.width in 200..300 && win.height > 200)
+        repeat(3) { win.performClick() }
+        assertEquals(3, shadowOf(app).broadcastIntents.count { it.component?.className == TapReceiver::class.java.name })
+        val name = dev.tessera.app.data.motionOf(store.get(id)!!.json)!!.name
+        all(view).first { it !== view && it.contentDescription == name && it.hasOnClickListeners() }.performClick()
+        assertEquals(dev.tessera.app.ui.MainActivity::class.java.name, shadowOf(app).nextStartedActivity.component?.className)
+
+        val places = all(view).filter { it.hasOnClickListeners() }.map { Rect(it.left, it.top, it.right, it.bottom) }
+        places.forEachIndexed { i, a -> places.drop(i + 1).forEach { b -> assertTrue("$a and $b", !Rect.intersects(a, b)) } }
+        assertNotNull(home.preview(gallery.json("scoreboard")!!))
+    }
+
+    /** It sees neither the drawing nor the views on top of it, but only what the document says. */
+    @Test @Config(sdk = [37]) fun `a screen reader finds what can be tapped in a drawing by itself`() = runBlocking {
+        val home = HomeWidgets(app, store, app.graph.stages, standsAlone = true)
+        val size = SizeF(371f, 182f)
+        place(1, gallery.json("scoreboard")!!, size)
+        val view = show(1, size, home)
+        picture(view, "scoreboard-read")
+        val nodes = all(view).firstNotNullOf { it.accessibilityNodeProvider }
+        val places = all(view).filter { it.hasOnClickListeners() }.groupBy { "${it.contentDescription}" }
+        val read = (MotionPainter.ELSEWHERE..MotionPainter.tapId(places.size - 2)).map { nodes.createAccessibilityNodeInfo(it)!! }
+        assertEquals(places.keys, read.map { "${it.contentDescription}" }.toSet())
+        assertTrue(read.all { it.isClickable })
+        read.drop(1).forEach { node ->
+            val (said, real) = Rect().also(node::getBoundsInParent) to places.getValue("${node.contentDescription}").single()
+            assertTrue("${node.contentDescription}: $said", listOf(said.left - real.left, said.top - real.top, said.width() - real.width, said.height() - real.height).all { abs(it) <= 1 })
+        }
+        val win = MotionPainter.ELSEWHERE + read.indexOfFirst { it.contentDescription == "Add a win" }
+        assertTrue(nodes.performAction(win, AccessibilityNodeInfo.ACTION_CLICK, null))
+        assertEquals("counted once", 1, shadowOf(app).broadcastIntents.count { it.component?.className == TapReceiver::class.java.name })
+        assertTrue(nodes.performAction(MotionPainter.ELSEWHERE, AccessibilityNodeInfo.ACTION_CLICK, null))
+        assertEquals(dev.tessera.app.ui.MainActivity::class.java.name, shadowOf(app).nextStartedActivity.component?.className)
+    }
+
+    @Test @Config(sdk = [37]) fun `a drawing by itself knows day and night`() = runBlocking {
+        val home = HomeWidgets(app, store, app.graph.stages, standsAlone = true)
+        val size = SizeF(170f, 170f)
+        place(1, """{ "name": "Mode", "size": [170, 170], "background": "{dark ? '#000080' : '#ffff00'}", "draw": [ { "type": "circle", "cx": 85, "cy": 85, "r": 20 } ] }""", size)
+        assertEquals("by day", Color.YELLOW, picture(show(1, size, home), "alone-day").getPixel(85, 30))
+        RuntimeEnvironment.setQualifiers("+night")
+        val views = home.run { views(store.placed(1)!!, 1) }
+        RuntimeEnvironment.setQualifiers("+notnight")
+        fun color(isNight: Boolean): Int {
+            RuntimeEnvironment.setQualifiers(if (isNight) "+night" else "+notnight")
+            val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+            val view = views.apply(activity, FrameLayout(activity))
+            activity.setContentView(view)
+            view.measure(View.MeasureSpec.makeMeasureSpec(340, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(340, View.MeasureSpec.EXACTLY))
+            view.layout(0, 0, 340, 340)
+            return picture(view, "alone-$isNight").getPixel(170, 60)
+        }
+        assertEquals("by day, although it was made at night", Color.YELLOW, color(isNight = false))
+        assertEquals("by night", 0xFF000080.toInt(), color(isNight = true))
     }
 
     @Test fun `photos are in the drawing, and never too much for the launcher`() = runBlocking {

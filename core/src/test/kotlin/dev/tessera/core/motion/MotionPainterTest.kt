@@ -1,5 +1,9 @@
 package dev.tessera.core.motion
 
+import androidx.compose.remote.core.VariableProvider
+import androidx.compose.remote.core.operations.ClickArea
+import androidx.compose.remote.core.operations.PathData
+import androidx.compose.remote.core.operations.Theme
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -553,6 +557,56 @@ class MotionPainterTest {
         assertEquals(listOf("A gradient needs 2 to 30 \"colors\""), survives(widget("""{ "type": "circle", "r": 5, "fill": { "linear": [0, 0, 5, 5], "colors": [$many] } }""")))
         survives(widget("""{ "type": "chart", "over": [${"1, 2, ".repeat(30_000)} 1], "width": 100, "height": 50, "stroke": "#FFFFFF" }"""))
         survives(widget("""{ "type": "group", "draw": [ ${"5, ".repeat(60_000)} 5 ] }"""))
+    }
+
+    /** What the player draws for one of the two, as it goes through the list from top to bottom. */
+    private fun Document.lines(theme: Int): List<String> {
+        var now = Theme.UNSPECIFIED
+        return operations.zip(lines).mapNotNull { (operation, line) ->
+            if (operation is Theme) now = line.substringAfter("SET_THEME ").toInt()
+            line.takeIf { operation !is Theme && (now == theme || now == Theme.UNSPECIFIED) && line.startsWith("Draw") }
+        }
+    }
+
+    @Test fun `day and night fit into one drawing`() {
+        val motion = Drawings.parse("""{ "size": [100, 100], "background": "{dark ? '#000080' : '#ffff00'}", "draw": [
+            { "type": "circle", "cx": "50 + 10 * sin(t)", "cy": 50, "r": "dark ? 20 : 30", "fill": "#fff" }, { "type": "path", "d": "M 0 0 L 10 10", "stroke": "#fff" }, { "type": "text", "x": 5, "y": 90, "size": 9, "text": "{time}" }
+        ], "taps": [ { "do": "refresh" } ] }""")
+        val day = Document(MotionPainter(motion, Drawings.stage(motion)).paint().bytes)
+        val night = Document(MotionPainter(motion, Drawings.stage(motion, dark = true)).paint().bytes)
+        val drawing = MotionPainter(motion, Drawings.stage(motion)).paint(Drawings.stage(motion, dark = true))
+        val both = Document(drawing.bytes)
+        assertEquals(emptyList<Problem>(), drawing.problems)
+        assertEquals(1, drawing.taps.size)
+        assertEquals(day.drawn("DrawCircle").size, both.lines(Theme.LIGHT).count { it.startsWith("DrawCircle") })
+        for ((theme, alone) in listOf(Theme.LIGHT to day, Theme.DARK to night)) assertEquals(alone.lines(theme).map { it.substringBefore(' ') }, both.lines(theme).map { it.substringBefore(' ') })
+        assertTrue(both.lines(Theme.LIGHT).any { it.endsWith(" 30.0") } && both.lines(Theme.LIGHT).none { it.endsWith(" 20.0") })
+        assertTrue(both.lines(Theme.DARK).any { it.endsWith(" 20.0") } && both.lines(Theme.DARK).none { it.endsWith(" 30.0") })
+        // What is worked out or remembered must not belong to one of them only, because both use it.
+        var now = Theme.UNSPECIFIED
+        both.operations.zip(both.lines).forEach { (operation, line) ->
+            if (operation is Theme) now = line.substringAfter("SET_THEME ").toInt()
+            if (operation is VariableProvider) assertEquals(line, Theme.UNSPECIFIED, now)
+        }
+        assertEquals("The path is there once", 1, both.operations.count { it is PathData && "$it".contains("10.0") })
+        for (name in Drawings.FIXTURES) Drawings.parse(Drawings.fixture(name)).let { Document(MotionPainter(it, Drawings.stage(it)).paint(Drawings.stage(it, dark = true), 2f).bytes) }
+    }
+
+    @Test fun `places to tap in the drawing never cover each other`() {
+        val motion = Drawings.parse("""{ "name": "Pad", "size": [100, 100], "data": { "n": { "type": "counter" } }, "draw": [], "taps": [
+            { "area": [10, 10, 80, 40], "do": "add:n", "label": "Wide" }, { "area": [40, 0, 20, 100], "do": "reset:n", "label": "Tall" } ] }""")
+        val drawing = MotionPainter(motion, Drawings.stage(motion)).paint(density = 2f)
+        val areas = Document(drawing.bytes).operations.filterIsInstance<ClickArea>().map { area ->
+            fun number(name: String) = ClickArea::class.java.getDeclaredField(name).apply { isAccessible = true }.getFloat(area)
+            area.id to listOf("mLeft", "mTop", "mRight", "mBottom").map(::number)
+        }
+        fun at(x: Float, y: Float) = areas.filter { (_, area) -> x > area[0] && x < area[2] && y > area[1] && y < area[3] }.map { it.first }
+        for (x in 1..199 step 6) for (y in 1..199 step 6) {
+            val expected = if (x in 80..120) MotionPainter.tapId(1) else if (x in 20..180 && y in 20..100) MotionPainter.tapId(0) else MotionPainter.ELSEWHERE
+            assertEquals("$x, $y", listOf(expected), at(x.toFloat(), y.toFloat()))
+        }
+        assertEquals(emptyList<Problem>(), drawing.problems)
+        assertTrue(Document(MotionPainter(motion, Drawings.stage(motion)).paint().bytes).operations.none { it is ClickArea })
     }
 
     /** Takes a good drawing and puts odd things in odd places. */

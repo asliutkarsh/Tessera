@@ -75,6 +75,7 @@ fun HomeScreen(model: MakerModel, onStack: () -> Unit, onSettings: () -> Unit) {
             Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()).consumeWindowInsets(padding).imePadding(),
             PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = padding.calculateBottomPadding() + 24.dp),
             state,
+            isReady = widgets != null && shelf.items != null,
         ) {
             wide("maker") { Maker(model, onStack, onSettings) }
             model.work?.takeIf { it.subject.isNew }?.let { work -> wide("work") { WorkCard(model, work) } }

@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -25,6 +26,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Before Android 9, something always has the focus. That would be the description, and the keyboard would open with the app.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) window.decorView.run {
+            isFocusableInTouchMode = true
+            requestFocus()
+        }
         if (savedInstanceState == null) receive(intent)
         setContent { TesseraTheme { Screens(model) } }
     }

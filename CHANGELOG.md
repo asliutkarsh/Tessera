@@ -4,6 +4,15 @@ All notable changes to Tessera, newest first. Versions follow [Semantic Versioni
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-25
+
+### Fixed
+
+- **On the newest Android 17, the app closed when you added a widget to the home screen**, and widgets that were there already stopped changing. That Android no longer accepts how Tessera handed its widgets to the home screen.
+- **On the first Android 16, the home screen itself closed** when it had a Tessera widget and an app that reads the screen was switched on, such as a screen reader or some password managers. That Android stumbles over drawings without a layout, so they now have one.
+- **After a look at a widget, the list was back at the top.** Now it is still where you left it, also when you turn the phone.
+- On Android 8, the keyboard opened by itself whenever you opened the app.
+
 ## [0.4.2] - 2026-12-25
 
 ### Fixed
@@ -90,7 +99,8 @@ Tessera starts over: you describe a widget, and an AI draws it.
 - Widgets from JSON templates: `metric`, `list`, `photo`, `text` and `deck`, with bindings to `rest`, `device` and `static` sources.
 - An editor with a live preview, themes, import and sharing.
 
-[Unreleased]: https://github.com/asliutkarsh/Tessera/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/asliutkarsh/Tessera/compare/v0.4.3...HEAD
+[0.4.3]: https://github.com/asliutkarsh/Tessera/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/asliutkarsh/Tessera/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/asliutkarsh/Tessera/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/asliutkarsh/Tessera/compare/v0.3.0...v0.4.0
