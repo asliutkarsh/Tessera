@@ -11,10 +11,13 @@ tools=$ANDROID_HOME/cmdline-tools/latest/bin
 export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
 # Without it, the two tools for emulators look in different folders on the machines of GitHub.
 export ANDROID_AVD_HOME=$HOME/.android/avd
-mkdir -p "$pictures" "$ANDROID_AVD_HOME"
+mkdir -p "$pictures" "$pictures/../look" "$ANDROID_AVD_HOME"
 
 [ -w /dev/kvm ] || sudo chmod 666 /dev/kvm
 (yes 2> /dev/null || true) | "$tools/sdkmanager" --install "$image" emulator platform-tools > /dev/null
+newest() { find "$ANDROID_HOME/$1" -name "$2" | sort -V | tail -1; }
+javac --release 11 -cp "$(newest platforms android.jar)" -d "$pictures/../look" "$(dirname "$0")/Look.java"
+"$(newest build-tools d8)" --min-api 26 --output "$pictures/../look" "$pictures/../look/Look.class"
 echo no | "$tools/avdmanager" create avd --force --name scroll --package "$image" --device pixel_6 > /dev/null
 # There is no graphics chip here. Of the ways to do without one, "swiftshader_indirect" crashes in many runs with Android 16.
 emulator -avd scroll -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -memory 4096 > "$pictures/emulator.txt" 2>&1 &
@@ -49,6 +52,7 @@ echo "Android $android started within $SECONDS seconds"
 # A slow emulator makes other apps stop answering, and their messages would cover this one.
 adb shell settings put global hide_error_dialogs 1
 adb install "$apk"
+adb push "$pictures/../look/classes.dex" /data/local/tmp/look.dex
 
 fail() {
   echo "::error::Android $android: $1"
@@ -65,8 +69,8 @@ process() { adb shell pidof "$app" | tr -d '\r' || true; }
 # That is its middle, or so many percent of its width and height into it.
 place() {
   # Without the old one, or that is read again when this fails.
-  adb shell "rm -f /sdcard/screen.xml; uiautomator dump /sdcard/screen.xml" > /dev/null 2>&1 || true
-  adb exec-out cat /sdcard/screen.xml 2> /dev/null | python3 -c '
+  adb shell "cd /data/local/tmp; rm -f screen.xml; CLASSPATH=/system/framework/uiautomator.jar:/data/local/tmp/look.dex app_process /system/bin Look > new.xml 2> look.txt && mv new.xml screen.xml" > /dev/null 2>&1 || true
+  adb exec-out cat /data/local/tmp/screen.xml 2> /dev/null | python3 -c '
 import re, sys
 import xml.etree.ElementTree as tree
 try:
@@ -82,9 +86,8 @@ for node in screen.iter("node"):
         break
 ' "$1" "${2:-app}" "$app" "${3:-50}" "${4:-50}"
 }
-# Whether the last look at the screen worked. The tool for that waits until things stand still, and gives up when they do not, as around
-# moving widgets on a slow emulator.
-readable() { adb shell '[ -s /sdcard/screen.xml ]'; }
+# Whether the last look at the screen worked.
+readable() { adb shell '[ -s /data/local/tmp/screen.xml ]'; }
 typing() { adb shell dumpsys input_method | has 'mInputShown=true'; }
 # Whether the widget is there to see on the home screen, for which this looks for the orange sun on its right.
 visible() {
@@ -113,7 +116,8 @@ press() {
     return
   fi
   echo "What is on the screen:"
-  adb exec-out cat /sdcard/screen.xml 2> /dev/null | grep -o '<node [^>]*' | sed -E 's/.* text="([^"]*)".* class="([^"]*)" package="([^"]*)" content-desc="([^"]*)".* bounds="([^"]*)".*/\3 \2 "\1" "\4" \5/' || true
+  adb exec-out cat /data/local/tmp/look.txt 2> /dev/null | tail -20 || true
+  adb exec-out cat /data/local/tmp/screen.xml 2> /dev/null | grep -o '<node [^>]*' | sed -E 's/.* text="([^"]*)".* class="([^"]*)" package="([^"]*)" content-desc="([^"]*)".* bounds="([^"]*)".*/\3 \2 "\1" "\4" \5/' || true
   echo "What the phone knows of the widgets:"
   adb shell dumpsys appwidget | grep -A60 '^Widgets' || true
   fail "There is no \"$1\" on the screen"
@@ -241,7 +245,7 @@ else
       sleep 2
     done
     if [ -z "$label" ]; then
-      if adb shell 'cat /sdcard/screen.xml 2> /dev/null' | has 'Table Tennis'; then fail "Android does not know what can be tapped in the widget"; fi
+      if adb shell 'cat /data/local/tmp/screen.xml 2> /dev/null' | has 'Table Tennis'; then fail "Android does not know what can be tapped in the widget"; fi
       echo "::warning::The screen with Android $android was never still enough to read what can be tapped in the widget"
     fi
   fi
