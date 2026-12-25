@@ -19,9 +19,13 @@ emulator -avd scroll -no-window -no-audio -no-boot-anim -no-snapshot -gpu swifts
 emulator=$!
 finish() {
   local code=$? attempt=${ATTEMPT:-1}
-  # That says nothing about the app: the emulator is a program that can crash, too.
+  # That says nothing about the app: the emulator is a program that can crash, too. It takes a while to end when it does.
+  if [ "$code" != 0 ]; then
+    for _ in $(seq 20); do if ! kill -0 "$emulator" 2> /dev/null; then break; fi; sleep 1; done
+  fi
   if [ "$code" != 0 ] && [ "$attempt" -lt 3 ] && ! kill -0 "$emulator" 2> /dev/null; then
     echo "::warning::The emulator with Android $android crashed, so this begins again"
+    tail -30 "$pictures/emulator.txt"
     ATTEMPT=$((attempt + 1)) exec "$0" "$android" "$apk" "$pictures"
   fi
   adb emu kill > /dev/null 2>&1 || true
@@ -116,9 +120,9 @@ for y in 900 1300; do
   adb shell input keyevent KEYCODE_BACK
   # A slow emulator still shows the widget for a while, and the next tap would be one on that.
   sleep 4
+  # When the tap was between two widgets, going back has left the app, which is no crash.
+  adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
 done
-# Going back from the first screen leaves the app, which is no crash.
-adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
 scroll 700 1900 45
 check "scrolling up" 5-back-up
 # From the top again.
