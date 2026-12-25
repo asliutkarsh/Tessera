@@ -43,8 +43,8 @@ fail() {
 # Reads to the end. "grep -q" stops at the first find, and the command before it would then count as failed.
 has() { [ "$(grep -c "$1")" -gt 0 ]; }
 process() { adb shell pidof "$app" | tr -d '\r' || true; }
-# Where the first thing on the screen is that says this, in Tessera or, with "launcher", anywhere but in Tessera.
-# That is its middle, or so many percent of the way to its right edge.
+# Where the first thing on the screen is that says this: in what belongs to Tessera, which includes its widgets on the home
+# screen, or in what belongs to "others". That is its middle, or so many percent of its width and height into it.
 place() {
   adb shell uiautomator dump /sdcard/screen.xml > /dev/null 2>&1 || true
   adb exec-out cat /sdcard/screen.xml 2> /dev/null | python3 -c '
@@ -55,18 +55,18 @@ try:
 except tree.ParseError:
     sys.exit()
 for node in screen.iter("node"):
-    if (node.get("package") == sys.argv[3]) == (sys.argv[2] == "launcher"):
+    if (node.get("package") == sys.argv[3]) == (sys.argv[2] == "others"):
         continue
     if any(re.search(sys.argv[1], node.get(key) or "", re.I) for key in ("text", "content-desc")):
         left, top, right, bottom = map(int, re.findall(r"-?[0-9]+", node.get("bounds")))
-        print(left + (right - left) * int(sys.argv[4]) // 100, (top + bottom) // 2)
+        print(left + (right - left) * int(sys.argv[4]) // 100, top + (bottom - top) * int(sys.argv[5]) // 100)
         break
-' "$1" "${2:-app}" "$app" "${3:-50}"
+' "$1" "${2:-app}" "$app" "${3:-50}" "${4:-50}"
 }
 press() {
   local at
   for _ in $(seq 12); do
-    at=$(place "$1" "${2:-app}" "${3:-50}")
+    at=$(place "$@")
     # shellcheck disable=SC2086 # These are two numbers.
     if [ -n "$at" ]; then adb shell input tap $at; return; fi
     sleep 2
@@ -122,7 +122,7 @@ press '^Add to home screen$'
 sleep 8
 [ "$(process)" = "$started" ] || fail "The app closed while a widget was put on the home screen"
 adb exec-out screencap -p > "$pictures/$android-6-asking.png"
-press '^add( automatically| to home screen)?$' launcher
+press '^add( automatically| to home screen)?$' others
 sleep 5
 [ "$(process)" = "$started" ] || fail "The app closed after a widget was put on the home screen"
 adb shell input keyevent KEYCODE_HOME
@@ -134,17 +134,18 @@ if [ "$android" = 26 ]; then
   adb shell dumpsys appwidget | grep -A40 '^Widgets' | has "$app" || fail "There is no widget on the home screen"
 else
   for _ in 1 2 3; do
-    if [ -n "$(place '^Add a win$' launcher)" ]; then break; fi
+    if [ -n "$(place '^Table Tennis$')" ]; then break; fi
     adb exec-out screencap -p > "$pictures/$android-7-page.png"
     adb shell input swipe 950 1200 100 1200 200
     sleep 2
   done
-  press '^Add a win$' launcher
+  # Android 16.0 does not tell what can be tapped inside a widget, but it can be tapped.
+  if [ "$android" = 36 ]; then press '^Table Tennis$' app 23 45; else press '^Add a win$'; fi
   sleep 4
   adb exec-out screencap -p > "$pictures/$android-8-home.png"
-  [ -z "$(place '(can.t|couldn.t|problem) .*(load|add|show)' launcher)" ] || fail "The launcher cannot show the widget"
+  [ -z "$(place '(can.t|couldn.t|problem) .*(load|add|show)' others)" ] || fail "The launcher cannot show the widget"
   # On the right, where a tap does not count anything.
-  press '^Table Tennis$' launcher 88
+  press '^Table Tennis$' app 88
   sleep 5
   check "opening it from the home screen" 9-from-home
 fi
