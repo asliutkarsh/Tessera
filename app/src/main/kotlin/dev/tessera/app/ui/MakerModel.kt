@@ -254,15 +254,7 @@ class MakerModel(
         val isOpen = this.subject == subject
         if (isOpen) describeChange("")
         // Opening it reads its data.
-        if (isOpen && subject.id == null) open(Subject(id)) else show(id, json)
-    }
-
-    /** Brings a changed drawing to the home screen, with its data. */
-    private suspend fun show(id: String, json: String) {
-        motionOf(json)?.let { store.refresh(it.sources.values, force = false) }
-        if (store.places(id).isEmpty()) return
-        home.updateAll(id)
-        RefreshWorker.reschedule(context)
+        if (isOpen && subject.id == null) open(Subject(id)) else bringHome(context, store, home, id, json)
     }
 
     override suspend fun prompt(): String = writer.prompt(order())
@@ -287,7 +279,7 @@ class MakerModel(
         val id = subject?.id ?: return
         viewModelScope.launch {
             store.undo(id)
-            store.get(id)?.let { show(id, it.json) }
+            store.get(id)?.let { bringHome(context, store, home, id, it.json) }
         }
     }
 
@@ -344,9 +336,7 @@ class MakerModel(
         val subject = subject ?: return
         viewModelScope.launch {
             val id = subject.id ?: store.add(drawing.value ?: return@launch).also { open(Subject(it)) }
-            if (!requestPin(context, id)) {
-                notice = Notice("This launcher does not let apps add widgets. Hold an empty spot on your home screen, tap Widgets, and find Tessera.")
-            }
+            if (!requestPin(context, id)) notice = NO_PINNING
         }
     }
 
@@ -354,4 +344,14 @@ class MakerModel(
         /** Plenty for a description, and small enough to keep while the app is away. */
         const val MAX_REQUEST = 8_000
     }
+}
+
+internal val NO_PINNING = Notice("This launcher does not let apps add widgets. Hold an empty spot on your home screen, tap Widgets, and find Tessera.")
+
+/** Brings a changed drawing to the home screen, with its data. */
+internal suspend fun bringHome(context: Context, store: WidgetStore, home: HomeWidgets, id: String, json: String) {
+    motionOf(json)?.let { store.refresh(it.sources.values, force = false) }
+    if (store.places(id).isEmpty()) return
+    home.updateAll(id)
+    RefreshWorker.reschedule(context)
 }

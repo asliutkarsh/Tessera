@@ -301,7 +301,7 @@ fun StepLine(step: MotionWriter.Step) {
 }
 
 @Composable
-private fun KeepScreenOn() {
+fun KeepScreenOn() {
     val view = LocalView.current
     DisposableEffect(view) {
         view.keepScreenOn = true

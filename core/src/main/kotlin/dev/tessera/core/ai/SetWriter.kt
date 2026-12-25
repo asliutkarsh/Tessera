@@ -29,7 +29,7 @@ class SetWriter(private val ai: AiClient, private val writer: MotionWriter) {
 
     /** Says why there is no weather for the set, before anything is paid for. */
     suspend fun problem(set: WidgetSet): String? =
-        if (set.hasWeather) (writer.fetch(WeatherSource(set.place)) as? FetchResult.Failure)?.message else null
+        if (set.hasWeather) (writer.fetch(WeatherSource(set.place.trim())) as? FetchResult.Failure)?.message else null
 
     /** The sheet for a new set, or a new sheet once something was said about the last one. */
     suspend fun style(connection: AiConnection, set: WidgetSet): Written {
@@ -209,7 +209,7 @@ It is one JSON object of this shape. The words in it are only an example:
         private const val NEW_SHEET = "The style sheet above is what they follow now. Write it anew so that it does what was said last, clearly enough that everybody sees the difference, and keep whatever has nothing to do with that."
 
         private const val FOLLOW = "Follow the style sheet closely. Copy its \"let\" as it is, and add names of your own after it if you need some. Copy its \"background\" as it is. Take every colour from those names, as in \"fill\": \"{accent}\", and with two more digits where something should be see-through: \"{ink}40\". " +
-            "Draw the motif from the same shapes, somewhere in the picture where it has a meaning. Keep to its numbers for corners, lines, type and movement. The \"name\" is the name of the style and a word for what the widget shows."
+            "Draw the motif from the same shapes, somewhere in the picture where it has a meaning. Keep to its numbers for corners, lines, type and movement. The main number stays clear of the scene, also when it gets as long as it can, such as 100 or -12°. The \"name\" is the name of the style and a word for what the widget shows."
 
         private const val MATCH = "The first widget is finished, and is there for you to match. Whoever sees both side by side has to know at once that one hand made them: the same margins, sizes of type, thickness of lines, amount of detail and calm. What yours shows is different, so it needs a picture of its own from the same world. Do not repeat the scene of the first one."
 

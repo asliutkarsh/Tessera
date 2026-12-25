@@ -29,34 +29,43 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.tessera.app.graph
 import dev.tessera.app.ui.settings.LicencesScreen
 import dev.tessera.app.ui.settings.ProviderScreen
 import dev.tessera.app.ui.settings.SettingsScreen
 import dev.tessera.core.ai.AiProvider
+import dev.tessera.core.ai.SetWriter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** In order of depth. A [secure] screen takes keys, so it stays out of screenshots and the list of recent apps. */
-private enum class Screen(val secure: Boolean = false) { HOME, STUDIO, STACK, SETTINGS, PROVIDER(secure = true), LICENCES }
+private enum class Screen(val secure: Boolean = false) { HOME, SET, STUDIO, STACK, SETTINGS, PROVIDER(secure = true), LICENCES }
 
-/** The studio is open whenever a widget is, so only what lies above it is kept here. */
+/** The studio is open whenever a widget is, so only what lies above and below it is kept here. */
 @Composable
-fun Screens(model: MakerModel) {
+fun Screens(
+    model: MakerModel,
+    sets: SetModel = viewModel { app.graph.run { SetModel(app, store, SetWriter(aiClient, writer), aiAccounts, home, createSavedStateHandle()) } },
+) {
+    var isMakingSet by rememberSaveable { mutableStateOf(false) }
     var above by rememberSaveable { mutableStateOf(listOf<Screen>()) }
     var provider by rememberSaveable { mutableStateOf(AiProvider.CHATGPT) }
-    val stack = listOfNotNull(Screen.HOME, Screen.STUDIO.takeIf { model.subject != null }) + above
+    val stack = listOfNotNull(Screen.HOME, Screen.SET.takeIf { isMakingSet }, Screen.STUDIO.takeIf { model.subject != null }) + above
     val screen = stack.last()
-    val onBack = { if (above.isEmpty()) model.open(null) else above = above.dropLast(1) }
+    val onBack = { if (above.isNotEmpty()) above = above.dropLast(1) else if (model.subject != null) model.open(null) else isMakingSet = false }
     val open = { next: Screen -> if (next != screen) above = above + next }
 
     LaunchedEffect(model.hasArrival) {
         if (!model.hasArrival) return@LaunchedEffect
         above = emptyList()
+        isMakingSet = false
         model.hasArrival = false
     }
 
     val context = LocalContext.current
-    val asker = remember { AccessAsker(context.applicationContext) { model.refresh(force = false) } }
+    val asker = remember { AccessAsker(context.applicationContext) { model.refresh(force = false); sets.refresh() } }
     AccessPrompt(asker)
 
     val activity = LocalActivity.current
@@ -84,7 +93,8 @@ fun Screens(model: MakerModel) {
     ) { shown ->
         kept.SaveableStateProvider(shown.name) {
             when (shown) {
-                Screen.HOME -> HomeScreen(model, onStack = { open(Screen.STACK) }, onSettings = { open(Screen.SETTINGS) })
+                Screen.HOME -> HomeScreen(model, sets, onSet = { isMakingSet = true }, onStack = { open(Screen.STACK) }, onSettings = { open(Screen.SETTINGS) })
+                Screen.SET -> SetScreen(sets, asker, onOpen = { model.open(Subject(id = it)) }, onBack)
                 Screen.STUDIO -> StudioScreen(model, asker, onBack)
                 Screen.STACK -> StackScreen(model, onBack, onStack = { above = emptyList(); model.stack(it) })
                 Screen.SETTINGS -> SettingsScreen(
@@ -110,5 +120,6 @@ fun Screens(model: MakerModel) {
     }
 
     // It stays open behind the settings, so that the user comes back to it with the new account.
-    if (model.isChoosingAi && above.isEmpty()) AiSheet(model, onConnect = { open(Screen.SETTINGS) })
+    val user = if (screen == Screen.SET) sets.takeIf { it.isChoosingAi } else model.takeIf { it.isChoosingAi && above.isEmpty() }
+    user?.let { AiSheet(it, onConnect = { open(Screen.SETTINGS) }) }
 }
