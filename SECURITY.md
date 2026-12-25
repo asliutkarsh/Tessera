@@ -11,6 +11,9 @@ issue. Only the latest release gets fixes.
 - **You, from what an AI writes.** A widget is a drawing, not code. It shows data, and only a tap of yours makes it do
   anything: count, open an app or a page, or change the torch, the volume and what is playing. It cannot call or send a
   message by itself. It opens the phone or messages app with the number, and you decide there.
+- **You, from what strangers make.** Nothing gets into the community before somebody has looked at it, and exactly the
+  drawing that was checked is published. A shared widget is a drawing, not code. The page that shows it contacts none of the
+  addresses in it.
 - **Your calendar, steps, counts, notes, photos and people.** What a widget shows of them stays on the phone, is never sent
   anywhere, and is left out of backups. You pick each photo and each number yourself, so Tessera does not get to see the
   others. Only a picture that you add to a description goes to the AI you chose, without the place where it was taken.

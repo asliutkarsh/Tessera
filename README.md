@@ -5,7 +5,8 @@
 [![Licence](https://img.shields.io/github/license/asliutkarsh/Tessera)](LICENSE)
 
 Describe a widget, watch an AI draw it, and put it on your home screen, where it moves.
-**[Try the widgets in your browser](https://tessera-5hf.pages.dev)**
+**[Try the widgets in your browser](https://tessera-5hf.pages.dev)**, or look at what
+**[the community](https://tessera-5hf.pages.dev/community/)** made and gave away. Add one with a tap, or publish yours.
 
 ![Widgets made with Tessera, moving](docs/widgets.gif)
 
@@ -113,6 +114,12 @@ Launchers differ, and some stop widgets from moving to save battery.
 - **To other addresses**: a widget with numbers from the web reads them from there. The address comes from your description
   or from the AI, and is contacted once while the widget is being made, to check it. Below the widget you can see which
   hosts it uses.
+- **To GitHub**: only when you open the community, whose widgets are read from there. If you publish one, everybody can see
+  it with your GitHub name.
+- **To people you share with**: a link or a file has the drawing in it, with the place of its weather and the addresses it
+  reads from, but nothing you filled in, counted or picked.
+
+The website has [the same on a page of its own](https://tessera-5hf.pages.dev/privacy/).
 
 Photos you pick are copied, smaller, into the app's own storage, and the copies go when no widget shows them any more.
 A picture that you add to a description is copied, smaller and without the place where it was taken. The copy is deleted

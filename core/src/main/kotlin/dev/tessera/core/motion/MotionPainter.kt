@@ -1070,21 +1070,35 @@ class MotionPainter private constructor(private val motion: Motion, private val 
 
     /** Fills in `{formula}` and `{formula|pattern}`. The player puts the text together if any of it changes with time. */
     private fun written(text: String, scope: Names, language: Texts = texts): Value {
-        val parts = mutableListOf<Value>()
+        val pieces = mutableListOf<Value>()
+        // Two quotes in a row mean an apostrophe in a pattern, so pieces of text that follow each other become one.
+        val known = StringBuilder()
+        fun finish() {
+            if (known.isNotEmpty()) pieces += Value.Text(known.toString())
+            known.clear()
+        }
+        var length = 0
+        fun add(piece: Value) {
+            if (piece is Value.Text) {
+                length += piece.value.length
+                // The text of one { } is short, but there may be very many of them.
+                if (length > MAX_WORDS) throw FormulaException("This text is too long")
+                known.append(piece.value)
+            } else {
+                finish()
+                pieces += piece
+            }
+        }
         var at = 0
         HOLE.findAll(text).forEach { hole ->
-            if (hole.range.first > at) parts += Value.Text(text.substring(at, hole.range.first))
+            add(Value.Text(text.substring(at, hole.range.first)))
             at = hole.range.last + 1
-            parts += filled(hole.groupValues[1], scope, language)
+            add(filled(hole.groupValues[1], scope, language))
         }
-        if (at < text.length) parts += Value.Text(text.substring(at))
-        if (parts.none { it is Value.LiveText }) return Value.Text(parts.joinToString("") { (it as Value.Text).value })
-        parts.singleOrNull()?.let { return it }
-        // Two quotes in a row mean an apostrophe in a pattern, so pieces of text that follow each other become one first.
-        val pieces = parts.fold(emptyList<Value>()) { all, piece ->
-            val last = all.lastOrNull()
-            if (piece is Value.Text && last is Value.Text) all.dropLast(1) + Value.Text(last.value + piece.value) else all + piece
-        }.filter { it != Value.Text("") }
+        add(Value.Text(text.substring(at)))
+        finish()
+        if (pieces.isEmpty()) return Value.Text("")
+        pieces.singleOrNull()?.let { return it }
         val clock = pieces.map { if (it is Value.LiveText) it.clock else (it as Value.Text).value.let { text -> "'${text.replace("'", "''")}'" } }
         return Value.LiveText(
             pieces.map { if (it is Value.LiveText) it.id else textId((it as Value.Text).value) }.reduce { all, piece -> part { writer.textMerge(all, piece) } },
@@ -1295,6 +1309,9 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         private const val TAPS = "add:name, add:name:-1, set:name:3, roll:name:6, reset:name, start:name, stop:name, toggle:name, tick:name:0, edit:name, " +
             "open:name:0, open:camera, call:name:0, message:name:0, torch, ringer, volume:up, media:play, refresh and an https:// address"
         private const val MAX_PATH = 20_000
+
+        /** What { } may make of a text, such as a path. */
+        private const val MAX_WORDS = 200_000
         private const val MAX_COLORS = 30
         private const val MAX_WAVES = 200
 
