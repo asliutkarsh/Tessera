@@ -98,7 +98,8 @@ for y in 900 1300; do
   adb shell input tap 300 $y
   check "opening a widget" "4-widget-at-$y"
   adb shell input keyevent KEYCODE_BACK
-  sleep 1
+  # A slow emulator still shows the widget for a while, and the next tap would be one on that.
+  sleep 4
 done
 # Going back from the first screen leaves the app, which is no crash.
 adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
@@ -114,8 +115,16 @@ if [ "$android" = 26 ]; then
   adb shell input tap 300 900
 else
   press '^Search$'
-  sleep 2
-  adb shell input text Tenn
+  # The field may not listen yet when it is there. What is typed then gets lost, and Enter presses something else.
+  for _ in 1 2 3; do
+    press '^Search widgets$'
+    sleep 2
+    adb shell input text Tenn
+    sleep 2
+    if [ -n "$(place '^Tenn$')" ]; then break; fi
+    adb shell input keyevent KEYCODE_MOVE_END
+    for _ in $(seq 8); do adb shell input keyevent KEYCODE_DEL; done
+  done
   adb shell input keyevent KEYCODE_ENTER
   sleep 3
   press '^Table Tennis$'
