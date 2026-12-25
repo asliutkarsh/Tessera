@@ -20,33 +20,19 @@ adb install "$apk"
 adb push look/classes.dex /data/local/tmp/look.dex > /dev/null
 look() { adb shell "CLASSPATH=/system/framework/uiautomator.jar:/data/local/tmp/look.dex app_process /system/bin Look" 2> /dev/null; }
 typing() { [ "$(adb shell dumpsys input_method | grep -c 'mInputShown=true')" -gt 0 ]; }
-for time in $(seq 9); do
+words=("a cat that sleeps when it rains" "big orange clock with a moon" "seven days of weather in blue")
+for time in $(seq 12); do
   adb shell am start -W -S -n "$app/.ui.MainActivity" > /dev/null
   sleep 6
-  at=
-  for _ in $(seq 8); do
-    at=$(look | grep -o 'content-desc="Search" bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' ')
-    if [ -n "$at" ]; then break; fi
-    adb shell input swipe 30 1500 30 1100 400
-    sleep 2
-  done
-  read -r left top right bottom <<< "$at"
-  adb shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
-  sleep 3
-  adb shell input tap 400 234
+  # Into the field at the top, where a widget is described.
+  adb shell input tap 400 640
   for _ in $(seq 10); do if typing; then break; fi; sleep 1; done
   sleep 1
-  adb logcat -c
-  begin=$(date +%s%N)
-  adb shell input text Tenn
-  took=$((($(date +%s%N) - begin) / 1000000))
-  sleep 3
-  before=$(look | grep -o 'text="[^"]*" class="android.widget.EditText"' | head -1 | cut -d'"' -f2)
-  adb shell input keyevent KEYCODE_ENTER
-  sleep 6
-  after=$(look | grep -o 'text="[^"]*" class="android.widget.EditText"' | head -1 | cut -d'"' -f2)
-  open=no; if typing; then open=yes; fi
-  echo "TYPED $android time $time: \"$before\" then \"$after\", keyboard still open: $open, typing took $took ms"
-  adb logcat -d | grep -iE "Dropp|stale|not responding|ANR in|Skipped [0-9]+ frames|InputDispatcher|PhysicalKeyboard|HardKey" | grep -v "Connection\|FocusEvent" | cut -c1-200 | tail -6
+  say=${words[$((time % 3))]}
+  adb shell input text "'${say// /%s}'"
+  sleep 4
+  got=$(look | grep -o 'text="[^"]*" class="android.widget.EditText"' | head -1 | cut -d'"' -f2)
+  same=LOST; if [ "$got" = "$say" ]; then same=all; fi
+  echo "TYPED $android time $time: $same \"$say\" became \"$got\""
 done
 exit 0
