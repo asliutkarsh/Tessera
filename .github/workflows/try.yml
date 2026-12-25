@@ -33,22 +33,22 @@ jobs:
       fail-fast: false
       matrix:
         android: ["37.2"]
-        version: ["new", "0.4.2"]
+        what: ["new", "0.4.2", "settings"]
         again: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - if: matrix.version != 'new'
-        run: curl -fsSLo app-release.apk "https://github.com/asliutkarsh/Tessera/releases/download/v${{ matrix.version }}/tessera-${{ matrix.version }}.apk"
-      - if: matrix.version == 'new'
+      - if: matrix.what == '0.4.2'
+        run: curl -fsSLo app-release.apk "https://github.com/asliutkarsh/Tessera/releases/download/v${{ matrix.what }}/tessera-${{ matrix.what }}.apk"
+      - if: matrix.what != '0.4.2'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: new
       - run: |
           sudo sysctl -w kernel.core_pattern=/tmp/core.%p
           ulimit -c unlimited
-          .github/open.sh "${{ matrix.android }}" app-release.apk pictures
+          .github/open.sh "${{ matrix.android }}" app-release.apk pictures "${{ matrix.what }}"
       - if: always()
         run: |
           ls -la /tmp/core.* 2> /dev/null || exit 0
