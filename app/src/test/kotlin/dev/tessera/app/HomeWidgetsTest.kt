@@ -129,20 +129,14 @@ class HomeWidgetsTest {
         assertTrue("${win.width} x ${win.height}", win.width in 200..300 && win.height > 200)
         assertNotNull(all(show(1, size)).single { it.contentDescription == "Take back a win" })
         repeat(3) { win.performClick() }
-        // Robolectric only knows receivers that say in the manifest what they are for.
-        val taps = shadowOf(app).broadcastIntents.filter { it.component?.className == TapReceiver::class.java.name }
-        assertEquals(3, taps.size)
-        taps.forEach { TapReceiver().onReceive(app, it) }
-        val counted = kotlinx.coroutines.withTimeout(20_000) {
-            var value: Double
-            do {
-                shadowOf(android.os.Looper.getMainLooper()).idle()
-                kotlinx.coroutines.delay(30)
-                value = store.act(id, listOf(Tap.Add("wins", 0.0)))["wins"] ?: -1.0
-            } while (value < 3)
-            value
+        assertEquals(3, shadowOf(app).broadcastIntents.count { it.component?.className == TapReceiver::class.java.name })
+        suspend fun wins(): Double {
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            kotlinx.coroutines.delay(30)
+            return store.act(id, listOf(Tap.Add("wins", 0.0)))["wins"] ?: -1.0
         }
-        assertEquals(3.0, counted, 0.0)
+        kotlinx.coroutines.withTimeout(20_000) { while (wins() < 3) Unit }
+        repeat(10) { assertEquals("Every tap counts once", 3.0, wins(), 0.0) }
     }
 
     private fun kinds(data: String, draw: String, more: String = "") = """{ "name": "Kinds", "size": [170, 170], "data": { $data }, "draw": [ $draw ] $more }"""

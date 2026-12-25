@@ -4,7 +4,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
@@ -20,7 +19,8 @@ val signing = Properties().apply {
 
 android {
     namespace = "dev.tessera.app"
-    compileSdk = 36
+    // The libraries need this to build. What the app may do on a phone follows from targetSdk.
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "dev.tessera.app"

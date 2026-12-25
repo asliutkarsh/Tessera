@@ -106,7 +106,7 @@ Photos you pick are copied, smaller, into the app's own storage, and the copies 
 
 ## Build
 
-You need Android Studio, or JDK 21 and the Android SDK (platform 36).
+You need Android Studio, or JDK 21 and the Android SDK (platform 37.2).
 
 ```
 ./gradlew :app:installDebug     # build and install on a connected phone
