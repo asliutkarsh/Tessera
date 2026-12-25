@@ -18,7 +18,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -30,6 +32,7 @@ import dev.tessera.app.ui.AccessAsker
 import dev.tessera.app.ui.AccessPrompt
 import dev.tessera.app.ui.Gallery
 import dev.tessera.app.ui.GridItem
+import dev.tessera.app.ui.LockScreenNotice
 import dev.tessera.app.ui.TesseraTheme
 import dev.tessera.app.ui.WidgetGrid
 import dev.tessera.app.ui.rememberShelf
@@ -39,7 +42,7 @@ import dev.tessera.app.ui.widgets
 import dev.tessera.app.data.motionOf
 import kotlinx.coroutines.launch
 
-/** Opened by the launcher, or by tapping a place on the home screen that has no widget yet. */
+/** Opened by the launcher or the lock screen, or by tapping a place there that has no widget yet. */
 @OptIn(ExperimentalMaterial3Api::class)
 class ConfigureActivity : ComponentActivity() {
 
@@ -55,20 +58,27 @@ class ConfigureActivity : ComponentActivity() {
         setContent {
             TesseraTheme {
                 val saved by graph.store.widgets.collectAsStateWithLifecycle(null)
-                val mine = remember(saved) { saved.orEmpty().map { it.toGridItem() } }
+                val mine = remember(saved) { saved?.map { it.toGridItem() } }
                 val shelf = rememberShelf(remember { Gallery(this) })
                 val state = rememberLazyGridState()
                 val asker = remember { AccessAsker(applicationContext) {} }
                 AccessPrompt(asker)
+                // Chosen for the lock screen, but not confirmed yet.
+                var picked by remember { mutableStateOf<Picked?>(null) }
+                fun place(it: Picked) = asker.ask(it.sources, explain = true) { choose(it.id, it.json, appWidgetId, result) }
+                picked?.let {
+                    LockScreenNotice(LockScreen.reveals(it.sources), onPlace = { picked = null; place(it) }, onCancel = { picked = null })
+                }
                 val onPick = { item: GridItem ->
                     lifecycleScope.launch {
-                        val json = item.json() ?: return@launch
-                        asker.ask(motionOf(json)?.sources?.values.orEmpty(), explain = true) { choose(item.id, json, appWidgetId, result) }
+                        val pick = Picked(item.id, item.json() ?: return@launch)
+                        if (LockScreen.holds(applicationContext, appWidgetId) && LockScreen.reveals(pick.sources).isNotEmpty()) picked = pick else place(pick)
                     }
                     Unit
                 }
                 Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.configure_label)) }) }) { padding ->
-                    if (saved != null) WidgetGrid(
+                    // Not before it is known what comes first, or the list would begin below that.
+                    if (mine != null) WidgetGrid(
                         Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()).consumeWindowInsets(padding).imePadding(),
                         PaddingValues(start = 20.dp, end = 20.dp, bottom = padding.calculateBottomPadding() + 16.dp),
                         state,
@@ -79,6 +89,10 @@ class ConfigureActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private class Picked(val id: String?, val json: String) {
+        val sources = motionOf(json)?.sources?.values.orEmpty()
     }
 
     private var hasChosen = false

@@ -1,6 +1,5 @@
 package dev.tessera.app.ui
 
-import android.Manifest
 import android.net.Uri
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -67,6 +66,7 @@ import dev.tessera.app.R
 import dev.tessera.app.data.Access
 import dev.tessera.app.data.motionOf
 import dev.tessera.app.graph
+import dev.tessera.app.widget.LockScreen
 import dev.tessera.app.ui.settings.ConfirmDialog
 import dev.tessera.app.widget.open
 import dev.tessera.app.widget.source
@@ -187,13 +187,9 @@ private fun Ready(model: MakerModel, motion: Motion, asker: AccessAsker, answers
             PageRow(source.question, answer ?: "What you see is an example", mark = if (answer == null) "Fill in" else "Change") { onAsk(name) }
         }
     }
-    if (missing.isNotEmpty()) {
-        val isAboutData = missing.any { it != Manifest.permission.POST_NOTIFICATIONS }
-        Hint(if (isAboutData) "The numbers are examples until you allow Tessera to read yours." else "Tessera can tell you when the timer is over, if you allow notifications.")
-        OutlinedButton(onClick = { asker.ask(sources, explain = false, insist = true) }) { Text("Allow") }
-    } else {
-        Errors(model, motion)
-    }
+    AccessHint(sources, missing) { asker.ask(sources, explain = false, insist = true) }
+    if (missing.none(Access::isEssential)) Errors(model, motion)
+    if (LockScreen.isOffered(context)) LockScreenSteps()
     sources.filterIsInstance<WeatherSource>().firstOrNull()?.let { Place(it.place, model::setPlace) }
     // The AI may have chosen the address, so it should be plain to see.
     val hosts = sources.mapNotNull { source -> ((source as? RestSource)?.url ?: (source as? FeedSource)?.url)?.let { Uri.parse(it).host } }.distinct()
