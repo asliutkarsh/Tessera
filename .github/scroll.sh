@@ -122,9 +122,14 @@ for y in 900 1300; do
   # When the tap was between two widgets, going back has left the app, which is no crash.
   adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
 done
-scroll 700 1900 45
+# How far a swipe goes depends on how slow the emulator is.
+for _ in 1 2 3 4 5 6; do
+  scroll 700 1900 20
+  top=$(place '^What should your widget show')
+  if [ -n "$top" ]; then break; fi
+done
 check "scrolling up" 5-back-up
-if [ "$android" != 26 ] && [ -z "$(place '^What should your widget show')" ]; then fail "The list did not scroll back to the top"; fi
+[ "$android" = 26 ] || [ -n "$top" ] || fail "The list did not scroll back to the top"
 # From the top again.
 adb shell am start -W -n "$app/.ui.MainActivity" --activity-clear-task > /dev/null
 # Swipes down on the home screen, which is there for a moment when an app is slow to open, pull down the quick settings.
