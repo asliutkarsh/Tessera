@@ -21,7 +21,7 @@ Quotes need a source that anybody may use, so add them to [the list](docs/quotes
 
 ## Change the code
 
-You need Android Studio, or JDK 21 and the Android SDK (platform 36).
+You need Android Studio, or JDK 21 and the Android SDK (platform 37.2).
 
 ```
 ./gradlew test                  # all tests, no phone needed

@@ -82,7 +82,7 @@ class PhoneDataTest {
     private fun event(title: String?, start: String, end: String, allDay: Boolean = false, visible: Int = 1, reply: Int? = 0, status: Int? = 1, place: String? = null) =
         FakeCalendar.database.execSQL(
             "INSERT INTO instances VALUES (?, ?, ?, ?, ?, 'Home', ?, ?, ?)",
-            arrayOf(title, millis(start), millis(end), if (allDay) 1 else 0, place, visible, reply, status),
+            arrayOf<Any?>(title, millis(start), millis(end), if (allDay) 1 else 0, place, visible, reply, status),
         )
 
     private fun millis(time: String) = ZonedDateTime.parse(time).toInstant().toEpochMilli()
