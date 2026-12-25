@@ -227,7 +227,9 @@ export function uses(drawing) {
     ...SWITCHES.filter(([order]) => orders(card.taps).some((it) => order.test(it))).map(([, words]) => words),
   ]))
   for (const { hosts, isPlain, isPrivate } of pages(drawing)) {
-    for (const it of isPlain ? hosts : [...hosts, 'a web page that is only known then']) found.push(`Opens ${it} when you tap it${isPrivate ? ', and may tell it something from your phone' : ''}`)
+    const told = isPrivate ? ', and may tell it something from your phone' : ''
+    for (const it of hosts) found.push(`Opens ${it} when you tap it${told}`)
+    if (!isPlain) found.push(`A tap opens a web page that is only known then${told}`)
   }
   return [...new Set(found)]
 }

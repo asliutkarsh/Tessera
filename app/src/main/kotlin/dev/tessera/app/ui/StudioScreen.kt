@@ -238,7 +238,7 @@ private fun Errors(model: MakerModel, motion: Motion) {
     val contents by remember(id, motion) { store.contents(id, motion) }.collectAsStateWithLifecycle(null)
     val errors = contents?.errors?.values?.distinct().orEmpty()
     if (errors.isEmpty()) return
-    errors.forEach { NoticeText(Notice(it, isError = true)) }
+    errors.forEach { NoticeText(Notice(it, isError = true), isAnswer = false) }
     TextButton(onClick = { model.refresh(force = true) }) { Text("Try again") }
 }
 
