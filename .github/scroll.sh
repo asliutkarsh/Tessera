@@ -134,16 +134,16 @@ sleep 4
 
 # What the launcher takes is stricter than what the app itself shows.
 if [ "$android" = 26 ]; then
-  # Here the tool that reads the screen runs in circles on the first page of the app, and on the page of some widgets.
-  for _ in 1 2 3 4 5 6; do
-    scroll 1800 600 1
+  # Here the tool that reads the screen runs in circles on the first page of the app, and on the page of some widgets. And some widgets
+  # first ask what to show.
+  for further in 3 4 5 6 7 8; do
+    scroll 1800 600 "$further"
     sleep 2
     adb shell input tap 300 900
     sleep 4
     if [ -n "$(place '^Add to home screen$')" ]; then break; fi
-    adb shell input keyevent KEYCODE_BACK
+    adb shell am start -W -n "$app/.ui.MainActivity" --activity-clear-task > /dev/null
     sleep 4
-    adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
   done
 else
   for _ in 1 2 3; do
@@ -166,12 +166,6 @@ else
   press '^Table Tennis$'
 fi
 sleep 4
-# Some widgets first ask what to show.
-if [ -n "$(place '^Save$')" ]; then
-  adb shell input text Milk
-  press '^Save$'
-  sleep 3
-fi
 press '^Add to home screen$'
 sleep 8
 [ "$(process)" = "$started" ] || fail "The app closed while a widget was put on the home screen"
