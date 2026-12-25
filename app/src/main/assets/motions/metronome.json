@@ -1,0 +1,89 @@
+{
+  "name": "Metronome",
+  "size": [170, 170],
+  "loop": 10,
+  "data": {"pulse": {"type": "heart"}},
+  "let": {
+    "on": "has(pulse.value) && pulse.value > 0",
+    "bpm": "on ? clamp(pulse.value, 30, 230) : 60",
+    "at": "has(pulse.time) ? time(pulse.time, 'H') * 60 + time(pulse.time, 'm') * 1 : 0",
+    "today": "has(pulse.time) ? (time(pulse.time, 'D') * 1 == yearday ? 1 : 0) : 0",
+    "ago": "max(minutes - at, 0)",
+    "ink": "'#4B2A17'",
+    "swing": "(on ? 21 : 7) * sin(t * pi * bpm / 60)",
+    "w": "on ? 66 - 44 * clamp((bpm - 40) / 160, 0, 1) : 44"
+  },
+  "background": "#D5E2D0",
+  "draw": [
+    {"type": "circle", "cx": 85, "cy": 72, "r": 84, "fill": "#BFD3BE"},
+    {"type": "rect", "x": -80, "y": 128, "width": 330, "height": 140, "rx": 0, "fill": "#7FA08C"},
+    {
+      "type": "group",
+      "draw": [
+        {"type": "path", "d": "M66 12 Q68 8 73 8 L97 8 Q102 8 104 12 L133 146 Q134 152 128 152 L42 152 Q36 152 37 146 Z", "fill": "#6B3A1E"},
+        {"type": "path", "d": "M69 15 L101 15 L128 143 L42 143 Z", "fill": "#93552D"},
+        {"type": "path", "d": "M73 20 L97 20 L112 94 L58 94 Z", "fill": "#FBEFD6"},
+        {"type": "text", "x": 85, "y": 32, "text": "BPM", "size": 10.5, "weight": 800, "fill": "#8A5A34", "anchor": "middle"},
+        {
+          "type": "repeat",
+          "count": 8,
+          "draw": [{"type": "rect", "x": "85 - (i % 2 ? 5 : 9)", "y": "38 + i * 6.6", "width": "i % 2 ? 10 : 18", "height": 1.4, "rx": 0.7, "fill": "{ink}", "opacity": 0.5}]
+        },
+        {
+          "type": "group",
+          "draw": [
+            {"type": "rect", "x": -1.6, "y": -86, "width": 3.2, "height": 88, "rx": 1.6, "fill": "#B9BEC2"},
+            {"type": "rect", "x": -1.6, "y": -86, "width": 1.4, "height": 88, "rx": 0.7, "fill": "#F4F6F7"},
+            {"type": "path", "d": "M-11 -7 L11 -7 L8 7 L-8 7 Z", "translate": [0, "0 - w"], "fill": "#D9A23C", "stroke": "#D9A23C", "strokeWidth": 3, "join": "round"},
+            {"type": "rect", "x": -7, "y": "0 - w - 5", "width": 14, "height": 2, "rx": 1, "fill": "#FBE3A0"}
+          ],
+          "translate": [85, 100],
+          "rotate": "swing"
+        },
+        {"type": "path", "d": "M55 98 L115 98 L124 138 L46 138 Z", "fill": "#6B3A1E", "stroke": "#6B3A1E", "strokeWidth": 4, "join": "round"},
+        {"type": "text", "x": 85, "y": 133, "text": "{pulse.value|0}", "size": 42, "weight": 800, "fill": "#FBEFD6", "anchor": "middle", "if": "on"},
+        {"type": "text", "x": 85, "y": 116, "text": "No pulse", "size": 15, "weight": 800, "fill": "#FBEFD6", "anchor": "middle", "if": "!on"},
+        {"type": "text", "x": 85, "y": 132, "text": "measured yet", "size": 12.5, "weight": 700, "fill": "#FBEFD6", "anchor": "middle", "if": "!on"},
+        {"type": "rect", "x": 32, "y": 150, "width": 106, "height": 8, "rx": 4, "fill": "#4B2A17"}
+      ],
+      "scale": 0.9,
+      "pivot": [85, 8]
+    },
+    {
+      "type": "group",
+      "draw": [
+        {
+          "type": "group",
+          "draw": [
+            {"type": "text", "x": 85, "y": 158.5, "text": "just now", "size": 12.5, "weight": 700, "fill": "#16352A", "anchor": "middle", "if": "ago < 1"},
+            {"type": "text", "x": 85, "y": 158.5, "text": "{ago|0} min ago", "size": 12.5, "weight": 700, "fill": "#16352A", "anchor": "middle", "if": "ago >= 1 && ago < 60"},
+            {
+              "type": "text",
+              "x": 85,
+              "y": 158.5,
+              "text": "{floor(ago / 60)|0} h {ago % 60|0} min ago",
+              "size": 12.5,
+              "weight": 700,
+              "fill": "#16352A",
+              "anchor": "middle",
+              "if": "ago >= 60"
+            }
+          ],
+          "if": "on && today"
+        },
+        {
+          "type": "text",
+          "x": 85,
+          "y": 158.5,
+          "text": "{pulse.time|EEE} {pulse.time|time}",
+          "size": 12.5,
+          "weight": 700,
+          "fill": "#16352A",
+          "anchor": "middle",
+          "if": "on && !today && has(pulse.time)"
+        }
+      ]
+    },
+    {"type": "text", "x": 85, "y": 158.5, "text": "Ticks at your pulse", "size": 12.5, "weight": 700, "fill": "#16352A", "anchor": "middle", "if": "!on"}
+  ]
+}

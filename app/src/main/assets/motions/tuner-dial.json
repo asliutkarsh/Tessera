@@ -1,0 +1,41 @@
+{
+  "name": "Tuner dial",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "song": { "type": "music" } },
+  "let": {
+    "on": "song.playing",
+    "there": "has(song.title)",
+    "long": "song.total > 0",
+    "share": "long ? clamp(song_passed / max(song.total, 1), 0, 1) : there ? 0.5 : 0",
+    "needle": "30 + 300 * share",
+    "ink": "'#2B2A27'"
+  },
+  "draw": [
+    { "type": "rect", "x": 6, "y": 10, "width": 348, "height": 154, "rx": 22, "fill": "#CBC6BA" },
+    { "type": "rect", "x": 6, "y": 6, "width": 348, "height": 154, "rx": 22, "fill": "#F5F2EA" },
+    { "type": "rect", "x": 18, "y": 18, "width": 324, "height": 62, "rx": 12, "fill": "{ink}" },
+    { "type": "repeat", "count": 41, "draw": [
+      { "type": "line", "x1": "30 + i * 7.5", "x2": "30 + i * 7.5", "y1": 50, "y2": "i % 10 == 0 ? 36 : i % 5 == 0 ? 41 : 45", "stroke": "#F5F2EA", "strokeWidth": "i % 10 == 0 ? 2 : 1.2", "opacity": "i % 10 == 0 ? 1 : 0.7" }
+    ] },
+    { "type": "repeat", "if": "long", "count": 3, "draw": [ { "type": "text", "x": "105 + i * 75", "y": 69, "anchor": "middle", "text": "{song.total * (i + 1) / 4|m:ss}", "size": 12, "weight": 600, "fill": "#F5F2EA" } ] },
+    { "type": "text", "if": "long", "x": 28, "y": 69, "text": "0:00", "size": 12, "weight": 600, "fill": "#F5F2EA" },
+    { "type": "text", "if": "long", "x": 332, "y": 69, "anchor": "end", "text": "{song.total|m:ss}", "size": 12, "weight": 600, "fill": "#F5F2EA" },
+    { "type": "text", "if": "there && !long", "x": 332, "y": 69, "anchor": "end", "text": "Live", "size": 12, "weight": 600, "fill": "#F5F2EA" },
+    { "type": "circle", "if": "on", "cx": "needle", "cy": 48, "r": 34, "opacity": "0.55 + 0.2 * sin(t * pi)", "fill": { "radial": ["needle", 48, 34], "colors": ["#FF7A2E99", "#FF7A2E00"] } },
+    { "type": "line", "x1": "needle", "y1": 20, "x2": "needle", "y2": 78, "stroke": "#FF6B1F", "strokeWidth": 3.5, "cap": "round" },
+    { "type": "text", "x": 24, "y": 108, "text": "{there ? song.title : 'Nothing playing'}", "size": 20, "weight": 700, "fill": "{ink}", "maxWidth": 150 },
+    { "type": "text", "x": 24, "y": 128, "text": "{has(song.artist) ? song.artist : there ? song.app : 'Press the orange key'}", "size": "len(song.artist) > 18 ? 16 : 15", "weight": 500, "fill": "#5B5850", "maxWidth": 150 },
+    { "type": "repeat", "count": 14, "draw": [ { "type": "circle", "cx": "27 + i * 9", "cy": 145, "r": "on ? 1.4 + 2.4 * (0.5 + 0.5 * sin(t * pi * 5 / 3 - i * 0.8)) : 2", "fill": "{ink}" } ] },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "circle", "cx": "209 + i * 54", "cy": 120, "r": 24, "fill": "#CBC6BA" },
+      { "type": "circle", "cx": "209 + i * 54", "cy": "i == 1 && on ? 119 : 117", "r": 24, "fill": "{i == 1 ? '#FF6B1F' : ink}" },
+      { "type": "icon", "name": "{i == 0 ? 'previous' : i == 2 ? 'next' : on ? 'pause' : 'play'}", "cx": "209 + i * 54", "cy": "i == 1 && on ? 119 : 117", "size": 28, "fill": "#F5F2EA" }
+    ] }
+  ],
+  "taps": [
+    { "area": [0, 0, 360, 170], "do": "media:play", "label": "Play or pause" },
+    { "area": [182, 88, 54, 76], "do": "media:previous", "label": "Previous song" },
+    { "area": [290, 88, 64, 76], "do": "media:next", "label": "Next song" }
+  ]
+}

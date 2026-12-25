@@ -1,0 +1,59 @@
+{
+  "name": "Clear cassette",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "song": { "type": "music" } },
+  "let": {
+    "on": "song.playing",
+    "there": "has(song.title)",
+    "long": "song.total > 0",
+    "share": "long ? clamp(song_passed / max(song.total, 1), 0, 1) : 0.4",
+    "leftSpool": "sqrt(1500 - 1080 * share)",
+    "rightSpool": "sqrt(420 + 1080 * share)",
+    "turn": "song_passed * -60 + (on ? sin(t * pi / 6) * 0.5 : 0)"
+  },
+  "draw": [
+    { "type": "rect", "x": 6, "y": 10, "width": 268, "height": 154, "rx": 17, "fill": "#43307F" },
+    { "type": "rect", "x": 6, "y": 6, "width": 268, "height": 154, "rx": 17, "fill": { "linear": [6, 6, 274, 160], "colors": ["#B29BF3", "#8E72E0", "#A48AEE"] } },
+    { "type": "rect", "x": 11, "y": 11, "width": 258, "height": 144, "rx": 13, "stroke": "#D2C5FC", "strokeWidth": 1.5 },
+    { "type": "line", "x1": "93 - leftSpool", "y1": 103, "x2": 24.5, "y2": 146, "stroke": "#4A2C20", "strokeWidth": 2.5 },
+    { "type": "line", "x1": "187 + rightSpool", "y1": 103, "x2": 255.5, "y2": 146, "stroke": "#4A2C20", "strokeWidth": 2.5 },
+    { "type": "line", "x1": 30, "y1": 152, "x2": 250, "y2": 152, "stroke": "#4A2C20", "strokeWidth": 2.5 },
+    { "type": "circle", "cx": 92, "cy": 103, "r": "leftSpool", "fill": "#4A2C20" },
+    { "type": "circle", "cx": 92, "cy": 103, "r": "leftSpool - 5", "stroke": "#6B4433", "strokeWidth": 1.5 },
+    { "type": "circle", "cx": 188, "cy": 103, "r": "rightSpool", "fill": "#4A2C20" },
+    { "type": "circle", "cx": 188, "cy": 103, "r": "rightSpool - 5", "stroke": "#6B4433", "strokeWidth": 1.5 },
+    { "type": "repeat", "count": 2, "index": "k", "draw": [
+      { "type": "group", "translate": ["92 + k * 96", 103], "rotate": "turn + k * 25", "draw": [
+        { "type": "circle", "cx": 0, "cy": 0, "r": 17, "fill": "#D8FF4F" },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 11, "fill": "#43307F" },
+        { "type": "repeat", "count": 6, "draw": [ { "type": "line", "x1": 0, "y1": -13, "x2": 0, "y2": -6, "rotate": ["i * 60", 0, 0], "stroke": "#D8FF4F", "strokeWidth": 4 } ] }
+      ] },
+      { "type": "circle", "cx": "30 + k * 220", "cy": 146, "r": 6, "fill": "#D8FF4F" },
+      { "type": "circle", "cx": "30 + k * 220", "cy": 146, "r": 2, "fill": "#43307F" }
+    ] },
+    { "type": "path", "d": "M74 160 L82 134 L198 134 L206 160 Z", "fill": "#C3B1F8D9" },
+    { "type": "repeat", "count": 4, "draw": [ { "type": "circle", "cx": "98 + i * 28", "cy": "i % 3 ? 150 : 147", "r": "i % 3 ? 3 : 4", "fill": "#6A4FBE" } ] },
+    { "type": "rect", "x": 20, "y": 18, "width": 240, "height": 48, "rx": 6, "fill": "#FFFDF4" },
+    { "type": "image", "if": "has(song.cover)", "src": "song.cover", "x": 20, "y": 18, "width": 48, "height": 48, "rx": 6 },
+    { "type": "rect", "if": "!has(song.cover)", "x": 20, "y": 18, "width": 48, "height": 48, "rx": 6, "fill": "#FF7A5C" },
+    { "type": "icon", "if": "!has(song.cover)", "name": "music", "cx": 44, "cy": 42, "size": 30, "fill": "#FFFDF4" },
+    { "type": "text", "x": 78, "y": 39, "text": "{there ? song.title : 'Nothing playing'}", "size": 17, "weight": 800, "fill": "#2A1E52", "maxWidth": 172 },
+    { "type": "line", "x1": 78, "y1": 45, "x2": 250, "y2": 45, "stroke": "#FF7A5C", "strokeWidth": 1 },
+    { "type": "text", "x": 78, "y": 60, "text": "{has(song.artist) ? song.artist : there ? song.app : 'Put a tape in and press play'}", "size": "len(song.artist) > 23 ? 16 : 14", "weight": 600, "fill": "#4B3D78", "maxWidth": "there && long ? 132 : 172" },
+    { "type": "text", "if": "there && long", "x": 250, "y": 60, "anchor": "end", "text": "{song_passed|m:ss}", "size": 14, "weight": 700, "fill": "#2A1E52" },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "group", "translate": [0, "i == 1 && on ? 3 : 0"], "draw": [
+        { "type": "rect", "x": 284, "y": "8 + i * 53", "width": 70, "height": "i == 1 && on ? 46 : 49", "rx": 14, "fill": "{i == 1 ? '#8FB200' : '#43307F'}" },
+        { "type": "rect", "x": 284, "y": "6 + i * 53", "width": 70, "height": 45, "rx": 14, "fill": "{i == 1 ? '#D8FF4F' : '#A48AEE'}" },
+        { "type": "icon", "name": "{i == 0 ? 'next' : i == 2 ? 'previous' : on ? 'pause' : 'play'}", "cx": 319, "cy": "28.5 + i * 53", "size": 30, "fill": "#2A1E52" }
+      ] }
+    ] }
+  ],
+  "taps": [
+    { "area": [0, 0, 280, 170], "do": "media:play", "label": "Play or pause" },
+    { "area": [280, 0, 80, 57], "do": "media:next", "label": "Next song" },
+    { "area": [280, 57, 80, 53], "do": "media:play", "label": "Play or pause" },
+    { "area": [280, 110, 80, 60], "do": "media:previous", "label": "Previous song" }
+  ]
+}

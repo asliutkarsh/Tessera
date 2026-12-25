@@ -192,7 +192,7 @@ class Parser {
   call(name, list) {
     const all = { known: (scope) => list.every((it) => it.known(scope)), moves: (scope) => list.some((it) => it.moves(scope)) }
     const own = this.functions[`${name}/${list.length}`]
-    if (own) return { known: () => true, moves: () => name === 'until' || name === 'clock', of: (scope) => own(...list.map((it) => it.of(scope))) }
+    if (own) return { known: () => true, moves: () => name === 'until' || name === 'since' || name === 'clock', of: (scope) => own(...list.map((it) => it.of(scope))) }
     if (name === 'has' && list.length === 1) return { known: () => true, moves: () => false, of: (scope) => truth(list[0].of(scope) !== undefined) }
     if (name === 'len') return { known: () => true, moves: () => false, of: (scope) => size(list[0].of(scope)) }
     if (name === 'rnd') {

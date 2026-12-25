@@ -1,0 +1,39 @@
+{
+  "name": "Cover tile",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "song": { "type": "music" } },
+  "let": {
+    "glass": "dark ? '#16151CDB' : '#FFFFFFDB'",
+    "ink": "dark ? '#FFFFFF' : '#17161C'",
+    "soft": "dark ? '#D6D3DE' : '#45424E'",
+    "on": "song.playing",
+    "there": "has(song.title)",
+    "long": "song.total > 0",
+    "share": "long ? clamp(song_passed / max(song.total, 1), 0, 1) : there ? 1 : 0"
+  },
+  "background": { "linear": [0, 0, 170, 170], "colors": ["#FF9A76", "#D8507E", "#6B3FA0"] },
+  "draw": [
+    { "type": "group", "if": "!has(song.cover)", "draw": [
+      { "type": "repeat", "count": 5, "draw": [ { "type": "circle", "cx": 85, "cy": 56, "r": "30 + i * 26 + (on ? 6 * sin(t * pi / 3 - i * 0.7) : 0)", "stroke": "#FFFFFF", "strokeWidth": 9, "opacity": "0.2 - i * 0.035" } ] },
+      { "type": "icon", "name": "music", "cx": 83, "cy": 56, "size": 44, "fill": "#FFFFFF" }
+    ] },
+    { "type": "group", "if": "has(song.cover)", "pivot": [85, 60], "scale": "1.06 + (on ? 0.05 * sin(t * pi / 6) : 0)", "draw": [
+      { "type": "image", "src": "song.cover", "x": "left", "y": "top", "width": "width - 2 * left", "height": "height - 2 * top" }
+    ] },
+    { "type": "group", "clip": { "type": "rect", "x": "left", "y": 108, "width": 400, "height": 200 }, "draw": [
+      { "type": "group", "if": "has(song.cover)", "pivot": [85, 150], "scale": 5, "draw": [ { "type": "image", "src": "song.cover", "x": 0, "y": 65, "width": 170, "height": 170 } ] },
+      { "type": "rect", "x": "left", "y": 108, "width": 400, "height": 200, "fill": "{glass}" }
+    ] },
+    { "type": "rect", "if": "there", "x": "left", "y": 105, "width": 400, "height": 4, "fill": "#FFFFFF66" },
+    { "type": "rect", "if": "there", "x": "left", "y": 105, "width": "(right - left) * share", "height": 4, "fill": "#FF6A4D" },
+    { "type": "text", "x": 16, "y": 136, "text": "{there ? song.title : 'Nothing playing'}", "size": 16, "weight": 800, "fill": "{ink}", "maxWidth": 98 },
+    { "type": "text", "x": 16, "y": 153, "text": "{has(song.artist) ? song.artist : there ? song.app : 'Tap to play'}", "size": "len(song.artist) > 13 ? 16 : 14", "weight": 500, "fill": "{soft}", "maxWidth": 98 },
+    { "type": "circle", "cx": 138, "cy": 139, "r": 20, "fill": "{ink}" },
+    { "type": "icon", "if": "!on", "name": "play", "cx": 138, "cy": 139, "size": 25, "fill": "{dark ? '#17161C' : '#FFFFFF'}" },
+    { "type": "repeat", "if": "on", "count": 3, "draw": [
+      { "type": "line", "x1": "131 + i * 7", "x2": "131 + i * 7", "y1": "139 - 5.5 - 3.5 * sin(t * pi * (5 + 2 * i) / 6 + i * 2.3 + 0.6)", "y2": "139 + 5.5 + 3.5 * sin(t * pi * (5 + 2 * i) / 6 + i * 2.3 + 0.6)", "stroke": "{dark ? '#17161C' : '#FFFFFF'}", "strokeWidth": 4, "cap": "round" }
+    ] }
+  ],
+  "taps": [ { "do": "media:play", "label": "Play or pause" } ]
+}

@@ -1,0 +1,58 @@
+{
+  "name": "Concert ticket",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "song": { "type": "music" } },
+  "let": {
+    "paper": "'#FFF1D6'",
+    "red": "'#FF4F3F'",
+    "blue": "'#1E2F87'",
+    "on": "song.playing",
+    "there": "has(song.title)",
+    "long": "song.total > 0",
+    "isLong": "there && len(song.title) > 22",
+    "ticket": "'M18 8 L265 8 A11 11 0 0 0 287 8 L342 8 A12 12 0 0 1 354 20 L354 150 A12 12 0 0 1 342 162 L287 162 A11 11 0 0 0 265 162 L18 162 A12 12 0 0 1 6 150 L6 20 A12 12 0 0 1 18 8 Z'"
+  },
+  "draw": [
+    { "type": "group", "clip": "{ticket}", "draw": [
+      { "type": "rect", "x": 0, "y": 0, "width": 360, "height": 170, "fill": "{paper}" },
+      { "type": "group", "if": "!has(song.cover)", "clip": { "type": "rect", "x": 0, "y": 0, "width": 106, "height": 170 }, "draw": [
+        { "type": "rect", "x": 0, "y": 0, "width": 106, "height": 170, "fill": "{red}" },
+        { "type": "group", "translate": [56, 85], "rotate": "on ? t * 5 : 0", "draw": [
+          { "type": "repeat", "count": 12, "draw": [ { "type": "path", "d": "M0 0 L-13 -120 L13 -120 Z", "rotate": "i * 30", "fill": "#FF8A6B" } ] }
+        ] },
+        { "type": "circle", "cx": 56, "cy": 85, "r": 34, "fill": "{paper}" },
+        { "type": "icon", "name": "mic", "cx": 56, "cy": 85, "size": 42, "fill": "{blue}" }
+      ] },
+      { "type": "image", "if": "has(song.cover)", "src": "song.cover", "x": -28, "y": 6, "width": 160, "height": 160 },
+      { "type": "rect", "if": "has(song.cover)", "x": 106, "y": 0, "width": 40, "height": 170, "fill": "{paper}" },
+      { "type": "rect", "x": 103, "y": 0, "width": 5, "height": 170, "fill": "{red}" },
+      { "type": "rect", "x": 276, "y": 0, "width": 100, "height": 170, "fill": "{blue}" }
+    ] },
+    { "type": "repeat", "count": 11, "draw": [ { "type": "circle", "cx": 276, "cy": "30 + i * 11", "r": 2.2, "fill": "{paper}" } ] },
+    { "type": "text", "x": 120, "y": 31, "text": "{on ? 'ON STAGE NOW' : there ? 'INTERVAL' : 'DOORS OPEN'}", "size": 12, "weight": 800, "fill": "{red}" },
+    { "type": "circle", "if": "on", "cx": 257, "cy": 27, "r": "4 + sin(t * pi)", "fill": "{red}" },
+    { "type": "text", "if": "!isLong", "x": 120, "y": 57, "text": "{there ? song.title : 'Nothing playing'}", "size": 23, "weight": 900, "font": "serif", "fill": "{blue}", "maxWidth": 144 },
+    { "type": "text", "if": "isLong", "x": 120, "y": 47, "text": "{song.title}", "size": "len(song.title) > 30 ? 16 : 15", "weight": 900, "font": "serif", "fill": "{blue}", "maxWidth": 144, "lines": 2 },
+    { "type": "line", "x1": 120, "y1": 67, "x2": 262, "y2": 67, "stroke": "{red}", "strokeWidth": 2 },
+    { "type": "text", "x": 120, "y": 85, "text": "{has(song.artist) ? 'with ' + song.artist : there ? 'on ' + song.app : 'Press play to begin'}", "size": "len(song.artist) > 17 ? 16 : 15", "weight": 600, "fill": "{blue}", "maxWidth": 142 },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "circle", "cx": "144 + i * 48", "cy": 127, "r": "i == 1 ? 25 : 20", "fill": "{i == 1 ? red : blue}" },
+      { "type": "icon", "name": "{i == 0 ? 'previous' : i == 2 ? 'next' : on ? 'pause' : 'play'}", "cx": "144 + i * 48", "cy": 127, "size": "i == 1 ? 32 : 24", "fill": "{paper}" }
+    ] },
+    { "type": "text", "if": "there && long", "x": 317, "y": 38, "anchor": "middle", "text": "{song_passed|m:ss}", "size": 19, "weight": 900, "font": "serif", "fill": "{paper}", "maxWidth": 56 },
+    { "type": "text", "if": "there && long", "x": 317, "y": 55, "anchor": "middle", "text": "of {song.total|m:ss}", "size": 12, "weight": 600, "fill": "{paper}", "maxWidth": 60 },
+    { "type": "text", "if": "there && !long", "x": 317, "y": 45, "anchor": "middle", "text": "Live", "size": 19, "weight": 900, "font": "serif", "fill": "{paper}" },
+    { "type": "text", "if": "!there", "x": 317, "y": 45, "anchor": "middle", "text": "Admit one", "size": 13, "weight": 800, "font": "serif", "fill": "{paper}", "maxWidth": 62 },
+    { "type": "group", "clip": { "type": "rect", "x": 288, "y": 66, "width": 62, "height": 78 }, "draw": [
+      { "type": "repeat", "count": 9, "draw": [
+        { "type": "rect", "x": "293 + i * 5.7", "y": "on ? 144 - (22 + rnd(i) * 14 + 34 * (0.5 + 0.5 * sin(t * pi * (3 + i % 4) / 3 + i * 2.1))) : 84", "width": "1.6 + 2.2 * rnd(i + 5)", "height": 80, "fill": "{paper}" }
+      ] }
+    ] }
+  ],
+  "taps": [
+    { "area": [0, 0, 360, 170], "do": "media:play", "label": "Play or pause" },
+    { "area": [116, 100, 52, 66], "do": "media:previous", "label": "Previous song" },
+    { "area": [216, 100, 54, 66], "do": "media:next", "label": "Next song" }
+  ]
+}

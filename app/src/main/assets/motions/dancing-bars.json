@@ -1,0 +1,31 @@
+{
+  "name": "Dancing bars",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "song": { "type": "music" } },
+  "let": {
+    "panel": "dark ? '@primary900' : '@primary100'",
+    "ink": "dark ? '@primary50' : '@primary900'",
+    "soft": "dark ? '@primary200' : '@primary700'",
+    "bar": "dark ? '@primary200' : '@primary600'",
+    "barInk": "dark ? '@primary900' : '@primary50'",
+    "high": "dark ? '@third200' : '@third600'",
+    "rest": "dark ? '@primary700' : '@primary200'",
+    "on": "song.playing",
+    "there": "has(song.title)"
+  },
+  "draw": [
+    { "type": "rect", "x": 6, "y": 6, "width": 158, "height": 158, "rx": 50, "fill": "{panel}" },
+    { "type": "repeat", "if": "on", "count": 5, "draw": [
+      { "type": "line", "x1": "33 + i * 26", "x2": "33 + i * 26", "y1": "63 - 9 - (i == 2 ? 28 : i % 2 ? 23 : 17) * (0.5 + 0.38 * sin(t * pi * (5 + i % 3 * 2) / 6 + i * 2.6 + 0.7) + 0.12 * sin(t * pi * (11 - i) / 6 + i))", "y2": "63 + 9 + (i == 2 ? 28 : i % 2 ? 23 : 17) * (0.5 + 0.38 * sin(t * pi * (5 + i % 3 * 2) / 6 + i * 2.6 + 0.7) + 0.12 * sin(t * pi * (11 - i) / 6 + i))", "stroke": "{i % 2 ? high : bar}", "strokeWidth": 19, "cap": "round" }
+    ] },
+    { "type": "group", "if": "!on", "draw": [
+      { "type": "repeat", "count": 5, "draw": [ { "type": "circle", "if": "i != 2", "cx": "i < 2 ? 26 + i * 23 : 98 + (i - 2) * 23", "cy": 63, "r": 8, "fill": "{rest}" } ] },
+      { "type": "circle", "cx": 85, "cy": 63, "r": 25, "fill": "{bar}" },
+      { "type": "icon", "name": "play", "cx": 85, "cy": 63, "size": 32, "fill": "{barInk}" }
+    ] },
+    { "type": "text", "x": 85, "y": 125, "anchor": "middle", "text": "{there ? song.title : 'Nothing playing'}", "size": 17, "weight": 800, "fill": "{ink}", "maxWidth": 132 },
+    { "type": "text", "x": 85, "y": 143, "anchor": "middle", "text": "{has(song.artist) ? song.artist : there ? song.app : 'Tap to play'}", "size": "len(song.artist) > 14 ? 16 : 15", "weight": 600, "fill": "{soft}", "maxWidth": 116 }
+  ],
+  "taps": [ { "do": "media:play", "label": "Play or pause" } ]
+}

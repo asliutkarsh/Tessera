@@ -1,0 +1,101 @@
+{
+  "name": "Seven days of sport",
+  "size": [360, 170],
+  "loop": 12,
+  "data": {"sport": {"type": "workouts", "goal": 150}},
+  "let": {
+    "on": "has(sport.value) && (sport.value > 0 || has(sport.items[0]))",
+    "goal": "has(sport.goal) ? max(sport.goal, 1) : 150",
+    "ed": "365 * (year - 1970) + floor((year - 1969) / 4) - floor((year - 1901) / 100) + floor((year - 1601) / 400) + yearday - 1",
+    "n": "len(sport.history)",
+    "top": "on ? max(max(sport.history), 45) : 45",
+    "panel": "dark ? '@neutral800' : '@neutral50'",
+    "ink": "dark ? '@neutral50' : '@neutral900'",
+    "dot": "dark ? '@primary200' : '@primary600'",
+    "onDot": "dark ? '@primary900' : '@primary50'",
+    "now": "dark ? '@third200' : '@third600'",
+    "onNow": "dark ? '@third900' : '@third50'",
+    "free": "dark ? '@neutral600' : '@neutral300'",
+    "chip": "dark ? '@third800' : '@third100'",
+    "onChip": "dark ? '@third50' : '@third900'"
+  },
+  "draw": [
+    {"type": "rect", "x": 4, "y": 4, "width": 352, "height": 162, "rx": 46, "fill": "{panel}"},
+    {"type": "text", "x": 28, "y": 56, "text": "{sport.value|0}", "size": 44, "weight": 800, "fill": "{ink}", "if": "on"},
+    {"type": "text", "x": "28 + (sport.value > 99 ? 82 : (sport.value > 9 ? 56 : 30))", "y": 40, "text": "minutes", "size": 14, "weight": 700, "fill": "{ink}", "if": "on"},
+    {
+      "type": "text",
+      "x": "28 + (sport.value > 99 ? 82 : (sport.value > 9 ? 56 : 30))",
+      "y": 56,
+      "text": "of {goal|0} this week",
+      "size": 14,
+      "weight": 600,
+      "fill": "{ink}",
+      "opacity": 0.8,
+      "if": "on"
+    },
+    {"type": "text", "x": 28, "y": 46, "text": "No sport recorded yet", "size": 22, "weight": 800, "fill": "{ink}", "maxWidth": 300, "if": "!on"},
+    {"type": "text", "x": 28, "y": 66, "text": "The longer you move, the bigger the dot", "size": 13.5, "weight": 600, "fill": "{ink}", "opacity": 0.8, "if": "!on"},
+    {
+      "type": "group",
+      "draw": [
+        {"type": "rect", "x": 0, "y": -18, "width": "92", "height": 36, "rx": 18, "fill": "{chip}"},
+        {"type": "icon", "name": "{has(sport.items[0].icon) ? sport.items[0].icon : 'run'}", "cx": 20, "cy": 0, "size": 20, "fill": "{onChip}"},
+        {
+          "type": "text",
+          "x": 36,
+          "y": 5,
+          "text": "{has(sport.items[0].minutes) ? '' + round(sport.items[0].minutes) + ' min' : ''}",
+          "size": 14,
+          "weight": 700,
+          "fill": "{onChip}",
+          "maxWidth": 50
+        }
+      ],
+      "translate": [242, 43],
+      "if": "on && has(sport.items[0])"
+    },
+    {
+      "type": "repeat",
+      "count": 7,
+      "draw": [
+        {
+          "type": "group",
+          "draw": [
+            {"type": "circle", "cx": 0, "cy": 0, "r": "5 + 0.7 * sin(t * pi / 3 + i)", "fill": "{free}", "if": "!(on && sport.history[i + n - 7] > 0)"},
+            {
+              "type": "group",
+              "draw": [
+                {
+                  "type": "flower",
+                  "cx": 0,
+                  "cy": 0,
+                  "r": "max(22.5 * sqrt(sport.history[i + n - 7] / top), 9)",
+                  "petals": 10,
+                  "depth": 0.09,
+                  "fill": "{i == 6 ? now : dot}",
+                  "rotate": "t * (i % 2 ? 6 : -6)",
+                  "scale": "1 + 0.02 * sin(t * pi / 3 + i)"
+                },
+                {
+                  "type": "text",
+                  "x": 0,
+                  "y": 5.5,
+                  "text": "{sport.history[i + n - 7]|0}",
+                  "size": 15,
+                  "weight": 800,
+                  "fill": "{i == 6 ? onNow : onDot}",
+                  "anchor": "middle",
+                  "if": "sport.history[i + n - 7] / top > 0.3"
+                }
+              ],
+              "if": "on && sport.history[i + n - 7] > 0"
+            }
+          ],
+          "translate": ["42 + i * 46", 104]
+        },
+        {"type": "text", "x": "42 + i * 46", "y": 150, "text": "{(ed + i - 6) * 86400 + 43200|EEE}", "size": 12.5, "weight": "i == 6 ? 800 : 600", "fill": "{ink}", "anchor": "middle"}
+      ]
+    }
+  ]
+}

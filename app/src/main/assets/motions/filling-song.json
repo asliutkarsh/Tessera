@@ -1,0 +1,40 @@
+{
+  "name": "Filling song",
+  "size": [360, 170],
+  "loop": 12,
+  "data": { "song": { "type": "music" } },
+  "let": {
+    "panel": "dark ? '@third900' : '@third100'",
+    "sea": "dark ? '@third700' : '@third300'",
+    "foam": "dark ? '@third800' : '@third200'",
+    "ink": "dark ? '@third50' : '@third900'",
+    "side": "dark ? '@primary200' : '@primary600'",
+    "sideInk": "dark ? '@primary900' : '@primary50'",
+    "on": "song.playing",
+    "there": "has(song.title)",
+    "long": "song.total > 0",
+    "share": "long ? clamp(song_passed / max(song.total, 1), 0, 1) : there ? 1.1 : -0.1",
+    "edge": "'M-250 0 L0 0 C9.3 13.1 9.3 22.9 0 36 C-9.3 49.1 -9.3 58.9 0 72 C9.3 85.1 9.3 94.9 0 108 C-9.3 121.1 -9.3 130.9 0 144 C9.3 157.1 9.3 166.9 0 180 C-9.3 193.1 -9.3 202.9 0 216 C9.3 229.1 9.3 238.9 0 252 L-250 252 Z'"
+  },
+  "draw": [
+    { "type": "path", "d": "M56 33 A52 52 0 0 0 56 137 A10 10 0 0 0 66 127 L66 43 A10 10 0 0 0 56 33 Z", "fill": "{side}" },
+    { "type": "icon", "name": "previous", "cx": 37, "cy": 85, "size": 34, "fill": "{sideInk}" },
+    { "type": "path", "d": "M304 33 A52 52 0 0 1 304 137 A10 10 0 0 1 294 127 L294 43 A10 10 0 0 1 304 33 Z", "fill": "{side}" },
+    { "type": "icon", "name": "next", "cx": 323, "cy": 85, "size": 34, "fill": "{sideInk}" },
+    { "type": "group", "clip": { "type": "rect", "x": 72, "y": 33, "width": 216, "height": 104, "rx": 14 }, "draw": [
+      { "type": "rect", "x": 72, "y": 33, "width": 216, "height": 104, "fill": "{panel}" },
+      { "type": "path", "if": "on", "translate": ["80 + 208 * share", "33 - fract(t / 6 + 0.4) * 72"], "d": "{edge}", "fill": "{foam}" },
+      { "type": "path", "translate": ["72 + 208 * share", "on ? 33 - 72 + fract(t / 4) * 72 : -39"], "d": "{edge}", "fill": "{sea}" }
+    ] },
+    { "type": "text", "x": 90, "y": 66, "text": "{there ? song.title : 'Nothing playing'}", "size": 22, "weight": 800, "fill": "{ink}", "maxWidth": 182 },
+    { "type": "text", "x": 90, "y": 86, "text": "{has(song.artist) ? song.artist : there ? song.app : 'Tap here to start'}", "size": "len(song.artist) > 22 ? 16 : 15", "weight": 600, "fill": "{ink}", "maxWidth": 182 },
+    { "type": "icon", "name": "{on ? 'pause' : 'play'}", "cx": 101, "cy": 113, "size": 28, "fill": "{ink}" },
+    { "type": "text", "if": "there && long", "x": 272, "y": 118, "anchor": "end", "text": "{song_passed|m:ss}", "size": 15, "weight": 700, "fill": "{ink}" },
+    { "type": "text", "if": "there && !long", "x": 272, "y": 118, "anchor": "end", "text": "Live", "size": 15, "weight": 700, "fill": "{ink}" }
+  ],
+  "taps": [
+    { "area": [69, 33, 222, 104], "do": "media:play", "label": "Play or pause" },
+    { "area": [4, 33, 65, 104], "do": "media:previous", "label": "Previous song" },
+    { "area": [291, 33, 65, 104], "do": "media:next", "label": "Next song" }
+  ]
+}

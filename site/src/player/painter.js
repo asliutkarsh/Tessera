@@ -42,6 +42,7 @@ export class Painter {
       'date/2': (value, pattern) => this.date(value, String(pattern)),
       'time/2': (value, pattern) => this.date(value, String(pattern)),
       'until/1': (value) => Math.max(((readDate(value)?.getTime() ?? 0) - this.frame.now) / 1000, 0),
+      'since/1': (value) => Math.max((this.frame.now - (readDate(value)?.getTime() ?? this.frame.now)) / 1000, 0),
       'clock/1': (pattern) => this.clock(String(pattern)),
       'upper/1': (text) => String(text ?? MISSING).toUpperCase(),
       'lower/1': (text) => String(text ?? MISSING).toLowerCase(),

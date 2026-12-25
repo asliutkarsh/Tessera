@@ -1,0 +1,168 @@
+{
+  "name": "Pulse of the day",
+  "size": [360, 360],
+  "loop": 10,
+  "data": {"pulse": {"type": "heart"}},
+  "let": {
+    "on": "has(pulse.value) && pulse.value > 0",
+    "bpm": "on ? clamp(pulse.value, 30, 230) : 60",
+    "at": "has(pulse.time) ? time(pulse.time, 'H') * 60 + time(pulse.time, 'm') * 1 : 0",
+    "today": "has(pulse.time) ? (time(pulse.time, 'D') * 1 == yearday ? 1 : 0) : 0",
+    "ago": "max(minutes - at, 0)",
+    "n": "len(pulse.hours)",
+    "charted": "has(pulse.hours) && n > 1",
+    "last": "charted ? time(pulse.hours[-1].time, 'H') * 1 : 0",
+    "lo": "charted ? floor((min(pulse.hours, 'low') - 4) / 20) * 20 : 40",
+    "hi": "charted ? max(ceil((max(pulse.hours, 'high') + 2) / 20) * 20, lo + 40) : 140",
+    "step": "hi - lo > 100 ? 40 : 20",
+    "u": "fract(t * bpm / 60)",
+    "beat": "0.17 * pulse(clamp(u / 0.3, 0, 1)) + 0.08 * pulse(clamp((u - 0.32) / 0.26, 0, 1))",
+    "panel": "dark ? '@neutral800' : '@neutral50'",
+    "ink": "dark ? '@neutral50' : '@neutral900'",
+    "line": "dark ? '@neutral700' : '@neutral200'",
+    "head": "dark ? '@primary200' : '@primary600'",
+    "onHead": "dark ? '@primary900' : '@primary50'",
+    "bar": "dark ? '@primary600' : '@primary200'",
+    "mid": "dark ? '@primary100' : '@primary700'",
+    "side": "dark ? '@third800' : '@third100'",
+    "onSide": "dark ? '@third50' : '@third900'",
+    "heart": "'M0 13 C-4 10 -14 4 -14 -4.5 C-14 -9.5 -10.5 -12 -7 -12 C-3.8 -12 -1.3 -10.2 0 -7.8 C1.3 -10.2 3.8 -12 7 -12 C10.5 -12 14 -9.5 14 -4.5 C14 4 4 10 0 13 Z'"
+  },
+  "draw": [
+    {"type": "rect", "x": 8, "y": 8, "width": 226, "height": 88, "rx": 44, "fill": "{head}"},
+    {"type": "path", "d": "{heart}", "translate": [50, 53], "scale": "1.35 * (1 + beat)", "fill": "{onHead}"},
+    {"type": "text", "x": 84, "y": 73, "text": "{pulse.value|0}", "size": 58, "weight": 800, "fill": "{onHead}", "if": "on"},
+    {"type": "text", "x": "84 + (pulse.value > 99 ? 106 : 72)", "y": 73, "text": "bpm", "size": 16, "weight": 700, "fill": "{onHead}", "if": "on"},
+    {"type": "text", "x": 84, "y": 52, "text": "No pulse", "size": 23, "weight": 800, "fill": "{onHead}", "if": "!on"},
+    {"type": "text", "x": 84, "y": 74, "text": "measured yet", "size": 17, "weight": 700, "fill": "{onHead}", "if": "!on"},
+    {"type": "rect", "x": 242, "y": 8, "width": 110, "height": 88, "rx": 36, "fill": "{side}"},
+    {
+      "type": "group",
+      "draw": [
+        {"type": "text", "x": 297, "y": 49, "text": "{floor(ago)|0}", "size": 30, "weight": 800, "fill": "{onSide}", "anchor": "middle", "if": "ago < 60"},
+        {"type": "text", "x": 297, "y": 70, "text": "minutes ago", "size": 13, "weight": 600, "fill": "{onSide}", "anchor": "middle", "if": "ago < 60"},
+        {"type": "text", "x": 297, "y": 49, "text": "{floor(ago / 60)|0} h {ago % 60|0}", "size": 26, "weight": 800, "fill": "{onSide}", "anchor": "middle", "if": "ago >= 60"},
+        {"type": "text", "x": 297, "y": 70, "text": "min ago", "size": 13, "weight": 600, "fill": "{onSide}", "anchor": "middle", "if": "ago >= 60"}
+      ],
+      "if": "on && today"
+    },
+    {
+      "type": "group",
+      "draw": [
+        {"type": "text", "x": 297, "y": 49, "text": "{pulse.time|EEE}", "size": 26, "weight": 800, "fill": "{onSide}", "anchor": "middle"},
+        {"type": "text", "x": 297, "y": 70, "text": "{pulse.time|time}", "size": 14, "weight": 600, "fill": "{onSide}", "anchor": "middle"}
+      ],
+      "if": "on && !today"
+    },
+    {"type": "icon", "name": "clock", "cx": 297, "cy": 52, "size": 34, "fill": "{onSide}", "if": "!on"},
+    {"type": "rect", "x": 8, "y": 104, "width": 344, "height": "has(pulse.average) ? 196 : 248", "rx": 36, "fill": "{panel}"},
+    {
+      "type": "group",
+      "draw": [
+        {
+          "type": "repeat",
+          "count": 6,
+          "draw": [
+            {"type": "rect", "x": 26, "y": "(278 - 128 * (lo + step * i - lo) / (hi - lo)) - 0.6", "width": 284, "height": 1.2, "rx": 0, "fill": "{line}", "if": "lo + step * i <= hi"},
+            {
+              "type": "text",
+              "x": 340,
+              "y": "(278 - 128 * (lo + step * i - lo) / (hi - lo)) + 4",
+              "text": "{lo + step * i}",
+              "size": 12,
+              "weight": 600,
+              "fill": "{ink}",
+              "anchor": "end",
+              "opacity": 0.75,
+              "if": "lo + step * i <= hi"
+            }
+          ]
+        },
+        {
+          "type": "repeat",
+          "over": "pulse.hours",
+          "as": "h",
+          "count": 24,
+          "draw": [
+            {
+              "type": "rect",
+              "x": "(300 - ((last - time(h.time, 'H') * 1 + 24) % 24) * 11.8) - 4.2",
+              "y": "(278 - 128 * (h.high - lo) / (hi - lo))",
+              "width": 8.4,
+              "height": "max((278 - 128 * (h.low - lo) / (hi - lo)) - (278 - 128 * (h.high - lo) / (hi - lo)), 8.4)",
+              "rx": 4.2,
+              "fill": "{i == n - 1 ? head : bar}"
+            },
+            {
+              "type": "circle",
+              "cx": "(300 - ((last - time(h.time, 'H') * 1 + 24) % 24) * 11.8)",
+              "cy": "(278 - 128 * (h.average - lo) / (hi - lo))",
+              "r": "i == n - 1 ? 2.6 + 0.8 * sin(t * pi) : 2.4",
+              "fill": "{i == n - 1 ? onHead : mid}"
+            }
+          ]
+        },
+        {
+          "type": "repeat",
+          "count": 4,
+          "draw": [
+            {
+              "type": "text",
+              "x": "300 - i * 6 * 11.8",
+              "y": 294,
+              "text": "{('2020-01-01T' + (((last - i * 6 + 48) % 24) < 10 ? '0' : '') + ((last - i * 6 + 48) % 24) + ':00')|time}",
+              "size": 12,
+              "weight": 600,
+              "fill": "{ink}",
+              "anchor": "middle",
+              "opacity": 0.75
+            }
+          ]
+        }
+      ],
+      "if": "charted"
+    },
+    {
+      "type": "group",
+      "draw": [
+        {
+          "type": "repeat",
+          "count": 24,
+          "draw": [
+            {
+              "type": "rect",
+              "x": "28.6 + i * 11.8 - 4.2",
+              "y": "206 - (14 + 18 * rnd(i)) - 3 * sin(t * pi / 2.5 + i * 0.5)",
+              "width": 8.4,
+              "height": "28 + 36 * rnd(i)",
+              "rx": 4.2,
+              "fill": "{bar}"
+            }
+          ]
+        },
+        {"type": "text", "x": 180, "y": 290, "text": "Your day will show here, hour by hour", "size": 14, "weight": 600, "fill": "{ink}", "anchor": "middle"}
+      ],
+      "if": "!charted"
+    },
+    {"type": "text", "x": 26, "y": 132, "text": "The last 24 hours", "size": 15, "weight": 700, "fill": "{ink}", "if": "charted"},
+    {
+      "type": "group",
+      "draw": [
+        {"type": "repeat", "count": 3, "draw": [{"type": "rect", "x": "8 + i * 116.5", "y": 308, "width": 111, "height": 44, "rx": 22, "fill": "{side}"}]},
+        {"type": "text", "x": 63.5, "y": 335, "text": "Resting {pulse.resting|0}", "size": 15, "weight": 700, "fill": "{onSide}", "anchor": "middle"},
+        {"type": "text", "x": 180, "y": 335, "text": "Average {pulse.average|0}", "size": 15, "weight": 700, "fill": "{onSide}", "anchor": "middle", "maxWidth": 96},
+        {"type": "text", "x": 296.5, "y": 335, "text": "{pulse.low|0} to {pulse.high|0}", "size": 15, "weight": 700, "fill": "{onSide}", "anchor": "middle", "maxWidth": 96}
+      ],
+      "if": "has(pulse.resting) && has(pulse.average)"
+    },
+    {
+      "type": "group",
+      "draw": [
+        {"type": "repeat", "count": 2, "draw": [{"type": "rect", "x": "8 + i * 174.5", "y": 308, "width": 169.5, "height": 44, "rx": 22, "fill": "{side}"}]},
+        {"type": "text", "x": 92.7, "y": 335, "text": "Average {pulse.average|0}", "size": 15, "weight": 700, "fill": "{onSide}", "anchor": "middle", "maxWidth": 150},
+        {"type": "text", "x": 267.2, "y": 335, "text": "{pulse.low|0} to {pulse.high|0}", "size": 15, "weight": 700, "fill": "{onSide}", "anchor": "middle", "maxWidth": 150}
+      ],
+      "if": "!has(pulse.resting) && has(pulse.average)"
+    }
+  ]
+}

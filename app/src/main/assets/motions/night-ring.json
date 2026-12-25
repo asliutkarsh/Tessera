@@ -1,0 +1,96 @@
+{
+  "name": "Around the night",
+  "size": [170, 170],
+  "loop": 12,
+  "data": {"night": {"type": "sleep", "goal": 8}},
+  "let": {
+    "on": "has(night.value) && night.value > 0",
+    "mins": "round(night.value * 60)",
+    "H": "floor(mins / 60)",
+    "M": "mins % 60",
+    "slept": "'' + H + ' h' + (M > 0 ? ' ' + M + ' min' : '')",
+    "staged": "has(night.stages) && len(night.stages) > 1",
+    "from": "has(night.start) ? ((time(night.start, 'H') % 12) * 60 + time(night.start, 'm') * 1) / 2 : 0",
+    "turn": "has(night.start) ? min(((time(night.end, 'H') * 60 + time(night.end, 'm') * 1 - time(night.start, 'H') * 60 - time(night.start, 'm') * 1 + 1440) % 1440) / 2, 354) : 0",
+    "panel": "dark ? '@primary900' : '@primary100'",
+    "ink": "dark ? '@primary50' : '@primary900'",
+    "track": "dark ? '@primary700' : '@primary200'",
+    "deep": "dark ? '@primary200' : '@primary700'",
+    "light": "dark ? '@primary400' : '@primary400'",
+    "rem": "dark ? '@third300' : '@third500'",
+    "awake": "dark ? '@primary50' : '@primary900'",
+    "q": "fract(t / 12)"
+  },
+  "draw": [
+    {"type": "circle", "cx": 85, "cy": 85, "r": 83, "fill": "{panel}"},
+    {
+      "type": "repeat",
+      "count": 4,
+      "draw": [
+        {
+          "type": "text",
+          "x": "85 + 73.5 * sin(i * pi / 2)",
+          "y": "85 - 73.5 * cos(i * pi / 2) + 4.2",
+          "text": "{i == 0 ? 12 : i * 3}",
+          "size": 11.5,
+          "weight": 700,
+          "fill": "{ink}",
+          "anchor": "middle",
+          "opacity": 0.8
+        }
+      ]
+    },
+    {
+      "type": "repeat",
+      "count": 12,
+      "draw": [{"type": "rect", "x": 84, "y": 10, "width": 2, "height": 6, "rx": 1, "fill": "{ink}", "opacity": 0.45, "rotate": ["i * 30", 85, 85], "if": "i % 3 > 0"}]
+    },
+    {"type": "arc", "cx": 85, "cy": 85, "r": 53, "from": 0, "sweep": 359.9, "stroke": "{track}", "strokeWidth": 3},
+    {
+      "type": "repeat",
+      "over": "night.stages",
+      "as": "s",
+      "count": 40,
+      "draw": [
+        {
+          "type": "arc",
+          "cx": 85,
+          "cy": 85,
+          "r": 53,
+          "from": "from + turn * s.from + 0.8",
+          "sweep": "max(turn * (s.to - s.from) - 1.6, 0.8)",
+          "stroke": "{s.stage == 'deep' ? deep : (s.stage == 'rem' ? rem : (s.stage == 'light' ? light : awake))}",
+          "strokeWidth": "s.stage == 'deep' ? 22 : (s.stage == 'awake' ? 4 : (s.stage == 'rem' ? 8 : 14))",
+          "cap": "butt"
+        }
+      ],
+      "if": "staged"
+    },
+    {"type": "arc", "cx": 85, "cy": 85, "r": 53, "from": "from", "sweep": "turn", "stroke": "{deep}", "strokeWidth": 14, "cap": "round", "if": "on && !staged"},
+    {
+      "type": "group",
+      "draw": [{"type": "circle", "cx": 0, "cy": -53, "r": 6, "fill": "{panel}"}, {"type": "circle", "cx": 0, "cy": -53, "r": 3.6, "fill": "{ink}"}],
+      "translate": [85, 85],
+      "rotate": "from + turn * ease(q)",
+      "opacity": "clamp(sin(q * pi) * 6, 0, 1)",
+      "if": "on"
+    },
+    {"type": "text", "x": 85, "y": "staged ? 79 : 85", "text": "{H} h", "size": 30, "weight": 800, "fill": "{ink}", "anchor": "middle", "if": "on"},
+    {"type": "text", "x": 85, "y": "staged ? 98 : 104", "text": "{M} min", "size": 17, "weight": 700, "fill": "{ink}", "anchor": "middle", "if": "on"},
+    {
+      "type": "text",
+      "x": 85,
+      "y": 114,
+      "text": "{((round(night.deep * 60) >= 60 ? '' + floor(round(night.deep * 60) / 60) + ' h' : '') + (round(night.deep * 60) >= 60 && round(night.deep * 60) % 60 > 0 ? ' ' : '') + (round(night.deep * 60) < 60 || round(night.deep * 60) % 60 > 0 ? '' + (round(night.deep * 60) % 60) : '') + (round(night.deep * 60) < 60 ? ' min' : ''))} deep",
+      "size": 11.5,
+      "weight": 600,
+      "fill": "{ink}",
+      "anchor": "middle",
+      "maxWidth": 62,
+      "if": "staged"
+    },
+    {"type": "text", "x": 85, "y": 83, "text": "No sleep", "size": 15, "weight": 800, "fill": "{ink}", "anchor": "middle", "if": "!on"},
+    {"type": "text", "x": 85, "y": 101, "text": "recorded yet", "size": 13, "weight": 600, "fill": "{ink}", "anchor": "middle", "if": "!on"},
+    {"type": "group", "draw": [{"type": "circle", "cx": 0, "cy": -53, "r": 5.5, "fill": "{deep}"}], "translate": [85, 85], "rotate": "360 * q", "if": "!on"}
+  ]
+}

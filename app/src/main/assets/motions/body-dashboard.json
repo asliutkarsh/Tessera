@@ -1,0 +1,155 @@
+{
+  "name": "Body dashboard",
+  "size": [360, 170],
+  "loop": 10,
+  "data": {"night": {"type": "sleep", "goal": 8}, "pulse": {"type": "heart"}, "steps": {"type": "steps", "goal": 8000}},
+  "let": {
+    "slept_on": "has(night.value) && night.value > 0",
+    "mins": "round(night.value * 60)",
+    "H": "floor(mins / 60)",
+    "M": "mins % 60",
+    "slept": "'' + H + ' h' + (M > 0 ? ' ' + M + ' min' : '')",
+    "beats": "has(pulse.value) && pulse.value > 0",
+    "bpm": "beats ? clamp(pulse.value, 30, 230) : 60",
+    "walked": "has(steps.value)",
+    "far": "clamp(steps_shown / (has(steps.goal) ? max(steps.goal, 1) : 8000), 0, 1)",
+    "u": "fract(t * bpm / 60)",
+    "beat": "pulse(clamp(u / 0.35, 0, 1))",
+    "ink": "'#F8EBD2'",
+    "face": "'#231D2E'",
+    "fuel": "slept_on ? clamp(night_shown / max(has(night.goal) ? night.goal : 8, 1), 0, 1.06) : 0",
+    "revs": "beats ? clamp((bpm - 40) / 160, 0, 1) : 0"
+  },
+  "background": "#8CCBB8",
+  "draw": [
+    {"type": "rect", "x": -80, "y": 122, "width": 520, "height": 140, "rx": 0, "fill": "#F6E7CB"},
+    {"type": "rect", "x": -80, "y": 118, "width": 520, "height": 5, "rx": 0, "fill": "#DDE4E6"},
+    {"type": "rect", "x": -80, "y": 121.5, "width": 520, "height": 1.5, "rx": 0, "fill": "#8E9BA3"},
+    {"type": "circle", "cx": 59, "cy": 88.5, "r": 57, "fill": "#5E9484"},
+    {"type": "circle", "cx": 59, "cy": 86, "r": 56.5, "fill": {"linear": [0, 30, 0, 142], "colors": ["#FFFFFF", "#C2CCD1", "#8E9BA3", "#E6ECEE"], "stops": [0, 0.45, 0.6, 1]}},
+    {"type": "circle", "cx": 59, "cy": 86, "r": 51.5, "fill": "#4C5560"},
+    {"type": "circle", "cx": 59, "cy": 86, "r": 50, "fill": "{face}"},
+    {
+      "type": "repeat",
+      "count": 13,
+      "draw": [
+        {
+          "type": "rect",
+          "x": 58.1,
+          "y": 40,
+          "width": 1.8,
+          "height": "i % 6 == 0 ? 10 : (i % 3 == 0 ? 8 : 5)",
+          "rx": 0.9,
+          "fill": "{ink}",
+          "rotate": ["-96 + i * 16", 59, 86],
+          "opacity": "i % 3 == 0 ? 1 : 0.55"
+        }
+      ]
+    },
+    {"type": "arc", "cx": 59, "cy": 86, "r": 45.4, "from": 66, "sweep": 30, "stroke": "#FF7A3D", "strokeWidth": 2.2},
+    {"type": "text", "x": 27.7, "y": 84.1, "text": "E", "size": 13.5, "weight": 800, "fill": "{ink}", "anchor": "middle"},
+    {"type": "text", "x": 90.3, "y": 84.1, "text": "F", "size": 13.5, "weight": 800, "fill": "{ink}", "anchor": "middle"},
+    {"type": "text", "x": 59, "y": 61, "text": "½", "size": 13, "weight": 800, "fill": "{ink}", "anchor": "middle"},
+    {
+      "type": "group",
+      "draw": [{"type": "path", "d": "M-2.6 5.5 L2.6 5.5 L0.9 -25 L-0.9 -25 Z", "fill": "#FF7A3D"}],
+      "translate": [59, 86],
+      "rotate": "-96 + 192 * fuel + 1.6 * sin(t * pi / 2.5 + 0)"
+    },
+    {"type": "circle", "cx": 59, "cy": 86, "r": 5, "fill": "#F8EBD2"},
+    {"type": "circle", "cx": 59, "cy": 86, "r": 2.5, "fill": "#231D2E"},
+    {"type": "text", "x": 59, "y": 109, "text": "{H} h {M}", "size": 16, "weight": 800, "fill": "{ink}", "anchor": "middle", "if": "slept_on"},
+    {"type": "text", "x": 59, "y": 123, "text": "of sleep", "size": 12, "weight": 600, "fill": "{ink}", "anchor": "middle", "if": "slept_on"},
+    {"type": "text", "x": 59, "y": 109, "text": "No sleep", "size": 13, "weight": 800, "fill": "{ink}", "anchor": "middle", "if": "!slept_on"},
+    {"type": "text", "x": 59, "y": 123, "text": "yet", "size": 13, "weight": 800, "fill": "{ink}", "anchor": "middle", "if": "!slept_on"},
+    {"type": "circle", "cx": 301, "cy": 88.5, "r": 57, "fill": "#5E9484"},
+    {"type": "circle", "cx": 301, "cy": 86, "r": 56.5, "fill": {"linear": [0, 30, 0, 142], "colors": ["#FFFFFF", "#C2CCD1", "#8E9BA3", "#E6ECEE"], "stops": [0, 0.45, 0.6, 1]}},
+    {"type": "circle", "cx": 301, "cy": 86, "r": 51.5, "fill": "#4C5560"},
+    {"type": "circle", "cx": 301, "cy": 86, "r": 50, "fill": "{face}"},
+    {
+      "type": "repeat",
+      "count": 13,
+      "draw": [
+        {
+          "type": "rect",
+          "x": 300.1,
+          "y": 40,
+          "width": 1.8,
+          "height": "i % 6 == 0 ? 10 : (i % 3 == 0 ? 8 : 5)",
+          "rx": 0.9,
+          "fill": "{ink}",
+          "rotate": ["-96 + i * 16", 301, 86],
+          "opacity": "i % 3 == 0 ? 1 : 0.55"
+        }
+      ]
+    },
+    {"type": "arc", "cx": 301, "cy": 86, "r": 45.4, "from": 66, "sweep": 30, "stroke": "#FF7A3D", "strokeWidth": 2.2},
+    {"type": "text", "x": 269.7, "y": 84.1, "text": "0", "size": 13.5, "weight": 800, "fill": "{ink}", "anchor": "middle"},
+    {"type": "text", "x": 332.3, "y": 84.1, "text": "1", "size": 13.5, "weight": 800, "fill": "{ink}", "anchor": "middle"},
+    {"type": "text", "x": 301, "y": 61, "text": "½", "size": 13, "weight": 800, "fill": "{ink}", "anchor": "middle"},
+    {
+      "type": "group",
+      "draw": [{"type": "path", "d": "M-2.6 5.5 L2.6 5.5 L0.9 -25 L-0.9 -25 Z", "fill": "#FF7A3D"}],
+      "translate": [301, 86],
+      "rotate": "-96 + 192 * far + 1.6 * sin(t * pi / 2.5 + 2)"
+    },
+    {"type": "circle", "cx": 301, "cy": 86, "r": 5, "fill": "#F8EBD2"},
+    {"type": "circle", "cx": 301, "cy": 86, "r": 2.5, "fill": "#231D2E"},
+    {
+      "type": "repeat",
+      "count": 5,
+      "draw": [
+        {"type": "rect", "x": "273 + i * 11.4", "y": 96.5, "width": 10.6, "height": 16, "rx": 2, "fill": "{i == 4 ? '#FF7A3D' : '#F8EBD2'}"},
+        {
+          "type": "text",
+          "x": "278.3 + i * 11.4",
+          "y": 109,
+          "text": "{walked ? '' + floor(steps.value / pow(10, 4 - i)) % 10 : '–'}",
+          "size": 13.5,
+          "weight": 800,
+          "fill": "#231D2E",
+          "anchor": "middle"
+        }
+      ]
+    },
+    {"type": "text", "x": 301, "y": 125, "text": "steps", "size": 12, "weight": 600, "fill": "{ink}", "anchor": "middle"},
+    {"type": "circle", "cx": 180, "cy": 87.5, "r": 71.5, "fill": "#5E9484"},
+    {"type": "circle", "cx": 180, "cy": 85, "r": 71.0, "fill": {"linear": [0, 14.5, 0, 155.5], "colors": ["#FFFFFF", "#C2CCD1", "#8E9BA3", "#E6ECEE"], "stops": [0, 0.45, 0.6, 1]}},
+    {"type": "circle", "cx": 180, "cy": 85, "r": 66.0, "fill": "#4C5560"},
+    {"type": "circle", "cx": 180, "cy": 85, "r": 64.5, "fill": "{face}"},
+    {
+      "type": "repeat",
+      "count": 17,
+      "draw": [
+        {
+          "type": "rect",
+          "x": 179.1,
+          "y": 24.5,
+          "width": 1.8,
+          "height": "i % 4 == 0 ? 9 : 5.5",
+          "rx": 0.9,
+          "fill": "{ink}",
+          "rotate": ["-120 + i * 15", 180, 85],
+          "opacity": "i % 4 == 0 ? 1 : 0.55"
+        }
+      ]
+    },
+    {"type": "text", "x": 142.3, "y": 111.4, "text": "40", "size": 13, "weight": 800, "fill": "{ink}", "anchor": "middle"},
+    {"type": "text", "x": 142.3, "y": 67.9, "text": "80", "size": 13, "weight": 800, "fill": "{ink}", "anchor": "middle"},
+    {"type": "text", "x": 180.0, "y": 46.2, "text": "120", "size": 13, "weight": 800, "fill": "{ink}", "anchor": "middle"},
+    {"type": "text", "x": 217.7, "y": 67.9, "text": "160", "size": 13, "weight": 800, "fill": "{ink}", "anchor": "middle"},
+    {"type": "text", "x": 217.7, "y": 111.4, "text": "200", "size": 13, "weight": 800, "fill": "{ink}", "anchor": "middle"},
+    {
+      "type": "group",
+      "draw": [{"type": "path", "d": "M-2.6 8.6 L2.6 8.6 L0.9 -39 L-0.9 -39 Z", "fill": "#FF7A3D"}],
+      "translate": [180, 85],
+      "rotate": "-120 + 240 * revs + 5 * beat * beats + 1 * sin(t * pi / 2.5)"
+    },
+    {"type": "circle", "cx": 180, "cy": 85, "r": 7, "fill": "#F8EBD2"},
+    {"type": "circle", "cx": 180, "cy": 85, "r": 3.5, "fill": "#231D2E"},
+    {"type": "text", "x": 180, "y": 125, "text": "{pulse.value|0}", "size": 30, "weight": 800, "fill": "{ink}", "anchor": "middle", "if": "beats"},
+    {"type": "text", "x": 180, "y": 139, "text": "bpm", "size": 12.5, "weight": 700, "fill": "{ink}", "anchor": "middle", "if": "beats"},
+    {"type": "text", "x": 180, "y": 124, "text": "No pulse", "size": 14, "weight": 800, "fill": "{ink}", "anchor": "middle", "if": "!beats"},
+    {"type": "text", "x": 180, "y": 138, "text": "measured yet", "size": 11.5, "weight": 700, "fill": "{ink}", "anchor": "middle", "if": "!beats"}
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "name": "Little jukebox",
+  "size": [360, 360],
+  "loop": 12,
+  "data": { "song": { "type": "music" } },
+  "let": {
+    "teal": "'#0E5F66'",
+    "cream": "'#FFF5DF'",
+    "coral": "'#F2524B'",
+    "on": "song.playing",
+    "there": "has(song.title)",
+    "long": "song.total > 0",
+    "share": "long ? clamp(song_passed / max(song.total, 1), 0, 1) : there ? 1 : 0",
+    "window": "'M76 196 L76 172 C76 112 122 66 180 66 C238 66 284 112 284 172 L284 196 Z'"
+  },
+  "draw": [
+    { "type": "path", "d": "M14 336 L14 172 C14 80 88 6 180 6 C272 6 346 80 346 172 L346 336 C346 347 339 354 328 354 L32 354 C21 354 14 347 14 336 Z", "fill": "{teal}" },
+    { "type": "path", "d": "M36 330 L36 172 C36 92 100 28 180 28 C260 28 324 92 324 172 L324 330", "stroke": { "linear": [0, 28, 0, 354], "colors": ["#FFE37A", "#FFA24A", "#FF5E6C", "#B95BD6"] }, "strokeWidth": 24 },
+    { "type": "path", "d": "M30 330 L30 172 C30 89 97 22 180 22 C263 22 330 89 330 172 L330 330", "stroke": "#FFFFFF55", "strokeWidth": 3 },
+    { "type": "repeat", "if": "on", "count": 16, "draw": [
+      { "type": "circle", "cx": "(i % 2 ? 36 : 324) + 4 * sin(t * pi / 2 + i * 2)", "cy": "352 - fract(t / 6 + rnd(i)) * 210", "r": "1.6 + rnd(i + 30) * 2.2", "fill": "#FFFFFF", "opacity": "0.85 * (1 - fract(t / 6 + rnd(i)))" }
+    ] },
+    { "type": "path", "d": "M56 326 L56 172 C56 103 111 48 180 48 C249 48 304 103 304 172 L304 326 Z", "fill": "{cream}" },
+    { "type": "group", "clip": "{window}", "draw": [
+      { "type": "rect", "x": 70, "y": 60, "width": 220, "height": 140, "fill": "#17818A" },
+      { "type": "image", "if": "has(song.cover)", "src": "song.cover", "x": 72, "y": 24, "width": 216, "height": 216 },
+      { "type": "group", "if": "!has(song.cover)", "translate": [180, 196], "draw": [
+        { "type": "repeat", "count": 9, "draw": [ { "type": "path", "d": "M0 0 L-12 -170 L12 -170 Z", "rotate": "-88 + i * 22 + (on ? 6 * sin(t * pi / 6) : 0)", "fill": "#3AA3A6" } ] },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 66, "fill": "{coral}" },
+        { "type": "icon", "name": "music", "cx": 0, "cy": -30, "size": 46, "fill": "{cream}" }
+      ] }
+    ] },
+    { "type": "path", "d": "{window}", "stroke": "#CFD8D6", "strokeWidth": 6, "join": "round" },
+    { "type": "path", "if": "there", "d": "M76 196 L76 172 C76 112 122 66 180 66 C238 66 284 112 284 172 L284 196", "trim": [0, "share"], "stroke": "{coral}", "strokeWidth": 6, "cap": "round" },
+    { "type": "rect", "x": 68, "y": 205, "width": 224, "height": 50, "rx": 7, "fill": "#FFFFFF" },
+    { "type": "rect", "x": 68, "y": 205, "width": 224, "height": 50, "rx": 7, "stroke": "{coral}", "strokeWidth": 2 },
+    { "type": "text", "x": 180, "y": 228, "anchor": "middle", "text": "{there ? song.title : 'Nothing playing'}", "size": 19, "weight": 800, "fill": "{teal}", "maxWidth": 204 },
+    { "type": "text", "x": 180, "y": 246, "anchor": "middle", "text": "{has(song.artist) ? song.artist : there ? song.app : 'Pick a song and press play'}", "size": "len(song.artist) > 25 ? 16 : 15", "weight": 600, "fill": "#3C5F61", "maxWidth": 204 },
+    { "type": "text", "if": "there && long", "x": 68, "y": 292, "text": "{song_passed|m:ss}", "size": 14, "weight": 700, "fill": "{teal}", "maxWidth": 34 },
+    { "type": "text", "if": "there && long", "x": 292, "y": 292, "anchor": "end", "text": "{song.total|m:ss}", "size": 14, "weight": 700, "fill": "{teal}", "maxWidth": 34 },
+    { "type": "text", "if": "there && !long", "x": 292, "y": 292, "anchor": "end", "text": "Live", "size": 14, "weight": 700, "fill": "{teal}" },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "circle", "cx": "124 + i * 56", "cy": 288, "r": "i == 1 ? 27 : 22", "fill": "{i == 1 ? coral : teal}" },
+      { "type": "icon", "name": "{i == 0 ? 'previous' : i == 2 ? 'next' : on ? 'pause' : 'play'}", "cx": "124 + i * 56", "cy": 288, "size": "i == 1 ? 34 : 26", "fill": "{cream}" }
+    ] },
+    { "type": "path", "d": "M14 321 L346 321 L346 336 C346 347 339 354 328 354 L32 354 C21 354 14 347 14 336 Z", "fill": "#0A4A50" },
+    { "type": "rect", "x": 14, "y": 319, "width": 332, "height": 4, "fill": "#CFD8D6" },
+    { "type": "repeat", "count": 25, "draw": [
+      { "type": "line", "x1": "48 + i * 11", "x2": "48 + i * 11", "y1": "338.5 - (on ? 3 + 2.5 * (1 + sin(t * pi * (4 + i % 3) / 3 + i * 1.3)) : 1)", "y2": "338.5 + (on ? 3 + 2.5 * (1 + sin(t * pi * (4 + i % 3) / 3 + i * 1.3)) : 1)", "stroke": "{on ? '#FFE37A' : '#4F8A8E'}", "strokeWidth": 5, "cap": "round" }
+    ] }
+  ],
+  "taps": [
+    { "do": "media:play", "label": "Play or pause" },
+    { "area": [96, 258, 56, 62], "do": "media:previous", "label": "Previous song" },
+    { "area": [208, 258, 56, 62], "do": "media:next", "label": "Next song" }
+  ]
+}

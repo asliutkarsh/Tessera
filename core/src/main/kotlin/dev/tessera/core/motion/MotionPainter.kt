@@ -91,7 +91,8 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         override fun call(name: String, arguments: List<Value>): Value? = when (name to arguments.size) {
             "date" to 1 -> Value.Text(texts.format(stage.now, text(arguments[0])))
             "date" to 2, "time" to 2 -> Value.Text(texts.date(arguments[0], text(arguments[1])))
-            "until" to 1 -> until(arguments[0])
+            "until" to 1 -> between(arguments[0], down = true)
+            "since" to 1 -> between(arguments[0], down = false)
             "clock" to 1 -> clock(text(arguments[0]))
             "upper" to 1 -> Value.Text(text(arguments[0]).uppercase(stage.locale))
             "lower" to 1 -> Value.Text(text(arguments[0]).lowercase(stage.locale))
@@ -228,14 +229,16 @@ class MotionPainter private constructor(private val motion: Motion, private val 
 
     private fun formula(text: String, scope: Names = own) = Formula.parse(text).evaluate(scope)
 
-    /** Seconds until a date and time, and 0 once it has passed. */
-    private fun until(value: Value): Value {
+    /** Seconds until a date and time or, if it does not count [down], since then. Never below 0. */
+    private fun between(value: Value, down: Boolean): Value {
         val time = texts.time(value) ?: return Value.Missing
-        val left = ChronoUnit.MILLIS.between(stage.now, time) / 1000.0
-        if (still != null || left <= 0) return Value.Num(left.coerceAtLeast(0.0))
+        val sign = if (down) 1.0 else -1.0
+        val seconds = sign * ChronoUnit.MILLIS.between(stage.now, time) / 1000.0
+        if (still != null || seconds <= 0) return Value.Num(seconds.coerceAtLeast(0.0))
         val moment = part { writer.addLong(time.toInstant().toEpochMilli()) }
         val passed = part { writer.timeAttribute(moment, TimeAttribute.TIME_FROM_NOW_SEC) }
-        return Maths(names).call("max", listOf(live(passed), Value.Num(0.0)))!!
+        val maths = Maths(names)
+        return maths.call("max", listOf(maths.call("*", listOf(live(passed), Value.Num(sign)))!!, Value.Num(0.0)))!!
     }
 
     /** A clock that the player keeps going. */

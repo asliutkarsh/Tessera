@@ -310,6 +310,9 @@ class MotionPainterTest {
         assertEquals(listOf("10"), document(widget("""{ "type": "text", "text": "{ceil(until('2027-03-14') / 86400)}" }"""), still = 0.0).texts)
         assertEquals("a date that has passed stays at 0", listOf("0"), text("{until('2020-01-01')}"))
         assertTrue(document(widget("""{ "type": "text", "text": "{ceil(until('2027-03-14') / 86400)}" }""")).lines.any { it.startsWith("TimeAttribute") || "TIME_FROM_NOW" in it })
+        assertEquals("the other way round", listOf("5"), document(widget("""{ "type": "text", "text": "{floor(since('2027-02-27') / 86400)}" }"""), still = 0.0).texts)
+        assertEquals("what is still to come has not begun", listOf("0"), text("{since('2099-01-01')}"))
+        assertTrue(document(widget("""{ "type": "text", "text": "{floor(since('2027-02-27') / 86400)}" }""")).lines.any { it.startsWith("TimeAttribute") || "TIME_FROM_NOW" in it })
         assertEquals("nobody lives that long", emptyList<Problem>(), problems("""{ "type": "text", "text": "{until('+999999999-01-01')|0}" }"""))
     }
 

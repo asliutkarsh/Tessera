@@ -1,0 +1,208 @@
+{
+  "name": "Whale dive",
+  "size": [360, 360],
+  "loop": 12,
+  "data": {"night": {"type": "sleep", "goal": 8}},
+  "let": {
+    "on": "has(night.value) && night.value > 0",
+    "mins": "round(night.value * 60)",
+    "H": "floor(mins / 60)",
+    "M": "mins % 60",
+    "slept": "'' + H + ' h' + (M > 0 ? ' ' + M + ' min' : '')",
+    "ed": "365 * (year - 1970) + floor((year - 1969) / 4) - floor((year - 1901) / 100) + floor((year - 1601) / 400) + yearday - 1",
+    "staged": "has(night.stages) && len(night.stages) > 1",
+    "n": "len(night.stages)",
+    "s": "fract(t / 12) * 1.3 - 0.15",
+    "ink": "'#17324D'",
+    "whale": "'M34 1 C34 -14 19 -21 1 -20 C-17 -19 -27 -9 -39 -8 C-45 -8 -48 -15 -56 -17 C-55 -9 -54 -5 -60 2 C-51 4 -45 2 -38 4 C-28 13 -13 17 4 17 C23 17 34 13 34 1 Z'"
+  },
+  "background": {"linear": [0, 0, 0, 120], "colors": ["#FFD9B0", "#FFB9A0"]},
+  "draw": [
+    {"type": "circle", "cx": 292, "cy": 64, "r": "26 + 0.8 * sin(t * pi / 3)", "fill": "#FFF1C9"},
+    {"type": "wave", "y": 104, "height": 5, "length": 120, "speed": 10, "fill": "#6FC3BC"},
+    {"type": "wave", "y": 156, "height": 4, "length": 180, "speed": -15, "fill": "#3E9FA5"},
+    {"type": "wave", "y": 212, "height": 4, "length": 120, "speed": 10, "fill": "#256F8C"},
+    {"type": "wave", "y": 268, "height": 4, "length": 180, "speed": -15, "fill": "#184A70"},
+    {
+      "type": "repeat",
+      "count": 9,
+      "draw": [
+        {
+          "type": "circle",
+          "cx": "rnd(i, 80, 340) + 4 * sin(t * pi / 3 + i * 2)",
+          "cy": "330 - fract(t / 12 + rnd(i + 9)) * 205",
+          "r": "1.4 + rnd(i + 30) * 2",
+          "fill": "#FFFFFF",
+          "opacity": "0.35 * pulse(fract(t / 12 + rnd(i + 9)))"
+        }
+      ]
+    },
+    {"type": "text", "x": 24, "y": 58, "text": "{slept}", "size": 38, "weight": 800, "fill": "{ink}", "maxWidth": 220, "if": "on"},
+    {"type": "text", "x": 24, "y": 82, "text": "{night.start|time} – {night.end|time}", "size": 14, "weight": 600, "fill": "{ink}", "opacity": 0.85, "if": "on"},
+    {
+      "type": "group",
+      "draw": [
+        {"type": "text", "x": 22, "y": 132.5, "text": "Awake", "size": 12, "weight": 700, "fill": "#0E3A44"},
+        {"type": "text", "x": 22, "y": 188.5, "text": "REM", "size": 12, "weight": 700, "fill": "#FFFFFF"},
+        {"type": "text", "x": 22, "y": 244.5, "text": "Light", "size": 12, "weight": 700, "fill": "#FFFFFF"},
+        {"type": "text", "x": 22, "y": 300.5, "text": "Deep", "size": 12, "weight": 700, "fill": "#FFFFFF"},
+        {
+          "type": "repeat",
+          "over": "night.stages",
+          "as": "q",
+          "count": 40,
+          "draw": [
+            {
+              "type": "line",
+              "x1": "78 + 258 * q.to",
+              "y1": "(128 + 56 * (q.stage == 'awake' ? 0 : (q.stage == 'rem' ? 1 : (q.stage == 'light' ? 2 : 3))))",
+              "x2": "78 + 258 * q.to",
+              "y2": "(128 + 56 * (night.stages[i + 1].stage == 'awake' ? 0 : (night.stages[i + 1].stage == 'rem' ? 1 : (night.stages[i + 1].stage == 'light' ? 2 : 3))))",
+              "stroke": "#FFFFFF",
+              "strokeWidth": 1.6,
+              "opacity": 0.55,
+              "if": "i + 1 < n"
+            },
+            {
+              "type": "rect",
+              "x": "78 + 258 * q.from",
+              "y": "(128 + 56 * (q.stage == 'awake' ? 0 : (q.stage == 'rem' ? 1 : (q.stage == 'light' ? 2 : 3)))) - 5",
+              "width": "max(258 * (q.to - q.from), 4)",
+              "height": 10,
+              "rx": 5,
+              "fill": "{q.stage == 'awake' ? '#FF7F5C' : (q.stage == 'rem' ? '#FFD37A' : (q.stage == 'light' ? '#BDE9E2' : '#FFFFFF'))}"
+            }
+          ]
+        },
+        {
+          "type": "repeat",
+          "over": "night.stages",
+          "as": "q",
+          "count": 40,
+          "draw": [
+            {
+              "type": "group",
+              "draw": [
+                {"type": "path", "d": "{whale}", "fill": "#F7F3E6"},
+                {"type": "path", "d": "M33 6 C31 14 20 17 4 17 C-8 17 -19 14 -27 9.5 C-8 11 14 11 33 6 Z", "fill": "#F3B49A"},
+                {"type": "path", "d": "M2 8 C-2 17 -9 22 -17 23 C-16 15 -13 9 -8 6 Z", "fill": "#E3D9C2", "rotate": "8 * sin(t * pi / 2)", "pivot": [-2, 7]},
+                {"type": "path", "d": "M17 -2 Q20.5 1.5 24 -2", "stroke": "#17324D", "strokeWidth": 1.8, "cap": "round"}
+              ],
+              "translate": [
+                "78 + 258 * s",
+                "mix((i == 0 ? 128 : (128 + 56 * (night.stages[i - 1].stage == 'awake' ? 0 : (night.stages[i - 1].stage == 'rem' ? 1 : (night.stages[i - 1].stage == 'light' ? 2 : 3)))) / 2 + (128 + 56 * (q.stage == 'awake' ? 0 : (q.stage == 'rem' ? 1 : (q.stage == 'light' ? 2 : 3)))) / 2), (128 + 56 * (q.stage == 'awake' ? 0 : (q.stage == 'rem' ? 1 : (q.stage == 'light' ? 2 : 3)))), ease((s - q.from) / max((q.to - q.from) / 2, 0.001))) + mix(0, (i + 1 < n ? (128 + 56 * (night.stages[i + 1].stage == 'awake' ? 0 : (night.stages[i + 1].stage == 'rem' ? 1 : (night.stages[i + 1].stage == 'light' ? 2 : 3)))) : 128) / 2 - (128 + 56 * (q.stage == 'awake' ? 0 : (q.stage == 'rem' ? 1 : (q.stage == 'light' ? 2 : 3)))) / 2, ease((s - (q.from + q.to) / 2) / max((q.to - q.from) / 2, 0.001))) - 4"
+              ],
+              "rotate": "clamp(((i + 1 < n ? (128 + 56 * (night.stages[i + 1].stage == 'awake' ? 0 : (night.stages[i + 1].stage == 'rem' ? 1 : (night.stages[i + 1].stage == 'light' ? 2 : 3)))) : 128) - (128 + 56 * (q.stage == 'awake' ? 0 : (q.stage == 'rem' ? 1 : (q.stage == 'light' ? 2 : 3))))) / 5, -14, 14) * pulse(clamp((s - (q.from + q.to) / 2) / max(q.to - q.from, 0.001), 0, 1)) + 2 * sin(t * pi)",
+              "scale": 0.62,
+              "if": "s >= (i == 0 ? -1 : q.from) && s < (i == n - 1 ? 2 : q.to)"
+            }
+          ],
+          "if": "staged"
+        },
+        {"type": "text", "x": 78, "y": 338, "text": "{night.start|time}", "size": 12, "weight": 600, "fill": "#DCEBF2"},
+        {
+          "type": "text",
+          "x": 207,
+          "y": 338,
+          "text": "{((round(night.deep * 60) >= 60 ? '' + floor(round(night.deep * 60) / 60) + ' h' : '') + (round(night.deep * 60) >= 60 && round(night.deep * 60) % 60 > 0 ? ' ' : '') + (round(night.deep * 60) < 60 || round(night.deep * 60) % 60 > 0 ? '' + (round(night.deep * 60) % 60) : '') + (round(night.deep * 60) < 60 ? ' min' : ''))} deep, {((round(night.rem * 60) >= 60 ? '' + floor(round(night.rem * 60) / 60) + ' h' : '') + (round(night.rem * 60) >= 60 && round(night.rem * 60) % 60 > 0 ? ' ' : '') + (round(night.rem * 60) < 60 || round(night.rem * 60) % 60 > 0 ? '' + (round(night.rem * 60) % 60) : '') + (round(night.rem * 60) < 60 ? ' min' : ''))} REM",
+          "size": 12,
+          "weight": 600,
+          "fill": "#DCEBF2",
+          "anchor": "middle",
+          "maxWidth": 170
+        },
+        {"type": "text", "x": 336, "y": 338, "text": "{night.end|time}", "size": 12, "weight": 600, "fill": "#DCEBF2", "anchor": "end"}
+      ],
+      "if": "staged"
+    },
+    {
+      "type": "group",
+      "draw": [
+        {
+          "type": "repeat",
+          "over": "night.history",
+          "as": "h",
+          "count": 7,
+          "draw": [
+            {
+              "type": "line",
+              "x1": "48 + (i + 7 - len(night.history)) * 44",
+              "y1": "112",
+              "x2": "48 + (i + 7 - len(night.history)) * 44",
+              "y2": "112 + clamp(h, 0, 11) * 16",
+              "stroke": "#FFFFFF",
+              "strokeWidth": 2,
+              "opacity": 0.6,
+              "if": "h > 0"
+            },
+            {"type": "circle", "cx": "48 + (i + 7 - len(night.history)) * 44", "cy": 112, "r": 5, "fill": "#FF7F5C"},
+            {
+              "type": "circle",
+              "cx": "48 + (i + 7 - len(night.history)) * 44",
+              "cy": "118 + clamp(h, 0, 11) * 16 + 2 * sin(t * pi / 3 + i)",
+              "r": 17,
+              "fill": "{i == len(night.history) - 1 ? '#FFD37A' : '#F7F3E6'}",
+              "if": "h > 0"
+            },
+            {
+              "type": "text",
+              "x": "48 + (i + 7 - len(night.history)) * 44",
+              "y": "122.5 + clamp(h, 0, 11) * 16 + 2 * sin(t * pi / 3 + i)",
+              "text": "{round(h)} h",
+              "size": 13,
+              "weight": 800,
+              "fill": "#17324D",
+              "anchor": "middle",
+              "if": "h > 0"
+            },
+            {
+              "type": "text",
+              "x": "48 + (i + 7 - len(night.history)) * 44",
+              "y": 338,
+              "text": "{(ed + i + 1 - len(night.history)) * 86400 + 43200|EEE}",
+              "size": 12,
+              "weight": 600,
+              "fill": "#DCEBF2",
+              "anchor": "middle"
+            }
+          ]
+        }
+      ],
+      "if": "on && !staged"
+    },
+    {
+      "type": "group",
+      "draw": [
+        {"type": "path", "d": "{whale}", "fill": "#F7F3E6"},
+        {"type": "path", "d": "M33 6 C31 14 20 17 4 17 C-8 17 -19 14 -27 9.5 C-8 11 14 11 33 6 Z", "fill": "#F3B49A"},
+        {"type": "path", "d": "M2 8 C-2 17 -9 22 -17 23 C-16 15 -13 9 -8 6 Z", "fill": "#E3D9C2", "rotate": "8 * sin(t * pi / 2)", "pivot": [-2, 7]},
+        {"type": "path", "d": "M17 -2 Q20.5 1.5 24 -2", "stroke": "#17324D", "strokeWidth": 1.8, "cap": "round"}
+      ],
+      "translate": ["-60 + fract(t / 12) * 480", "300 + 6 * sin(t * pi / 3)"],
+      "rotate": "5 * cos(t * pi / 3)",
+      "scale": 0.8,
+      "if": "on && !staged"
+    },
+    {
+      "type": "group",
+      "draw": [
+        {"type": "path", "d": "{whale}", "fill": "#F7F3E6"},
+        {"type": "path", "d": "M33 6 C31 14 20 17 4 17 C-8 17 -19 14 -27 9.5 C-8 11 14 11 33 6 Z", "fill": "#F3B49A"},
+        {"type": "path", "d": "M2 8 C-2 17 -9 22 -17 23 C-16 15 -13 9 -8 6 Z", "fill": "#E3D9C2", "rotate": "8 * sin(t * pi / 2)", "pivot": [-2, 7]},
+        {"type": "path", "d": "M17 -2 Q20.5 1.5 24 -2", "stroke": "#17324D", "strokeWidth": 1.8, "cap": "round"}
+      ],
+      "translate": ["184 + 10 * sin(t * pi / 6)", "236 + 9 * sin(t * pi / 3)"],
+      "rotate": "4 * cos(t * pi / 3)",
+      "scale": 1.9,
+      "if": "!on"
+    },
+    {
+      "type": "group",
+      "draw": [
+        {"type": "text", "x": 24, "y": 54, "text": "No sleep recorded yet", "size": 22, "weight": 800, "fill": "{ink}", "maxWidth": 230},
+        {"type": "text", "x": 24, "y": 78, "text": "Your night will be a dive like this", "size": 14, "weight": 600, "fill": "{ink}", "opacity": 0.85}
+      ],
+      "if": "!on"
+    }
+  ]
+}

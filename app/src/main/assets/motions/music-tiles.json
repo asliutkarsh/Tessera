@@ -1,0 +1,44 @@
+{
+  "name": "Music tiles",
+  "size": [360, 360],
+  "loop": 12,
+  "data": { "song": { "type": "music" } },
+  "let": {
+    "panel": "dark ? '@primary900' : '@primary100'",
+    "ink": "dark ? '@primary50' : '@primary900'",
+    "rail": "dark ? '@primary700' : '@primary300'",
+    "key": "dark ? '@primary200' : '@primary600'",
+    "keyInk": "dark ? '@primary900' : '@primary50'",
+    "warm": "dark ? '@third200' : '@third600'",
+    "warmInk": "dark ? '@third900' : '@third50'",
+    "cool": "dark ? '@second700' : '@second200'",
+    "coolInk": "dark ? '@second50' : '@second900'",
+    "on": "song.playing",
+    "there": "has(song.title)",
+    "long": "song.total > 0",
+    "share": "long ? clamp(song_passed / max(song.total, 1), 0, 1) : there ? 1 : 0"
+  },
+  "draw": [
+    { "type": "rect", "x": 6, "y": 6, "width": 228, "height": 228, "rx": 64, "fill": "{cool}" },
+    { "type": "image", "if": "has(song.cover)", "src": "song.cover", "x": 6, "y": 6, "width": 228, "height": 228, "rx": 64 },
+    { "type": "repeat", "if": "!has(song.cover)", "count": 4, "draw": [ { "type": "circle", "cx": 120, "cy": 120, "r": "44 + i * 18", "stroke": "{coolInk}", "strokeWidth": 5, "opacity": "0.22 - i * 0.05" } ] },
+    { "type": "icon", "if": "!has(song.cover)", "name": "headphones", "cx": 120, "cy": 118, "size": 62, "fill": "{coolInk}" },
+    { "type": "circle", "cx": 298, "cy": 62, "r": 56, "fill": "{cool}" },
+    { "type": "icon", "name": "next", "cx": 298, "cy": 62, "size": 50, "fill": "{coolInk}" },
+    { "type": "rect", "x": 242, "y": 126, "width": 112, "height": 108, "rx": 40, "fill": "{cool}" },
+    { "type": "icon", "name": "previous", "cx": 298, "cy": 180, "size": 50, "fill": "{coolInk}" },
+    { "type": "flower", "cx": 62, "cy": 298, "r": 57, "petals": 8, "depth": 0.14, "rotate": "song_passed * 15 + (on ? sin(t * pi / 6) * 0.5 : 0)", "fill": "{warm}" },
+    { "type": "icon", "name": "{on ? 'pause' : 'play'}", "cx": 62, "cy": 298, "size": 52, "fill": "{warmInk}" },
+    { "type": "rect", "x": 126, "y": 242, "width": 228, "height": 112, "rx": 40, "fill": "{panel}" },
+    { "type": "text", "x": 148, "y": 280, "text": "{there ? song.title : 'Nothing playing'}", "size": 22, "weight": 800, "fill": "{ink}", "maxWidth": 184 },
+    { "type": "text", "x": 148, "y": 301, "text": "{has(song.artist) ? song.artist : there ? song.app : 'Tap to play some music'}", "size": 16, "weight": 600, "fill": "{ink}", "maxWidth": 184 },
+    { "type": "repeat", "count": 19, "draw": [
+      { "type": "line", "x1": "150 + i * 9.9", "x2": "150 + i * 9.9", "y1": "325 - (on ? 2.5 + 3 * (1 + sin(t * pi * (4 + i % 3) / 3 + i * 1.7)) : 0)", "y2": "325 + (on ? 2.5 + 3 * (1 + sin(t * pi * (4 + i % 3) / 3 + i * 1.7)) : 0.01)", "stroke": { "mix": ["{rail}", "{key}"], "by": "clamp(share * 19 - i, 0, 1)" }, "strokeWidth": 5, "cap": "round" }
+    ] }
+  ],
+  "taps": [
+    { "do": "media:play", "label": "Play or pause" },
+    { "area": [238, 0, 122, 122], "do": "media:next", "label": "Next song" },
+    { "area": [238, 122, 122, 116], "do": "media:previous", "label": "Previous song" }
+  ]
+}

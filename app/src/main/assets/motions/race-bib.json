@@ -1,0 +1,88 @@
+{
+  "name": "Race bib",
+  "size": [360, 170],
+  "loop": 6,
+  "data": {"sport": {"type": "workouts", "goal": 150}},
+  "let": {
+    "on": "has(sport.items[0])",
+    "far": "has(sport.items[0].distance) && sport.items[0].distance > 0",
+    "ink": "'#16223F'",
+    "big": "on ? (far ? '' + round(sport.items[0].distance * 10) / 10 : '' + round(sport.items[0].minutes)) : ''",
+    "w": "len(big)",
+    "facts": "on ? ((far ? '' + round(sport.items[0].minutes) + ' min' : '') + (far && has(sport.items[0].calories) ? '  ·  ' : '') + (has(sport.items[0].calories) ? '' + round(sport.items[0].calories) + ' kcal' : '')) : ''"
+  },
+  "background": "#FF6A45",
+  "draw": [
+    {
+      "type": "repeat",
+      "count": 26,
+      "draw": [{"type": "rect", "x": "left - 20 + i * 20", "y": "top - 10", "width": 8, "height": "bottom - top + 20", "rx": 0, "fill": "#E8472B", "opacity": 0.55}]
+    },
+    {"type": "path", "d": "M-80 -80 L60 -80 L-20 250 L-80 250 Z", "fill": "#FFFFFF", "opacity": 0.06},
+    {
+      "type": "group",
+      "draw": [
+        {"type": "path", "d": "M22 20 Q18 14 26 13 L336 11 Q342 11 341 18 L343 150 Q344 158 336 158 L25 159 Q17 159 18 151 Z", "translate": [3, 5], "fill": "#A92A17", "opacity": 0.55},
+        {
+          "type": "group",
+          "draw": [
+            {"type": "rect", "x": 0, "y": 0, "width": 360, "height": 170, "rx": 0, "fill": "#FFFDF7"},
+            {"type": "rect", "x": 0, "y": 0, "width": 360, "height": 47, "rx": 0, "fill": "#16223F"},
+            {"type": "rect", "x": 0, "y": 47, "width": 360, "height": 4, "rx": 0, "fill": "#FFC23D"},
+            {"type": "path", "d": "M250 0 L300 0 L230 170 L180 170 Z", "fill": "#16223F", "opacity": 0.035},
+            {"type": "path", "d": "M90 0 L104 0 L150 170 L136 170 Z", "fill": "#16223F", "opacity": 0.03}
+          ],
+          "clip": "M22 20 Q18 14 26 13 L336 11 Q342 11 341 18 L343 150 Q344 158 336 158 L25 159 Q17 159 18 151 Z"
+        },
+        {
+          "type": "text",
+          "x": 180,
+          "y": 37.5,
+          "text": "{on ? (has(sport.items[0].title) ? upper(sport.items[0].title) : 'WORKOUT') : 'START'}",
+          "size": 19,
+          "weight": 900,
+          "fill": "#FFFDF7",
+          "anchor": "middle",
+          "maxWidth": 236
+        },
+        {"type": "text", "x": "180 - (far ? 17 : 21)", "y": 126, "text": "{big}", "size": 82, "weight": 900, "fill": "{ink}", "anchor": "middle", "maxWidth": 230, "if": "on"},
+        {
+          "type": "text",
+          "x": "180 - (far ? 17 : 21) + (w * 47 - (far && round(sport.items[0].distance * 10) % 10 > 0 ? 24 : 0)) / 2 + 6",
+          "y": 126,
+          "text": "{far ? 'km' : 'min'}",
+          "size": 24,
+          "weight": 900,
+          "fill": "{ink}",
+          "if": "on"
+        },
+        {"type": "text", "x": 28, "y": 150, "text": "{facts}", "size": 14, "weight": 700, "fill": "{ink}", "if": "on"},
+        {"type": "text", "x": 332, "y": 150, "text": "{sport.items[0].start|EEE d MMM}", "size": 14, "weight": 700, "fill": "{ink}", "anchor": "end", "if": "on"},
+        {"type": "icon", "name": "run", "cx": 82, "cy": 103, "size": 64, "fill": "#FF6A45", "if": "!on"},
+        {"type": "text", "x": 128, "y": 98, "text": "No workout yet", "size": 25, "weight": 900, "fill": "{ink}", "if": "!on"},
+        {"type": "text", "x": 128, "y": 122, "text": "Your next one gets this bib", "size": 14, "weight": 600, "fill": "{ink}", "if": "!on"},
+        {
+          "type": "group",
+          "draw": [
+            {"type": "rect", "x": -13, "y": -2.6, "width": 26, "height": 5.2, "rx": 2.6, "stroke": "#8D97A8", "strokeWidth": 1.7},
+            {"type": "circle", "cx": -12, "cy": 0, "r": 4, "fill": "#C4CBD6", "stroke": "#8D97A8", "strokeWidth": 1},
+            {"type": "rect", "x": -8, "y": -3.6, "width": 3, "height": 7.2, "rx": 1.5, "fill": "#8D97A8"}
+          ],
+          "translate": [34, 29],
+          "rotate": -32
+        },
+        {
+          "type": "group",
+          "draw": [
+            {"type": "rect", "x": -13, "y": -2.6, "width": 26, "height": 5.2, "rx": 2.6, "stroke": "#8D97A8", "strokeWidth": 1.7},
+            {"type": "circle", "cx": -12, "cy": 0, "r": 4, "fill": "#C4CBD6", "stroke": "#8D97A8", "strokeWidth": 1},
+            {"type": "rect", "x": -8, "y": -3.6, "width": 3, "height": 7.2, "rx": 1.5, "fill": "#8D97A8"}
+          ],
+          "translate": [326, 28],
+          "rotate": 28
+        }
+      ],
+      "rotate": ["0.7 * sin(t * pi / 3)", 180, 10]
+    }
+  ]
+}

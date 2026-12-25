@@ -1,0 +1,76 @@
+{
+  "name": "Moon of the night",
+  "size": [170, 170],
+  "loop": 12,
+  "data": {"night": {"type": "sleep", "goal": 8}},
+  "let": {
+    "on": "has(night.value) && night.value > 0",
+    "mins": "round(night.value * 60)",
+    "H": "floor(mins / 60)",
+    "M": "mins % 60",
+    "slept": "'' + H + ' h' + (M > 0 ? ' ' + M + ' min' : '')",
+    "spark": "'M0 -10 C1.2 -3 3 -1.2 10 0 C3 1.2 1.2 3 0 10 C-1.2 3 -3 1.2 -10 0 C-3 -1.2 -1.2 -3 0 -10 Z'",
+    "share": "clamp(night.value / max(has(night.goal) ? night.goal : 8, 1), 0.04, 1)",
+    "k": "on ? 1 - 2 * share : 0.72",
+    "shade": "dark ? '@primary800' : '@primary700'",
+    "lit": "dark ? '@third200' : '@third100'",
+    "spot": "dark ? '@third300' : '@third200'",
+    "inkLit": "dark ? '@third900' : '@third900'",
+    "inkShade": "dark ? '@primary50' : '@primary50'",
+    "star": "dark ? '@third200' : '@third300'",
+    "limb": "'M0 -80 A80 80 0 0 1 0 80 A' + max(abs(k) * 80, 0.5) + ' 80 0 0 ' + (k > 0 ? 0 : 1) + ' 0 -80 Z'",
+    "rest": "'M0 -80 A80 80 0 0 0 0 80 A' + max(abs(k) * 80, 0.5) + ' 80 0 0 ' + (k > 0 ? 0 : 1) + ' 0 -80 Z'"
+  },
+  "draw": [
+    {
+      "type": "group",
+      "draw": [
+        {"type": "circle", "cx": 0, "cy": 0, "r": 80, "fill": "{shade}"},
+        {"type": "path", "d": "{limb}", "fill": "{lit}"},
+        {
+          "type": "group",
+          "draw": [
+            {"type": "circle", "cx": 38, "cy": -44, "r": 13, "fill": "{spot}"},
+            {"type": "circle", "cx": 56, "cy": -10, "r": 7, "fill": "{spot}"},
+            {"type": "circle", "cx": -30, "cy": -52, "r": 8, "fill": "{spot}"},
+            {"type": "circle", "cx": 48, "cy": 46, "r": 10, "fill": "{spot}"},
+            {"type": "circle", "cx": -52, "cy": 34, "r": 11, "fill": "{spot}"},
+            {"type": "circle", "cx": -58, "cy": -14, "r": 6, "fill": "{spot}"}
+          ],
+          "clip": "{limb}"
+        },
+        {
+          "type": "group",
+          "draw": [
+            {"type": "text", "x": 0, "y": 8, "text": "{H} h", "size": 60, "weight": 800, "fill": "{inkShade}", "anchor": "middle", "if": "on"},
+            {"type": "text", "x": 0, "y": 38, "text": "{M} min", "size": 25, "weight": 700, "fill": "{inkShade}", "anchor": "middle", "if": "on"},
+            {"type": "text", "x": 0, "y": 58, "text": "of {night.goal} h", "size": 13, "weight": 600, "fill": "{inkShade}", "anchor": "middle", "if": "on"}
+          ]
+        },
+        {
+          "type": "group",
+          "draw": [
+            {"type": "path", "d": "{limb}", "fill": "{lit}", "if": "0"},
+            {"type": "text", "x": 0, "y": 8, "text": "{H} h", "size": 60, "weight": 800, "fill": "{inkLit}", "anchor": "middle", "if": "on"},
+            {"type": "text", "x": 0, "y": 38, "text": "{M} min", "size": 25, "weight": 700, "fill": "{inkLit}", "anchor": "middle", "if": "on"},
+            {"type": "text", "x": 0, "y": 58, "text": "of {night.goal} h", "size": 13, "weight": 600, "fill": "{inkLit}", "anchor": "middle", "if": "on"}
+          ],
+          "clip": "{limb}"
+        },
+        {
+          "type": "group",
+          "draw": [
+            {"type": "text", "x": -8, "y": -10, "text": "No sleep", "size": 20, "weight": 800, "fill": "{inkShade}", "anchor": "middle"},
+            {"type": "text", "x": -8, "y": 13, "text": "recorded", "size": 20, "weight": 800, "fill": "{inkShade}", "anchor": "middle"},
+            {"type": "text", "x": -8, "y": 36, "text": "yet", "size": 20, "weight": 800, "fill": "{inkShade}", "anchor": "middle"}
+          ],
+          "if": "!on"
+        }
+      ],
+      "translate": [85, 87]
+    },
+    {"type": "path", "d": "{spark}", "translate": [21, 25], "fill": "{star}", "scale": "1.05 + 0.4 * sin(t * pi / 3)", "rotate": "12 * sin(t * pi / 6)"},
+    {"type": "path", "d": "{spark}", "translate": [153, 20], "fill": "{star}", "scale": "0.7 + 0.35 * sin(t * pi / 3 + 2.2)"},
+    {"type": "path", "d": "{spark}", "translate": [154, 153], "fill": "{star}", "scale": "0.8 + 0.35 * sin(t * pi / 3 + 4)"}
+  ]
+}

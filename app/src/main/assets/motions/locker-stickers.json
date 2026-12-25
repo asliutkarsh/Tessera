@@ -1,0 +1,158 @@
+{
+  "name": "Locker stickers",
+  "size": [360, 360],
+  "loop": 6,
+  "data": {"sport": {"type": "workouts", "goal": 150}},
+  "let": {
+    "on": "has(sport.value) && (sport.value > 0 || has(sport.items[0]))",
+    "goal": "has(sport.goal) ? max(sport.goal, 1) : 150",
+    "n": "has(sport.items) ? min(len(sport.items), 4) : 0",
+    "ink": "'#17323A'"
+  },
+  "background": "#2E7C78",
+  "draw": [
+    {"type": "rect", "x": -80, "y": -80, "width": 520, "height": 520, "rx": 0, "fill": "#2E7C78"},
+    {"type": "path", "d": "M-80 -80 L200 -80 L20 440 L-80 440 Z", "fill": "#FFFFFF", "opacity": 0.05},
+    {
+      "type": "repeat",
+      "count": 3,
+      "draw": [
+        {"type": "rect", "x": 216, "y": "22 + i * 13", "width": 120, "height": 7, "rx": 3.5, "fill": "#1C5552"},
+        {"type": "rect", "x": 216, "y": "27.4 + i * 13", "width": 120, "height": 1.6, "rx": 0.8, "fill": "#5BA39E"}
+      ]
+    },
+    {"type": "rect", "x": 20, "y": 18, "width": 176, "height": 46, "rx": 8, "fill": "#1C5552"},
+    {"type": "rect", "x": 18, "y": 16, "width": 176, "height": 46, "rx": 8, "fill": "#F6EFE0"},
+    {"type": "circle", "cx": 25, "cy": 39, "r": 2.4, "fill": "#B9AD95"},
+    {"type": "circle", "cx": 187, "cy": 39, "r": 2.4, "fill": "#B9AD95"},
+    {"type": "text", "x": 36, "y": 47, "text": "{sport.value|0} min", "size": 22, "weight": 900, "fill": "{ink}", "maxWidth": 84, "if": "on"},
+    {"type": "text", "x": 178, "y": 37, "text": "this", "size": 12, "weight": 700, "fill": "{ink}", "anchor": "end", "if": "on"},
+    {"type": "text", "x": 178, "y": 51, "text": "week", "size": 12, "weight": 700, "fill": "{ink}", "anchor": "end", "if": "on"},
+    {"type": "text", "x": 106, "y": 45, "text": "No sport yet", "size": 19, "weight": 900, "fill": "{ink}", "anchor": "middle", "if": "!on"},
+    {
+      "type": "repeat",
+      "count": 4,
+      "draw": [
+        {
+          "type": "group",
+          "draw": [
+            {
+              "type": "group",
+              "draw": [
+                {
+                  "type": "group",
+                  "draw": [
+                    {"type": "circle", "cx": 0, "cy": 0, "r": 66, "fill": "#1C5552", "if": "i == 0"},
+                    {"type": "flower", "cx": 0, "cy": 0, "r": 68, "petals": 12, "depth": 0.12, "fill": "#1C5552", "if": "i == 1"},
+                    {"type": "rect", "x": -61.38, "y": -61.38, "width": 122.76, "height": 122.76, "rx": 22, "fill": "#1C5552", "if": "i == 2"},
+                    {"type": "flower", "cx": 0, "cy": 0, "r": 69, "petals": 6, "depth": 0.14, "fill": "#1C5552", "if": "i == 3"}
+                  ],
+                  "translate": [3, 4]
+                },
+                {
+                  "type": "group",
+                  "draw": [
+                    {"type": "circle", "cx": 0, "cy": 0, "r": 66, "fill": "#FFFFFF", "if": "i == 0"},
+                    {"type": "flower", "cx": 0, "cy": 0, "r": 68, "petals": 12, "depth": 0.12, "fill": "#FFFFFF", "if": "i == 1"},
+                    {"type": "rect", "x": -61.38, "y": -61.38, "width": 122.76, "height": 122.76, "rx": 22, "fill": "#FFFFFF", "if": "i == 2"},
+                    {"type": "flower", "cx": 0, "cy": 0, "r": 69, "petals": 6, "depth": 0.14, "fill": "#FFFFFF", "if": "i == 3"}
+                  ]
+                },
+                {
+                  "type": "group",
+                  "draw": [
+                    {"type": "circle", "cx": 0, "cy": 0, "r": 60, "fill": "{(i == 0 ? '#FF6B4A' : (i == 1 ? '#FFC845' : (i == 2 ? '#F6EFE0' : '#9BD0E8')))}", "if": "i == 0"},
+                    {
+                      "type": "flower",
+                      "cx": 0,
+                      "cy": 0,
+                      "r": 62,
+                      "petals": 12,
+                      "depth": 0.12,
+                      "fill": "{(i == 0 ? '#FF6B4A' : (i == 1 ? '#FFC845' : (i == 2 ? '#F6EFE0' : '#9BD0E8')))}",
+                      "if": "i == 1"
+                    },
+                    {
+                      "type": "rect",
+                      "x": -55.800000000000004,
+                      "y": -55.800000000000004,
+                      "width": 111.60000000000001,
+                      "height": 111.60000000000001,
+                      "rx": 22,
+                      "fill": "{(i == 0 ? '#FF6B4A' : (i == 1 ? '#FFC845' : (i == 2 ? '#F6EFE0' : '#9BD0E8')))}",
+                      "if": "i == 2"
+                    },
+                    {
+                      "type": "flower",
+                      "cx": 0,
+                      "cy": 0,
+                      "r": 63,
+                      "petals": 6,
+                      "depth": 0.14,
+                      "fill": "{(i == 0 ? '#FF6B4A' : (i == 1 ? '#FFC845' : (i == 2 ? '#F6EFE0' : '#9BD0E8')))}",
+                      "if": "i == 3"
+                    }
+                  ]
+                },
+                {
+                  "type": "icon",
+                  "name": "{has(sport.items[i].icon) ? sport.items[i].icon : 'medal'}",
+                  "cx": 0,
+                  "cy": -24,
+                  "size": 48,
+                  "fill": "{(i == 1 ? '#2A2350' : (i == 2 ? '#D7443A' : (i == 3 ? '#1D3B66' : '#FFF8EA')))}"
+                },
+                {
+                  "type": "text",
+                  "x": 0,
+                  "y": 18,
+                  "text": "{has(sport.items[i].title) ? sport.items[i].title : 'Workout'}",
+                  "size": 17,
+                  "weight": 900,
+                  "fill": "{(i == 1 ? '#2A2350' : (i == 2 ? '#D7443A' : (i == 3 ? '#1D3B66' : '#FFF8EA')))}",
+                  "anchor": "middle",
+                  "maxWidth": 98
+                },
+                {
+                  "type": "text",
+                  "x": 0,
+                  "y": 35,
+                  "text": "{sport.items[i].minutes|0} min{has(sport.items[i].distance) ? ' · ' + round(sport.items[i].distance * 10) / 10 + ' km' : ''}",
+                  "size": 13.5,
+                  "weight": 700,
+                  "fill": "{(i == 1 ? '#2A2350' : (i == 2 ? '#D7443A' : (i == 3 ? '#1D3B66' : '#FFF8EA')))}",
+                  "anchor": "middle",
+                  "maxWidth": 90
+                },
+                {
+                  "type": "text",
+                  "x": 0,
+                  "y": 50,
+                  "text": "{sport.items[i].start|EEE}",
+                  "size": 12,
+                  "weight": 700,
+                  "fill": "{(i == 1 ? '#2A2350' : (i == 2 ? '#D7443A' : (i == 3 ? '#1D3B66' : '#FFF8EA')))}",
+                  "anchor": "middle",
+                  "opacity": 0.85
+                }
+              ],
+              "rotate": "(i == 0 ? -7 : (i == 1 ? 5 : (i == 2 ? 4 : -5))) + 1.2 * sin(t * pi / 3 + i * 1.7)",
+              "if": "i < n"
+            },
+            {
+              "type": "group",
+              "draw": [
+                {"type": "repeat", "count": 24, "draw": [{"type": "circle", "cx": "57 * sin(k * pi / 12)", "cy": "57 * cos(k * pi / 12)", "r": 2.2, "fill": "#8CC2BD"}], "index": "k"},
+                {"type": "text", "x": 0, "y": -2, "text": "{i == n ? 'Your next' : 'and'}", "size": 15, "weight": 800, "fill": "#D6ECE8", "anchor": "middle", "if": "i == n"},
+                {"type": "text", "x": 0, "y": 18, "text": "workout", "size": 15, "weight": 800, "fill": "#D6ECE8", "anchor": "middle", "if": "i == n"},
+                {"type": "icon", "name": "plus", "cx": 0, "cy": 0, "size": 30, "fill": "#8CC2BD", "if": "i > n"}
+              ],
+              "if": "i >= n"
+            }
+          ],
+          "translate": ["i % 2 ? 262 : 98", "i < 2 ? 145 : 281"]
+        }
+      ]
+    }
+  ]
+}
