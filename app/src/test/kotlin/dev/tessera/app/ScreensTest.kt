@@ -213,6 +213,30 @@ class ScreensTest {
         capture("day-mine")
     }
 
+    @Test fun `a picture from another app is ready to be described`() {
+        waitForText("What should your widget show?")
+        capture("picture-none")
+        rule.onNodeWithContentDescription("Settings").performClick()
+        waitForText("AI providers")
+        val share = android.content.Intent(android.content.Intent.ACTION_SEND).setType("image/jpeg").putExtra(android.content.Intent.EXTRA_STREAM, OtherApp.photo())
+        rule.runOnUiThread { androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(rule.activity, share) }
+        waitForContent("Your picture")
+        rule.onNodeWithText("What should your widget show?").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Create").assertIsEnabled()
+        rule.onNodeWithContentDescription("Describe your widget").performTextInput("Like this, but with my battery")
+        capture("picture-shared")
+        rule.onNodeWithContentDescription("Remove the picture").performClick()
+        rule.onNodeWithText("Make it look like a picture").assertIsDisplayed()
+
+        open("Halftone dial")
+        capture("picture-change-none")
+        rule.runOnUiThread { model.addPicture(OtherApp.photo()) }
+        waitForContent("Your picture")
+        rule.onNodeWithContentDescription("Your picture").performScrollTo()
+        capture("picture-change")
+        rule.onNodeWithContentDescription("Change").assertIsEnabled()
+    }
+
     @Test fun `without an AI it asks which one to use`() {
         waitForText("What should your widget show?")
         rule.onNodeWithContentDescription("Describe your widget").performTextInput("A sleepy cat")

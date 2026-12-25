@@ -49,6 +49,12 @@ fun Screens(model: MakerModel) {
     val onBack = { if (above.isEmpty()) model.open(null) else above = above.dropLast(1) }
     val open = { next: Screen -> if (next != screen) above = above + next }
 
+    LaunchedEffect(model.hasArrival) {
+        if (!model.hasArrival) return@LaunchedEffect
+        above = emptyList()
+        model.hasArrival = false
+    }
+
     val context = LocalContext.current
     val asker = remember { AccessAsker(context.applicationContext) { model.refresh(force = false) } }
     AccessPrompt(asker)
