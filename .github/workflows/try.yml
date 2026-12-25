@@ -1,7 +1,7 @@
 name: Try the next version
 on:
   push:
-    branches: ["try/next"]
+    branches: ["try/ask"]
 permissions:
   contents: read
 concurrency:
