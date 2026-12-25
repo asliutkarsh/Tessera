@@ -156,36 +156,64 @@ const list = (it) => (Array.isArray(it) ? it : [it])
 const orders = (taps) => list(taps ?? []).flatMap((it) => list(it?.do ?? [])).filter((it) => typeof it === 'string')
 
 const HTTPS = 'https://'
-/** Names in a formula, without the parts of data after a dot. `cal_age` is about `cal`. */
-const namesIn = (text) => [...text.matchAll(/(?<![\w$.])[A-Za-z_$]\w*/g)].map(([it]) => it.replace(/_(shown|age|left|passed)$/, ''))
-const isStart = (text) => text !== '' && (HTTPS.startsWith(text.toLowerCase()) || text.toLowerCase().startsWith(HTTPS))
+const isStart = (text) => HTTPS.startsWith(text.toLowerCase()) || text.toLowerCase().startsWith(HTTPS)
+/** Every text in it, in lists and objects too. */
+const textsIn = (json) => (typeof json === 'string' ? [json] : typeof json === 'object' && json !== null ? Object.values(json).flatMap(textsIn) : [])
+const quotedIn = (formula) => [...formula.matchAll(/'[^']*'|"[^"]*"/g)].join(' ')
+/** A single bar starts a pattern, and two of them are part of a formula. */
+const barIn = (hole) => [...hole.matchAll(/(?<!\|)\|(?!\|)/g)].at(-1)?.index ?? hole.length
+/** What is written in an order, without the formulas in it. */
+const writtenIn = (order) => order.replace(/\{([^{}]*)\}/g, (_, hole) => `${quotedIn(hole.slice(0, barIn(hole)))} ${hole.slice(barIn(hole) + 1)}`)
+const isAny = (used, sources) => [...used].some((it) => sources.has(it) || sources.has(it.replace(/_[^_]*$/, '')))
+
+/** The names in these texts, and in what they stand for. */
+function namesIn(texts, names) {
+  const used = new Set()
+  const open = [...texts]
+  while (open.length) {
+    for (const [name] of open.pop().matchAll(/[A-Za-z_$]\w*/g)) {
+      if (used.has(name)) continue
+      used.add(name)
+      if (Object.hasOwn(names, name)) open.push(...textsIn(names[name]))
+    }
+  }
+  return used
+}
 
 /**
- * The web pages that taps can open: the `order` as it is written, the `hosts` that are known, and `isPrivate` when something that only
- * the phone or the person knows may become part of the address. Rather one too many than one too few.
+ * The web pages that taps can open: the `order` as it is written, what it depends on in `when`, the `hosts` that are known, `isPlain` when
+ * that is all of them, and `isPrivate` when something that only the phone or the person knows may become part of the address, or
+ * decides whether or where it can be opened. Rather one too many than one too few. The app does the same, see SharedWidget.kt.
  */
 export function pages(drawing) {
   return cardsOf(drawing).flatMap(({ data = {}, let: names = {}, taps }) => {
-    const known = new Map(Object.entries(data).map(([name, it]) => [name, { isPrivate: isPrivate(it), isSent: !!it.url, hosts: new Set([host(it.url)].filter(Boolean)), starts: false }]))
-    const about = (text) => {
-      const all = { isPrivate: false, isSent: false, hosts: new Set(), starts: false }
-      for (const name of new Set(namesIn(text))) {
-        const it = known.get(name)
-        if (!it) continue
-        for (const key of ['isPrivate', 'isSent', 'starts']) all[key] ||= it[key]
-        it.hosts.forEach((one) => all.hosts.add(one))
-      }
-      all.starts ||= [...text.matchAll(/'([^']*)'|"([^"]*)"/g)].some(([, one, other]) => isStart((one ?? other).trim()))
-      for (const [url] of text.matchAll(/https:\/\/[^\s'"{}|]*/gi)) if (host(url)) all.hosts.add(host(url))
-      return all
+    const ofType = (is) => new Set(Object.entries(data).filter(([, it]) => is(it)).map(([name]) => name))
+    const own = ofType(isPrivate)
+    const sent = ofType(({ type }) => ['weather', 'rest', 'feed'].includes(type))
+    const counters = ofType((it) => it.type === 'counter' && !isPrivate(it))
+    const all = list(taps ?? []).filter(isObject).map(({ do: order, label, ...more }) => {
+      const inOrder = orders([{ do: order }])
+      const used = namesIn(inOrder.filter((it) => it.includes('{')).map((it) => it.slice(it.indexOf('{'))), names)
+      return { orders: inOrder, used, all: new Set([...used, ...namesIn(textsIn(more), names)]), when: typeof more.if === 'string' ? more.if : null }
+    })
+    /** Whether it may set this counter. */
+    const changes = (tap, counter) => tap.orders.some((order) => order.split(':').slice(0, 2).some((it) => it.includes('{')) || order.split(':')[1]?.trim() === counter)
+    // How often something was tapped is how a widget remembers which page it shows. That tells nothing, unless a tap puts it there.
+    for (let before = -1; before !== own.size;) {
+      before = own.size
+      for (const counter of counters) if (all.some((tap) => changes(tap, counter) && isAny(tap.all, own))) own.add(counter)
     }
-    // A name can stand for others that come before it.
-    for (const [name, value] of Object.entries(names)) known.set(name, about(typeof value === 'string' ? value : JSON.stringify(value)))
-    return orders(taps).flatMap((order) => {
-      const [before] = order.split('{')
-      const { isPrivate, isSent, hosts, starts } = about(order)
-      if (before.trim() ? !isStart(before.trim()) : !starts && !isSent) return []
-      return [{ order, hosts: [...hosts], isPrivate: isPrivate && order.includes('{') }]
+    return all.flatMap((tap) => {
+      const isWritten = tap.orders.some((it) => writtenIn(it).includes('/'))
+        || [...tap.used].some((name) => Object.hasOwn(names, name) && textsIn(names[name]).some((it) => (typeof names[name] === 'string' ? quotedIn(it) : it).includes('/')))
+      return tap.orders.flatMap((order) => {
+        const start = order.split('{')[0].trimStart()
+        const canOpen = start === '' && order.includes('{') ? isWritten || isAny(tap.used, sent) : (order.includes('{') || start.length >= HTTPS.length) && isStart(start)
+        if (!canOpen) return []
+        const parts = [order, ...[...tap.used].flatMap((name) => (Object.hasOwn(names, name) ? textsIn(names[name]) : Object.hasOwn(data, name) ? [data[name].url ?? ''] : []))]
+        const hosts = parts.flatMap((it) => [...it.matchAll(/https:\/\/[^\s'"{}|]*/gi)]).map(([url]) => host(url)).filter(Boolean)
+        return [{ order, when: tap.when, hosts: [...new Set(hosts)], isPlain: /^https:\/\/[^/?#{}\\@]+([/?#]|$)/i.test(start), isPrivate: isAny(tap.all, own) }]
+      })
     })
   })
 }
@@ -198,8 +226,8 @@ export function uses(drawing) {
     ...Object.values(card.data ?? {}).map((source) => SHOWS[source.type](source)),
     ...SWITCHES.filter(([order]) => orders(card.taps).some((it) => order.test(it))).map(([, words]) => words),
   ]))
-  for (const { hosts, isPrivate } of pages(drawing)) {
-    for (const it of hosts.length ? hosts : ['a page on the web']) found.push(`Opens ${it} when you tap it${isPrivate ? ', and may tell it something from your phone' : ''}`)
+  for (const { hosts, isPlain, isPrivate } of pages(drawing)) {
+    for (const it of isPlain ? hosts : [...hosts, 'a web page that is only known then']) found.push(`Opens ${it} when you tap it${isPrivate ? ', and may tell it something from your phone' : ''}`)
   }
   return [...new Set(found)]
 }

@@ -111,12 +111,13 @@ class Trial {
 
 /**
  * A widget that moves as it will on the home screen, in the shape it was drawn for. [json] may be a drawing that is still
- * being written. Without [onTap] it is only something to look at.
+ * being written. Without [onTap] it is only something to look at. One that [isForeign] was made by somebody else and is not
+ * kept yet, so it gets nothing that this phone knows.
  */
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @SuppressLint("RestrictedApi")
 @Composable
-fun LiveWidget(json: String, id: String?, modifier: Modifier = Modifier, enters: Boolean = false, trial: Trial? = null, onTap: ((List<Tap>) -> Unit)? = null) {
+fun LiveWidget(json: String, id: String?, modifier: Modifier = Modifier, enters: Boolean = false, trial: Trial? = null, isForeign: Boolean = false, onTap: ((List<Tap>) -> Unit)? = null) {
     val graph = LocalContext.current.graph
     val wanted by rememberUpdatedState(json)
     var shown by remember(id) { mutableStateOf<Pair<Motion, Drawing>?>(null) }
@@ -127,7 +128,8 @@ fun LiveWidget(json: String, id: String?, modifier: Modifier = Modifier, enters:
         var isFirst = enters
         snapshotFlow { wanted }.map { motionOf(it) }.filterNotNull()
             .flatMapLatest { motion ->
-                combine(graph.store.contents(id, motion, samples = true), snapshotFlow { trial?.state }) { contents, _ -> motion to (trial?.on(motion, contents) ?: contents) }
+                val contents = if (isForeign) graph.store.examples(motion) else graph.store.contents(id, motion, samples = true)
+                combine(contents, snapshotFlow { trial?.state }) { contents, _ -> motion to (trial?.on(motion, contents) ?: contents) }
             }
             // While one is drawn there may be several newer ones, of which only the last matters.
             .conflate()

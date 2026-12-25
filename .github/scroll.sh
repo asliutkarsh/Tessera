@@ -178,7 +178,7 @@ settings() {
   says '^Your widgets$'
 }
 link=$(cat "$(dirname "$0")/../core/src/test/resources/share/widget.packed.txt")
-adb shell am start -W -a android.intent.action.VIEW -d "'tessera://w#$link'" "$app" > /dev/null
+adb shell am start -W -a android.intent.action.VIEW -d "'https://tessera-5hf.pages.dev/w/#$link'" "$app" > /dev/null
 says '^Keep it$'
 check "opening a widget from a link" 10-received
 press '^Keep it$'

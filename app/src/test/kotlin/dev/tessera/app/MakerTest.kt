@@ -6,6 +6,7 @@ import android.media.ExifInterface
 import android.net.Uri
 import android.os.Looper
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import dev.tessera.app.data.AiAccounts
 import dev.tessera.app.data.Sealer
@@ -24,6 +25,7 @@ import dev.tessera.core.ai.AiProvider
 import dev.tessera.core.ai.MotionWriter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -89,12 +91,13 @@ class MakerTest {
         readSteps = { null }, readMusic = { buildJsonObject {} }, readHealth = { buildJsonObject {} }, isOnline = { true },
     )
     private val state = SavedStateHandle()
+    private val models = mutableListOf<MakerModel>()
     private val model by lazy { model(state) }
 
     private fun model(state: SavedStateHandle) = MakerModel(
         app, store, MotionWriter(AiClient(http, accounts::saveCredential), { error("No network") }, stages.ruler) { stages.locale },
         accounts, HomeWidgets(app, store, stages), state,
-    )
+    ).also(models::add)
 
     private val tea = """{ "name": "Tea", "size": [170, 170], "background": "#224466",
         "draw": [{ "type": "circle", "cx": 85, "cy": 85, "r": 40, "fill": "#FFCC00" }, { "type": "text", "x": 20, "y": 150, "text": "Tea", "size": 20 }] }"""
@@ -103,6 +106,8 @@ class MakerTest {
 
     @After fun close() {
         model.stop()
+        // Android does this when a screen is closed. What still runs would look into a closed database, and the next test fails for it.
+        models.forEach { it.viewModelScope.cancel() }
         db.close()
         Dispatchers.resetMain()
     }
@@ -218,6 +223,19 @@ class MakerTest {
         waitUntil("it is done") { model.work == null }
         assertNull("Nothing opens by itself", model.subject)
         assertEquals("Tea", store.widgets.first().single().name)
+    }
+
+    @Test fun `the next idea may be typed while one is being drawn`() = runBlocking<Unit> {
+        connect()
+        model.describe("A cup of tea")
+        model.draw()
+        waitUntil("it asks") { requests.isNotEmpty() }
+        model.open(null)
+        model.describe("A bowl of soup")
+        say(tea)
+        finish()
+        waitUntil("the widget is there") { model.work == null && store.widgets.first().isNotEmpty() }
+        assertEquals("A bowl of soup", model.request)
     }
 
     @Test fun `stopping keeps the description, and so does a refusal`() = runBlocking<Unit> {

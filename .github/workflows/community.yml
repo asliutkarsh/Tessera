@@ -5,6 +5,8 @@ name: Community
 on:
   issues:
     types: [opened, edited, labeled]
+  issue_comment:
+    types: [created]
 
 permissions: {}
 
@@ -12,8 +14,10 @@ jobs:
   check:
     name: Look at the widget
     if: >-
-      (github.event.action != 'labeled' && contains(github.event.issue.labels.*.name, 'widget'))
-      || (github.event.action == 'labeled' && github.event.label.name == 'widget')
+      github.event_name == 'issues' && (
+        (github.event.action != 'labeled' && contains(github.event.issue.labels.*.name, 'widget'))
+        || (github.event.action == 'labeled' && github.event.label.name == 'widget')
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # This job draws what somebody sent, so it may do nothing but read the code.
@@ -67,8 +71,9 @@ jobs:
   gallery:
     name: Change the gallery
     if: >-
-      github.event.action == 'labeled'
-      && (github.event.label.name == 'approved' || github.event.label.name == 'removed')
+      github.event_name == 'issue_comment' && !github.event.issue.pull_request
+      && (startsWith(github.event.comment.body, '/approve ') || startsWith(github.event.comment.body, '/remove'))
+      && contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
       && contains(github.event.issue.labels.*.name, 'widget')
     runs-on: ubuntu-latest
     timeout-minutes: 5

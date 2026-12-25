@@ -17,6 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,8 +25,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.tessera.app.R
 import dev.tessera.app.graph
 import dev.tessera.app.ui.AccessAsker
@@ -35,6 +38,7 @@ import dev.tessera.app.ui.GridItem
 import dev.tessera.app.ui.LockScreenNotice
 import dev.tessera.app.ui.TesseraTheme
 import dev.tessera.app.ui.WidgetGrid
+import dev.tessera.app.ui.app
 import dev.tessera.app.ui.rememberShelf
 import dev.tessera.app.ui.shelf
 import dev.tessera.app.ui.toGridItem
@@ -61,18 +65,20 @@ class ConfigureActivity : ComponentActivity() {
                 val mine = remember(saved) { saved?.map { it.toGridItem() } }
                 val shelf = rememberShelf(remember { Gallery(this) })
                 val state = rememberLazyGridState()
-                val asker = remember { AccessAsker(applicationContext) {} }
+                // These stay when the phone is turned while Android asks for a permission.
+                val asker = viewModel { AccessAsker(app) {} }
+                val choice = viewModel { Choice() }
                 AccessPrompt(asker)
+                choice.allowed?.let { LaunchedEffect(it) { choose(it.id, it.json, appWidgetId, result) } }
                 // Chosen for the lock screen, but not confirmed yet.
-                var picked by remember { mutableStateOf<Picked?>(null) }
-                fun place(it: Picked) = asker.ask(it.sources, explain = true) { choose(it.id, it.json, appWidgetId, result) }
-                picked?.let {
-                    LockScreenNotice(LockScreen.reveals(it.sources), onPlace = { picked = null; place(it) }, onCancel = { picked = null })
+                fun place(it: Picked) = asker.ask(it.sources, explain = true) { choice.allowed = it }
+                choice.picked?.let {
+                    LockScreenNotice(LockScreen.reveals(it.sources), onPlace = { choice.picked = null; place(it) }, onCancel = { choice.picked = null })
                 }
                 val onPick = { item: GridItem ->
                     lifecycleScope.launch {
                         val pick = Picked(item.id, item.json() ?: return@launch)
-                        if (LockScreen.holds(applicationContext, appWidgetId) && LockScreen.reveals(pick.sources).isNotEmpty()) picked = pick else place(pick)
+                        if (LockScreen.holds(applicationContext, appWidgetId) && LockScreen.reveals(pick.sources).isNotEmpty()) choice.picked = pick else place(pick)
                     }
                     Unit
                 }
@@ -93,6 +99,11 @@ class ConfigureActivity : ComponentActivity() {
 
     private class Picked(val id: String?, val json: String) {
         val sources = motionOf(json)?.sources?.values.orEmpty()
+    }
+
+    private class Choice : ViewModel() {
+        var picked by mutableStateOf<Picked?>(null)
+        var allowed by mutableStateOf<Picked?>(null)
     }
 
     private var hasChosen = false

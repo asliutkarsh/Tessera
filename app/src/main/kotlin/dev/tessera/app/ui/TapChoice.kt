@@ -71,7 +71,8 @@ fun TapChoice(motion: Motion, answer: JsonElement?, onPick: (JsonElement) -> Uni
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Max)) {
                 choices.forEachIndexed { i, (label, isChosen, onClick) ->
                     SegmentedButton(
-                        selected = isChosen, onClick = onClick, shape = SegmentedButtonDefaults.itemShape(i, choices.size),
+                        // Picking the same once more would change nothing, but make a copy of a widget that came with the app.
+                        selected = isChosen, onClick = { if (!isChosen || i == choices.lastIndex) onClick() }, shape = SegmentedButtonDefaults.itemShape(i, choices.size),
                         modifier = Modifier.heightIn(min = 48.dp).fillMaxHeight(), icon = {},
                     ) { Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                 }

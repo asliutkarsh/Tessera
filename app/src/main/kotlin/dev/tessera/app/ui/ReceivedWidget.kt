@@ -16,6 +16,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import dev.tessera.app.graph
+import dev.tessera.core.CalendarSource
+import dev.tessera.core.HeartSource
+import dev.tessera.core.MusicSource
+import dev.tessera.core.SleepSource
+import dev.tessera.core.Source
+import dev.tessera.core.StepsSource
+import dev.tessera.core.WorkoutsSource
 import dev.tessera.core.motion.Motion
 import dev.tessera.core.motion.MotionPainter
 import dev.tessera.core.sampleData
@@ -48,8 +55,25 @@ fun ReceivedWidget(model: MakerModel, shared: Shared, json: String, motion: Moti
         val origin = if (shared.id == null) "This widget comes from somebody else" else if (shared.by == null) "This widget comes from the community" else "${shared.by} made this widget and published it"
         Text("$origin. It is not saved yet, and what it shows is an example.")
         Text(widget?.reads?.let { "Once you keep it, it reads $it." } ?: "It reads nothing from the internet.")
-        widget?.pages?.takeIf { it.isNotEmpty() }?.let { Text("A tap on it can open ${words(it)}.") }
+        phoneData(motion.sources.values)?.let { Text("From your phone it shows $it, if you allow that.") }
+        val pages = widget?.pages.orEmpty() + if (widget?.opensUnknown == true) listOf("a web page that is only known then") else emptyList()
+        if (pages.isNotEmpty()) Text("A tap on it can open ${words(pages)}.")
         if (!isComplete) Text("Some of it may be missing. It may need a newer version of Tessera.")
         if (shared.id != null) LinkButton("Report this widget", Community.report(shared.id))
     }
 }
+
+/** What a widget shows that only this phone knows, in words. Null if that is nothing. */
+private fun phoneData(sources: Collection<Source>): String? = words(
+    sources.mapNotNull {
+        when (it) {
+            is CalendarSource -> "your next events"
+            is StepsSource -> "your steps"
+            is SleepSource -> "how you slept"
+            is HeartSource -> "your pulse"
+            is WorkoutsSource -> "your sport"
+            is MusicSource -> "what is playing"
+            else -> null
+        }
+    }.distinct(),
+).ifEmpty { null }

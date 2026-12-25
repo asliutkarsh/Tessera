@@ -77,7 +77,8 @@ fun Screens(
     }
 
     val context = LocalContext.current
-    val asker = remember { AccessAsker(context.applicationContext) { model.refresh(force = false); sets.refresh() } }
+    // It stays when the phone is turned, because what was asked goes on then, and so does what comes after the answer.
+    val asker = viewModel { AccessAsker(app) { model.refresh(force = false); sets.refresh() } }
     AccessPrompt(asker)
 
     val activity = LocalActivity.current

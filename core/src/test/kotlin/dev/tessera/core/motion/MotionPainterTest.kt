@@ -648,4 +648,16 @@ class MotionPainterTest {
             }
         }
     }
+
+    @Test fun `sums over very long lists do not keep the phone busy`() {
+        val sums = List(100) { "sum(x.n)" }.joinToString(" + ")
+        val drawing = """{ "size": [100, 100], "data": { "x": { "type": "rest", "url": "https://a.example/" } }, "draw": [
+            { "type": "repeat", "count": 200, "draw": [{ "type": "circle", "cx": "$sums", "cy": "$sums", "r": 5, "fill": "#ffffff" }] }] }"""
+        val numbers = kotlinx.serialization.json.JsonArray(List(100_000) { kotlinx.serialization.json.JsonPrimitive(1) })
+        val motion = (Motion.parse(drawing) as Parsed.Right).motion
+        val start = System.nanoTime()
+        val painted = MotionPainter(motion, Stage(100f, 100f, java.time.ZonedDateTime.now(), java.util.Locale.US, { text, size, _, _, _ -> text.length * size }, mapOf("x" to kotlinx.serialization.json.buildJsonObject { put("n", numbers) }))).paint()
+        assertTrue("${painted.problems}", painted.problems.single().message.startsWith("There is too much to work out"))
+        assertTrue("It took ${(System.nanoTime() - start) / 1_000_000} ms", System.nanoTime() - start < 5_000_000_000)
+    }
 }

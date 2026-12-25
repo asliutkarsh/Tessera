@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.PermissionController
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.tessera.app.data.Access
 import dev.tessera.app.data.HealthAccess
@@ -39,7 +40,7 @@ import kotlinx.coroutines.launch
  * Asks Android and Health Connect for the permissions a widget needs. Whatever the answer is, the app carries on.
  * [onAllowed] runs when something that was asked for has been given.
  */
-class AccessAsker(private val context: Context, private val onAllowed: () -> Unit) {
+class AccessAsker(private val context: Context, private val onAllowed: () -> Unit) : ViewModel() {
     /**
      * [explain] is set when nothing on the screen has said yet what the permissions are for, and [insist] when
      * the user pressed a button that exists only to ask.

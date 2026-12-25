@@ -60,7 +60,7 @@ class KindsTest {
     }
 
     @Test fun `what a tap cannot do is said`() {
-        listOf("set:n", "set:n:x", "tick:n:1", "open:me", "open:nowhere", "call:a", "start:n", "add:nobody", "torch:on", "edit:n", "a:b:c:d", "roll:n:x").forEach {
+        listOf("set:n", "set:n:x", "tick:n:1", "open:me", "open:nowhere", "call:a", "start:n", "add:nobody", "torch:on", "edit:n", "a:b:c:d", "roll:n:x", "https://", "https://me:pw@a.example/", "https://a.example\\\\@b.example/").forEach {
             assertEquals(it, 1, taps("""{ "do": "$it" }""", names).problems.size)
         }
         assertTrue(taps("""{ "do": ["add:n", "open:camera"] }""", names).problems.single().message.contains("cannot share"))
@@ -208,6 +208,10 @@ class KindsTest {
         })
         assertEquals(listOf("1:20 of 8:40"), Document(paint(talk, data, still = 10.0).bytes).texts)
         assertEquals(emptyList<Problem>(), paint(talk, data).problems)
+        // Older phones let a clock of Android count, and that knows only one speed. So there it stands still until it is drawn again.
+        val drawn = paint(talk, data, clocksApart = true, still = 0.0)
+        assertEquals(emptyList<ClockText>(), paint(motion("""{ "size": [100, 100], "data": { "talk": { "type": "music" } }, "draw": [{ "type": "text", "text": "{talk_left|m:ss}", "fill": "#ffffff" }] }"""), data, clocksApart = true).clocks)
+        assertEquals(listOf("1:00 of 9:00"), Document(drawn.bytes).texts)
     }
 
     @Test fun `the examples have everything that the guide promises`() {

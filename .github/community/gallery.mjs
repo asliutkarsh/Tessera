@@ -72,33 +72,26 @@ async function change(github, number, message, widget, json) {
   }
 }
 
-/** A label was set: `approved` or `removed`. */
-export async function labelled(github, { issue, label, sender }) {
+/** Somebody wrote `/approve <code>` or `/remove` below a widget. */
+export async function decided(github, { issue, comment }) {
   const { number } = issue
+  const [, order, code] = /^\/(approve|remove)(?: +([0-9a-f]{8}))?\s*$/.exec(comment.body) ?? []
+  if (!order) return null
   const say = (body) => github('POST', `issues/${number}/comments`, { body })
-  const unlabel = (name) => github('DELETE', `issues/${number}/labels/${name}`).catch((e) => {
-    if (e.status !== 404) throw e
-  })
-  // Somebody who may only sort issues can set labels, too.
-  const { permission } = await github('GET', `collaborators/${encodeURIComponent(sender.login)}/permission`)
-  if (!['admin', 'write'].includes(permission)) {
-    await unlabel(label.name)
-    return say(`Only somebody who can write to this repository can set the label \`${label.name}\`.`)
-  }
-  if (label.name === 'removed') {
+  // Anybody can write this. Only somebody who can change the repository is heard.
+  const { permission } = await github('GET', `collaborators/${encodeURIComponent(comment.user.login)}/permission`)
+  if (!['admin', 'write'].includes(permission)) return null
+  if (order === 'remove') {
     const wasThere = await change(github, number, `Remove the widget of #${number}`)
-    await unlabel('approved')
-    if (wasThere) await say('This widget is not in the community any more. It can take some minutes until everybody sees that.')
+    await say(wasThere ? 'This widget is not in the community any more. It can take some minutes until everybody sees that.' : 'This widget is not in the community.')
     return github('PATCH', `issues/${number}`, { state: 'closed', state_reason: 'not_planned' })
   }
   const [checked, sent] = [await found(github, number), await submission(issue.body)]
-  if (!checked?.sha256 || checked.sha256 !== sent.sha256) {
-    await unlabel('approved')
-    return say('Nothing was published, because the link above is not the one that was looked at. Wait until the comment with the check is up to date, look at the widget again, and set `approved` once more.')
+  if (!checked?.sha256 || checked.code !== code || checked.sha256 !== sent.sha256) {
+    return say('Nothing was published, because this is not the widget that the code belongs to. It may have been changed since. Load this page again, wait until the comment with the check is up to date, look at the widget once more, and use the code from there.')
   }
   const widget = entry(sent, issue)
   await change(github, number, `Publish ${widget.id}`, widget, sent.json)
-  await unlabel('removed')
   await say(`Your widget is in the community now: ${PAGE}/community/#${widget.id}\n\nIt can take some minutes until everybody sees it. To take it back, write a comment here.`)
   return github('PATCH', `issues/${number}`, { state: 'closed', state_reason: 'completed' })
 }

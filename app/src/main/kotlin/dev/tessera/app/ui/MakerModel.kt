@@ -255,6 +255,8 @@ class MakerModel(
             try {
                 when (val written = writer.write(connection, order, onStep = { step = it }, onDraft = { draft.value = it })) {
                     is Written.Ready -> {
+                        // By now the field may hold what the next one shall be.
+                        if (work.subject.isNew && request.trim() == order.request) describe("")
                         finish(work.subject, written.json)
                         // Another one may be there by now.
                         if (slot.file == picture) slot.clear()
@@ -276,7 +278,6 @@ class MakerModel(
 
     private suspend fun finish(subject: Subject, json: String) {
         val id = if (subject.id != null) subject.id.also { store.change(it, json) } else store.add(json)
-        if (subject.isNew) describe("")
         val isOpen = this.subject == subject
         if (isOpen) describeChange("")
         // Opening it reads its data.
@@ -296,6 +297,7 @@ class MakerModel(
         val slot = slot
         viewModelScope.launch {
             if (subject == null) open(Subject())
+            if (subject!!.isNew) describe("")
             finish(subject!!, json)
             slot.clear()
         }
