@@ -94,6 +94,7 @@ scroll() {
   done
 }
 check() {
+  if [ "$android" = 26 ]; then echo "KEYBOARD $2: $(adb shell dumpsys input_method | tr -d '\r' | grep -E -o 'mInputShown=[a-z]*|mCurMethodId=[^ ]*' | sort -u | tr '\n' ' ') $(adb shell ime list -s | tr '\r\n' '  ')"; fi
   sleep 2
   [ "$(process)" = "$started" ] || fail "The app closed while $1"
   adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | has "$app" || fail "The app is not in front any more after $1"
