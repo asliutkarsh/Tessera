@@ -32,6 +32,10 @@ done
 echo "Android $android started within $SECONDS seconds"
 # A slow emulator makes other apps stop answering, and their messages would cover this one.
 adb shell settings put global hide_error_dialogs 1
+# Nothing is typed on Android 8, but a swipe can be taken for a tap on the description, and the next ones then write on the keyboard.
+if [ "$android" = 26 ]; then
+  for keyboard in $(adb shell ime list -s | tr -d '\r'); do adb shell ime disable "$keyboard" < /dev/null; done
+fi
 adb install "$apk"
 
 fail() {
@@ -117,7 +121,11 @@ if [ "$android" = 26 ]; then
   sleep 2
   adb shell input tap 300 900
 else
-  press '^Search$'
+  for _ in 1 2 3; do
+    press '^Search$'
+    sleep 3
+    if [ -n "$(place '^Search widgets$')" ]; then break; fi
+  done
   # The field may not listen yet when it is there. What is typed then gets lost, and Enter presses something else.
   for _ in 1 2 3; do
     press '^Search widgets$'
