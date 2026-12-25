@@ -32,12 +32,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        android: ["26", "37.2"]
+        android: ["26", "36", "37.0", "37.2"]
         version: ["new"]
-        again: ["1", "2", "3"]
-        exclude:
-          - {android: "26", again: "2"}
-          - {android: "26", again: "3"}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

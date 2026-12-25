@@ -177,19 +177,6 @@ else
   sleep 4
   adb exec-out screencap -p > "$pictures/$android-8-home.png"
   [ -z "$(place '(can.t|couldn.t|problem) .*(load|add|show)' others)" ] || fail "The launcher cannot show the widget"
-  # DIAGNOSTICS: is the widget there twice, and does that last?
-  look() {
-    echo "LOOK $1: $(adb shell dumpsys appwidget | tr -d '\r' | grep -c 'provider=.*dev.tessera') widgets of Tessera, $(adb shell uiautomator dump /sdcard/screen.xml > /dev/null 2>&1; adb exec-out cat /sdcard/screen.xml | grep -o 'content-desc="Add a win"' | grep -c .) on the screen"
-    adb exec-out screencap -p > "$pictures/$android-8-look-$1.png"
-  }
-  look before
-  adb logcat -d | grep -iE 'ItemInstall|AddItem|LoaderTask|AppWidgetHost|bindItems|LauncherModel|forceReload|PinnedReceiver|requestPin|bindAppWidget|DeviceProfile|onConfigurationChanged' | grep -v 'E AndroidRuntime' | tail -60 | cut -c1-260 | sed 's/^/LOG /'
-  launcher=$(adb shell cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN | tail -1 | cut -d/ -f1 | tr -d '\r')
-  adb shell am force-stop "$launcher"
-  sleep 3
-  adb shell input keyevent KEYCODE_HOME
-  sleep 8
-  look after
   # On the right, where a tap does not count anything.
   press '^Table Tennis$' all 88
   sleep 5
