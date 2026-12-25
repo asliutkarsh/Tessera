@@ -39,6 +39,8 @@ class MainActivity : ComponentActivity() {
     /** Older versions of Android only count steps for an app that is open, so this is when those widgets catch up. */
     override fun onStart() {
         super.onStart()
+        intent.getStringExtra("trial")?.let { dev.tessera.app.widget.trial = it }
+        if (dev.tessera.app.widget.trial == "kept") RefreshWorker.keepWaiting(this)
         RefreshWorker.refreshDue(this)
     }
 

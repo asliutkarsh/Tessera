@@ -8,6 +8,11 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/plain" />
         </receiver>
+        <receiver android:name=".Big" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/big" />
+        </receiver>
+        <receiver android:name=".Switched" android:exported="false" android:enabled="false" />
         <receiver android:name=".Pinned" android:exported="false" />
     </application>
 </manifest>

@@ -48,6 +48,7 @@ class HomeWidgets(
 
     /** [before] is what counters stood at before a tap, so that they move from there. */
     suspend fun update(appWidgetId: Int, before: Map<String, Double> = emptyMap(), entering: Boolean = false) = withContext(Dispatchers.Default) {
+        if (trial == "nodraw") return@withContext
         val turn = asked.merge(appWidgetId, 1, Int::plus)
         drawing.withLock {
             val saved = store.placed(appWidgetId) ?: return@withLock manager.updateAppWidget(appWidgetId, empty(appWidgetId))

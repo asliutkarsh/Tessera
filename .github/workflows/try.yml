@@ -21,11 +21,12 @@ jobs:
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/throwaway.p12" -storetype PKCS12 -storepass throwaway -alias throwaway -keyalg RSA -dname CN=Throwaway -validity 2
           printf 'storeFile=%s\nstorePassword=throwaway\nkeyAlias=throwaway\nkeyPassword=throwaway\n' "$RUNNER_TEMP/throwaway.p12" > "$TESSERA_SIGNING"
-          ./gradlew :app:assembleRelease --no-daemon --no-configuration-cache
+          ./gradlew :app:assembleRelease :pin:assembleDebug --no-daemon --no-configuration-cache
+          mkdir apks; cp app/build/outputs/apk/release/app-release.apk apks/dev.tessera.app.apk; cp pin/build/outputs/apk/debug/pin-debug.apk apks/dev.tessera.pin.apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pin
-          path: app/build/outputs/apk/release/app-release.apk
+          path: apks
   scroll:
     needs: build
     runs-on: ubuntu-latest
@@ -34,7 +35,14 @@ jobs:
       fail-fast: false
       matrix:
         android: ["37.2"]
-        first: ["full", "nopreview", "still", "nocallback", "noupdate", "noconfig"]
+        trial:
+          - dev.tessera.app .ui.MainActivity full
+          - dev.tessera.app .ui.MainActivity nowork
+          - dev.tessera.app .ui.MainActivity kept
+          - dev.tessera.app .ui.MainActivity nodraw
+          - dev.tessera.pin .MainActivity big
+          - dev.tessera.pin .MainActivity switch
+          - dev.tessera.pin .MainActivity bigswitch
         again: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,7 +51,11 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: pin
-      - run: .github/pin.sh "${{ matrix.android }}" app-release.apk pictures "${{ matrix.first }}"
+      - env:
+          TRIAL: ${{ matrix.trial }}
+        run: |
+          read -r app activity mode <<< "$TRIAL"
+          .github/pin.sh "${{ matrix.android }}" "$app.apk" pictures "$mode" "$app" "$activity"
       # Small pictures as text, to be read from the log.
       - if: always()
         run: |

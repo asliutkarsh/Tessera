@@ -15,6 +15,19 @@ import android.widget.TextView
 
 class Plain : AppWidgetProvider()
 
+class Big : AppWidgetProvider()
+
+class Switched : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) = Unit
+}
+
+/** What WorkManager does with its receiver when there is work, and when there is none any more. */
+fun switch(context: Context, on: Boolean) {
+    val state = if (on) android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED else android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+    context.packageManager.setComponentEnabledSetting(ComponentName(context, Switched::class.java), state, android.content.pm.PackageManager.DONT_KILL_APP)
+    Log.i("PIN", "switched $on")
+}
+
 class Pinned : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
@@ -27,10 +40,15 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(TextView(this).apply { text = "Test app"; textSize = 40f; setPadding(80, 400, 0, 0) })
-        val called = intent.getStringExtra("mode") == "called"
+        val mode = intent.getStringExtra("trial").orEmpty()
+        val called = mode == "called"
+        if ("switch" in mode) {
+            switch(this, true)
+            window.decorView.postDelayed({ switch(this, false) }, 800)
+        }
         window.decorView.postDelayed({
             val back = if (called) PendingIntent.getBroadcast(this, 0, Intent(this, Pinned::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE) else null
-            Log.i("PIN", "asked " + AppWidgetManager.getInstance(this).requestPinAppWidget(ComponentName(this, Plain::class.java), null, back))
+            Log.i("PIN", "asked " + AppWidgetManager.getInstance(this).requestPinAppWidget(ComponentName(this, if ("big" in mode) Big::class.java else Plain::class.java), null, back))
         }, 1500)
     }
 }

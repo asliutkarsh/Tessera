@@ -63,7 +63,14 @@ class RefreshWorker(context: Context, parameters: WorkerParameters) : CoroutineW
             if (canExpedite) setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
         }
 
+        /** Work that waits for years. While there is any, WorkManager leaves its receiver switched on. */
+        fun keepWaiting(context: Context) {
+            val request = OneTimeWorkRequestBuilder<RefreshWorker>().setInitialDelay(3650, TimeUnit.DAYS).build()
+            WorkManager.getInstance(context).enqueueUniqueWork("waiting", ExistingWorkPolicy.KEEP, request)
+        }
+
         fun refreshNow(context: Context, widgetId: String) {
+            if (dev.tessera.app.widget.trial == "nowork") return
             val request = OneTimeWorkRequestBuilder<RefreshWorker>()
                 .setInputData(workDataOf(WIDGET_ID to widgetId))
                 .expeditedIfPossible()
@@ -73,6 +80,7 @@ class RefreshWorker(context: Context, parameters: WorkerParameters) : CoroutineW
 
         /** Draws every widget again, and reads what is due. */
         fun refreshDue(context: Context) {
+            if (dev.tessera.app.widget.trial == "nowork") return
             val request = OneTimeWorkRequestBuilder<RefreshWorker>()
                 .setInputData(workDataOf(IS_EXPEDITED to true))
                 .expeditedIfPossible()
@@ -82,6 +90,7 @@ class RefreshWorker(context: Context, parameters: WorkerParameters) : CoroutineW
 
         /** Call after anything that changes which widgets are placed or what they contain. */
         suspend fun reschedule(context: Context) {
+            if (dev.tessera.app.widget.trial == "nowork") return
             scheduleMidnight(context)
             val manager = WorkManager.getInstance(context)
             val needed = RefreshPlanner.periodMinutes(context.graph.store.placedSources())

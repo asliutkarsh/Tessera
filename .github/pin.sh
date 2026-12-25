@@ -3,7 +3,7 @@
 # Adds a widget to the home screen of many new phones, and records what is there when Android cannot say what is in the widget.
 set -uo pipefail
 android=$1 apk=$2 pictures=$3 first=$4
-app=dev.tessera.app launcher=com.google.android.apps.nexuslauncher
+app=$5 activity=$6 launcher=com.google.android.apps.nexuslauncher
 image="system-images;android-$android;google_apis;x86_64"
 tools=$ANDROID_HOME/cmdline-tools/latest/bin
 export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
@@ -38,10 +38,10 @@ for node in screen.iter("node"):
 }
 picture() { adb exec-out screencap -p > "$pictures/$1.png"; }
 count() { adb shell dumpsys activity "$launcher" | grep -c 'LauncherAppWidgetHostView{'; }
-known() { adb shell dumpsys appwidget | grep -c 'provider=.*dev.tessera.app'; }
+known() { adb shell dumpsys appwidget | grep -c "provider=.*$app"; }
 begin=$(date +%s)
 for round in $(seq 12); do
-  if [ $(($(date +%s) - begin)) -gt 800 ]; then break; fi
+  if [ $(($(date +%s) - begin)) -gt 600 ]; then break; fi
   emulator -avd scroll -wipe-data -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -memory 4096 > "$pictures/emulator.txt" 2>&1 &
   emulator=$!
   SECONDS=0
@@ -51,7 +51,7 @@ for round in $(seq 12); do
   mode=$first
   for time in 1 2 3; do
     before=$(adb shell pidof "$launcher" | tr -d "\r")
-    adb shell am start -W -S -n "$app/.ui.MainActivity" --es trial "$mode" > /dev/null
+    adb shell am start -W -S -n "$app/$activity" --es trial "$mode" > /dev/null
     sleep 12
     how=read; at=
     for _ in 1 2 3 4; do at=$(place '^add( to home screen)?$' others); if [ -n "$at" ]; then break; fi; sleep 2; done
