@@ -83,6 +83,9 @@ class WidgetStore(
     /** Two readings stored in the wrong order would look like a restart of the phone. */
     private val stepsLock = Mutex()
 
+    /** A tap and the add-on may both ask, and the older answer must not come last. */
+    private val musicLock = Mutex()
+
     val widgets: Flow<List<SavedWidget>> = db.widgets().observeAll()
 
     fun observe(id: String): Flow<SavedWidget?> = db.widgets().observe(id).distinctUntilChanged()
@@ -256,7 +259,7 @@ class WidgetStore(
                         is DeviceSource -> read(source.key!!) { readDevice() }
                         is CalendarSource -> read(source.key!!) { readCalendar(source.days, now()) }
                         is StepsSource -> countSteps()
-                        is MusicSource -> read(source.key!!) { readMusic() }
+                        is MusicSource -> musicLock.withLock { read(source.key!!) { readMusic() } }
                         is HealthSource -> read(source.key!!) { readHealth(source) }
                         is CounterSource, is OwnSource -> Outcome.DONE
                     }

@@ -23,6 +23,7 @@ import androidx.core.graphics.PathParser
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
+import dev.tessera.app.data.MusicReader
 import dev.tessera.core.motion.Icons
 import dev.tessera.core.motion.Picture
 import dev.tessera.core.motion.Pictures
@@ -34,8 +35,8 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * The photos that somebody picked and the icons of their apps, as small as they are shown. An address is `photo:` with the
- * name of a file, `icon:` or `glyph:` with an app, or one of those with `sample:`.
+ * The photos that somebody picked, the cover of what plays and the icons of their apps, as small as they are shown. An address
+ * is `photo:` or `cover:` with the name of a file, `icon:` or `glyph:` with an app, or one of those with `sample:`.
  */
 class PhonePictures(private val context: Context) {
     private val known = object : LruCache<String, Picture>(MEMORY) {
@@ -58,6 +59,7 @@ class PhonePictures(private val context: Context) {
         return when {
             kind == "sample" -> photo(width, height, tint) { context.assets.open("samples/$name.webp") }
             kind == "photo" -> photo(width, height, tint) { File(folder(context), name).inputStream() }
+            kind == "cover" -> photo(width, height, tint) { File(MusicReader.folder(context), name).inputStream() }
             kind != "icon" && kind != "glyph" -> null
             name.startsWith("sample:") -> paint(width, height) { sampleIcon(name.substringAfter(':'), it, tint.takeIf { kind == "glyph" }) }
             else -> icon(name)?.let { icon -> paint(width, height) { appIcon(icon, it, tint.takeIf { kind == "glyph" }) } }

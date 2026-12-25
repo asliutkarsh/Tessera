@@ -78,6 +78,7 @@ data class CalendarSource(val days: Int = 2) : Source
 
 /**
  * What is playing now, from whichever app plays it. Read as `{ title, artist, album, app, cover, playing, passed, total }`, in seconds.
+ * While it plays there are also `start` and `end`, in milliseconds as if at normal speed, and `speed` if that is another one.
  * There is no title while nothing plays. An add-on reads it, because it takes a permission that few people want to give.
  */
 @Serializable
