@@ -131,7 +131,8 @@ press '^Add to home screen$'
 sleep 8
 [ "$(process)" = "$started" ] || fail "The app closed while a widget was put on the home screen"
 adb exec-out screencap -p > "$pictures/$android-6-asking.png"
-press '^add( automatically| to home screen)?$' others
+# On Android 8, "Add to Home screen" is only the title.
+if [ "$android" = 26 ]; then press '^add automatically$' others; else press '^add( to home screen)?$' others; fi
 sleep 5
 [ "$(process)" = "$started" ] || fail "The app closed after a widget was put on the home screen"
 adb shell input keyevent KEYCODE_HOME
@@ -162,5 +163,5 @@ else
   check "opening it from the home screen" 9-from-home
 fi
 
-if adb logcat -d -b crash | has "$app"; then fail "The app crashed somewhere on the way"; fi
+if adb logcat -d -b crash | has "$app\|launcher"; then fail "The app or the home screen crashed somewhere on the way"; fi
 echo "Android $android: scrolled through the app and put a widget on the home screen, without a crash"
