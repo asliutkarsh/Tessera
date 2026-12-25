@@ -42,7 +42,7 @@ fun StackScreen(model: MakerModel, onBack: () -> Unit, onStack: (List<GridItem>)
             ) { Text(if (picked.size > 1) "Stack these ${picked.size}" else "Pick at least two") }
         },
     ) { padding ->
-        WidgetGrid(Modifier.fillMaxSize().padding(padding), PaddingValues(horizontal = 20.dp, vertical = 8.dp), state) {
+        WidgetGrid(Modifier.fillMaxSize().padding(padding), PaddingValues(horizontal = 20.dp, vertical = 8.dp), state, isReady = widgets != null && shelf.items != null) {
             wide("how") { Hint("They share one place on your home screen, and a tap at the edge turns to the next one. The first one you pick decides on the shape.") }
             widgets("Yours", saved, picked, onPick)
             shelf("Ready to use", shelf, state, picked, onPick)

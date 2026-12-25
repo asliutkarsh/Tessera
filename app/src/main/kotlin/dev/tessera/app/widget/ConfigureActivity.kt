@@ -88,6 +88,7 @@ class ConfigureActivity : ComponentActivity() {
                         Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()).consumeWindowInsets(padding).imePadding(),
                         PaddingValues(start = 20.dp, end = 20.dp, bottom = padding.calculateBottomPadding() + 16.dp),
                         state,
+                        isReady = shelf.items != null,
                     ) {
                         widgets("Yours", mine, onPick = onPick)
                         shelf("Ready to use", shelf, state, onPick = onPick)
