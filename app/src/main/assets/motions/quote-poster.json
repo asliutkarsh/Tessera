@@ -1,0 +1,114 @@
+{
+ "name": "Quote poster",
+ "size": [
+  360,
+  360
+ ],
+ "loop": 12,
+ "data": {
+  "more": {
+   "type": "counter",
+   "resets": "daily"
+  }
+ },
+ "let": {
+  "i": "(yearday + more.value) % 16",
+  "c": "i % 4",
+  "on": "min(enter, easeOut(clamp(more_age / 0.6, 0, 1)))",
+  "fs": "i == 0 ? 66.8 : i == 1 ? 45.7 : i == 2 ? 44.6 : i == 3 ? 49.7 : i == 4 ? 50.5 : i == 5 ? 47.8 : i == 6 ? 70.6 : i == 7 ? 60.4 : i == 8 ? 44.5 : i == 9 ? 45.9 : i == 10 ? 53.8 : i == 11 ? 36.1 : i == 12 ? 55.1 : i == 13 ? 74 : i == 14 ? 46.6 : 53.8",
+  "r": "i == 0 ? 62 : i == 1 ? 41 : i == 2 ? 62 : i == 3 ? 58 : i == 4 ? 32 : i == 5 ? 37 : i == 6 ? 62 : i == 7 ? 62 : i == 8 ? 44 : i == 9 ? 55 : i == 10 ? 52 : i == 11 ? 50 : i == 12 ? 61 : i == 13 ? 30 : i == 14 ? 62 : 52",
+  "paper": "c == 0 ? '#E63A22' : c == 1 ? '#F3E9D6' : c == 2 ? '#1E43B4' : '#FFC42E'",
+  "ink": "c == 0 ? '#FFF6EA' : c == 1 ? '#15120F' : c == 2 ? '#FBF1DD' : '#17130E'",
+  "dot": "c == 0 ? '#15120F' : c == 1 ? '#E63A22' : c == 2 ? '#FFC42E' : '#E63A22'",
+  "b": "clamp(more_age / 1.1, 0, 1)",
+  "rr": "r * (1 - abs(cos(b * pi * 2.5)) * pow(1 - b, 2))",
+  "q": "i == 0 ? 'Hitch your\nwagon to\na star' : i == 1 ? 'Trust thyself:\nevery heart\nvibrates to that\niron string' : i == 2 ? 'The only way\nto have a friend\nis to be one' : i == 3 ? 'Our life is\nfrittered away\nby detail' : i == 4 ? 'It is never\ntoo late\nto give up our\nprejudices' : i == 5 ? 'We know what\nwe are, but\nknow not what\nwe may be' : i == 6 ? 'The\nreadiness\nis all' : i == 7 ? 'What’s past\nis prologue' : i == 8 ? 'We are all in\nthe gutter, but\nsome of us are\nlooking at\nthe stars' : i == 9 ? 'The truth is\nrarely pure and\nnever simple' : i == 10 ? 'I am no bird;\nand no net\nensnares me' : i == 11 ? 'It’s no use\ngoing back to\nyesterday, because\nI was a different\nperson then' : i == 12 ? 'Let us\ncultivate our\ngarden' : i == 13 ? 'Reading\nmaketh a\nfull man' : i == 14 ? 'Though she be\nbut little,\nshe is fierce' : 'The sun is\nbut a\nmorning star'",
+  "who": "i == 0 ? 'Ralph Waldo Emerson' : i == 1 ? 'Ralph Waldo Emerson' : i == 2 ? 'Ralph Waldo Emerson' : i == 3 ? 'Henry David Thoreau' : i == 4 ? 'Henry David Thoreau' : i == 5 ? 'William Shakespeare' : i == 6 ? 'William Shakespeare' : i == 7 ? 'William Shakespeare' : i == 8 ? 'Oscar Wilde' : i == 9 ? 'Oscar Wilde' : i == 10 ? 'Charlotte Brontë' : i == 11 ? 'Lewis Carroll' : i == 12 ? 'Voltaire' : i == 13 ? 'Francis Bacon' : i == 14 ? 'William Shakespeare' : 'Henry David Thoreau'",
+  "work": "i == 0 ? 'Civilization, 1870' : i == 1 ? 'Self-Reliance, 1841' : i == 2 ? 'Friendship, 1841' : i == 3 ? 'Walden, 1854' : i == 4 ? 'Walden, 1854' : i == 5 ? 'Hamlet, act 4' : i == 6 ? 'Hamlet, act 5' : i == 7 ? 'The Tempest, act 2' : i == 8 ? 'Lady Windermere’s Fan, 1892' : i == 9 ? 'The Importance of Being Earnest' : i == 10 ? 'Jane Eyre, 1847' : i == 11 ? 'Alice in Wonderland, 1865' : i == 12 ? 'Candide, 1759' : i == 13 ? 'Of Studies' : i == 14 ? 'A Midsummer Night’s Dream' : 'Walden, 1854'"
+ },
+ "background": "{paper}",
+ "draw": [
+  {
+   "type": "text",
+   "x": 24,
+   "y": 40,
+   "text": "Quote of the day",
+   "size": 13,
+   "weight": 700,
+   "fill": "{ink}"
+  },
+  {
+   "type": "text",
+   "x": 336,
+   "y": 40,
+   "text": "{date('d MMMM')}",
+   "size": 13,
+   "weight": 700,
+   "fill": "{ink}",
+   "anchor": "end"
+  },
+  {
+   "type": "rect",
+   "x": 24,
+   "y": 50,
+   "width": 312,
+   "height": 3,
+   "fill": "{ink}",
+   "opacity": 0.22
+  },
+  {
+   "type": "rect",
+   "x": 24,
+   "y": 50,
+   "width": "max(3, 312 * yearday / 366 * enter)",
+   "height": 3,
+   "fill": "{ink}"
+  },
+  {
+   "type": "circle",
+   "cx": "336 - rr + sin(t * pi / 6) * 1.5",
+   "cy": "336 - rr",
+   "r": "rr",
+   "fill": "{dot}"
+  },
+  {
+   "type": "text",
+   "x": 22,
+   "y": "72 + fs * 0.74 + (1 - on) * 16",
+   "text": "{q}",
+   "size": "fs",
+   "weight": 900,
+   "fill": "{ink}",
+   "lineHeight": 0.98,
+   "opacity": "on"
+  },
+  {
+   "type": "text",
+   "x": 24,
+   "y": 318,
+   "text": "{who}",
+   "size": 15,
+   "weight": 800,
+   "fill": "{ink}",
+   "opacity": "on",
+   "maxWidth": 220
+  },
+  {
+   "type": "text",
+   "x": 24,
+   "y": 336,
+   "text": "{work}",
+   "size": 13,
+   "weight": 500,
+   "fill": "{ink}",
+   "opacity": "on * 0.85",
+   "maxWidth": 195
+  }
+ ],
+ "taps": [
+  {
+   "do": "add:more",
+   "label": "Next quote"
+  }
+ ]
+}

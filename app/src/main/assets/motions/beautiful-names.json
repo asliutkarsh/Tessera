@@ -1,0 +1,134 @@
+{
+ "name": "Beautiful names",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "more": {
+   "type": "counter",
+   "resets": "daily"
+  }
+ },
+ "let": {
+  "i": "(yearday + more.value) % 18",
+  "on": "min(enter, easeOut(clamp(more_age / 0.6, 0, 1)))",
+  "ar": "i == 0 ? 'الرَّحْمَٰن' : i == 1 ? 'الرَّحِيم' : i == 2 ? 'الْمَلِك' : i == 3 ? 'الْقُدُّوس' : i == 4 ? 'السَّلَام' : i == 5 ? 'الْخَالِق' : i == 6 ? 'الْغَفَّار' : i == 7 ? 'الْوَهَّاب' : i == 8 ? 'الرَّزَّاق' : i == 9 ? 'الْفَتَّاح' : i == 10 ? 'الْعَلِيم' : i == 11 ? 'السَّمِيع' : i == 12 ? 'الْبَصِير' : i == 13 ? 'الْحَكِيم' : i == 14 ? 'الْوَدُود' : i == 15 ? 'النُّور' : i == 16 ? 'الْكَرِيم' : 'اللَّطِيف'",
+  "la": "i == 0 ? 'Ar-Rahman' : i == 1 ? 'Ar-Rahim' : i == 2 ? 'Al-Malik' : i == 3 ? 'Al-Quddus' : i == 4 ? 'As-Salam' : i == 5 ? 'Al-Khaliq' : i == 6 ? 'Al-Ghaffar' : i == 7 ? 'Al-Wahhab' : i == 8 ? 'Ar-Razzaq' : i == 9 ? 'Al-Fattah' : i == 10 ? 'Al-Alim' : i == 11 ? 'As-Sami' : i == 12 ? 'Al-Basir' : i == 13 ? 'Al-Hakim' : i == 14 ? 'Al-Wadud' : i == 15 ? 'An-Nur' : i == 16 ? 'Al-Karim' : 'Al-Latif'",
+  "mean": "i == 0 ? 'The Most\nGracious' : i == 1 ? 'The Most\nMerciful' : i == 2 ? 'The King' : i == 3 ? 'The Holy' : i == 4 ? 'The Source\nof Peace' : i == 5 ? 'The\nCreator' : i == 6 ? 'The Ever\nForgiving' : i == 7 ? 'The Giver\nof Gifts' : i == 8 ? 'The\nProvider' : i == 9 ? 'The\nOpener' : i == 10 ? 'The\nAll-Knowing' : i == 11 ? 'The\nAll-Hearing' : i == 12 ? 'The\nAll-Seeing' : i == 13 ? 'The\nAll-Wise' : i == 14 ? 'The\nLoving' : i == 15 ? 'The Light' : i == 16 ? 'The\nGenerous' : 'The\nGentle'",
+  "ms": "i == 0 ? 27 : i == 1 ? 27 : i == 2 ? 27 : i == 3 ? 27 : i == 4 ? 25 : i == 5 ? 27 : i == 6 ? 27 : i == 7 ? 27 : i == 8 ? 27 : i == 9 ? 27 : i == 10 ? 23 : i == 11 ? 24 : i == 12 ? 27 : i == 13 ? 27 : i == 14 ? 27 : i == 15 ? 27 : i == 16 ? 27 : 27",
+  "rows": "i == 0 ? 2 : i == 1 ? 2 : i == 2 ? 1 : i == 3 ? 1 : i == 4 ? 2 : i == 5 ? 2 : i == 6 ? 2 : i == 7 ? 2 : i == 8 ? 2 : i == 9 ? 2 : i == 10 ? 2 : i == 11 ? 2 : i == 12 ? 2 : i == 13 ? 2 : i == 14 ? 2 : i == 15 ? 1 : i == 16 ? 2 : 2",
+  "deep": "dark ? '@primary200' : '@primary600'",
+  "deept": "dark ? '@primary900' : '@primary50'",
+  "mid": "dark ? '@third600' : '@third300'",
+  "soft": "dark ? '@primary800' : '@primary100'",
+  "ink": "dark ? '@primary50' : '@primary900'",
+  "turn": "(1 - on) * 45"
+ },
+ "draw": [
+  {
+   "type": "group",
+   "translate": [
+    90,
+    85
+   ],
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0.0 -80.0 L23.4 -56.6 L56.6 -56.6 L56.6 -23.4 L80.0 -0.0 L56.6 23.4 L56.6 56.6 L23.4 56.6 L0.0 80.0 L-23.4 56.6 L-56.6 56.6 L-56.6 23.4 L-80.0 0.0 L-56.6 -23.4 L-56.6 -56.6 L-23.4 -56.6 Z",
+     "fill": "{mid}",
+     "rotate": "t * 3.75 + 22.5"
+    },
+    {
+     "type": "path",
+     "d": "M0.0 -80.0 L23.4 -56.6 L56.6 -56.6 L56.6 -23.4 L80.0 -0.0 L56.6 23.4 L56.6 56.6 L23.4 56.6 L0.0 80.0 L-23.4 56.6 L-56.6 56.6 L-56.6 23.4 L-80.0 0.0 L-56.6 -23.4 L-56.6 -56.6 L-23.4 -56.6 Z",
+     "fill": "{deep}",
+     "rotate": "turn"
+    },
+    {
+     "type": "path",
+     "d": "M0.0 -68.0 L19.9 -48.1 L48.1 -48.1 L48.1 -19.9 L68.0 -0.0 L48.1 19.9 L48.1 48.1 L19.9 48.1 L0.0 68.0 L-19.9 48.1 L-48.1 48.1 L-48.1 19.9 L-68.0 0.0 L-48.1 -19.9 L-48.1 -48.1 L-19.9 -48.1 Z",
+     "stroke": "{deept}",
+     "strokeWidth": 1.3,
+     "opacity": 0.55,
+     "rotate": "turn"
+    },
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 49.5,
+     "stroke": "{deept}",
+     "strokeWidth": 1.3,
+     "opacity": 0.3
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "x": 90,
+   "y": 97,
+   "text": "{ar}",
+   "size": 38,
+   "weight": 700,
+   "fill": "{deept}",
+   "anchor": "middle",
+   "maxWidth": 92,
+   "opacity": "on"
+  },
+  {
+   "type": "rect",
+   "x": 180,
+   "y": 18,
+   "width": 168,
+   "height": 134,
+   "rx": 38,
+   "fill": "{soft}"
+  },
+  {
+   "type": "text",
+   "x": 200,
+   "y": "rows == 1 ? 80 : 65",
+   "text": "{mean}",
+   "size": "ms",
+   "weight": 900,
+   "fill": "{ink}",
+   "lineHeight": 1.08,
+   "opacity": "on",
+   "translate": [
+    "(1 - on) * 12",
+    0
+   ]
+  },
+  {
+   "type": "text",
+   "x": 200,
+   "y": "rows == 1 ? 104 : 116",
+   "text": "{la}",
+   "size": 16,
+   "weight": 600,
+   "fill": "{dark ? '@primary200' : '@primary700'}",
+   "opacity": "on",
+   "translate": [
+    "(1 - on) * 18",
+    0
+   ]
+  },
+  {
+   "type": "rect",
+   "x": 200,
+   "y": "rows == 1 ? 120 : 131",
+   "width": "18 + 6 * sin(t * pi / 6)",
+   "height": 4,
+   "rx": 2,
+   "fill": "{mid}"
+  }
+ ],
+ "taps": [
+  {
+   "do": "add:more",
+   "label": "Next name"
+  }
+ ]
+}

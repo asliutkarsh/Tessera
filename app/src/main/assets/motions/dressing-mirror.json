@@ -1,0 +1,200 @@
+{
+ "name": "Dressing mirror",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "line": {
+   "type": "text",
+   "label": "A sentence for you",
+   "sample": "I can do hard things"
+  },
+  "lamp": {
+   "type": "counter",
+   "resets": "never",
+   "sample": 1
+  }
+ },
+ "let": {
+  "fr": "dark ? '@primary200' : '@primary600'",
+  "ink": "dark ? '@primary100' : '@primary900'",
+  "off": "dark ? '@primary300' : '@primary400'",
+  "lit": "lamp.value % 2",
+  "g": "lit > 0 ? min(1, lamp_age / 0.5) : 0",
+  "some": "has(line.value)",
+  "gl": "fract(t / 12)",
+  "say": "some ? line.value : 'Your words here'",
+  "n": "len(say)",
+  "fs": "n < 14 ? 23 : n < 30 ? 19 : n < 48 ? 16 : 13.5",
+  "rows": "clamp(ceil(n * fs * 0.55 / 92), 1, 5)"
+ },
+ "draw": [
+  {
+   "type": "circle",
+   "cx": 85,
+   "cy": 85,
+   "r": 81,
+   "fill": "{fr}"
+  },
+  {
+   "type": "repeat",
+   "count": 16,
+   "draw": [
+    {
+     "type": "group",
+     "translate": [
+      "85 + sin(i * pi / 8) * 70.5",
+      "85 - cos(i * pi / 8) * 70.5"
+     ],
+     "draw": [
+      {
+       "type": "circle",
+       "if": "lit",
+       "cx": 0,
+       "cy": 0,
+       "r": "(10 + sin(t * pi / 3 + i * 2) * 0.9) * min(1, g * 3 - i / 8)",
+       "fill": {
+        "radial": [
+         0,
+         0,
+         11
+        ],
+        "colors": [
+         "#FFE9A8CC",
+         "#FFE08200"
+        ]
+       }
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": 5.6,
+       "fill": "{lit ? '#FFF3C9' : dark ? '@primary400' : '@primary300'}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "circle",
+   "cx": 85,
+   "cy": 85,
+   "r": 58,
+   "fill": {
+    "linear": [
+     45,
+     40,
+     125,
+     130
+    ],
+    "colors": [
+     "{dark ? '@primary800' : '@primary50'}",
+     "{dark ? '@primary900' : '@primary100'}"
+    ]
+   }
+  },
+  {
+   "type": "group",
+   "clip": {
+    "type": "circle",
+    "cx": 85,
+    "cy": 85,
+    "r": 58
+   },
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 0 H20 L-40 130 H-60 Z M28 0 H36 L-24 130 H-32 Z",
+     "translate": [
+      "-20 + gl * 280",
+      20
+     ],
+     "fill": "{dark ? '@primary200' : '@primary10'}",
+     "opacity": "dark ? 0.12 : 0.75"
+    },
+    {
+     "type": "circle",
+     "if": "lit",
+     "cx": 85,
+     "cy": 85,
+     "r": 58,
+     "fill": {
+      "radial": [
+       85,
+       85,
+       58
+      ],
+      "colors": [
+       "#FFE9A800",
+       "#FFE9A800",
+       "#FFE08255"
+      ],
+      "stops": [
+       0,
+       0.6,
+       1
+      ]
+     },
+     "opacity": "dark ? g * 0.45 : g"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "x": 85,
+   "y": "79 - (rows - 1) * fs * 0.58 + fs * 0.36",
+   "text": "{say}",
+   "size": "fs",
+   "weight": 700,
+   "fill": "{ink}",
+   "anchor": "middle",
+   "maxWidth": "n < 30 ? 100 : 92",
+   "lines": 5,
+   "lineHeight": 1.16
+  },
+  {
+   "type": "group",
+   "translate": [
+    85,
+    127
+   ],
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 11.5,
+     "fill": "{dark ? '@primary700' : '@primary200'}"
+    },
+    {
+     "type": "icon",
+     "name": "edit",
+     "cx": 0,
+     "cy": 0,
+     "size": 13,
+     "fill": "{ink}"
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "{some ? 'add:lamp' : 'edit:line'}",
+   "label": "{some ? 'Switch the lights' : 'Write your sentence'}"
+  },
+  {
+   "if": "some",
+   "area": [
+    55,
+    112,
+    60,
+    48
+   ],
+   "do": "edit:line",
+   "label": "Change the sentence"
+  }
+ ]
+}

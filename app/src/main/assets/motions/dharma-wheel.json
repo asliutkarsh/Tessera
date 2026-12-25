@@ -1,0 +1,145 @@
+{
+ "name": "Dharma wheel",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "more": {
+   "type": "counter",
+   "resets": "daily"
+  }
+ },
+ "let": {
+  "i": "(yearday + more.value) % 16",
+  "on": "min(enter, easeOut(clamp(more_age / 0.6, 0, 1)))",
+  "fs": "i == 0 ? 18 : i == 1 ? 19 : i == 2 ? 22 : i == 3 ? 14.5 : i == 4 ? 18 : i == 5 ? 17 : i == 6 ? 16 : i == 7 ? 18 : i == 8 ? 17 : i == 9 ? 16 : i == 10 ? 14.5 : i == 11 ? 15 : i == 12 ? 14.5 : i == 13 ? 22 : i == 14 ? 18 : 19",
+  "y0": "i == 0 ? 39.3 : i == 1 ? 40.1 : i == 2 ? 42.3 : i == 3 ? 36.7 : i == 4 ? 39.3 : i == 5 ? 38.6 : i == 6 ? 37.8 : i == 7 ? 39.3 : i == 8 ? 38.6 : i == 9 ? 37.8 : i == 10 ? 36.7 : i == 11 ? 37.1 : i == 12 ? 36.7 : i == 13 ? 42.3 : i == 14 ? 39.3 : 40.1",
+  "q": "i == 0 ? 'All that we are\nis the result\nof what we\nhave thought.' : i == 1 ? 'Hatred ceases\nby love, this is\nan old rule.' : i == 2 ? 'Wise people\nfashion\nthemselves.' : i == 3 ? 'As a solid rock is\nnot shaken by the\nwind, wise people\nfalter not amidst\nblame and praise.' : i == 4 ? 'Self is the lord\nof self, who\nelse could be\nthe lord?' : i == 5 ? 'Let us live\nhappily then,\nnot hating those\nwho hate us!' : i == 6 ? 'Let us live\nhappily then,\nthough we call\nnothing our own!' : i == 7 ? 'Victory breeds\nhatred, for the\nconquered is\nunhappy.' : i == 8 ? 'There is no\nhappiness\nhigher than rest.' : i == 9 ? 'Health is the\ngreatest of gifts,\ncontentedness\nthe best riches.' : i == 10 ? 'Let a man\novercome anger\nby love, let him\novercome evil\nby good.' : i == 11 ? 'Speak the truth,\ndo not yield to\nanger; give, if thou\nart asked for little.' : i == 12 ? 'The fault of others\nis easily perceived,\nbut that of oneself\nis difficult to\nperceive.' : i == 13 ? 'You yourself\nmust make\nan effort.' : i == 14 ? 'Be not\nthoughtless,\nwatch your\nthoughts!' : 'The gift of the\nlaw exceeds\nall gifts.'",
+  "ref": "i == 0 ? 1 : i == 1 ? 5 : i == 2 ? 80 : i == 3 ? 81 : i == 4 ? 160 : i == 5 ? 197 : i == 6 ? 200 : i == 7 ? 201 : i == 8 ? 202 : i == 9 ? 204 : i == 10 ? 223 : i == 11 ? 224 : i == 12 ? 252 : i == 13 ? 276 : i == 14 ? 327 : 354",
+  "bg": "dark ? '@third700' : '@third200'",
+  "ink": "dark ? '@third50' : '@third900'",
+  "wheel": "dark ? '@third600' : '@third300'"
+ },
+ "draw": [
+  {
+   "type": "path",
+   "d": "M40 6 H130 A34 34 0 0 1 164 40 V94 A70 70 0 0 1 94 164 H40 A34 34 0 0 1 6 130 V40 A34 34 0 0 1 40 6 Z",
+   "fill": "{bg}"
+  },
+  {
+   "type": "group",
+   "clip": {
+    "type": "path",
+    "d": "M40 6 H130 A34 34 0 0 1 164 40 V94 A70 70 0 0 1 94 164 H40 A34 34 0 0 1 6 130 V40 A34 34 0 0 1 40 6 Z"
+   },
+   "draw": [
+    {
+     "type": "group",
+     "translate": [
+      142,
+      141
+     ],
+     "scale": 0.86,
+     "rotate": "t * 3.75 + (1 - on) * 45",
+     "draw": [
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": 37,
+       "stroke": "{wheel}",
+       "strokeWidth": 6
+      },
+      {
+       "type": "repeat",
+       "count": 8,
+       "draw": [
+        {
+         "type": "group",
+         "rotate": "i * 45",
+         "draw": [
+          {
+           "type": "line",
+           "x1": 0,
+           "y1": -10,
+           "x2": 0,
+           "y2": -36,
+           "stroke": "{wheel}",
+           "strokeWidth": 3.4
+          },
+          {
+           "type": "circle",
+           "cx": 0,
+           "cy": -23,
+           "r": 3.2,
+           "fill": "{wheel}"
+          },
+          {
+           "type": "circle",
+           "cx": 0,
+           "cy": -43.5,
+           "r": 3.6,
+           "fill": "{wheel}"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": 10,
+       "fill": "{wheel}"
+      },
+      {
+       "type": "circle",
+       "cx": 0,
+       "cy": 0,
+       "r": 4,
+       "fill": "{bg}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "x": 22,
+   "y": "y0 + (1 - on) * 8",
+   "text": "{q}",
+   "size": "fs",
+   "weight": 800,
+   "fill": "{ink}",
+   "lineHeight": 1.17,
+   "opacity": "on"
+  },
+  {
+   "type": "text",
+   "x": 22,
+   "y": 139,
+   "text": "Dhammapada",
+   "size": 12,
+   "weight": 700,
+   "fill": "{ink}"
+  },
+  {
+   "type": "text",
+   "x": 22,
+   "y": 154,
+   "text": "verse {ref}",
+   "size": 12,
+   "weight": 500,
+   "fill": "{ink}",
+   "opacity": "on"
+  }
+ ],
+ "taps": [
+  {
+   "do": "add:more",
+   "label": "Next verse"
+  }
+ ]
+}

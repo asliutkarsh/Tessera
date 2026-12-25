@@ -17,7 +17,7 @@ The widgets under **Ready to use** are in [`app/src/main/assets/motions`](app/sr
 A stack is a file with a `name` and the ids of up to eight widgets of the same size, such as
 `{ "name": "Watch box", "stack": ["station-clock", "one-hand"] }`.
 
-Quotes need a source that anybody may use, so name it in the pull request. Do not include logos, keys, personal data, or addresses that only work for you.
+Quotes need a source that anybody may use, so add them to [the list](docs/quotes.md). Do not include logos, keys, personal data, or addresses that only work for you.
 
 ## Change the code
 
@@ -31,6 +31,17 @@ You need Android Studio, or JDK 21 and the Android SDK (platform 36).
 
 `core` has everything that does not need Android. A new kind of shape, formula or data source belongs there, and needs a line
 in the guide, or no AI will ever use it.
+
+### The page
+
+[`site`](site) is the page about Tessera. It draws the widgets itself, from the same files as the app, with invented data. So
+what is new in the drawing language also needs a few lines in `site/src/player`. You need Node 22.
+
+```
+cd site
+npm ci
+npm run dev
+```
 
 ### Branches
 

@@ -1,0 +1,118 @@
+{
+ "name": "Candy heart",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "more": {
+   "type": "counter",
+   "resets": "daily"
+  }
+ },
+ "let": {
+  "i": "(yearday + more.value) % 16",
+  "c": "i % 4",
+  "on": "min(enter, easeOut(clamp(more_age / 0.6, 0, 1)))",
+  "a": "i == 0 ? 'I AM' : i == 1 ? 'I CAN' : i == 2 ? 'I AM' : i == 3 ? 'I CAN' : i == 4 ? 'I AM' : i == 5 ? 'I CAN' : i == 6 ? 'I AM' : i == 7 ? 'I CAN' : i == 8 ? 'I AM' : i == 9 ? 'I CAN' : i == 10 ? 'I AM' : i == 11 ? 'I CAN' : i == 12 ? 'I AM' : i == 13 ? 'I CAN' : i == 14 ? 'I AM' : 'I CAN'",
+  "b": "i == 0 ? 'ENOUGH' : i == 1 ? 'BEGIN' : i == 2 ? 'LOVED' : i == 3 ? 'REST' : i == 4 ? 'STRONG' : i == 5 ? 'LEARN' : i == 6 ? 'BRAVE' : i == 7 ? 'SAY NO' : i == 8 ? 'GROWING' : i == 9 ? 'WAIT' : i == 10 ? 'KIND' : i == 11 ? 'ASK' : i == 12 ? 'CALM' : i == 13 ? 'DO IT' : i == 14 ? 'HERE' : 'LAUGH'",
+  "fs": "i == 0 ? 25 : i == 1 ? 31 : i == 2 ? 31 : i == 3 ? 31 : i == 4 ? 25.1 : i == 5 ? 31 : i == 6 ? 31 : i == 7 ? 28.5 : i == 8 ? 21.8 : i == 9 ? 31 : i == 10 ? 31 : i == 11 ? 31 : i == 12 ? 31 : i == 13 ? 31 : i == 14 ? 31 : 30.6",
+  "h": "'M0 62 C-20 47 -74 18 -74 -24 C-74 -50 -55 -64 -36 -64 C-19 -64 -6 -55 0 -42 C6 -55 19 -64 36 -64 C55 -64 74 -50 74 -24 C74 18 20 47 0 62 Z'",
+  "face": "c == 0 ? '#FFC4D3' : c == 1 ? '#BFF0D8' : c == 2 ? '#FFE69A' : '#DCD0FF'",
+  "edge": "c == 0 ? '#F08FAB' : c == 1 ? '#79CDA5' : c == 2 ? '#EDBE4B' : '#AC96EE'",
+  "hi": "c == 0 ? '#FFE0E8' : c == 1 ? '#DFF9EB' : c == 2 ? '#FFF3C6' : '#EEE7FF'",
+  "ink": "c == 0 ? '#CF2A5E' : c == 1 ? '#0E7A53' : c == 2 ? '#B4530F' : '#5836C2'",
+  "beat": "clamp(more_age / 0.9, 0, 1)",
+  "pop": "1 + 0.09 * pulse(beat * 2) * (1 - beat)"
+ },
+ "draw": [
+  {
+   "type": "group",
+   "translate": [
+    85,
+    86
+   ],
+   "rotate": "-5 + sin(t * pi / 6) * 2",
+   "scale": "pop * 1.05",
+   "draw": [
+    {
+     "type": "path",
+     "d": "{h}",
+     "translate": [
+      0,
+      8
+     ],
+     "fill": "{edge}"
+    },
+    {
+     "type": "path",
+     "d": "{h}",
+     "fill": "{face}"
+    },
+    {
+     "type": "path",
+     "d": "{h}",
+     "scale": 0.88,
+     "translate": [
+      0,
+      -1
+     ],
+     "fill": "none",
+     "stroke": "{hi}",
+     "strokeWidth": 3
+    },
+    {
+     "type": "path",
+     "d": "M-60 -30 C-58 -46 -48 -53 -37 -54",
+     "stroke": "#FFFFFF",
+     "strokeWidth": 5,
+     "opacity": 0.85
+    },
+    {
+     "type": "repeat",
+     "index": "k",
+     "count": 26,
+     "draw": [
+      {
+       "type": "circle",
+       "cx": "rnd(k) * 100 - 50",
+       "cy": "rnd(k + 40) * 64 - 46",
+       "r": "0.7 + rnd(k + 80) * 0.7",
+       "fill": "{k % 2 ? hi : edge}",
+       "opacity": 0.8
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "x": 0,
+     "y": -17,
+     "text": "{a}",
+     "size": 22,
+     "weight": 900,
+     "fill": "{ink}",
+     "anchor": "middle",
+     "opacity": "on"
+    },
+    {
+     "type": "text",
+     "x": 0,
+     "y": "-10 + fs * 0.76",
+     "text": "{b}",
+     "size": "fs",
+     "weight": 900,
+     "fill": "{ink}",
+     "anchor": "middle",
+     "opacity": "on"
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "add:more",
+   "label": "Another heart"
+  }
+ ]
+}

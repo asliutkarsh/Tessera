@@ -1,0 +1,155 @@
+{
+ "name": "Proverb ticket",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "more": {
+   "type": "counter",
+   "resets": "daily"
+  }
+ },
+ "let": {
+  "i": "(yearday + more.value) % 16",
+  "c": "i % 4",
+  "on": "min(enter, easeOut(clamp(more_age / 0.6, 0, 1)))",
+  "fs": "i == 0 ? 16 : i == 1 ? 22 : i == 2 ? 21 : i == 3 ? 22 : i == 4 ? 18 : i == 5 ? 22 : i == 6 ? 20 : i == 7 ? 15.5 : i == 8 ? 21 : i == 9 ? 22 : i == 10 ? 20 : i == 11 ? 18 : i == 12 ? 22 : i == 13 ? 22 : i == 14 ? 22 : 21",
+  "q": "i == 0 ? 'Measure your cloth ten times;\nyou can cut it but once.' : i == 1 ? 'No road is long\nwith good company.' : i == 2 ? 'Every little fish expects\nto become a whale.' : i == 3 ? 'A wreck on shore\nis a beacon at sea.' : i == 4 ? 'Follow the road,\nand you will come to an inn.' : i == 5 ? 'Blue are the hills\nthat are far from us.' : i == 6 ? 'The tree of silence\nbears the fruit of peace.' : i == 7 ? 'A needle’s eye is wide enough\nfor two friends; the whole world\nis too narrow for two foes.' : i == 8 ? 'The fountain of wisdom\nflows through books.' : i == 9 ? 'As is the garden,\nsuch is the gardener.' : i == 10 ? 'Opportunities, like eggs,\ncome one at a time.' : i == 11 ? 'The mill grinds no corn\nwith water that has passed.' : i == 12 ? 'Every bird thinks its\nown nest beautiful.' : i == 13 ? 'A crooked log\nmakes a good fire.' : i == 14 ? 'The greatest step\nis that out of the door.' : 'No one can bake cakes\nfor the whole world.'",
+  "who": "i == 0 ? 'Russian' : i == 1 ? 'Turkish' : i == 2 ? 'Danish' : i == 3 ? 'Dutch' : i == 4 ? 'Portuguese' : i == 5 ? 'Gaelic' : i == 6 ? 'Arabic' : i == 7 ? 'Persian' : i == 8 ? 'Greek' : i == 9 ? 'Hebrew' : i == 10 ? 'American' : i == 11 ? 'Spanish' : i == 12 ? 'Italian' : i == 13 ? 'French' : i == 14 ? 'German' : 'Serbian'",
+  "code": "i == 0 ? 'RUS' : i == 1 ? 'TUR' : i == 2 ? 'DAN' : i == 3 ? 'DUT' : i == 4 ? 'POR' : i == 5 ? 'GAE' : i == 6 ? 'ARA' : i == 7 ? 'PER' : i == 8 ? 'GRE' : i == 9 ? 'HEB' : i == 10 ? 'AME' : i == 11 ? 'SPA' : i == 12 ? 'ITA' : i == 13 ? 'FRE' : i == 14 ? 'GER' : 'SER'",
+  "y0": "i == 0 ? 109.2 : i == 1 ? 107.7 : i == 2 ? 108 : i == 3 ? 107.7 : i == 4 ? 108.7 : i == 5 ? 107.7 : i == 6 ? 108.2 : i == 7 ? 100 : i == 8 ? 108 : i == 9 ? 107.7 : i == 10 ? 108.2 : i == 11 ? 108.7 : i == 12 ? 107.7 : i == 13 ? 107.7 : i == 14 ? 107.7 : 108",
+  "ink": "c == 0 ? '#E2472B' : c == 1 ? '#1D57B8' : c == 2 ? '#17775A' : '#8A3FA0'",
+  "fly": "smoothstep(0.08, 0.92, fract(t / 12))"
+ },
+ "draw": [
+  {
+   "type": "path",
+   "d": "M28 10 H257 A11 11 0 0 0 279 10 H332 A20 20 0 0 1 352 30 V140 A20 20 0 0 1 332 160 H279 A11 11 0 0 0 257 160 H28 A20 20 0 0 1 8 140 V30 A20 20 0 0 1 28 10 Z",
+   "fill": "#FFF6E2"
+  },
+  {
+   "type": "path",
+   "d": "M268 21 A11 11 0 0 0 279 10 H332 A20 20 0 0 1 352 30 V140 A20 20 0 0 1 332 160 H279 A11 11 0 0 0 268 149 Z",
+   "fill": "{ink}"
+  },
+  {
+   "type": "repeat",
+   "count": 11,
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 268,
+     "cy": "30 + i * 11",
+     "r": 1.6,
+     "fill": "#FFF6E2"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "x": 25,
+   "y": 66,
+   "text": "{who}",
+   "size": 34,
+   "weight": 900,
+   "fill": "{ink}",
+   "opacity": "on"
+  },
+  {
+   "type": "text",
+   "x": 26,
+   "y": 33,
+   "text": "Proverb of the day",
+   "size": 12,
+   "weight": 700,
+   "fill": "#5B4A3A"
+  },
+  {
+   "type": "repeat",
+   "count": 16,
+   "draw": [
+    {
+     "type": "circle",
+     "cx": "146 + i * 6.6",
+     "cy": 29,
+     "r": 1.2,
+     "fill": "#5B4A3A",
+     "opacity": 0.45
+    }
+   ]
+  },
+  {
+   "type": "rect",
+   "x": "134 + fly * 108",
+   "y": 22,
+   "width": 22,
+   "height": 14,
+   "fill": "#FFF6E2"
+  },
+  {
+   "type": "icon",
+   "name": "plane",
+   "cx": "145 + fly * 108",
+   "cy": 29,
+   "size": 17,
+   "fill": "{ink}",
+   "opacity": "smoothstep(0, 0.08, fract(t / 12)) * (1 - smoothstep(0.92, 1, fract(t / 12)))"
+  },
+  {
+   "type": "text",
+   "x": 26,
+   "y": "y0 + (1 - on) * 10",
+   "text": "{q}",
+   "size": "fs",
+   "weight": 500,
+   "fill": "#2B211A",
+   "lineHeight": 1.2,
+   "opacity": "on"
+  },
+  {
+   "type": "group",
+   "translate": [
+    310,
+    85
+   ],
+   "rotate": -90,
+   "draw": [
+    {
+     "type": "text",
+     "x": 0,
+     "y": "0 - (1 - on) * 14",
+     "text": "{code}",
+     "size": 46,
+     "weight": 900,
+     "fill": "#FFF6E2",
+     "anchor": "middle",
+     "valign": "middle",
+     "opacity": "on"
+    },
+    {
+     "type": "repeat",
+     "count": 26,
+     "draw": [
+      {
+       "type": "rect",
+       "x": "-56 + i * 4.4",
+       "y": 26,
+       "width": "rnd(i * 7 + c) > 0.6 ? 2.8 : 1.3",
+       "height": 9,
+       "fill": "#FFF6E2",
+       "opacity": 0.9
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "add:more",
+   "label": "Next saying"
+  }
+ ]
+}

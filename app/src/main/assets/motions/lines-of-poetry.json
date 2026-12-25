@@ -1,0 +1,129 @@
+{
+ "name": "Lines of poetry",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "more": {
+   "type": "counter",
+   "resets": "daily"
+  }
+ },
+ "let": {
+  "i": "(yearday + more.value) % 16",
+  "on": "min(enter, easeOut(clamp(more_age / 0.6, 0, 1)))",
+  "fs": "i == 0 ? 18.2 : i == 1 ? 23 : i == 2 ? 20.6 : i == 3 ? 23 : i == 4 ? 17.2 : i == 5 ? 21.7 : i == 6 ? 17 : i == 7 ? 23 : i == 8 ? 23 : i == 9 ? 23 : i == 10 ? 23 : i == 11 ? 22.4 : i == 12 ? 21.6 : i == 13 ? 18.8 : i == 14 ? 14.5 : 23",
+  "w1": "i == 0 ? 328 : i == 1 ? 284 : i == 2 ? 328 : i == 3 ? 281 : i == 4 ? 328 : i == 5 ? 226 : i == 6 ? 302 : i == 7 ? 172 : i == 8 ? 243 : i == 9 ? 268 : i == 10 ? 280 : i == 11 ? 219 : i == 12 ? 275 : i == 13 ? 328 : i == 14 ? 254 : 300",
+  "w2": "i == 0 ? 265 : i == 1 ? 272 : i == 2 ? 308 : i == 3 ? 196 : i == 4 ? 224 : i == 5 ? 328 : i == 6 ? 328 : i == 7 ? 284 : i == 8 ? 221 : i == 9 ? 296 : i == 10 ? 196 : i == 11 ? 328 : i == 12 ? 328 : i == 13 ? 257 : i == 14 ? 328 : 322",
+  "w3": "i == 0 ? 127 : i == 1 ? 176 : i == 2 ? 113 : i == 3 ? 98 : i == 4 ? 151 : i == 5 ? 159 : i == 6 ? 138 : i == 7 ? 115 : i == 8 ? 162 : i == 9 ? 173 : i == 10 ? 120 : i == 11 ? 104 : i == 12 ? 132 : i == 13 ? 127 : i == 14 ? 151 : 132",
+  "a": "i == 0 ? 'Hope is the thing with feathers' : i == 1 ? 'Shall I compare thee' : i == 2 ? 'Tiger, tiger, burning bright' : i == 3 ? 'She walks in beauty,' : i == 4 ? 'My heart leaps up when I behold' : i == 5 ? 'If Winter comes,' : i == 6 ? 'My heart is like a singing bird' : i == 7 ? 'I am large,' : i == 8 ? 'I am a part of all' : i == 9 ? 'The world is so full' : i == 10 ? 'Gather ye rose-buds' : i == 11 ? 'They also serve' : i == 12 ? 'God’s in His heaven –' : i == 13 ? 'There is no frigate like a book' : i == 14 ? 'I wander’d lonely as a cloud' : 'Ah, but a man’s reach'",
+  "b": "i == 0 ? 'That perches in the soul' : i == 1 ? 'to a summer’s day?' : i == 2 ? 'In the forests of the night' : i == 3 ? 'like the night' : i == 4 ? 'A rainbow in the sky' : i == 5 ? 'can Spring be far behind?' : i == 6 ? 'Whose nest is in a watered shoot' : i == 7 ? 'I contain multitudes' : i == 8 ? 'that I have met' : i == 9 ? 'of a number of things' : i == 10 ? 'while ye may' : i == 11 ? 'who only stand and wait' : i == 12 ? 'All’s right with the world!' : i == 13 ? 'To take us lands away' : i == 14 ? 'That floats on high o’er vales and hills' : 'should exceed his grasp'",
+  "who": "i == 0 ? 'Emily Dickinson' : i == 1 ? 'Shakespeare, Sonnet 18' : i == 2 ? 'William Blake' : i == 3 ? 'Lord Byron' : i == 4 ? 'William Wordsworth' : i == 5 ? 'Percy Bysshe Shelley' : i == 6 ? 'Christina Rossetti' : i == 7 ? 'Walt Whitman' : i == 8 ? 'Alfred, Lord Tennyson' : i == 9 ? 'Robert Louis Stevenson' : i == 10 ? 'Robert Herrick' : i == 11 ? 'John Milton' : i == 12 ? 'Robert Browning' : i == 13 ? 'Emily Dickinson' : i == 14 ? 'William Wordsworth' : 'Robert Browning'",
+  "one": "dark ? '@primary200' : '@primary600'",
+  "onet": "dark ? '@primary900' : '@primary50'",
+  "two": "dark ? '@second700' : '@second200'",
+  "twot": "dark ? '@second50' : '@second900'",
+  "three": "dark ? '@third700' : '@third200'",
+  "threet": "dark ? '@third50' : '@third900'",
+  "x1": "14 + sin(t * pi / 6) * 2 - (1 - on) * 46",
+  "x2": "346 - w2 - sin(t * pi / 6 + 0.8) * 2 + (1 - on) * 46"
+ },
+ "draw": [
+  {
+   "type": "rect",
+   "x": "x1",
+   "y": 12,
+   "width": "w1",
+   "height": 50,
+   "rx": 25,
+   "fill": "{one}"
+  },
+  {
+   "type": "text",
+   "x": "x1 + 22",
+   "y": 37,
+   "text": "{a}",
+   "size": "fs",
+   "weight": 700,
+   "fill": "{onet}",
+   "font": "serif",
+   "italic": 1,
+   "valign": "middle"
+  },
+  {
+   "type": "rect",
+   "x": "x2",
+   "y": 68,
+   "width": "w2",
+   "height": 50,
+   "rx": 25,
+   "fill": "{two}"
+  },
+  {
+   "type": "text",
+   "x": "x2 + 22",
+   "y": 93,
+   "text": "{b}",
+   "size": "fs",
+   "weight": 700,
+   "fill": "{twot}",
+   "font": "serif",
+   "italic": 1,
+   "valign": "middle"
+  },
+  {
+   "type": "rect",
+   "x": "x1",
+   "y": 124,
+   "width": "w3",
+   "height": 34,
+   "rx": 17,
+   "fill": "{three}"
+  },
+  {
+   "type": "text",
+   "x": "x1 + 17",
+   "y": 141,
+   "text": "{who}",
+   "size": 13,
+   "weight": 700,
+   "fill": "{threet}",
+   "valign": "middle"
+  },
+  {
+   "type": "group",
+   "translate": [
+    "x1 + w3 + 25",
+    141
+   ],
+   "draw": [
+    {
+     "type": "flower",
+     "cx": 0,
+     "cy": 0,
+     "r": 17,
+     "petals": 8,
+     "depth": 0.18,
+     "fill": "{one}",
+     "rotate": "t * 3.75 - 180 * (1 - on)"
+    },
+    {
+     "type": "icon",
+     "name": "quote",
+     "cx": 0,
+     "cy": 0,
+     "size": 15,
+     "fill": "{onet}"
+    }
+   ]
+  }
+ ],
+ "taps": [
+  {
+   "do": "add:more",
+   "label": "Next lines"
+  }
+ ]
+}

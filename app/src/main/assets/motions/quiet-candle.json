@@ -1,0 +1,209 @@
+{
+ "name": "Quiet candle",
+ "size": [
+  170,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "candle": {
+   "type": "timer",
+   "minutes": 30
+  },
+  "who": {
+   "type": "text",
+   "label": "Who is it for?",
+   "sample": "Grandma"
+  }
+ },
+ "let": {
+  "lit": "candle.running",
+  "ink": "lit ? '@primary50' : dark ? '@primary50' : '@primary900'",
+  "bg": "lit ? '@primary900' : dark ? '@primary800' : '@primary100'",
+  "wax": "lit || dark ? '@third100' : '@third300'",
+  "wax2": "lit || dark ? '@third300' : '@third500'",
+  "plate": "lit || dark ? '@primary300' : '@primary600'",
+  "h": "11 + 46 * candle_left / max(candle.total, 1)",
+  "top": "111 - h",
+  "out": "!lit && candle_age < 5",
+  "up": "min(1, candle_age / 0.6)",
+  "fresh": "candle_left > candle.total - 1"
+ },
+ "draw": [
+  {
+   "type": "path",
+   "d": "M10 142 V81 A75 75 0 0 1 160 81 V142 A22 22 0 0 1 138 164 H32 A22 22 0 0 1 10 142 Z",
+   "fill": "{bg}"
+  },
+  {
+   "type": "group",
+   "if": "lit",
+   "translate": [
+    85,
+    "top - 14"
+   ],
+   "draw": [
+    {
+     "type": "circle",
+     "cx": 0,
+     "cy": 0,
+     "r": 52,
+     "scale": "(0.97 + 0.03 * sin(t * pi / 2)) * up",
+     "fill": {
+      "radial": [
+       0,
+       0,
+       52
+      ],
+      "colors": [
+       "#FFD98A99",
+       "#FFC45E3A",
+       "#FFC45E00"
+      ],
+      "stops": [
+       0,
+       0.5,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "type": "rect",
+   "x": 69,
+   "y": "top",
+   "width": 32,
+   "height": "h",
+   "rx": 5,
+   "fill": "{wax}"
+  },
+  {
+   "type": "rect",
+   "x": 91,
+   "y": "top + 3",
+   "width": 10,
+   "height": "h - 3",
+   "rx": 4,
+   "fill": "{wax2}",
+   "opacity": 0.6
+  },
+  {
+   "type": "path",
+   "d": "M69 0 V-4 C69 -8 73 -8 85 -8 C97 -8 101 -8 101 -4 V4 C99 8 96 6 95 2 C93 0 89 0 88 4 C87 9 83 9 82 4 C80 1 75 1 74 4 C73 7 69 6 69 0 Z",
+   "translate": [
+    0,
+    "top + 5"
+   ],
+   "fill": "{wax2}"
+  },
+  {
+   "type": "line",
+   "x1": 85,
+   "y1": "top - 2",
+   "x2": 85,
+   "y2": "top - 9",
+   "stroke": "{lit || dark ? '@primary50' : '@primary900'}",
+   "strokeWidth": 2.4
+  },
+  {
+   "type": "group",
+   "if": "lit",
+   "translate": [
+    85,
+    "top - 5"
+   ],
+   "rotate": "sin(t * pi / 1.5) * 2.5 + sin(t * pi * 0.83) * 1.5",
+   "scale": [
+    "up * (1 + 0.04 * sin(t * pi * 1.5))",
+    "up * (1 + 0.08 * sin(t * pi + 1))"
+   ],
+   "draw": [
+    {
+     "type": "path",
+     "d": "M0 0 C-9 -4 -10 -14 0 -30 C10 -14 9 -4 0 0 Z",
+     "fill": "#FFB13B"
+    },
+    {
+     "type": "path",
+     "d": "M0 -1 C-5 -4 -5 -10 0 -18 C5 -10 5 -4 0 -1 Z",
+     "fill": "#FFF3C4"
+    }
+   ]
+  },
+  {
+   "type": "path",
+   "if": "out",
+   "d": "M85 0 C78 -10 92 -18 85 -30 C79 -40 90 -46 86 -56",
+   "translate": [
+    "0",
+    "top - 12 - min(candle_age, 5) * 3"
+   ],
+   "trim": [
+    0,
+    "clamp(candle_age / 1.5, 0.01, 1)"
+   ],
+   "stroke": "{ink}",
+   "strokeWidth": 2.6,
+   "opacity": "0.45 * (1 - clamp(candle_age / 5, 0, 1))"
+  },
+  {
+   "type": "rect",
+   "x": 52,
+   "y": 111,
+   "width": 66,
+   "height": 6,
+   "rx": 3,
+   "fill": "{plate}"
+  },
+  {
+   "type": "text",
+   "x": 85,
+   "y": 138,
+   "text": "{has(who.value) ? 'For ' + who.value : 'For someone dear'}",
+   "size": 16,
+   "weight": 800,
+   "fill": "{ink}",
+   "anchor": "middle",
+   "maxWidth": 126
+  },
+  {
+   "type": "text",
+   "x": 85,
+   "y": 154,
+   "text": "{ceil(candle_left / 60)|0} min of light",
+   "size": 12,
+   "weight": 600,
+   "fill": "{ink}",
+   "anchor": "middle",
+   "if": "lit"
+  },
+  {
+   "type": "text",
+   "x": 85,
+   "y": 154,
+   "text": "{candle.done ? 'Tap for a new candle' : 'Tap to light'}",
+   "size": 12,
+   "weight": 600,
+   "fill": "{ink}",
+   "anchor": "middle",
+   "if": "!lit"
+  }
+ ],
+ "taps": [
+  {
+   "do": "{candle.done ? 'reset:candle' : 'toggle:candle'}",
+   "label": "{lit ? 'Put the candle out' : 'Light the candle'}"
+  },
+  {
+   "area": [
+    10,
+    120,
+    150,
+    48
+   ],
+   "do": "edit:who",
+   "label": "Say who it is for"
+  }
+ ]
+}

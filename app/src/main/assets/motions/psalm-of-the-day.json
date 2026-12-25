@@ -1,0 +1,242 @@
+{
+ "name": "Psalm of the day",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "more": {
+   "type": "counter",
+   "resets": "daily"
+  }
+ },
+ "let": {
+  "d": "weekday % 7",
+  "i": "d + 7 * (more.value % 2)",
+  "on": "min(enter, easeOut(clamp(more_age / 0.6, 0, 1)))",
+  "fs": "i == 0 ? 21 : i == 1 ? 19 : i == 2 ? 17 : i == 3 ? 17 : i == 4 ? 17 : i == 5 ? 17 : i == 6 ? 21 : i == 7 ? 17 : i == 8 ? 21 : i == 9 ? 17 : i == 10 ? 17 : i == 11 ? 21 : i == 12 ? 17 : 18",
+  "y0": "i == 0 ? 69.4 : i == 1 ? 71 : i == 2 ? 62.5 : i == 3 ? 62.5 : i == 4 ? 62.5 : i == 5 ? 62.5 : i == 6 ? 69.4 : i == 7 ? 62.5 : i == 8 ? 69.4 : i == 9 ? 62.5 : i == 10 ? 62.5 : i == 11 ? 69.4 : i == 12 ? 72.7 : 71.9",
+  "q": "i == 0 ? 'The earth is the\nLORD’s, and the\nfulness thereof.' : i == 1 ? 'Great is the\nLORD, and greatly\nto be praised.' : i == 2 ? 'Defend the poor\nand fatherless: do\njustice to the\nafflicted and needy.' : i == 3 ? 'When I said, My\nfoot slippeth; thy\nmercy, O LORD,\nheld me up.' : i == 4 ? 'Sing aloud unto God\nour strength: make\na joyful noise unto\nthe God of Jacob.' : i == 5 ? 'The LORD on\nhigh is mightier\nthan the noise\nof many waters.' : i == 6 ? 'It is a good thing\nto give thanks\nunto the LORD.' : i == 7 ? 'Lift up your heads,\nO ye gates; and be\nye lift up, ye\neverlasting doors.' : i == 8 ? 'For this God is\nour God for\never and ever.' : i == 9 ? 'Arise, O God,\njudge the earth:\nfor thou shalt\ninherit all nations.' : i == 10 ? 'But the LORD is\nmy defence; and\nmy God is the\nrock of my refuge.' : i == 11 ? 'Open thy\nmouth wide,\nand I will fill it.' : i == 12 ? 'The LORD reigneth,\nhe is clothed with\nmajesty.' : 'For thou, LORD,\nhast made me glad\nthrough thy work.'",
+  "ref": "i == 0 ? 'Psalm 24:1' : i == 1 ? 'Psalm 48:1' : i == 2 ? 'Psalm 82:3' : i == 3 ? 'Psalm 94:18' : i == 4 ? 'Psalm 81:1' : i == 5 ? 'Psalm 93:4' : i == 6 ? 'Psalm 92:1' : i == 7 ? 'Psalm 24:7' : i == 8 ? 'Psalm 48:14' : i == 9 ? 'Psalm 82:8' : i == 10 ? 'Psalm 94:22' : i == 11 ? 'Psalm 81:10' : i == 12 ? 'Psalm 93:1' : 'Psalm 92:4'",
+  "heb": "d == 0 ? 'כ״ד' : d == 1 ? 'מ״ח' : d == 2 ? 'פ״ב' : d == 3 ? 'צ״ד' : d == 4 ? 'פ״א' : d == 5 ? 'צ״ג' : 'צ״ב'",
+  "flame": "'M0 0 C-6 -3 -6.5 -10 0 -19 C6.5 -10 6 -3 0 0 Z'"
+ },
+ "background": {
+  "linear": [
+   0,
+   0,
+   360,
+   170
+  ],
+  "colors": [
+   "#1C2C66",
+   "#0E1738"
+  ]
+ },
+ "draw": [
+  {
+   "type": "circle",
+   "cx": 88,
+   "cy": 62,
+   "r": 110,
+   "fill": {
+    "radial": [
+     88,
+     62,
+     110
+    ],
+    "colors": [
+     "#FFD98A3A",
+     "#FFD98A00"
+    ]
+   },
+   "opacity": "0.75 + 0.25 * sin(t * pi / 3)"
+  },
+  {
+   "type": "path",
+   "d": "M34 66 V78 A54 54 0 0 0 142 78 V66",
+   "stroke": {
+    "linear": [
+     0,
+     60,
+     0,
+     150
+    ],
+    "colors": [
+     "#F6D67E",
+     "#C8902F"
+    ]
+   },
+   "strokeWidth": 5,
+   "cap": "butt"
+  },
+  {
+   "type": "path",
+   "d": "M52 66 V78 A36 36 0 0 0 124 78 V66",
+   "stroke": {
+    "linear": [
+     0,
+     60,
+     0,
+     150
+    ],
+    "colors": [
+     "#F6D67E",
+     "#C8902F"
+    ]
+   },
+   "strokeWidth": 5,
+   "cap": "butt"
+  },
+  {
+   "type": "path",
+   "d": "M70 66 V78 A18 18 0 0 0 106 78 V66",
+   "stroke": {
+    "linear": [
+     0,
+     60,
+     0,
+     150
+    ],
+    "colors": [
+     "#F6D67E",
+     "#C8902F"
+    ]
+   },
+   "strokeWidth": 5,
+   "cap": "butt"
+  },
+  {
+   "type": "rect",
+   "x": 85.5,
+   "y": 64,
+   "width": 5,
+   "height": 78,
+   "fill": {
+    "linear": [
+     0,
+     60,
+     0,
+     150
+    ],
+    "colors": [
+     "#F6D67E",
+     "#C8902F"
+    ]
+   }
+  },
+  {
+   "type": "path",
+   "d": "M70 150 C72 142 82 142 85 134 H91 C94 142 104 142 106 150 Z",
+   "fill": "#C8902F"
+  },
+  {
+   "type": "circle",
+   "cx": 88,
+   "cy": 98,
+   "r": 4.5,
+   "fill": "#F6D67E"
+  },
+  {
+   "type": "circle",
+   "cx": 88,
+   "cy": 116,
+   "r": 4.5,
+   "fill": "#E5B653"
+  },
+  {
+   "type": "repeat",
+   "count": 7,
+   "draw": [
+    {
+     "type": "group",
+     "translate": [
+      "34 + i * 18",
+      64
+     ],
+     "draw": [
+      {
+       "type": "path",
+       "d": "M-6.5 -4 H6.5 L4 3 H-4 Z",
+       "fill": "#F6D67E"
+      },
+      {
+       "type": "group",
+       "if": "i <= d",
+       "translate": [
+        0,
+        -5
+       ],
+       "scale": [
+        "1 + 0.07 * sin(t * pi + i * 2.1)",
+        "(1 + 0.09 * sin(t * pi * 1.5 + i * 1.7)) * clamp(enter * 4 - i * 0.4, 0.1, 1)"
+       ],
+       "draw": [
+        {
+         "type": "path",
+         "d": "{flame}",
+         "fill": "#FFB13B"
+        },
+        {
+         "type": "path",
+         "d": "{flame}",
+         "scale": 0.52,
+         "fill": "#FFF3C4"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "x": 172,
+   "y": 34,
+   "text": "{date('EEEE')}",
+   "size": 13,
+   "weight": 700,
+   "fill": "#F6D67E"
+  },
+  {
+   "type": "text",
+   "x": 342,
+   "y": 34,
+   "text": "{heb}",
+   "size": 16,
+   "weight": 700,
+   "fill": "#F6D67E",
+   "font": "serif",
+   "anchor": "end"
+  },
+  {
+   "type": "text",
+   "x": 172,
+   "y": "y0",
+   "text": "{q}",
+   "size": "fs",
+   "weight": 700,
+   "fill": "#F5EEDD",
+   "font": "serif",
+   "lineHeight": 1.2,
+   "opacity": "on"
+  },
+  {
+   "type": "text",
+   "x": 172,
+   "y": 148,
+   "text": "{ref}",
+   "size": 13,
+   "weight": 600,
+   "fill": "#AFC0EA",
+   "opacity": "on"
+  }
+ ],
+ "taps": [
+  {
+   "do": "add:more",
+   "label": "Another line of the psalm"
+  }
+ ]
+}

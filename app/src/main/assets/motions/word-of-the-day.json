@@ -1,0 +1,151 @@
+{
+ "name": "Word of the day",
+ "size": [
+  360,
+  170
+ ],
+ "loop": 12,
+ "data": {
+  "more": {
+   "type": "counter",
+   "resets": "daily"
+  }
+ },
+ "let": {
+  "i": "(yearday + more.value) % 16",
+  "on": "min(enter, easeOut(clamp(more_age / 0.6, 0, 1)))",
+  "fs": "i == 0 ? 47 : i == 1 ? 47 : i == 2 ? 47 : i == 3 ? 47 : i == 4 ? 47 : i == 5 ? 47 : i == 6 ? 47 : i == 7 ? 47 : i == 8 ? 45.7 : i == 9 ? 47 : i == 10 ? 47 : i == 11 ? 47 : i == 12 ? 47 : i == 13 ? 47 : i == 14 ? 47 : 47",
+  "ww": "i == 0 ? 198 : i == 1 ? 267 : i == 2 ? 185 : i == 3 ? 174 : i == 4 ? 237 : i == 5 ? 281 : i == 6 ? 225 : i == 7 ? 284 : i == 8 ? 288 : i == 9 ? 230 : i == 10 ? 167 : i == 11 ? 208 : i == 12 ? 245 : i == 13 ? 214 : i == 14 ? 235 : 194",
+  "word": "i == 0 ? 'halcyon' : i == 1 ? 'ephemeral' : i == 2 ? 'reverie' : i == 3 ? 'zephyr' : i == 4 ? 'gossamer' : i == 5 ? 'mellifluous' : i == 6 ? 'ineffable' : i == 7 ? 'equanimity' : i == 8 ? 'crepuscular' : i == 9 ? 'sonorous' : i == 10 ? 'limpid' : i == 11 ? 'quixotic' : i == 12 ? 'lagniappe' : i == 13 ? 'redolent' : i == 14 ? 'luminous' : 'saunter'",
+  "kind": "i == 0 ? 'hal·cy·on,  adjective' : i == 1 ? 'e·phem·er·al,  adjective' : i == 2 ? 'rev·er·ie,  noun' : i == 3 ? 'zeph·yr,  noun' : i == 4 ? 'gos·sa·mer,  noun' : i == 5 ? 'mel·lif·lu·ous,  adjective' : i == 6 ? 'in·ef·fa·ble,  adjective' : i == 7 ? 'e·qua·nim·i·ty,  noun' : i == 8 ? 'cre·pus·cu·lar,  adjective' : i == 9 ? 'so·no·rous,  adjective' : i == 10 ? 'lim·pid,  adjective' : i == 11 ? 'quix·ot·ic,  adjective' : i == 12 ? 'la·gniappe,  noun' : i == 13 ? 'red·o·lent,  adjective' : i == 14 ? 'lu·mi·nous,  adjective' : 'saun·ter,  verb'",
+  "mean": "i == 0 ? 'Calm and golden, like the\nbest days of summer.' : i == 1 ? 'Lasting for a day, or\nonly a very short time.' : i == 2 ? 'A long daydream you\ndo not want to leave.' : i == 3 ? 'A soft and gentle breeze.' : i == 4 ? 'Fine threads of spider\nsilk, afloat on calm air.' : i == 5 ? 'Sweet and smooth to hear.' : i == 6 ? 'Too great or too lovely\nto be put into words.' : i == 7 ? 'Evenness of mind, in\ngood times and in bad.' : i == 8 ? 'Of the twilight, or awake in it.' : i == 9 ? 'Deep, full and rich in sound.' : i == 10 ? 'Perfectly clear, like still water.' : i == 11 ? 'Noble and romantic,\nand not at all practical.' : i == 12 ? 'A little extra, given\nfor good measure.' : i == 13 ? 'Fragrant, or full of the\nmemory of something.' : i == 14 ? 'Full of light, or giving light.' : 'To walk slowly, in no hurry to arrive.'",
+  "from": "i == 0 ? 'from the Greek for kingfisher' : i == 1 ? 'from Greek, for a day' : i == 2 ? 'from French rêver, to dream' : i == 3 ? 'from Zephyros, the west wind' : i == 4 ? 'perhaps from goose summer' : i == 5 ? 'from Latin, flowing with honey' : i == 6 ? 'from Latin ineffabilis' : i == 7 ? 'from Latin aequus, even, and animus, mind' : i == 8 ? 'from Latin crepusculum, twilight' : i == 9 ? 'from Latin sonor, a sound' : i == 10 ? 'from Latin limpidus' : i == 11 ? 'after Don Quixote' : i == 12 ? 'a word from Louisiana' : i == 13 ? 'from Latin olere, to give off a scent' : i == 14 ? 'from Latin lumen, light' : 'origin uncertain'",
+  "letter": "i == 0 ? 'H' : i == 1 ? 'E' : i == 2 ? 'R' : i == 3 ? 'Z' : i == 4 ? 'G' : i == 5 ? 'M' : i == 6 ? 'I' : i == 7 ? 'E' : i == 8 ? 'C' : i == 9 ? 'S' : i == 10 ? 'L' : i == 11 ? 'Q' : i == 12 ? 'L' : i == 13 ? 'R' : i == 14 ? 'L' : 'S'",
+  "at": "i == 0 ? 0.28 : i == 1 ? 0.16 : i == 2 ? 0.68 : i == 3 ? 1 : i == 4 ? 0.24 : i == 5 ? 0.48 : i == 6 ? 0.32 : i == 7 ? 0.16 : i == 8 ? 0.08 : i == 9 ? 0.72 : i == 10 ? 0.44 : i == 11 ? 0.64 : i == 12 ? 0.44 : i == 13 ? 0.68 : i == 14 ? 0.44 : 0.72",
+  "rows": "i == 0 ? 2 : i == 1 ? 2 : i == 2 ? 2 : i == 3 ? 1 : i == 4 ? 2 : i == 5 ? 1 : i == 6 ? 2 : i == 7 ? 2 : i == 8 ? 1 : i == 9 ? 1 : i == 10 ? 1 : i == 11 ? 2 : i == 12 ? 2 : i == 13 ? 2 : i == 14 ? 1 : 1",
+  "dy": "rows == 1 ? 8 : 0",
+  "swipe": "min(easeOut(clamp(more_age / 0.9, 0, 1)), enter)"
+ },
+ "background": "#FBF3DF",
+ "draw": [
+  {
+   "type": "repeat",
+   "count": "ceil((right - 330) / 5)",
+   "draw": [
+    {
+     "type": "rect",
+     "x": "330 + i * 5",
+     "y": "top",
+     "width": 1.6,
+     "height": "bottom - top",
+     "fill": "#E2D2B0"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "translate": [
+    0,
+    "22 + at * 96 + sin(t * pi / 6) * 1.2"
+   ],
+   "draw": [
+    {
+     "type": "rect",
+     "x": 318,
+     "y": 0,
+     "width": "right - 318 + 10",
+     "height": 32,
+     "rx": 9,
+     "fill": "#D4362A"
+    },
+    {
+     "type": "text",
+     "x": 337,
+     "y": 16.5,
+     "text": "{letter}",
+     "size": 18,
+     "weight": 700,
+     "fill": "#FFF4DE",
+     "font": "serif",
+     "anchor": "middle",
+     "valign": "middle",
+     "opacity": "on"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "x": 24,
+   "y": "27 + dy",
+   "text": "Word of the day",
+   "size": 12,
+   "weight": 700,
+   "fill": "#D4362A"
+  },
+  {
+   "type": "path",
+   "d": "M0 3 C60 -1 160 4 286 0 L288 15 C190 19 80 14 1 18 Z",
+   "translate": [
+    20,
+    "55 + dy"
+   ],
+   "scale": [
+    "ww / 288 * swipe",
+    1
+   ],
+   "fill": "#FFD94F"
+  },
+  {
+   "type": "text",
+   "x": 23,
+   "y": "70 + dy",
+   "text": "{word}",
+   "size": "fs",
+   "weight": 700,
+   "fill": "#1C1713",
+   "font": "serif",
+   "opacity": "on"
+  },
+  {
+   "type": "text",
+   "x": 24,
+   "y": "94 + dy",
+   "text": "{kind}",
+   "size": 13,
+   "weight": 400,
+   "fill": "#6B5A47",
+   "font": "serif",
+   "italic": 1,
+   "opacity": "on"
+  },
+  {
+   "type": "text",
+   "x": 24,
+   "y": "117 + dy",
+   "text": "{mean}",
+   "size": 17,
+   "weight": 500,
+   "fill": "#1C1713",
+   "lineHeight": 1.18,
+   "opacity": "on"
+  },
+  {
+   "type": "text",
+   "x": 24,
+   "y": "116 + dy + (rows - 1) * 20 + 20.5",
+   "text": "{from}",
+   "size": 12.5,
+   "weight": 400,
+   "fill": "#8A7355",
+   "font": "serif",
+   "italic": 1,
+   "opacity": "on"
+  }
+ ],
+ "taps": [
+  {
+   "do": "add:more",
+   "label": "Next word"
+  }
+ ]
+}
