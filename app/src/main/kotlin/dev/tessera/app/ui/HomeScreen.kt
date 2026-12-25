@@ -64,7 +64,7 @@ private val IDEAS = listOf(
 )
 
 @Composable
-fun HomeScreen(model: MakerModel, sets: SetModel, onSet: () -> Unit, onStack: () -> Unit, onSettings: () -> Unit) {
+fun HomeScreen(model: MakerModel, sets: SetModel, onSet: () -> Unit, onStack: () -> Unit, onSettings: () -> Unit, onCommunity: () -> Unit) {
     val widgets by model.widgets.collectAsStateWithLifecycle()
     val saved = remember(widgets) { widgets.orEmpty().map { it.toGridItem() } }
     val shelf = rememberShelf(model.gallery)
@@ -80,6 +80,7 @@ fun HomeScreen(model: MakerModel, sets: SetModel, onSet: () -> Unit, onStack: ()
             wide("set") { SetEntry(sets, onSet) }
             model.work?.takeIf { it.subject.isNew }?.let { work -> wide("work") { WorkCard(model, work) } }
             widgets("Yours", saved) { model.open(Subject(id = it.id)) }
+            wide("community") { PageRow("Community", "Widgets that other people made and published", onClick = onCommunity) }
             // It would jump down as soon as the others are there.
             if (widgets != null) shelf("Ready to use, or to change", shelf, state) { model.open(Subject(readyMade = it.readyMade)) }
         }

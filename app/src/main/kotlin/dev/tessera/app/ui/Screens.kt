@@ -16,7 +16,10 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -41,7 +44,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** In order of depth. A [secure] screen takes keys, so it stays out of screenshots and the list of recent apps. */
-private enum class Screen(val secure: Boolean = false) { HOME, SET, STUDIO, STACK, SETTINGS, PROVIDER(secure = true), LICENCES }
+private enum class Screen(val secure: Boolean = false) { HOME, SET, COMMUNITY, STUDIO, STACK, SETTINGS, PROVIDER(secure = true), LICENCES }
 
 /** The studio is open whenever a widget is, so only what lies above and below it is kept here. */
 @Composable
@@ -52,16 +55,25 @@ fun Screens(
     var isMakingSet by rememberSaveable { mutableStateOf(false) }
     var above by rememberSaveable { mutableStateOf(listOf<Screen>()) }
     var provider by rememberSaveable { mutableStateOf(AiProvider.CHATGPT) }
-    val stack = listOfNotNull(Screen.HOME, Screen.SET.takeIf { isMakingSet }, Screen.STUDIO.takeIf { model.subject != null }) + above
+    // Below the studio, because that is where its widgets open.
+    var isInCommunity by rememberSaveable { mutableStateOf(false) }
+    val stack = listOfNotNull(Screen.HOME, Screen.SET.takeIf { isMakingSet }, Screen.COMMUNITY.takeIf { isInCommunity }, Screen.STUDIO.takeIf { model.subject != null }) + above
     val screen = stack.last()
-    val onBack = { if (above.isNotEmpty()) above = above.dropLast(1) else if (model.subject != null) model.open(null) else isMakingSet = false }
+    val onBack = {
+        when {
+            above.isNotEmpty() -> above = above.dropLast(1)
+            model.subject != null -> model.open(null)
+            isInCommunity -> isInCommunity = false
+            else -> isMakingSet = false
+        }
+    }
     val open = { next: Screen -> if (next != screen) above = above + next }
 
-    LaunchedEffect(model.hasArrival) {
-        if (!model.hasArrival) return@LaunchedEffect
+    if (model.hasArrived) LaunchedEffect(Unit) {
         above = emptyList()
         isMakingSet = false
-        model.hasArrival = false
+        isInCommunity = false
+        model.hasArrived = false
     }
 
     val context = LocalContext.current
@@ -93,14 +105,18 @@ fun Screens(
     ) { shown ->
         kept.SaveableStateProvider(shown.name) {
             when (shown) {
-                Screen.HOME -> HomeScreen(model, sets, onSet = { isMakingSet = true }, onStack = { open(Screen.STACK) }, onSettings = { open(Screen.SETTINGS) })
+                Screen.HOME -> HomeScreen(
+                    model, sets, onSet = { isMakingSet = true }, onStack = { open(Screen.STACK) }, onSettings = { open(Screen.SETTINGS) }, onCommunity = { isInCommunity = true },
+                )
                 Screen.SET -> SetScreen(sets, asker, onOpen = { model.open(Subject(id = it)) }, onBack)
+                Screen.COMMUNITY -> CommunityScreen(onBack, onOpen = { model.open(Subject(shared = it)) })
                 Screen.STUDIO -> StudioScreen(model, asker, onBack)
                 Screen.STACK -> StackScreen(model, onBack, onStack = { above = emptyList(); model.stack(it) })
                 Screen.SETTINGS -> SettingsScreen(
                     onBack = onBack,
                     onProvider = { provider = it; open(Screen.PROVIDER) },
                     onLicences = { open(Screen.LICENCES) },
+                    onWidget = model::receive,
                 )
                 Screen.PROVIDER -> ProviderScreen(provider, onBack)
                 Screen.LICENCES -> LicencesScreen(onBack)
@@ -117,6 +133,15 @@ fun Screens(
                 }
             }
         }
+    }
+
+    model.refusal?.let { reason ->
+        AlertDialog(
+            onDismissRequest = { model.refusal = null },
+            title = { Text("This widget cannot be opened") },
+            text = { Text(reason) },
+            confirmButton = { TextButton(onClick = { model.refusal = null }) { Text("Close") } },
+        )
     }
 
     // It stays open behind the settings, so that the user comes back to it with the new account.

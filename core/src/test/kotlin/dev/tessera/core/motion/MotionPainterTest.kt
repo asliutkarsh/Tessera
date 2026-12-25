@@ -489,6 +489,19 @@ class MotionPainterTest {
         survives(widget("""{ "type": "repeat", "count": -5, "draw": [ $circle ] }""", """{ "type": "repeat", "count": "0 / 0", "draw": [ $circle ] }"""))
     }
 
+    @Test fun `text that doubles, and more names and places to tap than anybody needs`() {
+        val doubling = (1..60).joinToString { """"a$it": "a${it - 1} + a${it - 1}"""" }
+        assertTrue("This text is too long" in survives("""{ "size": [100, 100], "let": { "a0": "'0123456789'", $doubling }, "draw": [ $circle ] }"""))
+        val joined = """{ "type": "text", "text": "${"{a}".repeat(20_000)}" }"""
+        for (text in listOf(joined, joined.replace("\"{a}", "\"{time.seconds}{a}"), joined.replace("\"text\", \"text\"", "\"path\", \"d\"")))
+            assertEquals(listOf("This text is too long"), survives("""{ "size": [100, 100], "let": { "a": "'${"x".repeat(20_000)}'" }, "draw": [ $text ] }"""))
+        assertEquals(listOf("There are more than 500 names"), survives("""{ "size": [100, 100], "let": { ${(1..9_000).joinToString { """"a$it": 1""" }} }, "draw": [ $circle ] }"""))
+        val taps = List(5_000) { """{ "do": "refresh", "count": 40 }""" }.joinToString()
+        val many = """{ "size": [100, 100], "draw": [ $circle ], "taps": [ $taps ] }"""
+        assertTrue("places to tap" in survives(many).single())
+        assertTrue(paint(many).taps.size <= 80)
+    }
+
     @Test fun `more movement than the player can hold is left out, and still text on top is not`() {
         val busy = """{ "type": "repeat", "count": 200, "draw": [ { "type": "circle", "cx": "sin(t + i) * 5 + cos(t * i)", "cy": "cos(t + i) * 5 + sin(t * i)", "r": "2 + sin(t * 3 + i) * cos(t + i) * sin(t - i)", "fill": "#FFFFFF" } ] }"""
         val drawing = paint(widget(busy, busy.replace("t * 3", "t * 4"), """{ "type": "text", "text": "On top", "fill": "#FFFFFF" }"""))
@@ -520,15 +533,6 @@ class MotionPainterTest {
             )) survives(widget(circle, shape))
         }
         survives(widget(circle, more = """"loop": 1e999,"""))
-    }
-
-    @Test fun `texts that double again and again do not use up the memory`() {
-        val doubled = (1..300).joinToString { "\"a$it\": \"a${it - 1} + a${it - 1}\"" }
-        fun drawing(more: String) = paint("""{ "size": [100, 100], "let": { "a0": "'ab'", $doubled }, "draw": [ $more ] }""")
-        assertTrue(Document(drawing("""{ "type": "text", "x": 5, "y": 50, "text": "{a300}" }""").bytes).texts.single().startsWith("abab"))
-        val many = "{a300}".repeat(3000)
-        val problem = drawing("""{ "type": "text", "x": 5, "y": 50, "text": "$many" }, { "type": "text", "x": 5, "y": 50, "text": "{time.seconds}$many" }, { "type": "path", "d": "$many" }""").problems
-        assertEquals("$problem", List(3) { true }, problem.map { "too long" in it.message })
     }
 
     @Test fun `text without end`() {
