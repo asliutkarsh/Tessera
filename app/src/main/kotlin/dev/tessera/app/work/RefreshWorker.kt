@@ -21,6 +21,8 @@ import dev.tessera.core.RefreshPlanner
 import dev.tessera.core.StepsSource
 import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** With a widget id, reads the data of that widget now. Without one, reads whatever is due and draws every widget again. */
 class RefreshWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
@@ -34,7 +36,7 @@ class RefreshWorker(context: Context, parameters: WorkerParameters) : CoroutineW
             home.updateAll(widgetId)
             return Result.success()
         }
-        scheduleMidnight(applicationContext)
+        planning.withLock { planMidnight(applicationContext) }
         // Since Android 9 the step sensor is silent for an app in the background. Expedited work does not count as that.
         if (!inputData.getBoolean(IS_EXPEDITED, false) && canExpedite && store.placedSources().any { it is StepsSource }) {
             refreshDue(applicationContext)
@@ -80,16 +82,19 @@ class RefreshWorker(context: Context, parameters: WorkerParameters) : CoroutineW
             WorkManager.getInstance(context).enqueueUniqueWork(DUE, ExistingWorkPolicy.KEEP, request)
         }
 
+        /** Only one at a time, or a run that began before the last widget was removed plans for it again. */
+        private val planning = Mutex()
+
         /** Call after anything that changes which widgets are placed or what they contain. */
-        suspend fun reschedule(context: Context) {
-            scheduleMidnight(context)
+        suspend fun reschedule(context: Context) = planning.withLock {
+            planMidnight(context)
             val manager = WorkManager.getInstance(context)
             val needed = RefreshPlanner.periodMinutes(context.graph.store.placedSources())
             // A flipbook stands still between two drawings, apart from the clocks on top of it.
             val minutes = if (!HomeWidgets.canPlay && context.graph.store.showsTime()) MIN_REFRESH_MINUTES.toLong() else needed
             if (minutes == null) {
                 manager.cancelUniqueWork(PERIODIC)
-                return
+                return@withLock
             }
             val request = PeriodicWorkRequestBuilder<RefreshWorker>(minutes, TimeUnit.MINUTES)
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
@@ -98,7 +103,7 @@ class RefreshWorker(context: Context, parameters: WorkerParameters) : CoroutineW
         }
 
         /** Runs once a day, because any drawing can show the date. Every run sets the time of the next one, as not all days are equally long. */
-        private suspend fun scheduleMidnight(context: Context) {
+        private suspend fun planMidnight(context: Context) {
             val manager = WorkManager.getInstance(context)
             if (context.graph.store.places().isEmpty()) {
                 manager.cancelUniqueWork(MIDNIGHT)
