@@ -119,9 +119,9 @@ for y in 900 1300; do
   adb shell input keyevent KEYCODE_BACK
   # A slow emulator still shows the widget for a while, and the next tap would be one on that.
   sleep 4
+  # When the tap was between two widgets, going back has left the app, which is no crash.
+  adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
 done
-# Going back from the first screen leaves the app, which is no crash.
-adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
 scroll 700 1900 45
 check "scrolling up" 5-back-up
 # From the top again.
