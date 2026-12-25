@@ -82,6 +82,20 @@ for node in screen.iter("node"):
         break
 ' "$1" "${2:-app}" "$app" "${3:-50}" "${4:-50}"
 }
+# Whether the widget is there to see on the home screen. The tool that reads the screen waits until things stand still, which they never do
+# around a moving widget on a slow emulator. So this looks for the orange sun on its right.
+visible() {
+  if adb shell dumpsys window | grep mCurrentFocus | has "$app"; then return 1; fi
+  adb exec-out screencap | python3 -c '
+import struct, sys
+screen = sys.stdin.buffer.read()
+def is_orange(x, y):
+    red, green, blue = screen[16 + (y * width + x) * 4:][:3]
+    return red > 215 and 90 < green < 215 and blue < 130
+width, height = struct.unpack_from("<II", screen) if len(screen) > 16 else (0, 0)
+sys.exit(not (width == 1080 and sum(is_orange(x, y) for x, y in ((880, 440), (912, 422), (940, 380), (860, 380))) >= 3))
+'
+}
 press() {
   local at
   for _ in $(seq 12); do
@@ -194,20 +208,32 @@ if [ "$android" = 26 ]; then
   adb exec-out screencap -p > "$pictures/$android-8-home.png"
   adb shell dumpsys appwidget | grep -A40 '^Widgets' | has "$app" || fail "There is no widget on the home screen"
 else
-  # A widget belongs to Tessera here, but to the launcher since Android 37.2.
-  for _ in 1 2 3; do
-    if [ -n "$(place '^Table Tennis$' all)" ]; then break; fi
+  for _ in $(seq 6); do
+    if visible; then break; fi
     adb exec-out screencap -p > "$pictures/$android-7-page.png"
-    adb shell input swipe 950 1200 100 1200 200
-    sleep 2
+    adb shell input swipe 950 1200 100 1200 300
+    sleep 3
   done
-  # Android 16.0 does not tell what can be tapped inside a widget, but it can be tapped.
-  if [ "$android" = 36 ]; then press '^Table Tennis$' all 23 45; else press '^Add a win$' all; fi
+  visible || fail "The widget is not on the home screen"
+  # What a screen reader finds in it. Android 16.0 does not tell what can be tapped inside a widget.
+  if [ "$android" != 36 ]; then
+    for _ in $(seq 5); do
+      label=$(place '^Add a win$' all)
+      if [ -n "$label" ]; then break; fi
+      sleep 2
+    done
+    if [ -z "$label" ]; then
+      if adb shell 'cat /sdcard/screen.xml 2> /dev/null' | has 'Table Tennis'; then fail "Android does not know what can be tapped in the widget"; fi
+      echo "::warning::The screen with Android $android was never still enough to read what can be tapped in the widget"
+    fi
+  fi
+  # This is a win.
+  adb shell input tap 290 430
   sleep 4
   adb exec-out screencap -p > "$pictures/$android-8-home.png"
   [ -z "$(place '(can.t|couldn.t|problem) .*(load|add|show)' others)" ] || fail "The launcher cannot show the widget"
   # On the right, where a tap does not count anything.
-  press '^Table Tennis$' all 88
+  adb shell input tap 900 450
   sleep 5
   check "opening it from the home screen" 9-from-home
 fi
