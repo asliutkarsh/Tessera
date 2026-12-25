@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -35,6 +36,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
@@ -361,6 +363,8 @@ class SharingTest {
         val saved = "Saved, with 1 widget in it. Keep the file somewhere other than on this phone."
         waitForText(saved)
         rule.onNodeWithText(saved).assertIsDisplayed()
+        // Also not behind the buttons of the phone.
+        assertTrue(rule.onNodeWithText(saved).getUnclippedBoundsInRoot().bottom + 20.dp < rule.onRoot().getUnclippedBoundsInRoot().bottom)
 
         fun restore(content: ByteArray, report: String) {
             resolver.registerInputStream(file, ByteArrayInputStream(content))
