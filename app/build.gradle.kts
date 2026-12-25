@@ -65,6 +65,8 @@ android {
             isIncludeAndroidResources = true
             all {
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+                // Robolectric downloads each version of Android by itself. See settings.gradle.kts.
+                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
                 it.timeout = Duration.ofMinutes(5)
                 it.maxHeapSize = "1536m"
                 it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3)
