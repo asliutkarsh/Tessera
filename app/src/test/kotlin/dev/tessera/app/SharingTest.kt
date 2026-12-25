@@ -358,13 +358,16 @@ class SharingTest {
         rule.onNodeWithText("Save all widgets to a file").performScrollTo().performClick()
         val request = pick("Choose a place", file)
         assertTrue(Regex("tessera-backup-20[0-9-]{8}[.]zip").matches(request.getStringExtra(Intent.EXTRA_TITLE)!!))
-        waitForText("Saved, with 1 widget in it. Keep the file somewhere other than on this phone.")
+        val saved = "Saved, with 1 widget in it. Keep the file somewhere other than on this phone."
+        waitForText(saved)
+        rule.onNodeWithText(saved).assertIsDisplayed()
 
         fun restore(content: ByteArray, report: String) {
             resolver.registerInputStream(file, ByteArrayInputStream(content))
             rule.onNodeWithText("Restore from a file").performScrollTo()
             pick("Restore from a file", file)
             waitForText(report)
+            rule.onNodeWithText(report).assertIsDisplayed()
         }
         restore(bytes.toByteArray(), "All of them are here already.")
         runBlocking { graph.store.delete(id) }
