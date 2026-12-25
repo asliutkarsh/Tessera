@@ -1,5 +1,5 @@
 // The one comment below a widget that says what was found. It also remembers which drawing was looked at.
-import { PAGE } from '../../site/src/share.js'
+import { PAGE } from '../../site/src/about.js'
 import { submission } from './check.mjs'
 
 const BOT = 'github-actions[bot]'

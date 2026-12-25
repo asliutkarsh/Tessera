@@ -1,8 +1,9 @@
 import './shell.js'
+import { PAGE } from './about.js'
 import { load } from './designs.js'
 import { make, offer, watchPace } from './offer.js'
 import { pictures } from './player/pictures.js'
-import { PAGE, readDrawing, writeLink } from './share.js'
+import { readDrawing, writeLink } from './share.js'
 import { lively, Tile } from './tile.js'
 
 const FROM = 'https://raw.githubusercontent.com/asliutkarsh/Tessera/community'

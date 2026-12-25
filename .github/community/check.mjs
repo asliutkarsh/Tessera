@@ -1,6 +1,7 @@
 // Looks at the widget in an issue. Everything in it comes from a stranger, and is only ever treated as text.
 import { createHash } from 'node:crypto'
-import { LinkError, nameOf, PAGE, pages, readLink, uses } from '../../site/src/share.js'
+import { PAGE } from '../../site/src/about.js'
+import { LinkError, nameOf, pages, readLink, uses } from '../../site/src/share.js'
 
 /** The label of the field in ISSUE_TEMPLATE/widget.yml, which GitHub writes above the answer. */
 export const FIELD = 'Link to your widget'
@@ -11,7 +12,7 @@ const MAX_LINES = 40
 const MAX_LINE = 250
 
 const PROBLEMS = {
-  empty: 'There is no link to a widget in the text above. It starts with https://tessera-5hf.pages.dev/w/#',
+  empty: 'There is no link to a widget in the text above. It starts with ' + `${PAGE}/w/#`,
   damaged: 'The link is damaged. Copy it from the app again, and leave nothing out',
   large: 'There is more in this link than the community takes',
 }

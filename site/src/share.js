@@ -2,7 +2,6 @@
 //
 // Whatever is read here can come from anybody. The workflow for the community (.github/community) uses the same code.
 
-export const PAGE = 'https://tessera-5hf.pages.dev'
 /** The limits of the app: Motion.MAX_LENGTH and JsonDepth.kt. */
 const MAX_LENGTH = 200_000
 const MAX_LEVELS = 100

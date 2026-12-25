@@ -1,6 +1,7 @@
 // A widget that somebody made: large, with what it uses in plain words, and how to get it onto a phone.
+import { PAGE } from './about.js'
 import { pictures } from './player/pictures.js'
-import { nameOf, PAGE, uses } from './share.js'
+import { nameOf, uses } from './share.js'
 import { Tile } from './tile.js'
 import { world } from './world.js'
 

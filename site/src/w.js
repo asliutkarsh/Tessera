@@ -1,6 +1,7 @@
 import './shell.js'
+import { PAGE } from './about.js'
 import { make, offer, watchPace } from './offer.js'
-import { nameOf, PAGE, readLink } from './share.js'
+import { nameOf, readLink } from './share.js'
 
 const PROBLEMS = {
   empty: ['There is no widget in this link', 'The link to a widget goes on after the # sign, and this one stops there. Ask for it again, or look around in the community.'],

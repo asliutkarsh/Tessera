@@ -1,5 +1,6 @@
 // Puts a widget on the branch that the gallery is read from, or takes it off again.
-import { nameOf, PAGE } from '../../site/src/share.js'
+import { PAGE } from '../../site/src/about.js'
+import { nameOf } from '../../site/src/share.js'
 import { found } from './answer.mjs'
 import { clean, submission } from './check.mjs'
 
