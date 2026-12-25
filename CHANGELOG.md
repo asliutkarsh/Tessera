@@ -4,6 +4,22 @@ All notable changes to Tessera, newest first. Versions follow [Semantic Versioni
 
 ## [Unreleased]
 
+### Added
+
+- **A widget from a picture.** Pick a screenshot or photo, or share one to Tessera, and say what should be different.
+- **Matching sets.** Describe one style and get up to six widgets that belong together. Change all of them with one sentence.
+- **What is playing.** Widgets can show the song, its cover and how far it is, and play, pause and skip. This needs the small
+  add-on Tessera Now Playing from the same release, because Android only tells this to apps with access to notifications, and
+  Tessera itself does not ask for that.
+- **You choose what a tap opens.** Below each widget: Tessera, the app that goes with it, such as your weather app, or any
+  other app on your phone.
+- 31 more widgets, for music, sleep, pulse and sport.
+
+### Changed
+
+- The list of OpenCode models says which ones cannot look at pictures.
+- Mistakes in a drawing that only show in dark mode are now found and corrected.
+
 ## [0.4.3] - 2026-12-25
 
 ### Fixed

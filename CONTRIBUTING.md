@@ -25,8 +25,9 @@ You need Android Studio, or JDK 21 and the Android SDK (platform 37.2).
 
 ```
 ./gradlew test                  # all tests, no phone needed
-./gradlew :app:lintDebug
+./gradlew :app:lintDebug :music:lintDebug
 ./gradlew :app:installDebug     # build and install on a connected phone
+./gradlew :music:installDebug   # the same for the add-on that knows what is playing
 ```
 
 `core` has everything that does not need Android. A new kind of shape, formula or data source belongs there, and needs a line
@@ -92,10 +93,13 @@ keyAlias=tessera
 keyPassword=…
 ```
 
-Then run `./gradlew :app:assembleRelease`. The APK is in `app/build/outputs/apk/release`.
+Then run `./gradlew :app:assembleRelease :music:assembleRelease`. The APKs are in `app/build/outputs/apk/release` and
+`music/build/outputs/apk/release`.
 
 If you publish your own version of Tessera, sign it with your own key, change `applicationId`, and put the fingerprint of
-your certificate into `.github/signing-certificate.sha256`.
+your certificate into `.github/signing-certificate.sha256`. Also rename `dev.tessera.permission.MUSIC`,
+`dev.tessera.action.MUSIC_CHANGED` and `dev.tessera.music` in both apps. Android does not install two apps with different
+keys that declare the same permission.
 
 ## Licence
 
