@@ -41,7 +41,7 @@ class StoreTest {
     private var respond: () -> FetchResult = { FetchResult.Success("""{"price":10}""".toByteArray()) }
     private var online = true
     private var steps: () -> StepReading? = { throw UnavailableException("No sensor") }
-    private var health: (HealthSource) -> JsonObject = { throw UnavailableException("Allow it in the app") }
+    private var health: (HealthSource) -> JsonObject? = { throw UnavailableException("Allow it in the app") }
     private val store = WidgetStore(
         db, fetch = { calls++; respond() },
         readDevice = { Json.parseToJsonElement("""{"battery":{"level":50}}""").jsonObject },
@@ -207,5 +207,28 @@ class StoreTest {
         store.refresh(motionOf(seven)!!.sources.values, force = false)
         assertEquals(listOf("7.5", "7.0", "7.5", "9.0"), listOf(value(seven, "value"), value(seven, "goal"), value(nine, "value"), value(nine, "goal")))
         assertEquals(1, reads)
+    }
+
+    @Test fun `Health Connect is asked every 15 minutes, and what it said stays while it does not answer`() = runBlocking {
+        var reads = 0
+        var night: String? = """{ "value": 7.5 }"""
+        health = { reads++; night?.let { Json.parseToJsonElement(it).jsonObject } }
+        val sleep = json("""{ "type": "sleep" }""")
+        refresh(sleep, force = false)
+        now = now.plusMinutes(5)
+        refresh(sleep, force = false)
+        assertEquals("not due yet", 1, reads)
+        refresh(sleep, force = true)
+        assertEquals("but whoever asks gets an answer", 2, reads)
+        night = null
+        now = now.plusHours(1)
+        refresh(sleep, force = false)
+        assertEquals("7.5", value(sleep, "value"))
+        health = { throw UnavailableException("Allow it in the app") }
+        refresh(sleep, force = false)
+        assertNull("gone when it is no longer allowed", value(sleep, "value"))
+        health = { null }
+        refresh(sleep, force = false)
+        assertEquals("Health Connect did not answer. Open Tessera and try again", store.contents(null, motionOf(sleep)!!).first().errors["a"])
     }
 }

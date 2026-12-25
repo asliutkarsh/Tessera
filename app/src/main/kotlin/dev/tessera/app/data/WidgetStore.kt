@@ -10,6 +10,7 @@ import dev.tessera.core.FetchResult
 import dev.tessera.core.HealthSource
 import dev.tessera.core.HeartSource
 import dev.tessera.core.ListSource
+import dev.tessera.core.MIN_REFRESH_MINUTES
 import dev.tessera.core.MusicSource
 import dev.tessera.core.NetworkSource
 import dev.tessera.core.Own
@@ -74,7 +75,7 @@ class WidgetStore(
     private val readCalendar: (days: Int, now: ZonedDateTime) -> JsonObject,
     private val readSteps: suspend () -> StepReading?,
     private val readMusic: suspend () -> JsonObject,
-    private val readHealth: suspend (HealthSource) -> JsonObject,
+    private val readHealth: suspend (HealthSource) -> JsonObject?,
     private val isOnline: () -> Boolean,
     private val now: () -> ZonedDateTime = ZonedDateTime::now,
 ) {
@@ -257,7 +258,7 @@ class WidgetStore(
                         is CalendarSource -> read(source.key!!) { readCalendar(source.days, now()) }
                         is StepsSource -> countSteps()
                         is MusicSource -> read(source.key!!) { readMusic() }
-                        is HealthSource -> read(source.key!!) { readHealth(source) }
+                        is HealthSource -> measure(source, force)
                         is CounterSource, is OwnSource -> Outcome.DONE
                     }
                 }
@@ -283,9 +284,20 @@ class WidgetStore(
         }
     }
 
-    private suspend fun read(key: String, read: suspend () -> JsonObject): Outcome {
+    /** Health Connect answers only so often a day, and a watch seldom has anything new sooner. */
+    private suspend fun measure(source: HealthSource, force: Boolean): Outcome {
+        val key = source.key!!
+        val stored = db.responses().get(key)
+        if (!force && !RefreshPlanner.isDue(MIN_REFRESH_MINUTES, stored?.fetchedAt, now().toInstant().toEpochMilli())) return Outcome.DONE
+        return read(key) {
+            readHealth(source) ?: if (stored?.body != null) null else throw UnavailableException("Health Connect did not answer. Open Tessera and try again")
+        }
+    }
+
+    /** When [read] gives nothing, what was there before stays. */
+    private suspend fun read(key: String, read: suspend () -> JsonObject?): Outcome {
         try {
-            val data = withContext(Dispatchers.IO) { read() }
+            val data = withContext(Dispatchers.IO) { read() } ?: return Outcome.DONE
             db.responses().upsert(CachedResponse(key, data.toString(), now().toInstant().toEpochMilli(), null))
         } catch (e: UnavailableException) {
             unavailable(key, e.message)

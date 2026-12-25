@@ -31,7 +31,7 @@ class HealthTest {
     private fun moment(time: String, zone: ZoneId = kolkata): Instant = at(time, zone).toInstant()
     private fun sleep(start: String, end: String, app: String = "watch", vararg stages: StageTime) = Sleep(app, moment(start), moment(end), stages.asList())
     private fun stage(stage: SleepStage, start: String, end: String) = StageTime(stage, moment(start), moment(end))
-    private fun workout(start: String, end: String, title: String = "Running") = Workout(title, "run", moment(start), moment(end))
+    private fun workout(start: String, end: String, title: String = "Running") = Workout("watch", title, "run", moment(start), moment(end))
 
     private fun JsonObject?.number(name: String) = this!![name]!!.jsonPrimitive.double
     private fun JsonObject?.text(name: String) = this!![name]!!.jsonPrimitive.content

@@ -12,8 +12,19 @@
     <!-- Lets a widget start a timer in the clock app. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
-    <!-- To list the apps that a widget can open. -->
+    <!-- Asked for only when a widget shows sleep, pulse or sport, and only as far as it does. -->
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_DISTANCE" />
+    <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+
     <queries>
+        <!-- An app of its own before Android 14. -->
+        <package android:name="com.google.android.apps.healthdata" />
+        <!-- To list the apps that a widget can open. -->
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
@@ -58,6 +69,28 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
+
+        <!-- Health Connect opens this when somebody wants to know why Tessera asks. -->
+        <activity
+            android:name=".ui.HealthActivity"
+            android:exported="true"
+            android:label="@string/health_label">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+
+        <!-- The same since Android 14, where only the system can open it. -->
+        <activity-alias
+            android:name=".ui.HealthUsage"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".ui.HealthActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
 
         <activity
             android:name=".widget.TapActivity"

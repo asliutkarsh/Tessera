@@ -26,6 +26,7 @@ class StageTime(val stage: SleepStage, val start: Instant, val end: Instant)
 class Sleep(val app: String, val start: Instant, val end: Instant, val stages: List<StageTime> = emptyList())
 
 data class Workout(
+    val app: String,
     val title: String,
     val icon: String,
     val start: Instant,
