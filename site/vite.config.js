@@ -13,6 +13,9 @@ const icons = Object.fromEntries(
     .split('\n').filter(Boolean).map((line) => [line.slice(0, line.indexOf(' ')), line.slice(line.indexOf(' ') + 1)]),
 )
 
+/** What stands at the top and at the end of every page. */
+const part = (name) => readFileSync(fileURLToPath(new URL(`src/parts/${name}.html`, import.meta.url)), 'utf8').trim()
+
 /** The widgets that every visitor sees come with the page. The others are fetched one by one. */
 const first = {}
 function add(id) {
@@ -26,7 +29,7 @@ const widgets = {
   name: 'widgets',
   resolveId: (id) => (id === 'virtual:gallery' ? '\0gallery' : null),
   load: (id) => (id === '\0gallery' ? `export const themes = ${JSON.stringify(themes)}, widgets = ${JSON.stringify(all)}, first = JSON.parse(${JSON.stringify(JSON.stringify(first))})` : null),
-  transformIndexHtml: (html) => html.replaceAll('%COUNT%', all.length),
+  transformIndexHtml: { order: 'pre', handler: (html) => html.replace('%TOP%', part('top')).replace('%END%', part('end')).replaceAll('%COUNT%', all.length) },
   configureServer: ({ middlewares }) => {
     middlewares.use('/icons.json', (_, response) => response.end(JSON.stringify(icons)))
     middlewares.use('/samples/', (request, response, next) => {
@@ -50,4 +53,6 @@ const widgets = {
   },
 }
 
-export default defineConfig({ plugins: [widgets], build: { target: 'es2022', assetsInlineLimit: 0 } })
+const pages = ['index.html', 'w/index.html', 'community/index.html'].map((it) => fileURLToPath(new URL(it, import.meta.url)))
+
+export default defineConfig({ plugins: [widgets], build: { target: 'es2022', assetsInlineLimit: 0, rolldownOptions: { input: pages } } })

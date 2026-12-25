@@ -18,21 +18,7 @@
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
-    <a class="skip" href="#main">Skip to the page</a>
-
-    <header class="top">
-      <a class="logo" href="#main" aria-label="Tessera, to the top">
-        <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="21" height="40" rx="7" /><rect x="25" width="15" height="19" rx="6" class="lit" /><rect x="25" y="23" width="15" height="17" rx="6" class="dim" /></svg>
-        <span>Tessera</span>
-      </a>
-      <nav aria-label="On this page">
-        <a href="#widgets">Widgets</a>
-        <a href="#ai">Your AI</a>
-        <a href="#install">Install</a>
-        <a href="https://github.com/asliutkarsh/Tessera">GitHub</a>
-      </nav>
-      <button class="pause" type="button" aria-pressed="false">Pause</button>
-    </header>
+    %TOP%
 
     <main id="main">
       <section class="hero">
@@ -117,11 +103,33 @@
         <button type="button" class="button quiet more">Show more</button>
       </section>
 
+      <section class="share" id="share" aria-labelledby="share-title">
+        <div>
+          <h2 id="share-title">Too good to keep</h2>
+          <p class="lead">Send a widget to a friend as a link. They see it move in their browser and add it with a tap. Or publish it, and everybody can have it.</p>
+          <p class="actions"><a class="button" href="/community/">See the community</a> <a class="button quiet" href="/community/#publish">Publish yours</a></p>
+          <p class="small">The whole widget is inside the link, so it is not stored anywhere else. What you filled in, counted or picked is never in it.</p>
+        </div>
+        <div class="handover"></div>
+      </section>
+
+      <section class="fresh" id="new" aria-labelledby="new-title">
+        <h2 id="new-title">New in 0.5</h2>
+        <dl>
+          <div><dt>From a picture</dt><dd>Pick a photo or a screenshot, say what should be different, and the AI draws a widget in that style. It needs an AI that can see pictures.</dd></div>
+          <div><dt>Matching sets</dt><dd>Describe one style and get a clock, the weather, the battery and your calendar that belong together.</dd></div>
+          <div><dt>Now playing</dt><dd>The cover, the song and a button to pause it. This takes a second small app, because Android only tells an app about your music if it may also read your notifications.</dd></div>
+          <div><dt>Sleep, pulse and sport</dt><dd>From Health Connect, where your watch or your sports app writes them down.</dd></div>
+          <div><dt>Lock screen</dt><dd>On phones and tablets that have a place for widgets there.</dd></div>
+          <div><dt>Backup</dt><dd>All your widgets in one file, for the day you change your phone.</dd></div>
+        </dl>
+      </section>
+
       <section class="ai" id="ai" aria-labelledby="ai-title">
         <div>
           <h2 id="ai-title">Bring your own AI</h2>
           <p class="lead">Choose who draws for you, and change your mind whenever you like.</p>
-          <p>Your request goes from your phone straight to the AI you chose. Tessera has no server, no account and no tracking. Keys are encrypted on your phone. Your calendar, steps, notes, photos and people are never sent to an AI.</p>
+          <p>Your request goes from your phone straight to the AI you chose. Tessera has no server, no account and no tracking. Keys are encrypted on your phone. Your calendar, steps, sleep, pulse, music, notes and people are never sent to an AI, and a picture only if you pick it for that.</p>
         </div>
         <dl>
           <div><dt>Gemini</dt><dd>A key from Google AI Studio, which has a free tier</dd></div>
@@ -156,9 +164,6 @@
       </section>
     </main>
 
-    <footer>
-      <p>Tessera is open source under the Apache License 2.0. The page plays the same drawings as the app, with invented data.</p>
-      <p><a href="https://github.com/asliutkarsh/Tessera">Code</a> <a href="https://github.com/asliutkarsh/Tessera/blob/main/SECURITY.md">Security</a> <a href="https://github.com/asliutkarsh/Tessera/issues">Report a problem</a></p>
-    </footer>
+    %END%
   </body>
 </html>
