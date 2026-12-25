@@ -15,7 +15,8 @@ mkdir -p "$pictures" "$ANDROID_AVD_HOME"
 [ -w /dev/kvm ] || sudo chmod 666 /dev/kvm
 (yes 2> /dev/null || true) | "$tools/sdkmanager" --install "$image" emulator platform-tools > /dev/null
 echo no | "$tools/avdmanager" create avd --force --name scroll --package "$image" --device pixel_6 > /dev/null
-emulator -avd scroll -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$pictures/emulator.txt" 2>&1 &
+# There is no graphics chip here. Of the ways to do without one, "swiftshader_indirect" crashes in many runs with Android 16.
+emulator -avd scroll -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -memory 4096 > "$pictures/emulator.txt" 2>&1 &
 emulator=$!
 finish() {
   local code=$? attempt=${ATTEMPT:-1}
