@@ -121,6 +121,8 @@ scroll 340 1900 45
 check "scrolling up" 5-back-up
 # From the top again and without the keyboard, which such a tap may have opened.
 adb shell am start -W -n "$app/.ui.MainActivity" --activity-clear-task > /dev/null
+# Swipes down on the home screen, which is there for a moment when an app is slow to open, pull down the quick settings.
+adb shell cmd statusbar collapse || true
 sleep 4
 
 # What the launcher takes is stricter than what the app itself shows.
