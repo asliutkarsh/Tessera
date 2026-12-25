@@ -50,7 +50,8 @@ process() { adb shell pidof "$app" | tr -d '\r' || true; }
 # Where the first thing on the screen is that says this: in what belongs to Tessera, in what belongs to "others", or in "all".
 # That is its middle, or so many percent of its width and height into it.
 place() {
-  adb shell uiautomator dump /sdcard/screen.xml > /dev/null 2>&1 || true
+  # Without the old one, or that is read again when this fails.
+  adb shell "rm -f /sdcard/screen.xml; uiautomator dump /sdcard/screen.xml" > /dev/null 2>&1 || true
   adb exec-out cat /sdcard/screen.xml 2> /dev/null | python3 -c '
 import re, sys
 import xml.etree.ElementTree as tree
@@ -82,6 +83,16 @@ press() {
   fail "There is no \"$1\" on the screen"
 }
 swipe() { for _ in $(seq "$3"); do adb shell input swipe 540 "$1" 540 "$2" 150; done; }
+# Swipes on the first page. A slow emulator can take one for a tap, which opens a widget.
+scroll() {
+  for _ in 1 2 3; do
+    swipe "$@"
+    sleep 1
+    if [ -z "$(place '^Add to home screen$')" ]; then return; fi
+    adb shell input keyevent KEYCODE_BACK
+    sleep 4
+  done
+}
 check() {
   sleep 2
   [ "$(process)" = "$started" ] || fail "The app closed while $1"
@@ -94,9 +105,9 @@ sleep 8
 started=$(process)
 [ -n "$started" ] || fail "The app closed right after it was opened"
 check "it was opening" 1-opened
-swipe 1800 600 3
+scroll 1800 600 3
 check "scrolling slowly" 2-first-widgets
-swipe 1900 400 40
+scroll 1900 400 40
 check "scrolling down" 3-far-down
 for y in 900 1300; do
   adb shell input tap 300 $y
@@ -108,7 +119,7 @@ done
 # Going back from the first screen leaves the app, which is no crash.
 adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
 # From the heading, because the field below it would open the keyboard.
-swipe 340 1900 45
+scroll 340 1900 45
 check "scrolling up" 5-back-up
 # From the top again and without the keyboard, which a swipe may have opened.
 adb shell am start -W -n "$app/.ui.MainActivity" --activity-clear-task > /dev/null
@@ -117,7 +128,7 @@ sleep 4
 # What the launcher takes is stricter than what the app itself shows.
 if [ "$android" = 26 ]; then
   # Here the tool that reads the screen runs in circles on the first page of the app, but not on that of a widget.
-  swipe 1800 600 3
+  scroll 1800 600 3
   sleep 2
   adb shell input tap 300 900
 else
