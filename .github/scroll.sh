@@ -82,8 +82,10 @@ for node in screen.iter("node"):
         break
 ' "$1" "${2:-app}" "$app" "${3:-50}" "${4:-50}"
 }
-# Whether the widget is there to see on the home screen. The tool that reads the screen waits until things stand still, which they never do
-# around a moving widget on a slow emulator. So this looks for the orange sun on its right.
+# Whether the last look at the screen worked. The tool for that waits until things stand still, and gives up when they do not, as around
+# moving widgets on a slow emulator.
+readable() { adb shell '[ -s /sdcard/screen.xml ]'; }
+# Whether the widget is there to see on the home screen, for which this looks for the orange sun on its right.
 visible() {
   if adb shell dumpsys window | grep mCurrentFocus | has "$app"; then return 1; fi
   adb exec-out screencap | python3 -c '
@@ -104,8 +106,7 @@ press() {
     if [ -n "$at" ]; then adb shell input tap $at; return; fi
     sleep 2
   done
-  # The tool that reads the screen waits for things to stand still, and gives up when a widget there keeps moving.
-  if [ -n "${OTHERWISE:-}" ] && adb shell '[ ! -s /sdcard/screen.xml ]'; then
+  if [ -n "${OTHERWISE:-}" ] && ! readable; then
     # shellcheck disable=SC2086 # These are two numbers.
     adb shell input tap $OTHERWISE
     return
@@ -175,20 +176,28 @@ else
   for _ in 1 2 3; do
     press '^Search$'
     sleep 3
-    if [ -n "$(place '^Search widgets$')" ]; then break; fi
+    if [ -n "$(place '^Search widgets$')" ] || ! readable; then break; fi
   done
-  # The field may not listen yet when it is there. What is typed then gets lost, and Enter presses something else.
   for _ in 1 2 3; do
-    press '^Search widgets$'
-    sleep 2
+    adb shell input tap 400 234
+    # What is typed before the field listens gets lost, and Enter then presses something else.
+    for _ in $(seq 10); do
+      if adb shell dumpsys input_method | has 'mInputShown=true'; then break; fi
+      sleep 1
+    done
+    sleep 1
+    # Without what an earlier try has left there.
+    # shellcheck disable=SC2046 # These are eight words.
+    adb shell input keyevent KEYCODE_MOVE_END $(printf 'KEYCODE_DEL %.0s' $(seq 8))
     adb shell input text Tenn
     sleep 2
-    if [ -n "$(place '^Tenn$')" ]; then break; fi
-    adb shell input keyevent KEYCODE_MOVE_END
-    for _ in $(seq 8); do adb shell input keyevent KEYCODE_DEL; done
+    adb shell input keyevent KEYCODE_ENTER
+    for _ in $(seq 5); do
+      sleep 2
+      found=$(place '^Table Tennis$')
+      if [ -n "$found" ]; then break 2; fi
+    done
   done
-  adb shell input keyevent KEYCODE_ENTER
-  sleep 3
   press '^Table Tennis$'
 fi
 sleep 4
