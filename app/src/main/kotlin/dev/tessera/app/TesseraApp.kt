@@ -8,13 +8,13 @@ import androidx.room.Room
 import dev.tessera.app.data.AiAccounts
 import dev.tessera.app.data.CalendarReader
 import dev.tessera.app.data.DeviceReader
+import dev.tessera.app.data.HealthReader
 import dev.tessera.app.data.KeystoreKey
 import dev.tessera.app.data.MusicReader
 import dev.tessera.app.data.PhotoShelf
 import dev.tessera.app.data.Sealer
 import dev.tessera.app.data.StepReader
 import dev.tessera.app.data.TesseraDatabase
-import dev.tessera.app.data.UnavailableException
 import dev.tessera.app.data.WidgetStore
 import dev.tessera.app.widget.Controls
 import dev.tessera.app.widget.HomeWidgets
@@ -71,7 +71,7 @@ class AppGraph(context: Context) {
         readCalendar = CalendarReader(context)::read,
         readSteps = StepReader(context)::read,
         readMusic = MusicReader(context)::read,
-        readHealth = { throw UnavailableException("Nothing can be read yet") },
+        readHealth = HealthReader(context)::read,
         isOnline = device::isOnline,
     )
     val home = HomeWidgets(context, store, stages)

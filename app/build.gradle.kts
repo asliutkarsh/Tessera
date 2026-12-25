@@ -98,6 +98,7 @@ dependencies {
     implementation(libs.androidx.remote.creation)
     implementation(libs.androidx.remote.player)
     implementation(libs.androidx.remote.player.core)
+    implementation(libs.androidx.health.connect)
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)

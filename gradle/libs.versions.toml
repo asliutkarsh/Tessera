@@ -9,6 +9,7 @@ okhttp = "5.5.1"
 activityCompose = "1.11.0"
 composeBom = "2026.12.00"
 remoteCompose = "1.0.0-alpha26"
+healthConnect = "1.1.0"
 lifecycle = "2.9.4"
 room = "2.8.5"
 work = "2.12.0"
@@ -32,6 +33,7 @@ androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 androidx-remote-creation = { module = "androidx.compose.remote:remote-creation-core", version.ref = "remoteCompose" }
 androidx-remote-player-core = { module = "androidx.compose.remote:remote-player-core", version.ref = "remoteCompose" }
 androidx-remote-player = { module = "androidx.compose.remote:remote-player-view", version.ref = "remoteCompose" }
+androidx-health-connect = { module = "androidx.health.connect:connect-client", version.ref = "healthConnect" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }

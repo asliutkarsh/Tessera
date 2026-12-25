@@ -168,6 +168,15 @@ class MotionWriterTest {
         assertEquals("""- There is no c.cost in the data. It sends: {"price":4.5}""", section(message(), "problems"))
     }
 
+    @Test fun `sleep, pulse and sport are tried out with examples, and nobody is asked for the real ones`() {
+        val sources = """"data":{"night":{"type":"sleep"},"heart":{"type":"heart"},"sport":{"type":"workouts"}},"""
+        val json = """{"size":[360,170],$sources"draw":[{"type":"text","text":"{night.value} {heart.resting} {sport.items[0].title}","size":20,"fill":"#ffffff"}]}"""
+        answer(json)
+        assertEquals(Written.Ready(json), write())
+        assertEquals(emptyList<NetworkSource>(), fetched)
+        assertEquals(1, internet.addresses.size)
+    }
+
     @Test fun `an address that was made up is sent back, and being offline is nobody's mistake`() {
         val json = widget("#FFFFFF", more = """"data":{"c":{"type":"rest","url":"https://api.example/c"}},""")
         answer(json)
