@@ -89,7 +89,8 @@ class ScreensTest {
         rule.onNodeWithContentDescription("Create").assertIsNotEnabled()
         rule.onNodeWithText("Sleepy cat battery").performClick()
         rule.onNodeWithContentDescription("Create").assertIsEnabled()
-        rule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Water"))
+        // The list is there a moment later than the rest.
+        rule.waitUntil(30_000) { runCatching { rule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Water")) }.isSuccess }
         capture("home-further")
         rule.onNodeWithText("Water").performClick()
         waitForText("Add to home screen")
@@ -129,6 +130,7 @@ class ScreensTest {
 
     @Test @Config(qualifiers = "w411dp-h891dp-night-xhdpi") fun `a weather widget in the dark`() {
         waitForText("What should your widget show?")
+        waitForText("Ready to use, or to change")
         rule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Mumbai harbour"))
         capture("home-dark")
         rule.onNodeWithText("Mumbai harbour").performClick()
@@ -167,7 +169,7 @@ class ScreensTest {
         waitForText("Pick at least two")
         rule.onAllNodesWithText("One pill for all").assertCountEquals(0)
         val list = rule.onAllNodes(hasScrollAction()).onFirst()
-        list.performScrollToNode(hasText("Halftone dial"))
+        rule.waitUntil(30_000) { runCatching { list.performScrollToNode(hasText("Halftone dial")) }.isSuccess }
         rule.onNodeWithText("Two inks").performClick()
         rule.onNodeWithText("Halftone dial").performClick()
         capture("stack")
