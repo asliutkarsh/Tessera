@@ -21,6 +21,9 @@ jobs:
           - ":app:testDebugUnitTest --tests *ReadyMadeTest"
           - ":app:testDebugUnitTest --tests *MakerTest --tests *StoreTest --tests *SetTest"
           - ":app:testDebugUnitTest --tests *AccountsTest --tests *MigrationTest --tests *MusicTest --tests *PhoneDataTest --tests *RefreshWorkerTest"
+          - ":app:testDebugUnitTest --tests *SharingTest --tests *BackupsTest"
+          - ":app:testDebugUnitTest --tests *HealthDataTest --tests *HealthScreensTest"
+          - ":core:checkWidget -Pdrawing=app/src/main/assets/motions/cat.json -Preport=core/build/cat.json"
           - ":app:lintDebug :music:lintDebug"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,9 +34,10 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: ./gradlew ${{ matrix.what }} --continue --no-daemon --no-configuration-cache
+      - run: cat core/build/cat.json 2> /dev/null || true
       - if: always()
         env:
-          SHOW: ${{ contains(matrix.what, 'Screens') }}
+          SHOW: ${{ contains(matrix.what, 'Screen') || contains(matrix.what, 'Sharing') }}
         run: |
           python3 - <<'P'
           import glob, xml.etree.ElementTree as t

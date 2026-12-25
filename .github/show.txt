@@ -1,1 +1,1 @@
-tap-usual tap-other home
+tap-other home-community health-explain health-studio health-why health-while-open health-get lock-screen-notice lock-screen-steps community community-empty community-offline received received-community settings-files settings-save share share-large set-done picture-change
