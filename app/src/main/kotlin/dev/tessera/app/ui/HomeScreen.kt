@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -104,7 +105,7 @@ private fun Maker(model: MakerModel, onStack: () -> Unit, onSettings: () -> Unit
         )
         Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 2.dp) {
             Column(Modifier.padding(8.dp)) {
-                PromptField(model.request, model::describe, "A cat that gets sleepier as my battery runs down", "Describe your widget", minLines = 3)
+                PromptField({ model.request }, model::describe, "A cat that gets sleepier as my battery runs down", "Describe your widget", minLines = 3)
                 val pick = rememberPicturePicker(model::addPicture)
                 val picture = model.picture
                 if (picture != null) PictureRow(model, picture, Modifier.padding(start = 12.dp, end = 4.dp))
@@ -153,13 +154,11 @@ fun AiLine(model: AiUser) {
 val AiProvider.shortTitle: String get() = title.substringBefore(" (")
 
 @Composable
-fun PromptField(value: String, onChange: (String) -> Unit, placeholder: String, label: String, minLines: Int, modifier: Modifier = Modifier) {
+fun PromptField(text: () -> String, onChange: (String) -> Unit, placeholder: String, label: String, minLines: Int, modifier: Modifier = Modifier) {
     TextField(
-        value = value,
-        onValueChange = onChange,
+        state = rememberTyped(text, onChange),
         placeholder = { Text(placeholder) },
-        minLines = minLines,
-        maxLines = 8,
+        lineLimits = TextFieldLineLimits.MultiLine(minLines, 8),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent, disabledContainerColor = Color.Transparent,

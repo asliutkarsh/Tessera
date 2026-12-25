@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -102,7 +103,7 @@ private fun Form(model: SetModel, onBack: () -> Unit) = ScrollingPage("Matching 
         modifier = Modifier.semantics { heading() },
     )
     Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 2.dp) {
-        PromptField(set.request, model::describe, "A small harbour in the evening, warm and calm", "Describe the style", minLines = 3, modifier = Modifier.padding(8.dp))
+        PromptField({ model.set.request }, model::describe, "A small harbour in the evening, warm and calm", "Describe the style", minLines = 3, modifier = Modifier.padding(8.dp))
     }
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         STYLES.forEach { (title, text) -> AssistChip(onClick = { model.describe(text) }, label = { Text(title) }, shape = CircleShape) }
@@ -114,11 +115,10 @@ private fun Form(model: SetModel, onBack: () -> Unit) = ScrollingPage("Matching 
         }
     }
     if (set.hasWeather) OutlinedTextField(
-        value = set.place,
-        onValueChange = model::setPlace,
+        state = rememberTyped({ model.set.place }, model::setPlace),
         label = { Text("City for the weather") },
         placeholder = { Text("Pune, India") },
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         modifier = Modifier.fillMaxWidth(),
     )
     model.notice?.let { NoticeText(it) }
@@ -247,7 +247,7 @@ private fun More(model: SetModel) {
         SectionTitle("Change all of them")
         Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 2.dp) {
             Row(Modifier.padding(8.dp), verticalAlignment = Alignment.Bottom) {
-                PromptField(model.change, model::describeChange, "What should be different?", "Describe a change for all of them", minLines = 1, modifier = Modifier.weight(1f))
+                PromptField({ model.change }, model::describeChange, "What should be different?", "Describe a change for all of them", minLines = 1, modifier = Modifier.weight(1f))
                 SendButton("Change all of them", enabled = model.change.isNotBlank()) {
                     focus.clearFocus()
                     model.changeAll()

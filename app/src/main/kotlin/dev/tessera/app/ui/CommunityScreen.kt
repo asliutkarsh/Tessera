@@ -144,9 +144,9 @@ fun CommunityScreen(onBack: () -> Unit, onOpen: (Shared) -> Unit, model: Communi
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()).consumeWindowInsets(padding).imePadding()) {
-            model.search?.let { search ->
+            if (model.search != null) {
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
-                    SearchField(search, onChange = { model.search = it; state.requestScrollToItem(0) }, onClose = { model.search = null })
+                    SearchField({ model.search.orEmpty() }, onChange = { model.search = it; state.requestScrollToItem(0) }, onClose = { model.search = null })
                 }
             }
             WidgetGrid(Modifier.fillMaxSize(), PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = padding.calculateBottomPadding() + 24.dp), state, isReady = widgets != null || model.hasFailed) {

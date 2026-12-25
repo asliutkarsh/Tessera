@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -40,7 +42,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,8 +69,8 @@ import dev.tessera.app.data.AddOn
 import dev.tessera.app.data.MusicReader
 import dev.tessera.app.data.motionOf
 import dev.tessera.app.graph
-import dev.tessera.app.widget.LockScreen
 import dev.tessera.app.ui.settings.ConfirmDialog
+import dev.tessera.app.widget.LockScreen
 import dev.tessera.app.widget.TAPPED
 import dev.tessera.app.widget.open
 import dev.tessera.app.widget.source
@@ -81,7 +82,6 @@ import dev.tessera.core.WeatherSource
 import dev.tessera.core.ai.MotionWriter
 import dev.tessera.core.motion.Motion
 import dev.tessera.core.motion.Tap
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
 
@@ -215,7 +215,7 @@ private fun Ready(model: MakerModel, motion: Motion, asker: AccessAsker, answers
             val pick = rememberPicturePicker(model::addPicture)
             model.picture?.let { PictureRow(model, it, Modifier.padding(start = 8.dp, top = 8.dp)) }
             Row(verticalAlignment = Alignment.Bottom) {
-                PromptField(model.change, model::describeChange, "What should be different?", "Describe a change", minLines = 1, modifier = Modifier.weight(1f))
+                PromptField({ model.change }, model::describeChange, "What should be different?", "Describe a change", minLines = 1, modifier = Modifier.weight(1f))
                 if (!model.hasPicture) IconButton(onClick = pick) { Icon(painterResource(R.drawable.ic_picture), contentDescription = "Make it look like a picture") }
                 SendButton("Change", enabled = model.hasRequest && model.work == null) {
                     focus.clearFocus()
@@ -244,22 +244,23 @@ private fun Errors(model: MakerModel, motion: Motion) {
 
 @Composable
 private fun Place(place: String, onChange: (String) -> Unit) {
-    var typed by rememberSaveable { mutableStateOf<String?>(null) }
+    var asking by rememberSaveable { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Weather for $place", Modifier.weight(1f))
-        TextButton(onClick = { typed = "" }) { Text("Change place") }
+        TextButton(onClick = { asking = true }) { Text("Change place") }
     }
-    typed?.let { text ->
+    if (asking) {
+        val city = rememberTextFieldState()
         AlertDialog(
-            onDismissRequest = { typed = null },
+            onDismissRequest = { asking = false },
             title = { Text("Which place?") },
             text = {
-                OutlinedTextField(text, { typed = it }, label = { Text("City") }, placeholder = { Text("Pune, India") }, singleLine = true)
+                OutlinedTextField(city, label = { Text("City") }, placeholder = { Text("Pune, India") }, lineLimits = TextFieldLineLimits.SingleLine)
             },
             confirmButton = {
-                TextButton(onClick = { typed = null; onChange(text) }, enabled = text.isNotBlank()) { Text("Change") }
+                TextButton(onClick = { asking = false; onChange(city.text.toString()) }, enabled = city.text.isNotBlank()) { Text("Change") }
             },
-            dismissButton = { TextButton(onClick = { typed = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { asking = false }) { Text("Cancel") } },
         )
     }
 }

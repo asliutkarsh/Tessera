@@ -25,7 +25,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,7 +38,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -50,7 +48,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -166,7 +163,7 @@ private fun ShelfHeader(title: String, shelf: Shelf, state: LazyGridState) {
                 IconButton(onClick = { shelf.search = "" }) { Icon(painterResource(R.drawable.ic_search), contentDescription = "Search") }
             }
         } else {
-            SearchField(search, onChange = { shelf.search = it }, onClose = { shelf.search = null })
+            SearchField({ shelf.search.orEmpty() }, onChange = { shelf.search = it }, onClose = { shelf.search = null })
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             (listOf(null) + shelf.themes).forEach { theme ->
@@ -177,17 +174,13 @@ private fun ShelfHeader(title: String, shelf: Shelf, state: LazyGridState) {
 }
 
 @Composable
-fun SearchField(search: String, onChange: (String) -> Unit, onClose: () -> Unit) {
+fun SearchField(search: () -> String, onChange: (String) -> Unit, onClose: () -> Unit) {
     val field = remember { FocusRequester() }
     val focus = LocalFocusManager.current
-    // The field keeps its text itself. With a text that comes back to it from outside, letters got lost while what was found was being drawn.
-    val typed = rememberTextFieldState(search)
-    val change by rememberUpdatedState(onChange)
-    LaunchedEffect(typed) { snapshotFlow { typed.text.toString() }.drop(1).collect { change(it) } }
     // Not when it comes back into view with something in it.
-    LaunchedEffect(Unit) { if (search.isEmpty()) field.requestFocus() }
+    LaunchedEffect(Unit) { if (search().isEmpty()) field.requestFocus() }
     TextField(
-        state = typed,
+        state = rememberTyped(search, onChange),
         placeholder = { Text("Owl, rain, birthday") },
         lineLimits = TextFieldLineLimits.SingleLine,
         shape = CircleShape,

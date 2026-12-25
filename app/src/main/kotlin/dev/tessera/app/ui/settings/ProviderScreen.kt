@@ -13,11 +13,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,7 +35,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -43,6 +45,7 @@ import dev.tessera.app.ui.LinkButton
 import dev.tessera.app.ui.NoticeText
 import dev.tessera.app.ui.ScrollingPage
 import dev.tessera.app.ui.app
+import dev.tessera.app.ui.rememberTyped
 import dev.tessera.core.ai.AiClient
 import dev.tessera.core.ai.AiModel
 import dev.tessera.core.ai.AiProvider
@@ -84,15 +87,14 @@ private fun KeySection(model: ProviderViewModel, account: AiAccount?) {
     }
     if (hasKey) Text("A key is saved on this phone.")
     AiClient.keyPage(model.provider)?.let { LinkButton(if (hasKey) "Manage your keys" else "Get a key", it) }
-    KeyField(model.key, { model.key = it }, if (hasKey) "New key, to replace it" else "Key")
+    KeyField({ model.key }, { model.key = it }, if (hasKey) "New key, to replace it" else "Key")
     if (model.provider == AiProvider.AZURE) {
         OutlinedTextField(
-            value = model.endpoint,
-            onValueChange = { model.endpoint = it },
+            state = rememberTyped({ model.endpoint }) { model.endpoint = it },
             label = { Text("Address") },
             placeholder = { Text("https://") },
             supportingText = { Text("Copy it from the Azure portal. For Claude, take the one with /anthropic in it.") },
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
             modifier = Modifier.fillMaxWidth(),
         )
@@ -130,11 +132,10 @@ internal fun Actions(model: ProviderViewModel, canAsk: Boolean, account: AiAccou
 internal fun ModelField(model: ProviderViewModel, canAsk: Boolean) {
     val isAzure = model.provider == AiProvider.AZURE
     OutlinedTextField(
-        value = model.model,
-        onValueChange = { model.model = it },
+        state = rememberTyped({ model.model }) { model.model = it },
         label = { Text(if (isAzure) "Deployment" else "Model") },
         supportingText = if (isAzure) ({ Text("The name you gave the model when you deployed it") }) else null,
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
         trailingIcon = if (isAzure) null else ({
             if (model.work == ProviderViewModel.Work.LOADING_MODELS) {
@@ -149,13 +150,11 @@ internal fun ModelField(model: ProviderViewModel, canAsk: Boolean) {
 
 /** Hides what is typed, and keeps the keyboard from learning it. */
 @Composable
-internal fun KeyField(value: String, onChange: (String) -> Unit, label: String) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
+internal fun KeyField(text: () -> String, onChange: (String) -> Unit, label: String) {
+    OutlinedSecureTextField(
+        state = rememberTyped(text, onChange),
         label = { Text(label) },
-        singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
+        textObfuscationMode = TextObfuscationMode.Hidden,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
         modifier = Modifier.fillMaxWidth(),
     )

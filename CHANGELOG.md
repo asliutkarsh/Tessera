@@ -42,8 +42,8 @@ Your widgets can leave your phone, and there are new ways to make them.
 - The trail on the treasure map shows as soon as the widget is placed.
 - On phones that do not say how full their battery is, widgets show a dash and no longer a number far below zero.
 - The list for choosing a widget opens at the top, with your own widgets first.
-- The search could lose letters on a slow phone, and then the search key did nothing. The keyboard also no longer corrects
-  the beginning of a word that you search for.
+- Text fields could lose letters on a slow phone, above all the one where you describe a widget and the search, where the
+  search key then did nothing. The keyboard also no longer corrects the beginning of a word that you search for.
 - On Android 8 to 15, the widget flickered in the window that asks where to put it, and for a moment after each tap on it.
 
 ## [0.4.3] - 2026-12-25
