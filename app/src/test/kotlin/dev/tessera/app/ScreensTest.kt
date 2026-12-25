@@ -30,6 +30,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
@@ -152,6 +153,8 @@ class ScreensTest {
         waitForText("Fish tank clock")
         rule.onAllNodesWithText("Mumbai harbour").assertCountEquals(0)
         capture("gallery-search")
+        rule.onNodeWithContentDescription("Search widgets").performImeAction()
+        rule.onNodeWithContentDescription("Search widgets").assertIsNotFocused()
         rule.onNodeWithContentDescription("Search widgets").performTextInput(" xylophone")
         waitForText("There is no such widget yet", substring = true)
         rule.onNodeWithContentDescription("Close the search").performClick()
