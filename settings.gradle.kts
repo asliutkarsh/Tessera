@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "tessera"
-include(":core", ":app")
+include(":core", ":app", ":music")

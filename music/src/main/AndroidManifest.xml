@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Tessera declares the same. So it is there whichever of the two is installed first, and Android gives it only to apps
+         with the signature of the one that declared it. -->
+    <permission
+        android:name="dev.tessera.permission.MUSIC"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="dev.tessera.permission.MUSIC" />
+
+    <queries>
+        <package android:name="dev.tessera.app" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Music">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- From Android 12 on, the first of these switches every kind of notification off, and the second keeps the person
+             from switching one on by mistake. -->
+        <service
+            android:name=".SessionListener"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.notification.default_filter_types"
+                android:value="" />
+            <meta-data
+                android:name="android.service.notification.disabled_filter_types"
+                android:value="conversations|alerting|silent|ongoing" />
+        </service>
+
+        <provider
+            android:name=".PlayingProvider"
+            android:authorities="dev.tessera.music"
+            android:exported="true"
+            android:permission="dev.tessera.permission.MUSIC" />
+    </application>
+</manifest>

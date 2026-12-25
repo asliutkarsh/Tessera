@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tessera Now Playing</string>
+    <string name="purpose">Tells your Tessera widgets which song is playing: its title, artist and cover, and how far it is.</string>
+    <string name="is_on">It is on</string>
+    <string name="is_off">It is off</string>
+    <string name="switch_on">Switch it on</string>
+    <string name="open_setting">Open the setting</string>
+
+    <string name="refused_title">If Android refuses</string>
+    <string name="refused">“Restricted setting” is what Android says about apps that do not come from a store. After it has said so once, you can allow it:\n\n1. Open App info with the button below.\n2. Tap the three dots at the top.\n3. Tap “Allow restricted settings”.\n4. Come back and switch it on.</string>
+    <string name="open_app_info">Open App info</string>
+
+    <string name="sees_title">What this app sees</string>
+    <string name="sees">Android only tells apps with access to notifications what is playing. That is why the setting is about notifications.</string>
+    <string name="notifications">This app does not look at your notifications. It has no use for them.</string>
+    <string name="sees_songs">It does see what music, podcast and video apps and browsers say about what they play. It hands that to Tessera on this phone and to nobody else. It cannot use the internet.</string>
+</resources>
