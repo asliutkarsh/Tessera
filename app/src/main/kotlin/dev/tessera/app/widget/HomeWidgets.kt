@@ -57,13 +57,17 @@ class HomeWidgets(
         }
     }
 
+    /** Whose taps they are, and what is [chosen] for a tap on the whole of it. */
+    private class Owner(val widgetId: String, val chosen: PendingIntent?)
+
     internal suspend fun views(
         saved: SavedWidget, appWidgetId: Int, before: Map<String, Double> = emptyMap(), entering: Boolean = false, isStill: Boolean = false,
     ): RemoteViews {
         val motion = motionOf(saved.json) ?: return empty(appWidgetId)
         val contents = store.contents(saved.id, motion).first()
         val sizes = sizes(manager.getAppWidgetOptions(appWidgetId), motion)
-        return if (canPlay) moving(motion, contents, sizes, saved.id, before, entering) else flipbook(motion, contents, sizes.first(), saved.id, isStill)
+        val owner = Owner(saved.id, chosenTap(store.answer(saved.id, TAPPED))?.let { TapActivity.intent(context, saved.id, it) })
+        return if (canPlay) moving(motion, contents, sizes, owner, before, entering) else flipbook(motion, contents, sizes.first(), owner, isStill)
     }
 
     suspend fun updateAll(widgetId: String? = null, before: Map<String, Double> = emptyMap()) =
@@ -90,13 +94,13 @@ class HomeWidgets(
      * must not be too large. If it is, photos become less sharp, and then there are fewer drawings.
      */
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
-    private fun moving(motion: Motion, contents: Contents, sizes: List<SizeF>, widgetId: String?, before: Map<String, Double>, entering: Boolean): RemoteViews {
+    private fun moving(motion: Motion, contents: Contents, sizes: List<SizeF>, owner: Owner?, before: Map<String, Double>, entering: Boolean): RemoteViews {
         val plans = listOf(Triple(1f, sizes, true), Triple(0.6f, sizes, true), Triple(0.6f, sizes.take(1), true), Triple(0.4f, sizes.take(1), false))
         plans.forEachIndexed { i, (sharpness, some, bothModes) ->
             var bytes = 0
-            fun one(size: SizeF, dark: Boolean) = layer(motion, contents, size, widgetId, before, entering, dark, sharpness) { bytes += it }
+            fun one(size: SizeF, dark: Boolean) = layer(motion, contents, size, owner, before, entering, dark, sharpness) { bytes += it }
             val views = some.associateWith { size ->
-                if (standsAlone) alone(motion, contents, size, widgetId, before, entering, bothModes, sharpness) { bytes += it }
+                if (standsAlone) alone(motion, contents, size, owner, before, entering, bothModes, sharpness) { bytes += it }
                 else if (!motion.followsDark || !bothModes) one(size, stages.isDark)
                 else RemoteViews(context.packageName, R.layout.widget_day_night).apply {
                     removeAllViews(R.id.day)
@@ -116,49 +120,49 @@ class HomeWidgets(
      */
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
     private fun layer(
-        motion: Motion, contents: Contents, size: SizeF, widgetId: String?, before: Map<String, Double>, entering: Boolean,
+        motion: Motion, contents: Contents, size: SizeF, owner: Owner?, before: Map<String, Double>, entering: Boolean,
         dark: Boolean = stages.isDark, sharpness: Float = 1f, count: (bytes: Int) -> Unit = {},
     ): RemoteViews {
         val drawing = MotionPainter(motion, stages.stage(size.width, size.height, contents.data, before, entering, dark = dark, sharpness = sharpness))
-            .paint(hasLayout = Build.VERSION.SDK_INT_FULL < Build.VERSION_CODES_FULL.BAKLAVA_1)
+            .paint(hasLayout = isFirst16)
         count(drawing.bytes.size)
         return RemoteViews(context.packageName, R.layout.widget_moving).apply {
             removeAllViews(R.id.stage)
             addView(R.id.stage, RemoteViews(RemoteViews.DrawInstructions.Builder(listOf(drawing.bytes)).build()))
-            taps(drawing, size, motion, widgetId)
+            taps(drawing, size, motion, owner)
         }
     }
 
     /** The same for a phone where nothing may be around or on top of the player. The places to tap are in the drawing, and so is its look by night. */
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
     private fun alone(
-        motion: Motion, contents: Contents, size: SizeF, widgetId: String?, before: Map<String, Double>, entering: Boolean,
+        motion: Motion, contents: Contents, size: SizeF, owner: Owner?, before: Map<String, Double>, entering: Boolean,
         bothModes: Boolean, sharpness: Float, count: (bytes: Int) -> Unit,
     ): RemoteViews {
-        val density = if (widgetId != null) context.resources.displayMetrics.density else null
+        val density = if (owner != null) context.resources.displayMetrics.density else null
         fun stage(dark: Boolean) = stages.stage(size.width, size.height, contents.data, before, entering, dark = dark, sharpness = sharpness)
         val drawing = (if (motion.followsDark && bothModes) MotionPainter(motion, stage(dark = false)).paint(stage(dark = true), density).takeIf { !it.isCut } else null)
             ?: MotionPainter(motion, stage(stages.isDark)).paint(density = density)
         count(drawing.bytes.size)
         return RemoteViews(RemoteViews.DrawInstructions.Builder(listOf(drawing.bytes)).build()).apply {
-            if (widgetId == null) return@apply
-            setOnClickPendingIntent(MotionPainter.ELSEWHERE, MainActivity.open(context, widgetId))
-            drawing.taps.forEachIndexed { i, area -> setOnClickPendingIntent(MotionPainter.tapId(i), intent(area, widgetId)) }
+            if (owner == null) return@apply
+            setOnClickPendingIntent(MotionPainter.ELSEWHERE, owner.chosen ?: MainActivity.open(context, owner.widgetId))
+            drawing.taps.forEachIndexed { i, area -> setOnClickPendingIntent(MotionPainter.tapId(i), intent(area, owner)) }
         }
     }
 
-    private fun flipbook(motion: Motion, contents: Contents, size: SizeF, widgetId: String?, isStill: Boolean): RemoteViews {
+    private fun flipbook(motion: Motion, contents: Contents, size: SizeF, owner: Owner?, isStill: Boolean): RemoteViews {
         val stage = stages.stage(size.width, size.height, contents.data, corner = if (Flipbook.CLIPS_ITSELF) 0f else stages.corner, clocksApart = true)
         val drawing = MotionPainter(motion, stage).paint()
-        return Flipbook(context).views(drawing, size, if (isStill) null else motion.loop).apply { taps(drawing, size, motion, widgetId) }
+        return Flipbook(context).views(drawing, size, if (isStill) null else motion.loop).apply { taps(drawing, size, motion, owner) }
     }
 
     /** Places to tap, on top of the picture. A tap anywhere else opens the widget in the app. */
-    private fun RemoteViews.taps(drawing: Drawing, size: SizeF, motion: Motion, widgetId: String?) {
+    private fun RemoteViews.taps(drawing: Drawing, size: SizeF, motion: Motion, owner: Owner?) {
         setContentDescription(android.R.id.background, motion.name)
         removeAllViews(R.id.taps)
-        if (widgetId == null) return
-        setOnClickPendingIntent(android.R.id.background, MainActivity.open(context, widgetId))
+        if (owner == null) return
+        setOnClickPendingIntent(android.R.id.background, owner.chosen ?: MainActivity.open(context, owner.widgetId))
         val density = context.resources.displayMetrics.density
         drawing.taps.forEach { area ->
             val layer = RemoteViews(context.packageName, R.layout.widget_tap)
@@ -166,11 +170,13 @@ class HomeWidgets(
             layer.setViewPadding(
                 R.id.tap_area, px(area.left, size.width), px(area.top, size.height), px(1 - area.right, size.width), px(1 - area.bottom, size.height),
             )
-            layer.setOnClickPendingIntent(R.id.tap, intent(area, widgetId))
+            layer.setOnClickPendingIntent(R.id.tap, intent(area, owner))
             layer.setContentDescription(R.id.tap, area.label)
             addView(R.id.taps, layer)
         }
     }
+
+    private fun intent(area: TapArea, owner: Owner): PendingIntent = if (owner.chosen != null && area.isUpToYou) owner.chosen else intent(area, owner.widgetId)
 
     private fun intent(area: TapArea, widgetId: String): PendingIntent = when (val tap = area.taps.singleOrNull()) {
         is Tap.Open -> PendingIntent.getActivity(
@@ -224,6 +230,11 @@ class HomeWidgets(
                 false
             }
         }
+
+        /** Only to be asked about a phone that [canPlay]. */
+        private val isFirst16: Boolean
+            @RequiresApi(Build.VERSION_CODES.BAKLAVA)
+            get() = Build.VERSION.SDK_INT_FULL < Build.VERSION_CODES_FULL.BAKLAVA_1
 
         val canPlay: Boolean
             get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && RemoteViews.DrawInstructions.getSupportedVersion() >= PLAYER_VERSION

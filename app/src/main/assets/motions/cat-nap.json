@@ -1,0 +1,128 @@
+{
+  "name": "Cat nap",
+  "size": [170, 170],
+  "loop": 12,
+  "data": {"night": {"type": "sleep", "goal": 8}},
+  "let": {
+    "on": "has(night.value) && night.value > 0",
+    "mins": "round(night.value * 60)",
+    "H": "floor(mins / 60)",
+    "M": "mins % 60",
+    "slept": "'' + H + ' h' + (M > 0 ? ' ' + M + ' min' : '')",
+    "ink": "'#5A1F3D'",
+    "breath": "sin(t * pi / 2)",
+    "a": "H > 9 ? 2 : 1",
+    "b": "M > 9 ? 2 : 1",
+    "fs": "a + b > 3 ? 48 : 60",
+    "dw": "fs * 0.567",
+    "x0": "85 - ((a + b) * dw + 37) / 2"
+  },
+  "background": "#FBC7AE",
+  "draw": [
+    {"type": "circle", "cx": 85, "cy": 76, "r": 57, "fill": "#F7A98F"},
+    {
+      "type": "group",
+      "draw": [
+        {"type": "path", "d": "M36 14 C54 18 57 32 52 46 C49 55 40 55 39 48", "stroke": "#E98B4E", "strokeWidth": 9, "cap": "round", "rotate": "5 * sin(t * pi / 3)", "pivot": [38, 16]},
+        {
+          "type": "group",
+          "draw": [
+            {"type": "path", "d": "M-46 24 C-54 0 -32 -19 0 -20 C32 -21 54 -2 50 24 Z", "fill": "#FFF1DC"},
+            {"type": "path", "d": "M0 -20 C32 -21 54 -2 50 24 L22 24 C30 8 18 -8 0 -20 Z", "fill": "#E98B4E"},
+            {"type": "path", "d": "M22 -14.5 C29 -7 31 0 31 6 M33 -9 C38 -2 40 4 40 10", "stroke": "#C8662F", "strokeWidth": 3, "cap": "round"}
+          ],
+          "scale": ["1", "1 + 0.035 * breath"],
+          "pivot": [0, 24]
+        },
+        {
+          "type": "group",
+          "draw": [
+            {"type": "path", "d": "M-20 -12 L-18 -28 L-5 -18 Z", "fill": "#E98B4E", "stroke": "#E98B4E", "strokeWidth": 3, "join": "round"},
+            {"type": "path", "d": "M20 -12 L18 -28 L5 -18 Z", "fill": "#FFFBF2", "stroke": "#FFFBF2", "strokeWidth": 3, "join": "round"},
+            {"type": "ellipse", "cx": 2, "cy": 3, "rx": 25, "ry": 19.5, "fill": "#E9C9A6"},
+            {"type": "ellipse", "cx": 0, "cy": 0, "rx": 25, "ry": 20, "fill": "#FFFBF2"},
+            {"type": "path", "d": "M0 -20 C-16 -20 -25 -10 -25 0 C-12 0 -3 -8 0 -20 Z", "fill": "#E98B4E"},
+            {"type": "path", "d": "M-3 5 L3 5 L0 8.5 Z", "fill": "#E0668A", "stroke": "#E0668A", "strokeWidth": 1.5, "join": "round"},
+            {"type": "path", "d": "M0 8.5 Q-1 12.5 -5 12 M0 8.5 Q1 12.5 5 12", "stroke": "#5A1F3D", "strokeWidth": 1.7, "cap": "round"},
+            {"type": "path", "d": "M-14.5 0 Q-10 5 -5.5 0", "stroke": "#5A1F3D", "strokeWidth": 2.2, "cap": "round"},
+            {"type": "path", "d": "M5.5 0 Q10 5 14.5 0", "stroke": "#5A1F3D", "strokeWidth": 2.2, "cap": "round"}
+          ],
+          "translate": [-31, "4 + 0.7 * breath"],
+          "rotate": -6
+        },
+        {"type": "rect", "x": -17, "y": 17, "width": 13, "height": 17, "rx": 6.5, "fill": "#FFFBF2"},
+        {"type": "rect", "x": -1, "y": 17, "width": 13, "height": 13, "rx": 6.5, "fill": "#FFFBF2"}
+      ],
+      "translate": [84, "76 + (60 - fs) * 0.7"],
+      "scale": 1.12,
+      "if": "on"
+    },
+    {
+      "type": "group",
+      "draw": [
+        {"type": "path", "d": "M36 14 C54 18 57 32 52 46 C49 55 40 55 39 48", "stroke": "#E98B4E", "strokeWidth": 9, "cap": "round", "rotate": "5 * sin(t * pi / 3)", "pivot": [38, 16]},
+        {
+          "type": "group",
+          "draw": [
+            {"type": "path", "d": "M-46 24 C-54 0 -32 -19 0 -20 C32 -21 54 -2 50 24 Z", "fill": "#FFF1DC"},
+            {"type": "path", "d": "M0 -20 C32 -21 54 -2 50 24 L22 24 C30 8 18 -8 0 -20 Z", "fill": "#E98B4E"},
+            {"type": "path", "d": "M22 -14.5 C29 -7 31 0 31 6 M33 -9 C38 -2 40 4 40 10", "stroke": "#C8662F", "strokeWidth": 3, "cap": "round"}
+          ],
+          "scale": ["1", "1 + 0.035 * breath"],
+          "pivot": [0, 24]
+        },
+        {
+          "type": "group",
+          "draw": [
+            {"type": "path", "d": "M-20 -12 L-18 -28 L-5 -18 Z", "fill": "#E98B4E", "stroke": "#E98B4E", "strokeWidth": 3, "join": "round"},
+            {"type": "path", "d": "M20 -12 L18 -28 L5 -18 Z", "fill": "#FFFBF2", "stroke": "#FFFBF2", "strokeWidth": 3, "join": "round"},
+            {"type": "ellipse", "cx": 2, "cy": 3, "rx": 25, "ry": 19.5, "fill": "#E9C9A6"},
+            {"type": "ellipse", "cx": 0, "cy": 0, "rx": 25, "ry": 20, "fill": "#FFFBF2"},
+            {"type": "path", "d": "M0 -20 C-16 -20 -25 -10 -25 0 C-12 0 -3 -8 0 -20 Z", "fill": "#E98B4E"},
+            {"type": "path", "d": "M-3 5 L3 5 L0 8.5 Z", "fill": "#E0668A", "stroke": "#E0668A", "strokeWidth": 1.5, "join": "round"},
+            {"type": "path", "d": "M0 8.5 Q-1 12.5 -5 12 M0 8.5 Q1 12.5 5 12", "stroke": "#5A1F3D", "strokeWidth": 1.7, "cap": "round"},
+            {"type": "circle", "cx": -10, "cy": 1, "r": 3.4, "fill": "#5A1F3D", "scale": ["1", "1 - 0.9 * pulse(clamp((fract(t / 6) - 0.92) / 0.08, 0, 1))"]},
+            {"type": "circle", "cx": 10, "cy": 1, "r": 3.4, "fill": "#5A1F3D", "scale": ["1", "1 - 0.9 * pulse(clamp((fract(t / 6) - 0.92) / 0.08, 0, 1))"]}
+          ],
+          "translate": [-31, "4 + 0.7 * breath"],
+          "rotate": -6
+        },
+        {"type": "rect", "x": -17, "y": 17, "width": 13, "height": 17, "rx": 6.5, "fill": "#FFFBF2"},
+        {"type": "rect", "x": -1, "y": 17, "width": 13, "height": 13, "rx": 6.5, "fill": "#FFFBF2"}
+      ],
+      "translate": [84, 65],
+      "scale": 1.12,
+      "if": "!on"
+    },
+    {
+      "type": "group",
+      "draw": [
+        {"type": "text", "x": "x0", "y": 147, "text": "{H}", "size": "fs", "weight": 900, "fill": "{ink}"},
+        {"type": "text", "x": "x0 + a * dw + 1", "y": 147, "text": "h", "size": 20, "weight": 800, "fill": "{ink}"},
+        {"type": "text", "x": "x0 + a * dw + 18", "y": 147, "text": "{M}", "size": "fs", "weight": 900, "fill": "{ink}"},
+        {"type": "text", "x": "x0 + (a + b) * dw + 19", "y": 147, "text": "m", "size": 20, "weight": 800, "fill": "{ink}"}
+      ],
+      "if": "on"
+    },
+    {"type": "text", "x": 85, "y": 120, "text": "No sleep", "size": 28, "weight": 900, "fill": "{ink}", "anchor": "middle", "if": "!on"},
+    {"type": "text", "x": 85, "y": 146, "text": "recorded yet", "size": 22, "weight": 800, "fill": "{ink}", "anchor": "middle", "if": "!on"},
+    {
+      "type": "repeat",
+      "count": 3,
+      "draw": [
+        {
+          "type": "text",
+          "x": "26 - 5 * sin(t * pi / 3 + i) - i * 2",
+          "y": "46 - fract(t / 6 + i / 3) * 26",
+          "text": "z",
+          "size": "10 + fract(t / 6 + i / 3) * 9",
+          "weight": 800,
+          "fill": "{ink}",
+          "anchor": "middle",
+          "opacity": "pulse(fract(t / 6 + i / 3))"
+        }
+      ],
+      "if": "on"
+    }
+  ]
+}

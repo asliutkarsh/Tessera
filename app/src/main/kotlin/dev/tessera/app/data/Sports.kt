@@ -1,0 +1,73 @@
+package dev.tessera.app.data
+
+import androidx.health.connect.client.records.ExerciseSessionRecord as Session
+
+/** What each kind of sport is called, and the sign for it, which is one of those that drawings know. */
+object Sports {
+    fun of(type: Int): Pair<String, String> = ALL[type] ?: OTHER
+
+    private val OTHER = "Workout" to "pulse"
+
+    val ALL = mapOf(
+        Session.EXERCISE_TYPE_BADMINTON to ("Badminton" to "ball"),
+        Session.EXERCISE_TYPE_BASEBALL to ("Baseball" to "ball"),
+        Session.EXERCISE_TYPE_BASKETBALL to ("Basketball" to "ball"),
+        Session.EXERCISE_TYPE_BIKING to ("Cycling" to "bike"),
+        Session.EXERCISE_TYPE_BIKING_STATIONARY to ("Indoor cycling" to "bike"),
+        Session.EXERCISE_TYPE_BOOT_CAMP to ("Boot camp" to "fire"),
+        Session.EXERCISE_TYPE_BOXING to ("Boxing" to "fire"),
+        Session.EXERCISE_TYPE_CALISTHENICS to ("Bodyweight" to "weight"),
+        Session.EXERCISE_TYPE_CRICKET to ("Cricket" to "ball"),
+        Session.EXERCISE_TYPE_DANCING to ("Dancing" to "music"),
+        Session.EXERCISE_TYPE_ELLIPTICAL to ("Elliptical" to "steps"),
+        Session.EXERCISE_TYPE_EXERCISE_CLASS to ("Class" to "people"),
+        Session.EXERCISE_TYPE_FENCING to ("Fencing" to "target"),
+        Session.EXERCISE_TYPE_FOOTBALL_AMERICAN to ("American football" to "ball"),
+        Session.EXERCISE_TYPE_FOOTBALL_AUSTRALIAN to ("Australian football" to "ball"),
+        Session.EXERCISE_TYPE_FRISBEE_DISC to ("Frisbee" to "target"),
+        Session.EXERCISE_TYPE_GOLF to ("Golf" to "flag"),
+        Session.EXERCISE_TYPE_GUIDED_BREATHING to ("Breathing" to "lungs"),
+        Session.EXERCISE_TYPE_GYMNASTICS to ("Gymnastics" to "yoga"),
+        Session.EXERCISE_TYPE_HANDBALL to ("Handball" to "ball"),
+        Session.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING to ("Interval training" to "fire"),
+        Session.EXERCISE_TYPE_HIKING to ("Hiking" to "mountain"),
+        Session.EXERCISE_TYPE_ICE_HOCKEY to ("Ice hockey" to "snow"),
+        Session.EXERCISE_TYPE_ICE_SKATING to ("Ice skating" to "snow"),
+        Session.EXERCISE_TYPE_MARTIAL_ARTS to ("Martial arts" to "fire"),
+        Session.EXERCISE_TYPE_PADDLING to ("Paddling" to "boat"),
+        Session.EXERCISE_TYPE_PARAGLIDING to ("Paragliding" to "wind"),
+        Session.EXERCISE_TYPE_PILATES to ("Pilates" to "yoga"),
+        Session.EXERCISE_TYPE_RACQUETBALL to ("Racquetball" to "ball"),
+        Session.EXERCISE_TYPE_ROCK_CLIMBING to ("Climbing" to "mountain"),
+        Session.EXERCISE_TYPE_ROLLER_HOCKEY to ("Roller hockey" to "ball"),
+        Session.EXERCISE_TYPE_ROWING to ("Rowing" to "boat"),
+        Session.EXERCISE_TYPE_ROWING_MACHINE to ("Indoor rowing" to "boat"),
+        Session.EXERCISE_TYPE_RUGBY to ("Rugby" to "ball"),
+        Session.EXERCISE_TYPE_RUNNING to ("Running" to "run"),
+        Session.EXERCISE_TYPE_RUNNING_TREADMILL to ("Treadmill" to "run"),
+        Session.EXERCISE_TYPE_SAILING to ("Sailing" to "boat"),
+        Session.EXERCISE_TYPE_SCUBA_DIVING to ("Diving" to "fish"),
+        Session.EXERCISE_TYPE_SKATING to ("Skating" to "run"),
+        Session.EXERCISE_TYPE_SKIING to ("Skiing" to "snow"),
+        Session.EXERCISE_TYPE_SNOWBOARDING to ("Snowboarding" to "snow"),
+        Session.EXERCISE_TYPE_SNOWSHOEING to ("Snowshoeing" to "snow"),
+        Session.EXERCISE_TYPE_SOCCER to ("Football" to "ball"),
+        Session.EXERCISE_TYPE_SOFTBALL to ("Softball" to "ball"),
+        Session.EXERCISE_TYPE_SQUASH to ("Squash" to "ball"),
+        Session.EXERCISE_TYPE_STAIR_CLIMBING to ("Stairs" to "steps"),
+        Session.EXERCISE_TYPE_STAIR_CLIMBING_MACHINE to ("Stair machine" to "steps"),
+        Session.EXERCISE_TYPE_STRENGTH_TRAINING to ("Strength" to "weight"),
+        Session.EXERCISE_TYPE_STRETCHING to ("Stretching" to "yoga"),
+        Session.EXERCISE_TYPE_SURFING to ("Surfing" to "beach"),
+        Session.EXERCISE_TYPE_SWIMMING_OPEN_WATER to ("Open water swimming" to "drop"),
+        Session.EXERCISE_TYPE_SWIMMING_POOL to ("Swimming" to "drop"),
+        Session.EXERCISE_TYPE_TABLE_TENNIS to ("Table tennis" to "ball"),
+        Session.EXERCISE_TYPE_TENNIS to ("Tennis" to "ball"),
+        Session.EXERCISE_TYPE_VOLLEYBALL to ("Volleyball" to "ball"),
+        Session.EXERCISE_TYPE_WALKING to ("Walking" to "walk"),
+        Session.EXERCISE_TYPE_WATER_POLO to ("Water polo" to "ball"),
+        Session.EXERCISE_TYPE_WEIGHTLIFTING to ("Weightlifting" to "weight"),
+        Session.EXERCISE_TYPE_WHEELCHAIR to ("Wheelchair" to "person"),
+        Session.EXERCISE_TYPE_YOGA to ("Yoga" to "yoga"),
+    )
+}

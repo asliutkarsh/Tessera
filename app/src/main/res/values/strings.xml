@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Tessera</string>
     <string name="configure_label">Choose a widget</string>
+    <string name="health_label">Health data</string>
     <string name="widget_small">Small</string>
     <string name="widget_wide">Wide</string>
     <string name="widget_large">Large</string>

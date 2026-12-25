@@ -51,7 +51,7 @@ sealed interface Tap {
 /** Things of the phone that can be opened without knowing which app does it, and without a permission. */
 @Serializable
 enum class Place {
-    CAMERA, VIDEO, GALLERY, PHONE, CONTACTS, MESSAGES, MAIL, BROWSER, SEARCH, VOICE, CALENDAR, ALARMS, TIMER, MAPS, MUSIC, CALCULATOR, STORE,
+    CAMERA, VIDEO, GALLERY, PHONE, CONTACTS, MESSAGES, MAIL, BROWSER, SEARCH, VOICE, CALENDAR, ALARMS, TIMER, MAPS, MUSIC, CALCULATOR, STORE, WEATHER, FITNESS,
     SETTINGS, WIFI, INTERNET, BLUETOOTH, NFC, LOCATION, AIRPLANE, SOUND, VOLUME, DISPLAY, BATTERY, STORAGE, NOTIFICATIONS, APPS,
 }
 
@@ -65,7 +65,11 @@ enum class Control(val words: String) {
 }
 
 /** The edges are fractions of the width and height of the widget. [taps] happen one after the other. */
-data class TapArea(val left: Float, val top: Float, val right: Float, val bottom: Float, val taps: List<Tap>, val label: String)
+data class TapArea(val left: Float, val top: Float, val right: Float, val bottom: Float, val taps: List<Tap>, val label: String) {
+    /** Whether the person may want something else to happen here: it is the whole widget, and nothing in it depends on the tap. */
+    val isUpToYou: Boolean
+        get() = left <= 0 && top <= 0 && right >= 1 && bottom >= 1 && taps.all { it is Tap.Go || it is Tap.Open || it is Tap.Refresh || it is Tap.Switch }
+}
 
 /** Taps as a text, to hand them over to another part of the app. */
 fun writeTaps(taps: List<Tap>): String = Json.encodeToString(taps)

@@ -77,8 +77,49 @@ const feed = (_, { now }) => ({
   })),
 })
 
+const HEART = [58, 56, 55, 57, 60, 66, 78, 92, 81, 74, 72, 76, 84, 79, 73, 70, 75, 112, 96, 82, 76, 71, 68, 72]
+const NIGHT = [['light', 0.5], ['deep', 0.9], ['light', 0.8], ['rem', 0.4], ['light', 1.1], ['deep', 0.6], ['awake', 0.2], ['light', 1], ['rem', 0.9], ['light', 0.6], ['rem', 0.6]]
+
+const music = (_, { song = {} }) => {
+  const passed = 83
+  const total = 222
+  return {
+    title: 'Paper Lanterns', artist: 'The Night Ferries', album: 'Harbour Lights', app: 'Music', cover: 'sample:cover1', playing: 1,
+    passed, total, left: total - passed, start: Date.now() - passed * 1000, end: Date.now() + (total - passed) * 1000, ...song,
+  }
+}
+
+function sleep({ goal = 8 }, { now }) {
+  const night = NIGHT.reduce((all, [, hours]) => all + hours, 0)
+  const start = at(now, -1, 23, 12)
+  let from = 0
+  const stages = NIGHT.map(([stage, hours]) => ({ stage, from, to: (from += hours / night) }))
+  const of = (stage) => Math.round(NIGHT.filter((it) => it[0] === stage).reduce((all, [, hours]) => all + hours, 0) * 10) / 10
+  return {
+    value: 7.4, goal, history: [6.8, 7.9, 7.1, 5.6, 8.2, 7.7, 7.4], start: iso(start), end: iso(new Date(start.getTime() + night * HOUR)),
+    deep: of('deep'), rem: of('rem'), light: of('light'), awake: of('awake'), stages,
+  }
+}
+
+const heart = (_, { now }) => ({
+  value: 72, time: iso(new Date(now.getTime() - 4 * 6e4)), low: 54, high: 128, average: 71, resting: 58,
+  hours: HEART.map((average, i) => ({
+    time: iso(new Date(Math.floor(now.getTime() / HOUR) * HOUR - (23 - i) * HOUR)), low: average - 6 - (i % 4), high: average + 9 + (i % 5) * 3, average,
+  })),
+})
+
+function workouts({ goal = 150 }, { now }) {
+  const workout = (title, icon, days, hour, minutes, distance, calories) => ({
+    title, icon, start: iso(at(now, -days, hour, 10)), end: iso(at(now, -days, hour, 10 + minutes)), minutes, ...(distance && { distance }), calories,
+  })
+  return {
+    value: 118, goal, history: [0, 45, 0, 28, 0, 52, 38], count: 3,
+    items: [workout('Running', 'run', 0, 7, 38, 6.2, 412), workout('Strength', 'weight', 1, 18, 52, null, 318), workout('Cycling', 'bike', 3, 17, 28, 9.4, 236), workout('Yoga', 'yoga', 5, 8, 45, null, 142)],
+  }
+}
+
 const SOURCES = {
-  weather, counter, calendar, feed,
+  weather, counter, calendar, feed, music, sleep, heart, workouts,
   steps: ({ goal }) => counted(goal, [6240, 8815, 9120, 7431, 10372, 8054, 5268]),
   device: (_, { now, battery = 81, charging = false, phone = {} }) => ({
     battery: { level: battery, charging: charging ? 1 : 0, temperature: 31 }, alarm: { next: at(now, 1, 7).getTime() },
@@ -89,7 +130,7 @@ const SOURCES = {
 }
 
 /**
- * The data of every source of a design. `world` has the time, and perhaps `sky`, `night`, `battery`, `charging` and what is different on the `phone`.
+ * The data of every source of a design. `world` has the time, and perhaps `sky`, `night`, `battery`, `charging` what is different on the `phone`, and about the `song`.
  * `answers` has what was filled in, by the name of the source.
  */
 export function sampleData(design, world, answers = {}) {

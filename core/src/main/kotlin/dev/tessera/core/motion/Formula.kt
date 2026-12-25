@@ -65,6 +65,9 @@ interface Scope {
 
     /** Told about a [path] into the data that leads nowhere. */
     fun missed(path: String) = Unit
+
+    /** Told about how much there is to work out. An entry of a list is one, and so is a function. */
+    fun spend(work: Int) = Unit
 }
 
 /** For asking whether something is there, which is no mistake when it is not. */
@@ -266,6 +269,7 @@ val Value.isTrue: Boolean
 /** Works with numbers now if they are known, and otherwise writes down how the player gets them. */
 internal class Maths(private val scope: Scope) {
     fun call(name: String, arguments: List<Value>): Value? {
+        scope.spend(1)
         if (name in listOf("==", "!=", "+") && arguments.any { it is Value.Text }) return texts(name, arguments)
         // Without its list, neither the name of a part nor what is in it says anything.
         if (name in LISTS && arguments.firstOrNull() == Value.Missing && arguments.drop(1).all { it is Value.Text }) return Value.Missing
@@ -316,7 +320,10 @@ internal class Maths(private val scope: Scope) {
 
     /** The lowest, highest, sum or average of a list. [key] says which part of each entry counts. */
     private fun overList(name: String, list: Value.Data, key: Value?): Value {
-        val numbers = (list.json as? JsonArray).orEmpty().mapNotNull { entry ->
+        // A server can answer with any number of them, and there may be such a sum for every shape.
+        val entries = (list.json as? JsonArray).orEmpty().take(MAX_ENTRIES)
+        scope.spend(entries.size)
+        val numbers = entries.mapNotNull { entry ->
             val value = when (key) {
                 null -> entry
                 is Value.Text -> (entry as? JsonObject)?.get(key.value)
@@ -341,7 +348,11 @@ internal class Maths(private val scope: Scope) {
         return when (name) {
             "==" -> Value.of(left == right)
             "!=" -> Value.of(left != right)
-            else -> Value.Text(left + right)
+            else -> {
+                if (left.length + right.length > MAX_TEXT) throw FormulaException("This text is too long")
+                scope.spend((left.length + right.length) / 100)
+                Value.Text(left + right)
+            }
         }
     }
 
@@ -381,6 +392,12 @@ internal class Maths(private val scope: Scope) {
     private class Function(val now: (DoubleArray) -> Double, val live: (List<FloatArray>) -> FloatArray)
 
     companion object {
+        /** Two texts that are put together again and again double every time, and a drawing may come from a stranger. */
+        private const val MAX_TEXT = 20_000
+
+        /** As many as the website takes. */
+        private const val MAX_ENTRIES = 1_000
+
         /** Well below the 32 that one formula may have, so that two parts and what joins them always fit. */
         private const val MAX_PART = 9
 

@@ -1,0 +1,70 @@
+{
+  "name": "Heart beat",
+  "size": [170, 170],
+  "loop": 10,
+  "data": {"pulse": {"type": "heart"}},
+  "let": {
+    "on": "has(pulse.value) && pulse.value > 0",
+    "bpm": "on ? clamp(pulse.value, 30, 230) : 60",
+    "at": "has(pulse.time) ? time(pulse.time, 'H') * 60 + time(pulse.time, 'm') * 1 : 0",
+    "today": "has(pulse.time) ? (time(pulse.time, 'D') * 1 == yearday ? 1 : 0) : 0",
+    "ago": "max(minutes - at, 0)",
+    "u": "fract(t * bpm / 60)",
+    "beat": "0.05 * pulse(clamp(u / 0.3, 0, 1)) + 0.025 * pulse(clamp((u - 0.32) / 0.26, 0, 1))",
+    "heart": "'M0 74 C-20 58 -78 24 -78 -24 C-78 -52 -58 -68 -38 -68 C-20 -68 -7 -62 0 -53 C7 -62 20 -68 38 -68 C58 -68 78 -52 78 -24 C78 24 20 58 0 74 Z'",
+    "back": "dark ? '@primary900' : '@primary100'",
+    "main": "dark ? '@primary200' : '@primary600'",
+    "ink": "dark ? '@primary900' : '@primary50'",
+    "side": "dark ? '@third800' : '@third100'",
+    "sideInk": "dark ? '@third50' : '@third900'"
+  },
+  "draw": [
+    {
+      "type": "group",
+      "draw": [
+        {"type": "path", "d": "{heart}", "fill": "{back}", "scale": "0.98 + 0.06 * easeOut(clamp((u - 0.05) / 0.5, 0, 1)) * (1 - ease(clamp((u - 0.55) / 0.45, 0, 1)))"},
+        {"type": "group", "draw": [{"type": "path", "d": "{heart}", "fill": "{main}"}], "scale": "0.86 + beat"},
+        {"type": "text", "x": 0, "y": 19, "text": "{pulse.value|0}", "size": 58, "weight": 800, "fill": "{ink}", "anchor": "middle", "if": "on"},
+        {"type": "text", "x": 0, "y": -29.5, "text": "bpm", "size": 14, "weight": 700, "fill": "{ink}", "anchor": "middle", "opacity": 0.9, "if": "on"},
+        {
+          "type": "group",
+          "draw": [
+            {
+              "type": "group",
+              "draw": [
+                {"type": "text", "x": 0, "y": 35, "text": "just now", "size": 13, "weight": 600, "fill": "{ink}", "anchor": "middle", "if": "ago < 1"},
+                {"type": "text", "x": 0, "y": 35, "text": "{ago|0} min ago", "size": 13, "weight": 600, "fill": "{ink}", "anchor": "middle", "if": "ago >= 1 && ago < 60"},
+                {"type": "text", "x": 0, "y": 35, "text": "{floor(ago / 60)|0} h ago", "size": 13, "weight": 600, "fill": "{ink}", "anchor": "middle", "if": "ago >= 60"}
+              ],
+              "if": "on && today"
+            },
+            {
+              "type": "text",
+              "x": 0,
+              "y": 35,
+              "text": "{pulse.time|EEE} {pulse.time|time}",
+              "size": 13,
+              "weight": 600,
+              "fill": "{ink}",
+              "anchor": "middle",
+              "if": "on && !today && has(pulse.time)"
+            }
+          ]
+        },
+        {"type": "text", "x": 0, "y": -14, "text": "No pulse", "size": 20, "weight": 800, "fill": "{ink}", "anchor": "middle", "if": "!on"},
+        {"type": "text", "x": 0, "y": 8, "text": "measured yet", "size": 15, "weight": 700, "fill": "{ink}", "anchor": "middle", "if": "!on"}
+      ],
+      "translate": [85, 82]
+    },
+    {
+      "type": "group",
+      "draw": [
+        {"type": "circle", "cx": 0, "cy": 0, "r": 23, "fill": "{side}"},
+        {"type": "text", "x": 0, "y": 2, "text": "{pulse.resting|0}", "size": 18, "weight": 800, "fill": "{sideInk}", "anchor": "middle"},
+        {"type": "text", "x": 0, "y": 14, "text": "rest", "size": 11, "weight": 600, "fill": "{sideInk}", "anchor": "middle"}
+      ],
+      "translate": [143, 141],
+      "if": "has(pulse.resting)"
+    }
+  ]
+}

@@ -38,6 +38,12 @@ class Motion internal constructor(
     /** Whether it looks different in dark mode, and so has to be drawn for both. */
     val followsDark: Boolean by lazy { DARK.containsMatchIn(root.toString()) }
 
+    /** What a tap on the whole widget does, in the words of the drawing. Null if it says nothing about that. */
+    val wholeTap: String? by lazy {
+        (root["taps"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.firstOrNull { "area" !in it }
+            ?.get("do")?.let { (it as? JsonPrimitive)?.content ?: "$it" }
+    }
+
     companion object {
         const val CARD = "card"
         const val MAX_CARDS = 8

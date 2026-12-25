@@ -23,8 +23,8 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,7 +48,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -66,7 +65,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
 
 /** A widget to pick. [id] is null for one that comes with the app, and only [read] tells what it looks like. */
-class GridItem(val key: String, val id: String?, val readyMade: String?, val name: String, val width: Float, val height: Float, val json: String?, val isStack: Boolean = false, private val read: () -> String? = { json }) {
+class GridItem(val key: String, val id: String?, val readyMade: String?, val name: String, val width: Float, val height: Float, val json: String?, val isStack: Boolean = false, val by: String? = null, private val read: suspend () -> String? = { json }) {
     val isSmall = width < 250
 
     suspend fun json(): String? = json ?: withContext(Dispatchers.IO) { read() }
@@ -113,7 +112,7 @@ fun rememberShelf(gallery: Gallery, hasStacks: Boolean = true): Shelf {
 
 /** Rows of moving widgets, as wide as they are on the home screen or half as wide. [isReady] says whether all of them are there. */
 @Composable
-fun WidgetGrid(modifier: Modifier = Modifier, contentPadding: PaddingValues, state: LazyGridState, isReady: Boolean, content: LazyGridScope.() -> Unit) {
+fun WidgetGrid(modifier: Modifier = Modifier, contentPadding: PaddingValues, state: LazyGridState = rememberLazyGridState(), isReady: Boolean = true, content: LazyGridScope.() -> Unit) {
     // Back from a widget, it was scrolled to a place that is not there yet. Shown now, it would forget that and begin at the top.
     val waits = remember(state) { state.firstVisibleItemIndex > 0 }
     if (isReady || !waits) LazyVerticalGrid(
@@ -148,11 +147,12 @@ private const val SHELF = "shelf"
 
 @Composable
 private fun ShelfHeader(title: String, shelf: Shelf, state: LazyGridState) {
-    // Others are there now, so begin at the first of them, but do not move what the user sees otherwise.
+    // Others are there now, so begin at the first of them, but do not move what the user sees otherwise. The keyboard would cover what
+    // is found, and maybe the field too, so for a search it goes to the top.
     LaunchedEffect(shelf, state) {
-        snapshotFlow { shelf.theme to shelf.search?.trim().orEmpty() }.drop(1).collect {
+        snapshotFlow { shelf.theme to shelf.search?.trim() }.drop(1).collect { (_, search) ->
             val header = state.layoutInfo.visibleItemsInfo.find { it.key == SHELF } ?: return@collect
-            if (state.firstVisibleItemIndex > header.index) state.scrollToItem(header.index)
+            if (search != null || state.firstVisibleItemIndex > header.index) state.scrollToItem(header.index)
         }
     }
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(top = 4.dp)) {
@@ -163,7 +163,7 @@ private fun ShelfHeader(title: String, shelf: Shelf, state: LazyGridState) {
                 IconButton(onClick = { shelf.search = "" }) { Icon(painterResource(R.drawable.ic_search), contentDescription = "Search") }
             }
         } else {
-            SearchField(search, onChange = { shelf.search = it }, onClose = { shelf.search = null })
+            SearchField({ shelf.search.orEmpty() }, onChange = { shelf.search = it }, onClose = { shelf.search = null })
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             (listOf(null) + shelf.themes).forEach { theme ->
@@ -174,27 +174,26 @@ private fun ShelfHeader(title: String, shelf: Shelf, state: LazyGridState) {
 }
 
 @Composable
-private fun SearchField(search: String, onChange: (String) -> Unit, onClose: () -> Unit) {
+fun SearchField(search: () -> String, onChange: (String) -> Unit, onClose: () -> Unit) {
     val field = remember { FocusRequester() }
     val focus = LocalFocusManager.current
     // Not when it comes back into view with something in it.
-    LaunchedEffect(Unit) { if (search.isEmpty()) field.requestFocus() }
+    LaunchedEffect(Unit) { if (search().isEmpty()) field.requestFocus() }
     TextField(
-        value = search,
-        onValueChange = onChange,
+        state = rememberTyped(search, onChange),
         placeholder = { Text("Owl, rain, birthday") },
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         shape = CircleShape,
         leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
         trailingIcon = { IconButton(onClick = onClose) { Icon(painterResource(R.drawable.ic_close), contentDescription = "Close the search") } },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+        onKeyboardAction = { focus.clearFocus() },
         colors = TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
         modifier = Modifier.fillMaxWidth().focusRequester(field).semantics { contentDescription = "Search widgets" },
     )
 }
 
-private fun LazyGridScope.widgets(list: List<GridItem>, picked: List<String>, onPick: (GridItem) -> Unit) {
+fun LazyGridScope.widgets(list: List<GridItem>, picked: List<String> = emptyList(), onPick: (GridItem) -> Unit) {
     items(list, { it.key }, span = { GridItemSpan(if (it.isSmall) 1 else maxLineSpan) }, contentType = { "widget" }) { item ->
         val json by produceState(item.json, item) { value = item.json() }
         val place = picked.indexOf(item.key)
@@ -205,7 +204,7 @@ private fun LazyGridScope.widgets(list: List<GridItem>, picked: List<String>, on
             // It has its place before it is there, so that nothing moves while scrolling.
             val waiting = if (json == null) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent
             Box(Modifier.fillMaxWidth().aspectRatio(item.width / item.height).background(waiting, RoundedCornerShape(24.dp))) {
-                json?.let { LiveWidget(it, item.id, Modifier.fillMaxWidth()) }
+                json?.let { LiveWidget(it, item.id, Modifier.fillMaxWidth(), isForeign = item.by != null) }
                 if (place >= 0) {
                     Box(Modifier.matchParentSize().border(4.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(24.dp)))
                     Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(28.dp).background(MaterialTheme.colorScheme.primary, CircleShape), contentAlignment = Alignment.Center) {
@@ -213,7 +212,10 @@ private fun LazyGridScope.widgets(list: List<GridItem>, picked: List<String>, on
                     }
                 }
             }
-            Text(item.name, Modifier.padding(horizontal = 8.dp).padding(bottom = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column(Modifier.padding(horizontal = 8.dp).padding(bottom = 6.dp)) {
+                Text(item.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                item.by?.let { Hint("by $it") }
+            }
         }
     }
 }

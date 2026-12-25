@@ -10,7 +10,7 @@ object RefreshPlanner {
         when (source) {
             is NetworkSource -> source.refreshMinutes
             is CounterSource, is OwnSource -> null
-            is StepsSource, is CalendarSource, DeviceSource -> MIN_REFRESH_MINUTES
+            is StepsSource, is CalendarSource, is HealthSource, DeviceSource, MusicSource -> MIN_REFRESH_MINUTES
         }
     }.minOrNull()?.coerceAtLeast(MIN_REFRESH_MINUTES)?.toLong()
 

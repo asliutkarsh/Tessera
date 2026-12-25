@@ -29,6 +29,7 @@ export async function pictures(design) {
   if (text.includes('"photos"')) {
     for (let i = 1; i <= 6; i++) wanted.push(once(`/samples/photo${i}.webp`, (it) => it.blob()).then(createImageBitmap).then((it) => photos.set(`photo${i}`, it)))
   }
+  if (text.includes('"music"')) wanted.push(once('/samples/cover1.webp', (it) => it.blob()).then(createImageBitmap).then((it) => photos.set('cover1', it)))
   await Promise.all(wanted)
 }
 

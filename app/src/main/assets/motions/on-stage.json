@@ -1,0 +1,69 @@
+{
+  "name": "On stage",
+  "size": [360, 360],
+  "loop": 12,
+  "data": { "song": { "type": "music" } },
+  "let": {
+    "plum": "'#4B1B46'",
+    "gold": "'#F6BC45'",
+    "cream": "'#FFF4DF'",
+    "on": "song.playing",
+    "there": "has(song.title)",
+    "long": "song.total > 0",
+    "share": "long ? clamp(song_passed / max(song.total, 1), 0, 1) : there ? 1 : 0",
+    "drape": "(there ? on ? mix(90, 50, enter) : 90 : 152) + (on ? 1.5 * sin(t * pi / 3) : 0)"
+  },
+  "background": { "linear": [0, 0, 0, 284], "colors": ["#FFDCCB", "#FBB9A0"] },
+  "draw": [
+    { "type": "repeat", "count": 13, "draw": [ { "type": "rect", "x": "-72 + i * 40", "y": "top", "width": 20, "height": 400, "fill": "#FFFFFF2E" } ] },
+    { "type": "rect", "x": "left", "y": 278, "width": "right - left", "height": 220, "fill": "{plum}" },
+    { "type": "group", "clip": "M34 272 L34 138 C34 112 48 100 74 100 L286 100 C312 100 326 112 326 138 L326 272 Z", "draw": [
+      { "type": "rect", "x": 30, "y": 96, "width": 300, "height": 180, "fill": { "radial": [180, 180, 170], "colors": ["#8A3A86", "#4B1B46", "#35113A"] } },
+      { "type": "rect", "x": 30, "y": 248, "width": 300, "height": 30, "fill": "#C8703F" },
+      { "type": "ellipse", "if": "on", "cx": 180, "cy": 257, "rx": 98, "ry": 8, "fill": "#FFD99A" },
+      { "type": "group", "if": "on", "translate": [70, 92], "rotate": "4 * sin(t * pi / 3)", "draw": [ { "type": "path", "d": "M-4 0 L30 190 L150 160 L4 0 Z", "fill": "#FFF0B82E" } ] },
+      { "type": "group", "if": "on", "translate": [290, 92], "rotate": "4 * sin(t * pi / 3 + 2)", "draw": [ { "type": "path", "d": "M4 0 L-30 190 L-150 160 L-4 0 Z", "fill": "#FFF0B82E" } ] },
+      { "type": "group", "translate": [180, "on ? 186 - 2 * abs(sin(t * pi)) : 186"], "draw": [
+        { "type": "path", "d": "M-34 62 L-22 40 L22 40 L34 62 L26 62 L14 48 L-14 48 L-26 62 Z", "fill": "#2A0D2E" },
+        { "type": "rect", "x": -61, "y": -61, "width": 122, "height": 116, "rx": 5, "fill": "{cream}" },
+        { "type": "image", "if": "has(song.cover)", "src": "song.cover", "x": -56, "y": -56, "width": 112, "height": 106, "rx": 2 },
+        { "type": "rect", "if": "!has(song.cover)", "x": -56, "y": -56, "width": 112, "height": 106, "rx": 2, "fill": "{gold}" },
+        { "type": "icon", "if": "!has(song.cover)", "name": "mic", "cx": 0, "cy": -3, "size": 68, "fill": "{plum}" }
+      ] },
+      { "type": "repeat", "count": 2, "index": "k", "draw": [
+        { "type": "group", "translate": ["k ? 330 : 30", 0], "scale": ["k ? -1 : 1", 1], "draw": [
+          { "type": "repeat", "count": 6, "draw": [
+            { "type": "rect", "x": "i * drape / 6", "y": 90, "width": "drape / 6 + 0.6", "height": "172 + (i % 2) * 5", "rx": 2, "fill": { "linear": ["i * drape / 6", 0, "(i + 1) * drape / 6", 0], "colors": ["#B3213F", "#EC4A58", "#C72B47"] } }
+          ] },
+          { "type": "rect", "if": "there", "x": -2, "y": 200, "width": "drape + 4", "height": 7, "rx": 3, "fill": "{gold}" }
+        ] }
+      ] },
+      { "type": "repeat", "count": 6, "draw": [ { "type": "ellipse", "cx": "55 + i * 50", "cy": 103, "rx": 27, "ry": 27, "fill": "{gold}" } ] },
+      { "type": "repeat", "count": 6, "draw": [ { "type": "ellipse", "cx": "55 + i * 50", "cy": 100, "rx": 26, "ry": 25, "fill": "{i % 2 ? '#D93A50' : '#EC4A58'}" } ] }
+    ] },
+    { "type": "path", "d": "M30 278 L30 138 C30 108 46 96 74 96 L286 96 C314 96 330 108 330 138 L330 278", "stroke": "{gold}", "strokeWidth": 9 },
+    { "type": "rect", "x": 14, "y": 270, "width": 332, "height": 18, "rx": 5, "fill": "#8E2F45" },
+    { "type": "repeat", "count": 16, "draw": [
+      { "type": "circle", "cx": "30 + i * 20", "cy": 279, "r": 5.5, "fill": "{gold}", "opacity": "clamp(share * 16 - i, 0, 1) * 0.85 + 0.15" }
+    ] },
+    { "type": "rect", "x": 36, "y": 18, "width": 288, "height": 72, "rx": 14, "fill": "#C72B47" },
+    { "type": "rect", "x": 48, "y": 30, "width": 264, "height": 48, "rx": 5, "fill": "{cream}" },
+    { "type": "repeat", "count": 36, "draw": [
+      { "type": "circle", "cx": "i < 15 ? 42 + i * 19.7 : i < 18 ? 318 : i < 33 ? 318 - (i - 18) * 19.7 : 42", "cy": "i < 15 ? 24 : i < 18 ? 24 + (i - 14) * 15 : i < 33 ? 84 : 84 - (i - 32) * 15", "r": 2.6, "fill": "#FFE9A8", "opacity": "on ? 0.65 + 0.35 * sin(t * pi - i * pi / 2) : 0.45" }
+    ] },
+    { "type": "text", "x": 180, "y": 53, "anchor": "middle", "text": "{there ? song.title : 'Nothing playing'}", "size": 21, "weight": 900, "fill": "{plum}", "maxWidth": 238 },
+    { "type": "text", "x": 180, "y": 71, "anchor": "middle", "text": "{has(song.artist) ? song.artist : there ? song.app : 'Press play to raise the curtain'}", "size": "len(song.artist) > 32 ? 16 : 14", "weight": 600, "fill": "{plum}", "maxWidth": 238 },
+    { "type": "repeat", "count": 3, "draw": [
+      { "type": "circle", "cx": "112 + i * 68", "cy": 323, "r": "i == 1 ? 28 : 24", "fill": "{i == 1 ? gold : '#7A3470'}" },
+      { "type": "icon", "name": "{i == 0 ? 'previous' : i == 2 ? 'next' : on ? 'pause' : 'play'}", "cx": "112 + i * 68", "cy": 323, "size": "i == 1 ? 36 : 28", "fill": "{i == 1 ? plum : cream}" }
+    ] },
+    { "type": "text", "if": "there && long", "x": 26, "y": 329, "text": "{song_passed|m:ss}", "size": 15, "weight": 700, "fill": "{cream}" },
+    { "type": "text", "if": "there && long", "x": 334, "y": 329, "anchor": "end", "text": "{song.total|m:ss}", "size": 15, "weight": 700, "fill": "{cream}" },
+    { "type": "text", "if": "there && !long", "x": 334, "y": 329, "anchor": "end", "text": "Live", "size": 15, "weight": 700, "fill": "{cream}" }
+  ],
+  "taps": [
+    { "do": "media:play", "label": "Play or pause" },
+    { "area": [80, 290, 62, 66], "do": "media:previous", "label": "Previous song" },
+    { "area": [218, 290, 62, 66], "do": "media:next", "label": "Next song" }
+  ]
+}

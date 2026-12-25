@@ -7,17 +7,23 @@ import dev.tessera.core.CounterSource
 import dev.tessera.core.Counters
 import dev.tessera.core.DeviceSource
 import dev.tessera.core.FetchResult
+import dev.tessera.core.HealthSource
+import dev.tessera.core.HeartSource
 import dev.tessera.core.ListSource
+import dev.tessera.core.MIN_REFRESH_MINUTES
+import dev.tessera.core.MusicSource
 import dev.tessera.core.NetworkSource
 import dev.tessera.core.Own
 import dev.tessera.core.OwnSource
 import dev.tessera.core.RefreshPlanner
+import dev.tessera.core.SleepSource
 import dev.tessera.core.Source
 import dev.tessera.core.StepReading
 import dev.tessera.core.Steps
 import dev.tessera.core.StepsSource
 import dev.tessera.core.TimerSource
 import dev.tessera.core.WeatherSource
+import dev.tessera.core.WorkoutsSource
 import dev.tessera.core.cacheKey
 import dev.tessera.core.motion.Motion
 import dev.tessera.core.motion.Parsed
@@ -48,6 +54,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import kotlinx.serialization.json.put
@@ -60,6 +67,9 @@ data class Contents(
     val errors: Map<String, String> = emptyMap(),
 )
 
+/** What the steps are counted under. Not the name of a counter, so no widget can add to them. */
+internal const val STEPS = "@steps"
+
 /** The widgets, where they are placed, and the data that they show. */
 class WidgetStore(
     private val db: TesseraDatabase,
@@ -67,6 +77,8 @@ class WidgetStore(
     private val readDevice: () -> JsonObject,
     private val readCalendar: (days: Int, now: ZonedDateTime) -> JsonObject,
     private val readSteps: suspend () -> StepReading?,
+    private val readMusic: suspend () -> JsonObject,
+    private val readHealth: suspend (HealthSource) -> JsonObject?,
     private val isOnline: () -> Boolean,
     private val now: () -> ZonedDateTime = ZonedDateTime::now,
 ) {
@@ -74,6 +86,9 @@ class WidgetStore(
 
     /** Two readings stored in the wrong order would look like a restart of the phone. */
     private val stepsLock = Mutex()
+
+    /** A tap and the add-on may both ask, and the older answer must not come last. */
+    private val musicLock = Mutex()
 
     val widgets: Flow<List<SavedWidget>> = db.widgets().observeAll()
 
@@ -118,6 +133,9 @@ class WidgetStore(
     /** Whether anything on the home screen draws hands of a clock, a countdown or the like. */
     suspend fun showsTime(): Boolean = db.widgets().placed().any { TIME.containsMatchIn(it.json) }
 
+    /** What a widget shows that somebody else made, before it is kept: nothing of what is known here. */
+    fun examples(motion: Motion): Flow<Contents> = flowOf(Contents(motion.sources.mapNotNull { (name, source) -> source.sampleData?.let { name to it } }.toMap(), emptyMap()))
+
     /**
      * What the widget with this [id] shows, as it is stored now. With [samples], whatever is not there yet is made up.
      * So are the counters when there is no [id], because empty ones say little about how a widget will look.
@@ -134,6 +152,8 @@ class WidgetStore(
                 val known = when (source) {
                     is CounterSource -> if (samples && id == null) null else Counters.data(source.goal, source.resets, count.orEmpty(), today)
                     is StepsSource -> if (rows[name]?.body == null) null else Counters.data(source.goal, CounterReset.DAILY, count.orEmpty(), today)
+                    is SleepSource -> rows[name]?.body?.let { withGoal(it, source.goal) }
+                    is WorkoutsSource -> rows[name]?.body?.let { withGoal(it, source.goal) }
                     is OwnSource -> if (id == null) null else Own.data(source, answers[asked[name]], now())
                     else -> rows[name]?.body?.let(Json::parseToJsonElement)
                 }
@@ -246,6 +266,8 @@ class WidgetStore(
                         is DeviceSource -> read(source.key!!) { readDevice() }
                         is CalendarSource -> read(source.key!!) { readCalendar(source.days, now()) }
                         is StepsSource -> countSteps()
+                        is MusicSource -> musicLock.withLock { read(source.key!!) { readMusic() } }
+                        is HealthSource -> measure(source, force)
                         is CounterSource, is OwnSource -> Outcome.DONE
                     }
                 }
@@ -271,9 +293,20 @@ class WidgetStore(
         }
     }
 
-    private suspend fun read(key: String, read: () -> JsonObject): Outcome {
+    /** Health Connect answers only so often a day, and a watch seldom has anything new sooner. */
+    private suspend fun measure(source: HealthSource, force: Boolean): Outcome {
+        val key = source.key!!
+        val stored = db.responses().get(key)
+        if (!force && !RefreshPlanner.isDue(MIN_REFRESH_MINUTES, stored?.fetchedAt, now().toInstant().toEpochMilli())) return Outcome.DONE
+        return read(key) {
+            readHealth(source) ?: if (stored?.body != null) null else throw UnavailableException("Health Connect did not answer. Open Tessera and try again")
+        }
+    }
+
+    /** When [read] gives nothing, what was there before stays. */
+    private suspend fun read(key: String, read: suspend () -> JsonObject?): Outcome {
         try {
-            val data = withContext(Dispatchers.IO) { read() }
+            val data = withContext(Dispatchers.IO) { read() } ?: return Outcome.DONE
             db.responses().upsert(CachedResponse(key, data.toString(), now().toInstant().toEpochMilli(), null))
         } catch (e: UnavailableException) {
             unavailable(key, e.message)
@@ -327,8 +360,15 @@ class WidgetStore(
             is DeviceSource -> "device"
             is CalendarSource -> "calendar:$days"
             is StepsSource -> STEPS
+            is MusicSource -> "music"
+            // The goal is not part of it, so that widgets with different ones share what was read.
+            is SleepSource -> "sleep"
+            is HeartSource -> "heart"
+            is WorkoutsSource -> "workouts"
             is CounterSource, is OwnSource -> null
         }
+
+    private fun withGoal(body: String, goal: Double) = JsonObject(Json.parseToJsonElement(body).jsonObject + ("goal" to JsonPrimitive(goal)))
 
     private fun countId(widgetId: String?, name: String, source: Source): String? = when (source) {
         is CounterSource -> widgetId?.let { "$it/$name" }
@@ -337,8 +377,6 @@ class WidgetStore(
     }
 
     private companion object {
-        /** Not the name of a counter, so no widget can add to the steps. */
-        const val STEPS = "@steps"
         const val STACK = "Stack"
         val TIME = Regex("""\b(hour|minutes?|second|until|clock|time)\b|_(left|passed)\b""")
     }

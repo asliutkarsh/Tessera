@@ -16,6 +16,7 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Chronometer
 import android.widget.FrameLayout
+import android.widget.RemoteViews
 import android.widget.TextClock
 import android.widget.ViewFlipper
 import dev.tessera.app.ui.Gallery
@@ -71,10 +72,12 @@ class HomeWidgetsTest {
         store.add(json).also { store.place(appWidgetId, it) }
     }
 
-    private fun show(appWidgetId: Int, size: SizeF, home: HomeWidgets = app.graph.home): View {
+    private fun show(appWidgetId: Int, size: SizeF, home: HomeWidgets = app.graph.home): View =
+        show(runBlocking { home.run { views(store.placed(appWidgetId)!!, appWidgetId) } }, size)
+
+    private fun show(views: RemoteViews, size: SizeF): View {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val parent = FrameLayout(activity)
-        val views = runBlocking { home.run { views(store.placed(appWidgetId)!!, appWidgetId) } }
         val view = views.apply(activity, parent)
         parent.addView(view)
         activity.setContentView(parent)
@@ -167,6 +170,33 @@ class HomeWidgetsTest {
         assertEquals(ComponentName("a.b", "a.b.Main"), open(tap("App"))?.component)
     }
 
+    @Test fun `a tap on the widget opens what was picked for it`() = runBlocking {
+        val size = SizeF(176f, 182f)
+        val circle = """{ "type": "circle", "r": 5, "fill": "#fff" }"""
+        fun json(text: String) = kotlinx.serialization.json.Json.parseToJsonElement(text)
+        val homes = listOfNotNull(app.graph.home, if (sdk == 36) HomeWidgets(app, store, app.graph.stages, standsAlone = true) else null)
+        var place = 0
+        for (home in homes) {
+            /** What starts at a tap, once with nothing picked, then with a place of the phone and then with an app. */
+            suspend fun taps(taps: String, label: String, answers: List<String> = listOf("null", "\"WEATHER\"", """[{ "name": "Clock", "app": "a.b/a.b.Main" }]""")): List<String?> {
+                val at = ++place
+                val id = place(at, kinds(""""n": { "type": "counter" }""", circle, taps), size)
+                return answers.map { answer ->
+                    store.setAnswer(id, dev.tessera.app.widget.TAPPED, json(answer))
+                    all(show(at, size, home)).first { it.contentDescription == label && it.hasOnClickListeners() }.performClick()
+                    val intent = shadowOf(app).nextStartedActivity ?: return@map null
+                    if (intent.component?.className == TapActivity::class.java.name) intent.data?.getQueryParameter("do") else intent.component?.shortClassName ?: intent.dataString
+                }
+            }
+            val weather = dev.tessera.core.motion.writeTaps(listOf(Tap.Go(dev.tessera.core.motion.Place.WEATHER)))
+            val picked = dev.tessera.core.motion.writeTaps(listOf(Tap.App(dev.tessera.app.widget.TAPPED, 0)))
+            assertEquals(listOf(".ui.MainActivity", weather, picked), taps("", "Kinds"))
+            assertEquals("a page gives way", listOf("https://example.com", weather, picked), taps(""", "taps": [ { "do": "https://example.com", "label": "Page" } ]""", "Page"))
+            assertEquals("a count does not", listOf(null), taps(""", "taps": [ { "do": "add:n", "label": "One more" } ]""", "One more", listOf("\"WEATHER\"")))
+            assertEquals("a part does not", listOf("https://example.com"), taps(""", "taps": [ { "area": [0, 0, 80, 80], "do": "https://example.com", "label": "Page" } ]""", "Page", listOf("\"WEATHER\"")))
+        }
+    }
+
     @Test fun `a timer that runs is counted by the phone itself`() = runBlocking {
         val size = SizeF(176f, 182f)
         val id = place(1, kinds(""""f": { "type": "timer", "minutes": 25 }""", """{ "type": "text", "x": 85, "y": 85, "text": "{f_left|m:ss}", "size": 40, "fill": "#fff" }""", """, "taps": [ { "do": "toggle:f", "label": "Start" } ]"""), size)
@@ -203,6 +233,15 @@ class HomeWidgetsTest {
         val views = all(show(1, size))
         views.forEach { view -> assertNotNull(view.accessibilityNodeProvider?.createAccessibilityNodeInfo(View.NO_ID) ?: view.createAccessibilityNodeInfo()) }
         assertTrue(views.any { it.contentDescription == "Add a win" })
+    }
+
+    @Test fun `the window that asks where to put a widget shows it`() {
+        val view = show(runBlocking { app.graph.home.preview(gallery.json("scoreboard")!!)!! }, SizeF(371f, 160f))
+        // One picture alone would be faded in again and again.
+        assertTrue(all(view).none { it is ViewFlipper })
+        val picture = picture(view, "asking")
+        val colours = (0 until 500).map { picture.getPixel(it * 7919 % picture.width, it * 104729 % picture.height) }.toSet()
+        assertTrue("${colours.size} colours", colours.size > 50)
     }
 
     /** Android 17 has this since version 37.2, and so far there is no such phone here. The player of the others can do the same. */

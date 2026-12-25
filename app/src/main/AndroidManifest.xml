@@ -12,8 +12,28 @@
     <!-- Lets a widget start a timer in the clock app. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
-    <!-- To list the apps that a widget can open. -->
+    <!-- For what is playing, which Tessera Now Playing knows, the add-on in the module "music". It declares the same, so it is
+         there whichever of the two is installed first, and Android gives it only to apps with the signature of the one that
+         declared it. Tessera itself must never declare a notification listener: Play Protect would block its APK. -->
+    <permission
+        android:name="dev.tessera.permission.MUSIC"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="dev.tessera.permission.MUSIC" />
+
+    <!-- Asked for only when a widget shows sleep, pulse or sport, and only as far as it does. -->
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_DISTANCE" />
+    <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+
     <queries>
+        <package android:name="dev.tessera.music" />
+        <!-- An app of its own before Android 14. -->
+        <package android:name="com.google.android.apps.healthdata" />
+        <!-- To list the apps that a widget can open. -->
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
@@ -48,6 +68,36 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="tessera" android:host="signed-in" />
             </intent-filter>
+            <!-- A screenshot or photo from another app, for a widget that looks like it. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <!-- A widget from somebody else. It is in the address itself, and the first of these opens without asking because the page vouches for the app. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="tessera-5hf.pages.dev" android:pathPrefix="/w/" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="tessera" android:host="w" />
+            </intent-filter>
+            <!-- The same in a file. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="application/json" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
         </activity>
 
         <activity
@@ -59,12 +109,45 @@
             </intent-filter>
         </activity>
 
+        <!-- Health Connect opens this when somebody wants to know why Tessera asks. -->
+        <activity
+            android:name=".ui.HealthActivity"
+            android:exported="true"
+            android:label="@string/health_label">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+
+        <!-- The same since Android 14, where only the system can open it. -->
+        <activity-alias
+            android:name=".ui.HealthUsage"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".ui.HealthActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+
         <activity
             android:name=".widget.TapActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=""
             android:theme="@style/Theme.Tessera.Unseen" />
+
+        <!-- Hands a widget to another app that is too large for a link. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_files" />
+        </provider>
 
         <receiver
             android:name=".widget.SmallWidgetReceiver"
@@ -113,6 +196,15 @@
         <receiver
             android:name=".widget.TimerReceiver"
             android:exported="false" />
+
+        <receiver
+            android:name=".widget.MusicReceiver"
+            android:exported="true"
+            android:permission="dev.tessera.permission.MUSIC">
+            <intent-filter>
+                <action android:name="dev.tessera.action.MUSIC_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name=".work.ClockReceiver"

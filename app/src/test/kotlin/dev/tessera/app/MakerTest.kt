@@ -1,8 +1,12 @@
 package dev.tessera.app
 
 import android.app.Application
+import android.graphics.BitmapFactory
+import android.media.ExifInterface
+import android.net.Uri
 import android.os.Looper
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import dev.tessera.app.data.AiAccounts
 import dev.tessera.app.data.Sealer
@@ -21,6 +25,7 @@ import dev.tessera.core.ai.AiProvider
 import dev.tessera.core.ai.MotionWriter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -53,12 +58,16 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.util.Base64
 import java.util.concurrent.CopyOnWriteArrayList
 import javax.crypto.spec.SecretKeySpec
 
 /** From a description to a widget. The AI is made up here, so nothing reaches the network. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MakerTest {
     @get:Rule val phone = PhoneRule()
     private val app: Application = RuntimeEnvironment.getApplication()
@@ -79,15 +88,16 @@ class MakerTest {
     private val stages = Stages(app)
     private val store = WidgetStore(
         db, fetch = { error("Nothing here needs the network") }, readDevice = { buildJsonObject {} }, readCalendar = { _, _ -> buildJsonObject {} },
-        readSteps = { null }, isOnline = { true },
+        readSteps = { null }, readMusic = { buildJsonObject {} }, readHealth = { buildJsonObject {} }, isOnline = { true },
     )
     private val state = SavedStateHandle()
+    private val models = mutableListOf<MakerModel>()
     private val model by lazy { model(state) }
 
     private fun model(state: SavedStateHandle) = MakerModel(
         app, store, MotionWriter(AiClient(http, accounts::saveCredential), { error("No network") }, stages.ruler) { stages.locale },
         accounts, HomeWidgets(app, store, stages), state,
-    )
+    ).also(models::add)
 
     private val tea = """{ "name": "Tea", "size": [170, 170], "background": "#224466",
         "draw": [{ "type": "circle", "cx": 85, "cy": 85, "r": 40, "fill": "#FFCC00" }, { "type": "text", "x": 20, "y": 150, "text": "Tea", "size": 20 }] }"""
@@ -96,6 +106,8 @@ class MakerTest {
 
     @After fun close() {
         model.stop()
+        // Android does this when a screen is closed. What still runs would look into a closed database, and the next test fails for it.
+        models.forEach { it.viewModelScope.cancel() }
         db.close()
         Dispatchers.resetMain()
     }
@@ -213,6 +225,19 @@ class MakerTest {
         assertEquals("Tea", store.widgets.first().single().name)
     }
 
+    @Test fun `the next idea may be typed while one is being drawn`() = runBlocking<Unit> {
+        connect()
+        model.describe("A cup of tea")
+        model.draw()
+        waitUntil("it asks") { requests.isNotEmpty() }
+        model.open(null)
+        model.describe("A bowl of soup")
+        say(tea)
+        finish()
+        waitUntil("the widget is there") { model.work == null && store.widgets.first().isNotEmpty() }
+        assertEquals("A bowl of soup", model.request)
+    }
+
     @Test fun `stopping keeps the description, and so does a refusal`() = runBlocking<Unit> {
         connect()
         model.describe("A cup of tea")
@@ -255,6 +280,56 @@ class MakerTest {
         assertFalse(model.isChoosingAi)
         assertEquals(store.widgets.first().single().id, model.subject!!.id)
         assertTrue(requests.isEmpty())
+    }
+
+    private val pictures get() = File(app.cacheDir, "pictures").walk().filter { it.isFile }.toList()
+
+    /** The picture in a request, as the AI gets it. */
+    private fun Request.picture() = Base64.getDecoder().decode(text().substringAfter("\"mimeType\":\"image/jpeg\",\"data\":\"").substringBefore('"'))
+
+    @Test fun `a picture goes to the AI without the place where it was taken, and is gone afterwards`() = runBlocking<Unit> {
+        connect()
+        assertFalse(model.hasRequest)
+        model.receivePicture(OtherApp.photo())
+        waitUntil("the picture is there") { model.picture != null }
+        assertTrue("a picture says enough", model.hasRequest)
+        assertEquals("it is still there when Android has stopped the app", model.picture, model(state).picture)
+
+        drawTea()
+        val sent = File(app.cacheDir, "sent.jpg").apply { writeBytes(requests.single().picture()) }
+        val size = BitmapFactory.Options().apply { inJustDecodeBounds = true; BitmapFactory.decodeFile(sent.path, this) }
+        assertEquals(1536 to 1024, size.outWidth to size.outHeight)
+        assertNull(ExifInterface(sent.path).getAttribute(ExifInterface.TAG_GPS_LATITUDE))
+        assertTrue("Make a widget that looks like this picture." in requests.single().text())
+        assertNull(model.picture)
+        assertEquals(emptyList<File>(), pictures)
+    }
+
+    @Test fun `a picture stays while it is needed, and belongs to what it was added to`() = runBlocking<Unit> {
+        connect()
+        val photo = OtherApp.photo(300, 200)
+        model.addPicture(photo)
+        waitUntil("the picture is there") { model.picture != null }
+        status = 500
+        answer.sink.close()
+        model.draw()
+        waitUntil("there is a message") { model.notice != null && model.work == null }
+        assertNotNull("for trying again", model.picture)
+
+        model.open(Subject(readyMade = "water"))
+        assertNull("this one has none", model.picture)
+        model.addPicture(photo)
+        waitUntil("the other picture is there") { model.picture != null }
+        assertEquals(2, pictures.size)
+        model.open(null)
+        assertEquals("only the change is given up", listOf(model.picture), pictures)
+
+        model.removePicture()
+        assertTrue(pictures.isEmpty() && !model.hasRequest)
+        model.receivePicture(Uri.parse("content://other.app/nothing"))
+        waitUntil("it says so") { model.notice?.isError == true }
+        model.receivePicture(Uri.fromFile(app.getDatabasePath("tessera.db")))
+        assertNull(model.picture)
     }
 
     @Test fun `what was typed and open survives a restart of the app`() = runBlocking<Unit> {

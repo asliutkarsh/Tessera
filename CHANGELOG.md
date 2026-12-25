@@ -4,6 +4,48 @@ All notable changes to Tessera, newest first. Versions follow [Semantic Versioni
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-25
+
+Your widgets can leave your phone, and there are new ways to make them.
+
+### Added
+
+- **A widget from a picture.** Pick a screenshot or photo, or share one to Tessera, and say what should be different.
+- **Matching sets.** Describe one style and get up to six widgets that belong together. Change all of them with one sentence.
+- **What is playing.** Widgets can show the song, its cover and how far it is, and play, pause and skip. This needs the small
+  add-on Tessera Now Playing from the same release, because Android only tells this to apps with access to notifications, and
+  Tessera itself does not ask for that.
+- **You choose what a tap opens.** Below each widget: Tessera, the app that goes with it, such as your weather app, or any
+  other app on your phone.
+- **Share a widget** as a link or a file. Before it leaves, Tessera says what others will see. What you filled in or counted
+  is never in it. The link opens in Tessera, or in a browser, where the widget moves before you add it.
+- **Save all your widgets to a file**, with their earlier versions, counts, answers and photos, and restore them on another
+  phone. You put them on the home screen again yourself.
+- **A community, in the app and on the website.** Look at widgets that people made, add one with a tap, publish your own, or
+  report one. The app loads nothing from there until you open it.
+- **Sleep, pulse and sport.** Widgets can show how you slept, your pulse and your workouts from Health Connect. Tessera only
+  reads what the widget needs, and it stays on your phone.
+- **On the lock screen.** Phones and tablets with widgets on the lock screen now offer Tessera's there. Before you put
+  something private there, the app tells you that others can see it.
+- **The website says more**: what leaves your phone, what Android asks when you install the app, and how to check your
+  download.
+- 31 more widgets, for music, sleep, pulse and sport.
+
+### Changed
+
+- The list of OpenCode models says which ones cannot look at pictures.
+- Mistakes in a drawing that only show in dark mode are now found and corrected.
+- Drawings that would take endless time or memory are refused.
+
+### Fixed
+
+- The trail on the treasure map shows as soon as the widget is placed.
+- On phones that do not say how full their battery is, widgets show a dash and no longer a number far below zero.
+- The list for choosing a widget opens at the top, with your own widgets first.
+- Text fields could lose letters on a slow phone, above all the one where you describe a widget and the search, where the
+  search key then did nothing. The keyboard also no longer corrects the beginning of a word that you search for.
+- On Android 8 to 15, the widget flickered in the window that asks where to put it, and for a moment after each tap on it.
+
 ## [0.4.3] - 2026-12-25
 
 ### Fixed
@@ -99,7 +141,8 @@ Tessera starts over: you describe a widget, and an AI draws it.
 - Widgets from JSON templates: `metric`, `list`, `photo`, `text` and `deck`, with bindings to `rest`, `device` and `static` sources.
 - An editor with a live preview, themes, import and sharing.
 
-[Unreleased]: https://github.com/asliutkarsh/Tessera/compare/v0.4.3...HEAD
+[Unreleased]: https://github.com/asliutkarsh/Tessera/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/asliutkarsh/Tessera/compare/v0.4.3...v0.5.0
 [0.4.3]: https://github.com/asliutkarsh/Tessera/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/asliutkarsh/Tessera/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/asliutkarsh/Tessera/compare/v0.4.0...v0.4.1

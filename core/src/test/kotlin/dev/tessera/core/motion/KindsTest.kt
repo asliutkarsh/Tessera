@@ -60,7 +60,7 @@ class KindsTest {
     }
 
     @Test fun `what a tap cannot do is said`() {
-        listOf("set:n", "set:n:x", "tick:n:1", "open:me", "open:nowhere", "call:a", "start:n", "add:nobody", "torch:on", "edit:n", "a:b:c:d", "roll:n:x").forEach {
+        listOf("set:n", "set:n:x", "tick:n:1", "open:me", "open:nowhere", "call:a", "start:n", "add:nobody", "torch:on", "edit:n", "a:b:c:d", "roll:n:x", "https://", "https://me:pw@a.example/", "https://a.example\\\\@b.example/").forEach {
             assertEquals(it, 1, taps("""{ "do": "$it" }""", names).problems.size)
         }
         assertTrue(taps("""{ "do": ["add:n", "open:camera"] }""", names).problems.single().message.contains("cannot share"))
@@ -187,6 +187,46 @@ class KindsTest {
         assertEquals(1, wrong("""{ "stack": [] }""").size)
         assertEquals(1, wrong("""{ "stack": [ { "stack": [ { "size": [100, 100] } ] } ] }""").size)
         assertNotNull(motion("""{ "size": [170, 170], "stack": [ { "size": [100, 100], "draw": [] } ] }"""))
+    }
+
+    @Test fun `a song goes on by itself, and stands still while it is paused`() {
+        val song = motion("""{ "size": [100, 100], "data": { "song": { "type": "music" } }, "draw": [{ "type": "text", "x": 5, "y": 50, "text": "{song_passed|m:ss}", "size": 12, "fill": "#ffffff" }] }""")
+        fun data(playing: Boolean) = mapOf("song" to buildJsonObject {
+            put("title", "A"); put("playing", playing); put("passed", 65); put("total", 200); put("left", 135)
+            if (playing) { put("start", millis - 65_000); put("end", millis + 135_000) }
+        })
+        assertEquals(listOf(Ticker(millis - 65_000, down = false)), paint(song, data(true), clocksApart = true).clocks.map { it.ticker })
+        val paused = paint(song, data(false), clocksApart = true)
+        assertEquals(emptyList<ClockText>(), paused.clocks)
+        assertEquals(emptyList<Problem>(), paused.problems + paint(song).problems + paint(song, data(true)).problems)
+    }
+
+    @Test fun `a talk that plays twice as fast goes by twice as fast`() {
+        val talk = motion("""{ "size": [100, 100], "data": { "talk": { "type": "music" } }, "draw": [{ "type": "text", "text": "{talk_passed|m:ss} of {talk_left|m:ss}", "fill": "#ffffff" }] }""")
+        val data = mapOf("talk" to buildJsonObject {
+            put("playing", true); put("passed", 60); put("total", 600); put("left", 540); put("start", millis - 60_000); put("end", millis + 540_000); put("speed", 2)
+        })
+        assertEquals(listOf("1:20 of 8:40"), Document(paint(talk, data, still = 10.0).bytes).texts)
+        assertEquals(emptyList<Problem>(), paint(talk, data).problems)
+        // Older phones let a clock of Android count, and that knows only one speed. So there it stands still until it is drawn again.
+        val drawn = paint(talk, data, clocksApart = true, still = 0.0)
+        assertEquals(emptyList<ClockText>(), paint(motion("""{ "size": [100, 100], "data": { "talk": { "type": "music" } }, "draw": [{ "type": "text", "text": "{talk_left|m:ss}", "fill": "#ffffff" }] }"""), data, clocksApart = true).clocks)
+        assertEquals(listOf("1:00 of 9:00"), Document(drawn.bytes).texts)
+    }
+
+    @Test fun `the examples have everything that the guide promises`() {
+        val shapes = """
+            { "size": [100, 100], "data": { "song": { "type": "music" }, "night": { "type": "sleep" }, "pulse": { "type": "heart" }, "sport": { "type": "workouts" } }, "draw": [
+              { "type": "text", "text": "{song.title}{song.artist}{song.album}{song.app}{song.cover}{song.playing}{song.total}{song_left|m:ss}", "size": 9 },
+              { "type": "text", "text": "{night.value}{night.goal}{night_shown}{night.start|time}{night.end|time}{night.deep}{night.rem}{night.light}{night.awake}{night.history[6]}", "size": 9 },
+              { "type": "repeat", "over": "night.stages", "as": "part", "count": 20, "draw": [{ "type": "rect", "x": "part.from * 90", "width": "(part.to - part.from) * 90", "y": "part.stage == 'deep' ? 1 : 2", "height": 4, "fill": "#ffffff" }] },
+              { "type": "text", "text": "{pulse.value}{pulse.time|time}{pulse.low}{pulse.high}{pulse.average}{pulse.resting}", "size": 9 },
+              { "type": "chart", "x": 0, "y": 0, "width": 90, "height": 30, "over": "pulse.hours", "as": "h", "value": "h.average", "stroke": "#ffffff" },
+              { "type": "text", "text": "{sport.value}{sport.goal}{sport_shown}{sport.count}{sport.history[6]}{sport.items[0].title}{sport.items[0].start|time}{sport.items[0].minutes}{sport.items[0].distance}{sport.items[0].calories}", "size": 9 },
+              { "type": "icon", "name": "{sport.items[0].icon}", "cx": 50, "cy": 50, "size": 20, "fill": "#ffffff" }
+            ] }"""
+        val drawing = motion(shapes).let { paint(it, Drawings.samples(it)) }
+        assertEquals(emptyList<Any>(), drawing.problems + drawing.missing)
     }
 }
 

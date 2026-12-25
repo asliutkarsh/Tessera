@@ -17,6 +17,7 @@ import dev.tessera.core.AskedSource
 import dev.tessera.core.ContactsSource
 import dev.tessera.core.CounterSource
 import dev.tessera.core.ListSource
+import dev.tessera.core.MusicSource
 import dev.tessera.core.Own
 import dev.tessera.core.Source
 import dev.tessera.core.TimerSource
@@ -26,6 +27,8 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.abs
@@ -87,6 +90,7 @@ class MotionPainter private constructor(private val motion: Motion, private val 
     private val clocks = mutableListOf<ClockText>()
     private var isFull = false
     private var drawn = 0
+    private var spent = 0L
 
     /** How far the shape that is drawn now was moved by the painter itself, which its gradient must not follow. */
     private var moved: Pair<Float, Float>? = null
@@ -120,7 +124,8 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         override fun call(name: String, arguments: List<Value>): Value? = when (name to arguments.size) {
             "date" to 1 -> Value.Text(texts.format(stage.now, text(arguments[0])))
             "date" to 2, "time" to 2 -> Value.Text(texts.date(arguments[0], text(arguments[1])))
-            "until" to 1 -> until(arguments[0])
+            "until" to 1 -> between(arguments[0], down = true)
+            "since" to 1 -> between(arguments[0], down = false)
             "clock" to 1 -> clock(text(arguments[0]))
             "upper" to 1 -> Value.Text(text(arguments[0]).uppercase(stage.locale))
             "lower" to 1 -> Value.Text(text(arguments[0]).lowercase(stage.locale))
@@ -135,9 +140,14 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         override fun missed(path: String) {
             missing += path
         }
+
+        override fun spend(work: Int) {
+            spent += work
+            if (spent > MAX_WORK) throw TooMuch("There is too much to work out in this drawing. Use fewer sums over long lists")
+        }
     }
 
-    private class TooMuch : FormulaException("Too much in this drawing changes with time. Use fewer moving shapes, or smaller repeats")
+    private class TooMuch(message: String = "Too much in this drawing changes with time. Use fewer moving shapes, or smaller repeats") : FormulaException(message)
 
     /** Everything that the player has to remember goes through here, because it can only remember so much. */
     private inline fun <T> part(make: () -> T): T {
@@ -214,19 +224,24 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         return live(part { writer.floatExpression(code, writer.anim(GLIDE, Rc.Animate.CUBIC_LINEAR)) })
     }
 
-    /** The seconds that a timer has left before its [edge], or has gone since then. */
+    /** The seconds that a timer or a song has left before its [edge], or has gone since then. */
     private fun ticking(timer: String, edge: String): Value? {
-        if (motion.sources[timer] !is TimerSource) return null
+        if (!isTimed(timer)) return null
         val data = stage.data[timer] as? JsonObject
         fun number(key: String) = Maths(names).number(Value.of(data?.get(key)))
         val isDown = edge == "end"
         val stands = number(if (isDown) "left" else "passed")
-        if (number("running") <= 0 || isDown && number("total") <= 0) return Value.Num(stands)
-        still?.let { return Value.Num(if (isDown) (stands - it).coerceAtLeast(0.0) else stands + it) }
+        if (number("running") + number("playing") <= 0 || isDown && number("total") <= 0) return Value.Num(stands)
+        // The seconds of a talk that plays faster than it was held go by faster too, from where it was when the data was read.
+        val speed = number("speed").takeIf { it > 0 } ?: 1.0
+        still?.let { return Value.Num(if (isDown) (stands - it * speed).coerceAtLeast(0.0) else stands + it * speed) }
         val moment = part { writer.addLong(number(edge).toLong()) }
         val away = live(part { writer.timeAttribute(moment, TimeAttribute.TIME_FROM_NOW_SEC) })
-        return formula(if (isDown) "max(away, 0)" else "max(0 - away, 0)", Names(own).also { it["away"] = away })
+        val seconds = if (isDown) "away" else "(0 - away)"
+        return formula("max(${if (speed == 1.0) seconds else "mix($stands, $seconds, $speed)"}, 0)", Names(own).also { it["away"] = away })
     }
+
+    private fun isTimed(source: String) = motion.sources[source].let { it is TimerSource || it is MusicSource }
 
     /** The value of a counter, on its way from what it was before the last tap, or from nothing when the widget appears. */
     private fun shown(counter: String): Value {
@@ -255,14 +270,16 @@ class MotionPainter private constructor(private val motion: Motion, private val 
 
     private fun formula(text: String, scope: Names = own) = Formula.parse(text).evaluate(scope)
 
-    /** Seconds until a date and time, and 0 once it has passed. */
-    private fun until(value: Value): Value {
+    /** Seconds until a date and time or, if it does not count [down], since then. Never below 0. */
+    private fun between(value: Value, down: Boolean): Value {
         val time = texts.time(value) ?: return Value.Missing
-        val left = ChronoUnit.MILLIS.between(stage.now, time) / 1000.0
-        if (still != null || left <= 0) return Value.Num(left.coerceAtLeast(0.0))
+        val sign = if (down) 1.0 else -1.0
+        val seconds = sign * ChronoUnit.MILLIS.between(stage.now, time) / 1000.0
+        if (still != null || seconds <= 0) return Value.Num(seconds.coerceAtLeast(0.0))
         val moment = part { writer.addLong(time.toInstant().toEpochMilli()) }
         val passed = part { writer.timeAttribute(moment, TimeAttribute.TIME_FROM_NOW_SEC) }
-        return Maths(names).call("max", listOf(live(passed), Value.Num(0.0)))!!
+        val maths = Maths(names)
+        return maths.call("max", listOf(maths.call("*", listOf(live(passed), Value.Num(sign)))!!, Value.Num(0.0)))!!
     }
 
     /** A clock that the player keeps going. */
@@ -337,7 +354,9 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         root.known("name", "size", "loop", "data", "let", "background", "draw", "taps", "description", "version", "author")
         attempt("let") {
             val let = motion.root["let"] ?: return@attempt
-            (let as? JsonObject ?: throw FormulaException("Expected an object with a formula for each name")).forEach { (name, value) -> attempt("let.$name") { names[name] = root.value(value) } }
+            val all = let as? JsonObject ?: throw FormulaException("Expected an object with a formula for each name")
+            if (all.size > MAX_NAMES) throw FormulaException("There are more than $MAX_NAMES names")
+            all.forEach { (name, value) -> attempt("let.$name") { names[name] = root.value(value) } }
         }
         var isSeeThrough = true
         attempt("background") {
@@ -1066,21 +1085,35 @@ class MotionPainter private constructor(private val motion: Motion, private val 
 
     /** Fills in `{formula}` and `{formula|pattern}`. The player puts the text together if any of it changes with time. */
     private fun written(text: String, scope: Names, language: Texts = texts): Value {
-        val parts = mutableListOf<Value>()
+        val pieces = mutableListOf<Value>()
+        // Two quotes in a row mean an apostrophe in a pattern, so pieces of text that follow each other become one.
+        val known = StringBuilder()
+        fun finish() {
+            if (known.isNotEmpty()) pieces += Value.Text(known.toString())
+            known.clear()
+        }
+        var length = 0
+        fun add(piece: Value) {
+            if (piece is Value.Text) {
+                length += piece.value.length
+                // The text of one { } is short, but there may be very many of them.
+                if (length > Motion.MAX_LENGTH) throw FormulaException("This text is too long")
+                known.append(piece.value)
+            } else {
+                finish()
+                pieces += piece
+            }
+        }
         var at = 0
         HOLE.findAll(text).forEach { hole ->
-            if (hole.range.first > at) parts += Value.Text(text.substring(at, hole.range.first))
+            add(Value.Text(text.substring(at, hole.range.first)))
             at = hole.range.last + 1
-            parts += filled(hole.groupValues[1], scope, language)
+            add(filled(hole.groupValues[1], scope, language))
         }
-        if (at < text.length) parts += Value.Text(text.substring(at))
-        if (parts.none { it is Value.LiveText }) return Value.Text(parts.joinToString("") { (it as Value.Text).value })
-        parts.singleOrNull()?.let { return it }
-        // Two quotes in a row mean an apostrophe in a pattern, so pieces of text that follow each other become one first.
-        val pieces = parts.fold(emptyList<Value>()) { all, piece ->
-            val last = all.lastOrNull()
-            if (piece is Value.Text && last is Value.Text) all.dropLast(1) + Value.Text(last.value + piece.value) else all + piece
-        }.filter { it != Value.Text("") }
+        add(Value.Text(text.substring(at)))
+        finish()
+        if (pieces.isEmpty()) return Value.Text("")
+        pieces.singleOrNull()?.let { return it }
         val clock = pieces.map { if (it is Value.LiveText) it.clock else (it as Value.Text).value.let { text -> "'${text.replace("'", "''")}'" } }
         return Value.LiveText(
             pieces.map { if (it is Value.LiveText) it.id else textId((it as Value.Text).value) }.reduce { all, piece -> part { writer.textMerge(all, piece) } },
@@ -1089,10 +1122,8 @@ class MotionPainter private constructor(private val motion: Motion, private val 
     }
 
     private fun filled(hole: String, scope: Names, language: Texts): Value {
-        // A single bar starts a pattern, and two of them are part of a formula.
-        val bar = Regex("""(?<!\|)\|(?!\|)""").findAll(hole).lastOrNull()?.range?.first
-        val pattern = bar?.let { hole.substring(it + 1).trim() }?.ifEmpty { null }
-        val formula = (if (bar == null) hole else hole.substring(0, bar)).trim()
+        val pattern = patternIn(hole)
+        val formula = formulaIn(hole)
         val value = formula(formula, scope)
         return when {
             value is Value.LiveText -> value
@@ -1129,7 +1160,9 @@ class MotionPainter private constructor(private val motion: Motion, private val 
     /** What something else than the drawing can count, if [formula] is no more than the time of a running timer. */
     private fun ticker(formula: String): Ticker? {
         val timer = formula.substringBeforeLast('_')
-        val data = stage.data[timer].takeIf { motion.sources[timer] is TimerSource } as? JsonObject ?: return null
+        val data = stage.data[timer].takeIf { isTimed(timer) } as? JsonObject ?: return null
+        // It counts seconds as they are, and those of a talk at double speed are shorter.
+        if (((data["speed"] as? JsonPrimitive)?.doubleOrNull ?: 1.0) != 1.0) return null
         fun moment(key: String) = (data[key] as? JsonPrimitive)?.contentOrNull?.toLongOrNull()
         return when (formula.substringAfterLast('_')) {
             "left" -> moment("end")?.let { Ticker(it, down = true) }
@@ -1142,6 +1175,7 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         val taps = motion.root["taps"] ?: return
         val list = taps as? JsonArray ?: throw FormulaException("Expected a list of taps")
         list.forEachIndexed { i, entry ->
+            if (this.taps.size > MAX_TAPS) return@forEachIndexed
             attempt("taps[$i]") {
                 val json = entry as? JsonObject ?: throw FormulaException("Expected an object with \"do\"")
                 val all = Fields(json, "taps[$i]", root.names)
@@ -1151,7 +1185,7 @@ class MotionPainter private constructor(private val motion: Motion, private val 
             }
         }
         // A launcher gets one more view for each of them.
-        if (this.taps.size > MAX_TAPS) problems += Problem("taps", "There are ${this.taps.size} places to tap, and at most $MAX_TAPS are possible")
+        if (this.taps.size > MAX_TAPS) problems += Problem("taps", "There are more than $MAX_TAPS places to tap, which is as many as are possible")
     }
 
     /** Writes the places to tap into the document. A player says nothing about which of two goes first, so none may cover another. */
@@ -1226,7 +1260,11 @@ class MotionPainter private constructor(private val motion: Motion, private val 
 
     private fun tap(text: String): Tap {
         if (text == "refresh") return Tap.Refresh
-        if (text.startsWith("https://")) return Tap.Open(text)
+        if (text.startsWith("https://")) {
+            // Programs do not agree on where the name of the site is in an address with one of these before it.
+            val address = text.toHttpUrlOrNull()?.takeIf { '\\' !in text && it.username.isEmpty() && it.password.isEmpty() }
+            return Tap.Open(if (address == null) throw FormulaException("\"${text.take(60)}\" is not the address of a page") else text)
+        }
         Control.entries.find { it.words == text }?.let { return Tap.Switch(it) }
         val parts = text.split(':').map(String::trim)
         val name = parts.getOrElse(1) { "" }
@@ -1296,10 +1334,14 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         private const val MAX_PARTS = 940
         private const val MAX_MOVING = 860
 
+        /** The largest drawings that come with the app need less than a hundredth of it. */
+        private const val MAX_WORK = 2_000_000L
+
         /** The player reads texts of up to 4000 bytes, and paths of up to 20000 numbers. */
         private const val MAX_TEXT = 1000
         private const val MAX_LABEL = 100
         private const val MAX_TAPS = 40
+        private const val MAX_NAMES = 500
 
         /** Gaps between places to tap that are narrower than this, in dp, do nothing. */
         private const val MIN_ELSEWHERE = 10f
@@ -1326,7 +1368,16 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         private val MOVES = listOf("translate", "rotate", "scale", "clip")
         private const val TYPES = "rect, circle, ellipse, arc, line, path, flower, wave, text, chart, icon, image, group and repeat"
         private val BLENDS = mapOf("normal" to SOURCE_OVER, "add" to 12, "screen" to 14, "overlay" to 15, "multiply" to 24, "softlight" to 21)
-        private val HOLE = Regex("""\{([^{}]*)\}""")
+        internal val HOLE = Regex("""\{([^{}]*)\}""")
+
+        /** A single bar starts a pattern, and two of them are part of a formula. */
+        private val BAR = Regex("""(?<!\|)\|(?!\|)""")
+
+        private fun barIn(hole: String) = BAR.findAll(hole).lastOrNull()?.range?.first ?: hole.length
+
+        /** The two parts of what is between { and }. */
+        internal fun formulaIn(hole: String) = hole.substring(0, barIn(hole)).trim()
+        internal fun patternIn(hole: String) = hole.drop(barIn(hole) + 1).trim().ifEmpty { null }
         private val DURATION = Regex("""(h+:)?m+:ss""")
         private val CLOCK = Regex("""HH|H|hh|h|mm|ss|a|'[^']*'|[^Hhmsa']+|.""")
     }

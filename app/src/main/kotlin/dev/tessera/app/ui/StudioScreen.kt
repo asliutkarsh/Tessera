@@ -1,6 +1,5 @@
 package dev.tessera.app.ui
 
-import android.Manifest
 import android.net.Uri
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -26,6 +25,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -41,7 +42,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,19 +65,23 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.tessera.app.R
 import dev.tessera.app.data.Access
+import dev.tessera.app.data.AddOn
+import dev.tessera.app.data.MusicReader
 import dev.tessera.app.data.motionOf
 import dev.tessera.app.graph
 import dev.tessera.app.ui.settings.ConfirmDialog
+import dev.tessera.app.widget.LockScreen
+import dev.tessera.app.widget.TAPPED
 import dev.tessera.app.widget.open
 import dev.tessera.app.widget.source
 import dev.tessera.core.AskedSource
 import dev.tessera.core.FeedSource
+import dev.tessera.core.MusicSource
 import dev.tessera.core.RestSource
 import dev.tessera.core.WeatherSource
 import dev.tessera.core.ai.MotionWriter
 import dev.tessera.core.motion.Motion
 import dev.tessera.core.motion.Tap
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
 
@@ -95,6 +99,7 @@ fun StudioScreen(model: MakerModel, asker: AccessAsker, onBack: () -> Unit) {
     val json = draft.takeIf { isWorking } ?: saved
     val motion = remember(saved) { saved?.let(::motionOf) }
     var isDeleting by rememberSaveable { mutableStateOf(false) }
+    var isSharing by rememberSaveable(subject.id) { mutableStateOf(false) }
     // The source that is being filled in.
     var asked by rememberSaveable(subject.id) { mutableStateOf<String?>(null) }
     val answers by model.answers.collectAsStateWithLifecycle()
@@ -105,6 +110,7 @@ fun StudioScreen(model: MakerModel, asker: AccessAsker, onBack: () -> Unit) {
         onBack = onBack,
         actions = {
             if (canUndo && !isWorking) IconButton(onClick = model::undo) { Icon(painterResource(R.drawable.ic_undo), contentDescription = "Undo the last change") }
+            if (motion != null && subject.shared == null && !isWorking) IconButton(onClick = { isSharing = true }) { Icon(painterResource(R.drawable.ic_share), contentDescription = "Share") }
             if (subject.id != null && !isWorking) IconButton(onClick = { isDeleting = true }) { Icon(painterResource(R.drawable.ic_delete), contentDescription = "Delete") }
         },
     ) { padding ->
@@ -123,7 +129,8 @@ fun StudioScreen(model: MakerModel, asker: AccessAsker, onBack: () -> Unit) {
                 val onTap = { taps: List<Tap> ->
                     val opens = taps.singleOrNull() as? Tap.Opens
                     val id = subject.id
-                    if (opens != null) scope.launch {
+                    if (opens?.source != null && subject.shared != null) model.notice = Notice("Keep the widget first. Then you can fill in what belongs here.")
+                    else if (opens != null) scope.launch {
                         // What it shows may only be an example, and then the app or person has to be picked first.
                         if (id == null && opens.source != null || !open(context, id.orEmpty(), opens)) asked = opens.source
                     } else {
@@ -136,12 +143,12 @@ fun StudioScreen(model: MakerModel, asker: AccessAsker, onBack: () -> Unit) {
                 }
                 Canvas(
                     json, width, height, Modifier.widthIn(max = width.dp).fillMaxWidth(),
-                    id = subject.id, enters = !isWorking, trial = trial.takeIf { subject.id == null }, onTap = onTap.takeIf { !isWorking },
+                    id = subject.id, enters = !isWorking, trial = trial.takeIf { subject.id == null }, isForeign = subject.shared != null, onTap = onTap.takeIf { !isWorking },
                 )
             }
             if (isWorking) {
                 model.step?.let { StepLine(it) }
-                if (work != null) Hint("“${work.order.request}”")
+                if (work != null) Hint(if (work.order.request.isEmpty()) "Like your picture" else "“${work.order.request}”")
                 OutlinedButton(onClick = model::stop, Modifier.align(Alignment.CenterHorizontally)) { Text("Stop") }
                 return@Column
             }
@@ -151,13 +158,17 @@ fun StudioScreen(model: MakerModel, asker: AccessAsker, onBack: () -> Unit) {
                 AiLine(model)
                 return@Column
             }
-            if (motion != null) Ready(model, motion, asker, answers, onAsk = { asked = it })
+            if (motion != null) {
+                if (subject.shared != null) ReceivedWidget(model, subject.shared, saved!!, motion, asker)
+                else Ready(model, motion, asker, answers, onAsk = { asked = it })
+            }
         }
     }
     asked?.let { name ->
         val source = motion?.sources?.get(name) as? AskedSource ?: return@let
         AnswerDialog(source, answers[name], onDismiss = { asked = null }) { asked = null; model.answer(name, it) }
     }
+    if (isSharing) saved?.let { ShareSheet(it, canPublish = subject.id != null) { isSharing = false } }
     if (isDeleting) {
         ConfirmDialog(
             title = "Delete this widget?",
@@ -175,6 +186,7 @@ private fun Ready(model: MakerModel, motion: Motion, asker: AccessAsker, answers
     val sources = motion.sources.values
     // Reading the version makes this look again after an answer.
     val missing = asker.version.let { Access.missing(context, sources) }
+    val addOn = asker.version.let { if (MusicSource in sources) MusicReader.addOn(context) else AddOn.ON }
     Button(
         onClick = { asker.ask(sources, explain = true) { model.addToHome() } },
         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
@@ -187,13 +199,11 @@ private fun Ready(model: MakerModel, motion: Motion, asker: AccessAsker, answers
             PageRow(source.question, answer ?: "What you see is an example", mark = if (answer == null) "Fill in" else "Change") { onAsk(name) }
         }
     }
-    if (missing.isNotEmpty()) {
-        val isAboutData = missing.any { it != Manifest.permission.POST_NOTIFICATIONS }
-        Hint(if (isAboutData) "The numbers are examples until you allow Tessera to read yours." else "Tessera can tell you when the timer is over, if you allow notifications.")
-        OutlinedButton(onClick = { asker.ask(sources, explain = false, insist = true) }) { Text("Allow") }
-    } else {
-        Errors(model, motion)
-    }
+    TapChoice(motion, answers[TAPPED]) { model.answer(TAPPED, it) }
+    AccessHint(sources, missing) { asker.ask(sources, explain = false, insist = true) }
+    if (addOn != AddOn.ON) AddOnNote(addOn)
+    if (missing.none(Access::isEssential) && addOn == AddOn.ON) Errors(model, motion)
+    if (LockScreen.isOffered(context)) LockScreenSteps()
     sources.filterIsInstance<WeatherSource>().firstOrNull()?.let { Place(it.place, model::setPlace) }
     // The AI may have chosen the address, so it should be plain to see.
     val hosts = sources.mapNotNull { source -> ((source as? RestSource)?.url ?: (source as? FeedSource)?.url)?.let { Uri.parse(it).host } }.distinct()
@@ -201,11 +211,16 @@ private fun Ready(model: MakerModel, motion: Motion, asker: AccessAsker, answers
 
     val focus = LocalFocusManager.current
     Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 2.dp) {
-        Row(Modifier.padding(8.dp), verticalAlignment = Alignment.Bottom) {
-            PromptField(model.change, model::describeChange, "What should be different?", "Describe a change", minLines = 1, modifier = Modifier.weight(1f))
-            SendButton("Change", enabled = model.change.isNotBlank() && model.work == null) {
-                focus.clearFocus()
-                model.draw()
+        Column(Modifier.padding(8.dp)) {
+            val pick = rememberPicturePicker(model::addPicture)
+            model.picture?.let { PictureRow(model, it, Modifier.padding(start = 8.dp, top = 8.dp)) }
+            Row(verticalAlignment = Alignment.Bottom) {
+                PromptField({ model.change }, model::describeChange, "What should be different?", "Describe a change", minLines = 1, modifier = Modifier.weight(1f))
+                if (!model.hasPicture) IconButton(onClick = pick) { Icon(painterResource(R.drawable.ic_picture), contentDescription = "Make it look like a picture") }
+                SendButton("Change", enabled = model.hasRequest && model.work == null) {
+                    focus.clearFocus()
+                    model.draw()
+                }
             }
         }
     }
@@ -223,28 +238,29 @@ private fun Errors(model: MakerModel, motion: Motion) {
     val contents by remember(id, motion) { store.contents(id, motion) }.collectAsStateWithLifecycle(null)
     val errors = contents?.errors?.values?.distinct().orEmpty()
     if (errors.isEmpty()) return
-    errors.forEach { NoticeText(Notice(it, isError = true)) }
+    errors.forEach { NoticeText(Notice(it, isError = true), isAnswer = false) }
     TextButton(onClick = { model.refresh(force = true) }) { Text("Try again") }
 }
 
 @Composable
 private fun Place(place: String, onChange: (String) -> Unit) {
-    var typed by rememberSaveable { mutableStateOf<String?>(null) }
+    var asking by rememberSaveable { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Weather for $place", Modifier.weight(1f))
-        TextButton(onClick = { typed = "" }) { Text("Change place") }
+        TextButton(onClick = { asking = true }) { Text("Change place") }
     }
-    typed?.let { text ->
+    if (asking) {
+        val city = rememberTextFieldState()
         AlertDialog(
-            onDismissRequest = { typed = null },
+            onDismissRequest = { asking = false },
             title = { Text("Which place?") },
             text = {
-                OutlinedTextField(text, { typed = it }, label = { Text("City") }, placeholder = { Text("Pune, India") }, singleLine = true)
+                OutlinedTextField(city, label = { Text("City") }, placeholder = { Text("Pune, India") }, lineLimits = TextFieldLineLimits.SingleLine)
             },
             confirmButton = {
-                TextButton(onClick = { typed = null; onChange(text) }, enabled = text.isNotBlank()) { Text("Change") }
+                TextButton(onClick = { asking = false; onChange(city.text.toString()) }, enabled = city.text.isNotBlank()) { Text("Change") }
             },
-            dismissButton = { TextButton(onClick = { typed = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { asking = false }) { Text("Cancel") } },
         )
     }
 }
@@ -264,9 +280,9 @@ private fun Wallpaper(content: @Composable () -> Unit) {
 @Composable
 fun Canvas(
     json: String?, width: Int, height: Int, modifier: Modifier,
-    id: String? = null, enters: Boolean = false, trial: Trial? = null, onTap: ((List<Tap>) -> Unit)? = null,
+    id: String? = null, enters: Boolean = false, trial: Trial? = null, isForeign: Boolean = false, onTap: ((List<Tap>) -> Unit)? = null,
 ) {
-    if (json != null) return LiveWidget(json, id, modifier.aspectRatio(width.toFloat() / height), enters, trial, onTap)
+    if (json != null) return LiveWidget(json, id, modifier.aspectRatio(width.toFloat() / height), enters, trial, isForeign, onTap)
     val glow by rememberInfiniteTransition(label = "glow").animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Reverse), label = "glow")
     val from = MaterialTheme.colorScheme.tertiary
     Box(
@@ -296,7 +312,7 @@ fun StepLine(step: MotionWriter.Step) {
 }
 
 @Composable
-private fun KeepScreenOn() {
+fun KeepScreenOn() {
     val view = LocalView.current
     DisposableEffect(view) {
         view.keepScreenOn = true

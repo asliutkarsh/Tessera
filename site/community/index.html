@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The community: widgets that people made with Tessera</title>
+    <meta name="description" content="Moving home screen widgets that people made with Tessera and gave to everybody. Add one to your Android phone with a tap, or publish your own." />
+    <meta property="og:title" content="Widgets that people made with Tessera" />
+    <meta property="og:description" content="Add one to your Android home screen with a tap, or publish your own." />
+    <meta property="og:url" content="%PAGE%/community/" />
+    <link rel="canonical" href="%PAGE%/community/" />
+    %HEAD%
+    <script type="module" src="/src/community.js"></script>
+  </head>
+  <body>
+    %TOP%
+
+    <main id="main">
+      <section class="gallery community" aria-labelledby="community-title">
+        <h1 id="community-title">Made by people, for everybody</h1>
+        <p class="lead">Somebody thought of each of these, had it drawn and gave it away. Add one to your phone with a tap, then change whatever you like.</p>
+        <p class="actions"><a class="button quiet" href="#publish">Publish yours</a></p>
+        <div class="filters" hidden>
+          <input type="search" id="search" placeholder="Search: fox, rain, a name" aria-label="Search the widgets of the community" />
+        </div>
+        <p class="count small" role="status"></p>
+        <div class="shelf"></div>
+        <button type="button" class="button quiet more" hidden>Show more</button>
+        <noscript><p>This page draws the widgets itself, and needs JavaScript for it.</p></noscript>
+      </section>
+
+      <section class="publish" id="publish" aria-labelledby="publish-title">
+        <div>
+          <h2 id="publish-title">Publish yours</h2>
+          <p class="lead">It takes a minute and a free GitHub account, because the widgets live there. Tessera has no server.</p>
+        </div>
+        <ol>
+          <li><strong>Share it from the app.</strong> Open your widget in Tessera, choose <em>Share</em> and then <em>Publish to the community</em>.</li>
+          <li><strong>Send the form on GitHub.</strong> The link to your widget is filled in already. If it is too long for that, the app copies it and you paste it.</li>
+          <li><strong>Wait for somebody to look at it.</strong> After that it is here, with your GitHub name below it. To take it back, write a comment there.</li>
+        </ol>
+        <p class="small">Only the drawing is published. What you filled in, counted or picked stays on your phone. Everybody may use and change what is here, under the Apache License 2.0.</p>
+      </section>
+    </main>
+
+    <dialog aria-labelledby="offer-name">
+      <button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      <div class="inside"></div>
+    </dialog>
+
+    %END%
+  </body>
+</html>

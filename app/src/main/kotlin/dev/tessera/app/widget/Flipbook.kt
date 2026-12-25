@@ -48,7 +48,7 @@ class Flipbook(private val context: Context) {
         val scale = if (loop == null) 1f else sqrt(pictures / WANTED).coerceIn(SMALLEST, LARGEST)
         val count = if (loop == null) 1 else (loop / pictureSeconds).roundToInt().coerceIn(1, (pictures / (scale * scale)).toInt().coerceIn(1, WANTED))
 
-        val views = RemoteViews(context.packageName, R.layout.widget_flipbook)
+        val views = RemoteViews(context.packageName, if (count == 1) R.layout.widget_still else R.layout.widget_flipbook)
         views.removeAllViews(R.id.stage)
         pictures(drawing.bytes, (width * scale).roundToInt(), (height * scale).roundToInt(), count, loop ?: 0.0, isSolid).forEach { picture ->
             views.addView(R.id.stage, RemoteViews(context.packageName, R.layout.widget_picture).apply { setImageViewBitmap(R.id.picture, picture) })

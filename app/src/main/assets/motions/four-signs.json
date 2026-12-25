@@ -1,0 +1,111 @@
+{
+  "name": "My four signs",
+  "size": [360, 360],
+  "loop": 10,
+  "data": {"night": {"type": "sleep", "goal": 8}, "pulse": {"type": "heart"}, "steps": {"type": "steps", "goal": 8000}, "sport": {"type": "workouts", "goal": 150}},
+  "let": {
+    "slept_on": "has(night.value) && night.value > 0",
+    "mins": "round(night.value * 60)",
+    "H": "floor(mins / 60)",
+    "M": "mins % 60",
+    "slept": "'' + H + ' h' + (M > 0 ? ' ' + M + ' min' : '')",
+    "beats": "has(pulse.value) && pulse.value > 0",
+    "bpm": "beats ? clamp(pulse.value, 30, 230) : 60",
+    "walked": "has(steps.value)",
+    "far": "clamp(steps_shown / (has(steps.goal) ? max(steps.goal, 1) : 8000), 0, 1)",
+    "on": "slept_on",
+    "staged": "has(night.stages) && len(night.stages) > 1",
+    "n": "len(night.history)",
+    "moved": "has(sport.value) && (sport.value > 0 || has(sport.items[0]))",
+    "done": "clamp(sport_shown / (has(sport.goal) ? max(sport.goal, 1) : 150), 0, 1)",
+    "u": "fract(t * bpm / 60)",
+    "beat": "0.06 * pulse(clamp(u / 0.3, 0, 1)) + 0.03 * pulse(clamp((u - 0.32) / 0.26, 0, 1))",
+    "a": "dark ? '@primary200' : '@primary600'",
+    "onA": "dark ? '@primary900' : '@primary50'",
+    "aSoft": "dark ? '@primary400' : '@primary400'",
+    "aLine": "dark ? '@primary700' : '@primary200'",
+    "b": "dark ? '@third800' : '@third100'",
+    "b2": "dark ? '@third200' : '@third600'",
+    "onB": "dark ? '@third50' : '@third900'",
+    "onB2": "dark ? '@third900' : '@third50'",
+    "c": "dark ? '@neutral800' : '@neutral50'",
+    "onC": "dark ? '@neutral50' : '@neutral900'",
+    "cLine": "dark ? '@neutral600' : '@neutral200'",
+    "d": "dark ? '@primary800' : '@primary100'",
+    "onD": "dark ? '@primary50' : '@primary900'",
+    "heart": "'M0 50 C-14 39 -53 16 -53 -16 C-53 -35 -39 -46 -26 -46 C-14 -46 -5 -42 0 -35 C5 -42 14 -46 26 -46 C39 -46 53 -35 53 -16 C53 16 14 39 0 50 Z'",
+    "dLine": "dark ? '@primary600' : '@primary300'"
+  },
+  "draw": [
+    {"type": "rect", "x": 8, "y": 8, "width": 222, "height": 164, "rx": 50, "fill": "{a}"},
+    {"type": "icon", "name": "moon", "cx": 40, "cy": 43, "size": 24, "fill": "{onA}"},
+    {"type": "text", "x": 60, "y": 48.5, "text": "Last night", "size": 15, "weight": 700, "fill": "{onA}"},
+    {"type": "text", "x": 30, "y": 96, "text": "{slept}", "size": 36, "weight": 800, "fill": "{onA}", "maxWidth": 180, "if": "on"},
+    {"type": "text", "x": 30, "y": 96, "text": "No sleep yet", "size": 28, "weight": 800, "fill": "{onA}", "maxWidth": 180, "if": "!on"},
+    {
+      "type": "repeat",
+      "over": "night.stages",
+      "as": "s",
+      "count": 40,
+      "draw": [
+        {
+          "type": "rect",
+          "x": "30 + 178 * s.from",
+          "y": "132 - (s.stage == 'deep' ? 15 : (s.stage == 'light' ? 9 : (s.stage == 'rem' ? 9 : 2.5)))",
+          "width": "max(178 * (s.to - s.from) - 1.6, 1.2)",
+          "height": "s.stage == 'deep' ? 30 : (s.stage == 'awake' ? 5 : 18)",
+          "rx": "min(4, 89 * (s.to - s.from))",
+          "fill": "{s.stage == 'deep' ? onA : (s.stage == 'rem' ? aLine : (s.stage == 'light' ? aSoft : aSoft))}"
+        }
+      ],
+      "if": "staged"
+    },
+    {
+      "type": "repeat",
+      "count": 7,
+      "draw": [
+        {
+          "type": "rect",
+          "x": "30 + i * 26",
+          "y": "152 - (night.history[i + n - 7] > 0 ? clamp(night.history[i + n - 7], 1, 11) * 3.4 : 5)",
+          "width": 20,
+          "height": "night.history[i + n - 7] > 0 ? clamp(night.history[i + n - 7], 1, 11) * 3.4 : 5",
+          "rx": "night.history[i + n - 7] > 0 ? 7 : 2.5",
+          "fill": "{i == 6 ? onA : aSoft}"
+        }
+      ],
+      "if": "on && !staged"
+    },
+    {"type": "repeat", "count": 7, "draw": [{"type": "rect", "x": "30 + i * 26", "y": 147, "width": 20, "height": 5, "rx": 2.5, "fill": "{aSoft}"}], "if": "!on"},
+    {"type": "rect", "x": 238, "y": 8, "width": 114, "height": 164, "rx": 50, "fill": "{b}"},
+    {
+      "type": "group",
+      "draw": [
+        {"type": "path", "d": "{heart}", "fill": "{b2}", "scale": "0.9 + beat"},
+        {"type": "text", "x": 0, "y": 11, "text": "{pulse.value|0}", "size": 40, "weight": 800, "fill": "{onB2}", "anchor": "middle", "if": "beats"},
+        {"type": "text", "x": 0, "y": -4, "text": "No", "size": 17, "weight": 800, "fill": "{onB2}", "anchor": "middle", "if": "!beats"},
+        {"type": "text", "x": 0, "y": 14, "text": "pulse yet", "size": 14, "weight": 800, "fill": "{onB2}", "anchor": "middle", "if": "!beats"}
+      ],
+      "translate": [295, 74]
+    },
+    {"type": "text", "x": 295, "y": 140, "text": "bpm", "size": 15, "weight": 700, "fill": "{onB}", "anchor": "middle", "if": "beats"},
+    {"type": "text", "x": 295, "y": 156, "text": "resting {pulse.resting|0}", "size": 13, "weight": 600, "fill": "{onB}", "anchor": "middle", "if": "has(pulse.resting)"},
+    {"type": "text", "x": 295, "y": 144, "text": "Heart", "size": 15, "weight": 700, "fill": "{onB}", "anchor": "middle", "if": "!beats"},
+    {"type": "circle", "cx": 94, "cy": 266, "r": 86, "fill": "{c}"},
+    {"type": "arc", "cx": 94, "cy": 266, "r": 72, "from": 0, "sweep": 359.9, "stroke": "{cLine}", "strokeWidth": 11},
+    {"type": "arc", "cx": 94, "cy": 266, "r": 72, "from": 0, "sweep": "max(359.9 * far, 0.1)", "stroke": "{a}", "strokeWidth": 11, "cap": "round", "if": "walked && far > 0"},
+    {"type": "icon", "name": "steps", "cx": 94, "cy": 232, "size": 24, "fill": "{onC}"},
+    {"type": "text", "x": 94, "y": 280, "text": "{steps.value|#,##0}", "size": 33, "weight": 800, "fill": "{onC}", "anchor": "middle", "maxWidth": 112, "if": "walked"},
+    {"type": "text", "x": 94, "y": 300, "text": "steps", "size": 14, "weight": 700, "fill": "{onC}", "anchor": "middle", "if": "walked"},
+    {"type": "text", "x": 94, "y": 272, "text": "No steps", "size": 20, "weight": 800, "fill": "{onC}", "anchor": "middle", "if": "!walked"},
+    {"type": "text", "x": 94, "y": 292, "text": "yet", "size": 16, "weight": 700, "fill": "{onC}", "anchor": "middle", "if": "!walked"},
+    {"type": "flower", "cx": 269, "cy": 266, "r": 89, "petals": 12, "depth": 0.07, "fill": "{d}", "rotate": "t * 3"},
+    {"type": "icon", "name": "{has(sport.items[0].icon) ? sport.items[0].icon : 'run'}", "cx": 269, "cy": 223, "size": 30, "fill": "{onD}"},
+    {"type": "text", "x": 269, "y": 281, "text": "{sport.value|0}", "size": 44, "weight": 800, "fill": "{onD}", "anchor": "middle", "maxWidth": 110, "if": "moved"},
+    {"type": "text", "x": 269, "y": 301, "text": "min of sport", "size": 14, "weight": 700, "fill": "{onD}", "anchor": "middle", "if": "moved"},
+    {"type": "text", "x": 269, "y": 270, "text": "No sport", "size": 20, "weight": 800, "fill": "{onD}", "anchor": "middle", "if": "!moved"},
+    {"type": "text", "x": 269, "y": 290, "text": "yet", "size": 16, "weight": 700, "fill": "{onD}", "anchor": "middle", "if": "!moved"},
+    {"type": "rect", "x": 234, "y": 313, "width": 70, "height": 7, "rx": 3.5, "fill": "{dLine}"},
+    {"type": "rect", "x": 234, "y": 313, "width": "max(70 * done, 7)", "height": 7, "rx": 3.5, "fill": "{a}", "if": "moved"}
+  ]
+}

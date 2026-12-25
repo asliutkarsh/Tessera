@@ -2,6 +2,7 @@ import { gsap } from 'gsap'
 import { Flip } from 'gsap/Flip'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { themes as names, widgets } from 'virtual:gallery'
+import { load } from './designs.js'
 import { lively, Tile } from './tile.js'
 
 gsap.registerPlugin(Flip)
@@ -21,7 +22,7 @@ export function gallery(section) {
     if (figures.has(widget.id)) return figures.get(widget.id)
     const element = document.createElement('figure')
     element.className = widget.width < 300 ? 'small' : widget.height < 300 ? 'wide' : 'large'
-    const tile = new Tile({ id: widget.id, label: `${widget.name}: ${widget.words.join(', ')}` })
+    const tile = new Tile({ read: () => load(widget.id), label: `${widget.name}: ${widget.words.join(', ')}` })
     tile.element.style.aspectRatio = `${widget.width} / ${widget.height}`
     tile.element.style.setProperty('--round', `${(24 / widget.width) * 100}% / ${(24 / widget.height) * 100}%`)
     const caption = document.createElement('figcaption')

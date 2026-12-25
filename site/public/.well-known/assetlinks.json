@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.tessera.app",
+      "sha256_cert_fingerprints": ["3F:C6:3A:DC:A9:DA:13:37:1A:4B:90:AE:A3:6A:87:5F:3D:FD:8D:15:BF:4F:E5:F7:D1:12:A1:90:AF:5E:5A:14"]
+    }
+  }
+]

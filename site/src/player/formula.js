@@ -10,6 +10,12 @@ const NUMBER = /(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/y
 const NAME = /[A-Za-z_$][A-Za-z0-9_]*/y
 
 export const MISSING = '–'
+/** The same limits as in the app. A drawing can come from anybody, and must not keep the page busy. */
+const MAX_DEPTH = 100
+const MAX_PARTS = 400
+/** Two texts that are put together again and again double every time. */
+const MAX_TEXT = 5000
+const MAX_ENTRIES = 1000
 
 const finite = (x) => (Number.isFinite(x) ? x : 0)
 export const number = (value) => {
@@ -65,7 +71,7 @@ const MATHS = {
 }
 
 function overList(name, list, key) {
-  const numbers = (Array.isArray(list) ? list : [])
+  const numbers = (Array.isArray(list) ? list.slice(0, MAX_ENTRIES) : [])
     .map((entry) => (key === undefined ? entry : entry?.[key]))
     .filter((x) => typeof x === 'number' || typeof x === 'string')
     .map(number)
@@ -82,17 +88,21 @@ class Parser {
     this.text = text
     this.functions = functions
     this.at = 0
+    this.parts = 0
+    this.depth = 0
+    /** How much there is to work out, where a list counts for more. */
+    this.work = 0
   }
 
   parse() {
     const node = this.choice()
     this.space()
     if (this.at < this.text.length) this.fail()
-    return node
+    return Object.assign(node, { work: this.work + this.parts })
   }
 
   fail() {
-    throw new Error(`There is a mistake in the formula "${this.text}" at ${this.at}`)
+    throw new Error(`There is a mistake in the formula "${this.text.slice(0, 80)}" at ${this.at}`)
   }
 
   space() {
@@ -118,6 +128,13 @@ class Parser {
   }
 
   choice() {
+    if (++this.depth > MAX_DEPTH) this.fail()
+    const node = this.choose()
+    this.depth--
+    return node
+  }
+
+  choose() {
     const condition = this.binary(0)
     if (!this.take('?')) return condition
     const yes = this.choice()
@@ -141,6 +158,7 @@ class Parser {
   }
 
   unary() {
+    if (++this.parts > MAX_PARTS) this.fail()
     if (this.take('-')) return this.call('-', [literal(0), this.unary()])
     if (this.take('+')) return this.unary()
     if (this.take('!')) return this.call('!', [this.unary()])
@@ -148,7 +166,7 @@ class Parser {
   }
 
   member(node) {
-    for (;;) {
+    for (;; this.work++) {
       if (this.take('.')) {
         this.space()
         node = member(node, literal(this.match(NAME) ?? this.fail()))
@@ -179,7 +197,7 @@ class Parser {
     }
     if (/[\d.]/.test(char)) return literal(Number(this.match(NUMBER) ?? this.fail()))
     const name = this.match(NAME) ?? this.fail()
-    if (!this.take('(')) return name in CONSTANTS ? literal(CONSTANTS[name]) : variable(name)
+    if (!this.take('(')) return Object.hasOwn(CONSTANTS, name) ? literal(CONSTANTS[name]) : variable(name)
     const list = []
     if (!this.take(')')) {
       do list.push(this.choice())
@@ -192,7 +210,7 @@ class Parser {
   call(name, list) {
     const all = { known: (scope) => list.every((it) => it.known(scope)), moves: (scope) => list.some((it) => it.moves(scope)) }
     const own = this.functions[`${name}/${list.length}`]
-    if (own) return { known: () => true, moves: () => name === 'until' || name === 'clock', of: (scope) => own(...list.map((it) => it.of(scope))) }
+    if (own) return { known: () => true, moves: () => name === 'until' || name === 'since' || name === 'clock', of: (scope) => own(...list.map((it) => it.of(scope))) }
     if (name === 'has' && list.length === 1) return { known: () => true, moves: () => false, of: (scope) => truth(list[0].of(scope) !== undefined) }
     if (name === 'len') return { known: () => true, moves: () => false, of: (scope) => size(list[0].of(scope)) }
     if (name === 'rnd') {
@@ -205,6 +223,7 @@ class Parser {
     const [count, maths] = MATHS[name] ?? [0]
     const numbers = maths && count === list.length ? this.numbers(maths, list) : null
     if (LISTS.has(name) && list.length <= 2) {
+      this.work += 50
       const plain = (scope) => {
         const first = list[0].of(scope)
         if (typeof first === 'object' || (first === undefined && (list.length === 1 || typeof list[1].of(scope) === 'string'))) return overList(name, first, list[1]?.of(scope))
@@ -222,7 +241,7 @@ class Parser {
         const b = right.of(scope)
         if (typeof a !== 'string' && typeof b !== 'string') return maths(number(a), number(b))
         const text = (value, node) => (typeof value === 'string' ? value : typeof value === 'number' && node.known(scope) ? String(value) : name === '+' ? MISSING : '')
-        if (name === '+') return text(a, left) + text(b, right)
+        if (name === '+') return (text(a, left) + text(b, right)).slice(0, MAX_TEXT)
         return truth((text(a, left) === text(b, right)) === (name === '=='))
       },
     }
@@ -265,7 +284,7 @@ const member = (of, key) => ({
 /** A name that stands for something that is worked out, but only once in a frame. */
 export class Named {
   constructor(frame, node, scope) {
-    Object.assign(this, { frame, node, scope, last: -1, value: undefined, moving: undefined })
+    Object.assign(this, { frame, node, scope, last: -1, value: undefined, asked: -1, isKnown: false, moving: undefined })
   }
 
   of() {
@@ -277,7 +296,11 @@ export class Named {
   }
 
   known() {
-    return this.node.known(this.scope)
+    if (this.asked !== this.frame.number) {
+      this.isKnown = this.node.known(this.scope)
+      this.asked = this.frame.number
+    }
+    return this.isKnown
   }
 
   moves() {

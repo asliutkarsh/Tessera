@@ -314,6 +314,9 @@ class MotionPainterTest {
         assertEquals(listOf("10"), document(widget("""{ "type": "text", "text": "{ceil(until('2027-03-14') / 86400)}" }"""), still = 0.0).texts)
         assertEquals("a date that has passed stays at 0", listOf("0"), text("{until('2020-01-01')}"))
         assertTrue(document(widget("""{ "type": "text", "text": "{ceil(until('2027-03-14') / 86400)}" }""")).lines.any { it.startsWith("TimeAttribute") || "TIME_FROM_NOW" in it })
+        assertEquals("the other way round", listOf("5"), document(widget("""{ "type": "text", "text": "{floor(since('2027-02-27') / 86400)}" }"""), still = 0.0).texts)
+        assertEquals("what is still to come has not begun", listOf("0"), text("{since('2099-01-01')}"))
+        assertTrue(document(widget("""{ "type": "text", "text": "{floor(since('2027-02-27') / 86400)}" }""")).lines.any { it.startsWith("TimeAttribute") || "TIME_FROM_NOW" in it })
         assertEquals("nobody lives that long", emptyList<Problem>(), problems("""{ "type": "text", "text": "{until('+999999999-01-01')|0}" }"""))
     }
 
@@ -486,6 +489,19 @@ class MotionPainterTest {
         survives(widget("""{ "type": "repeat", "count": -5, "draw": [ $circle ] }""", """{ "type": "repeat", "count": "0 / 0", "draw": [ $circle ] }"""))
     }
 
+    @Test fun `text that doubles, and more names and places to tap than anybody needs`() {
+        val doubling = (1..60).joinToString { """"a$it": "a${it - 1} + a${it - 1}"""" }
+        assertTrue("This text is too long" in survives("""{ "size": [100, 100], "let": { "a0": "'0123456789'", $doubling }, "draw": [ $circle ] }"""))
+        val joined = """{ "type": "text", "text": "${"{a}".repeat(20_000)}" }"""
+        for (text in listOf(joined, joined.replace("\"{a}", "\"{time.seconds}{a}"), joined.replace("\"text\", \"text\"", "\"path\", \"d\"")))
+            assertEquals(listOf("This text is too long"), survives("""{ "size": [100, 100], "let": { "a": "'${"x".repeat(20_000)}'" }, "draw": [ $text ] }"""))
+        assertEquals(listOf("There are more than 500 names"), survives("""{ "size": [100, 100], "let": { ${(1..9_000).joinToString { """"a$it": 1""" }} }, "draw": [ $circle ] }"""))
+        val taps = List(5_000) { """{ "do": "refresh", "count": 40 }""" }.joinToString()
+        val many = """{ "size": [100, 100], "draw": [ $circle ], "taps": [ $taps ] }"""
+        assertTrue("places to tap" in survives(many).single())
+        assertTrue(paint(many).taps.size <= 80)
+    }
+
     @Test fun `more movement than the player can hold is left out, and still text on top is not`() {
         val busy = """{ "type": "repeat", "count": 200, "draw": [ { "type": "circle", "cx": "sin(t + i) * 5 + cos(t * i)", "cy": "cos(t + i) * 5 + sin(t * i)", "r": "2 + sin(t * 3 + i) * cos(t + i) * sin(t - i)", "fill": "#FFFFFF" } ] }"""
         val drawing = paint(widget(busy, busy.replace("t * 3", "t * 4"), """{ "type": "text", "text": "On top", "fill": "#FFFFFF" }"""))
@@ -631,5 +647,17 @@ class MotionPainterTest {
                 for (apart in listOf(false, true)) Document(MotionPainter(motion, Drawings.stage(motion, clocksApart = apart)).paint().bytes)
             }
         }
+    }
+
+    @Test fun `sums over very long lists do not keep the phone busy`() {
+        val sums = List(100) { "sum(x.n)" }.joinToString(" + ")
+        val drawing = """{ "size": [100, 100], "data": { "x": { "type": "rest", "url": "https://a.example/" } }, "draw": [
+            { "type": "repeat", "count": 200, "draw": [{ "type": "circle", "cx": "$sums", "cy": "$sums", "r": 5, "fill": "#ffffff" }] }] }"""
+        val numbers = kotlinx.serialization.json.JsonArray(List(100_000) { kotlinx.serialization.json.JsonPrimitive(1) })
+        val motion = (Motion.parse(drawing) as Parsed.Right).motion
+        val start = System.nanoTime()
+        val painted = MotionPainter(motion, Stage(100f, 100f, java.time.ZonedDateTime.now(), java.util.Locale.US, { text, size, _, _, _ -> text.length * size }, mapOf("x" to kotlinx.serialization.json.buildJsonObject { put("n", numbers) }))).paint()
+        assertTrue("${painted.problems}", painted.problems.single().message.startsWith("There is too much to work out"))
+        assertTrue("It took ${(System.nanoTime() - start) / 1_000_000} ms", System.nanoTime() - start < 5_000_000_000)
     }
 }

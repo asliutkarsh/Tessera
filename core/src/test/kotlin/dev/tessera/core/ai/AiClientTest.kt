@@ -10,6 +10,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.JsonPrimitive
 import mockwebserver3.MockResponse
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -278,6 +279,85 @@ class AiClientTest {
         assertTrue("Add a key" in failure(connection(AiProvider.ANTHROPIC, key = " ")).message!!)
         assertEquals(0, internet.server.requestCount)
         assertFalse(KEY in connection(AiProvider.ANTHROPIC).toString())
+    }
+
+    @Test fun `every provider gets a picture in its own way, before the words`() {
+        val picture = byteArrayOf(-1, -40, -1, 0)
+        fun sent(connection: AiConnection, answer: String): String {
+            internet.answer(answer)
+            assertEquals("Hi", runBlocking { client.ask(connection, "Be brief", "Hello", picture = picture) })
+            return internet.request().text
+        }
+        val chat = """[{"role":"system","content":"Be brief"},{"role":"user","content":[{"type":"image_url","image_url":{"url":"data:image/jpeg;base64,/9j/AA=="}},{"type":"text","text":"Hello"}]}]"""
+        assertEquals("""{"model":"some-model","messages":$chat,"stream":true}""", sent(connection(AiProvider.OPENCODE), events(CHAT)))
+        assertEquals("""{"model":"some-model","messages":$chat,"stream":true}""", sent(connection(AiProvider.AZURE, endpoint = "acme.openai.azure.com"), events(CHAT)))
+
+        val claude = """[{"role":"user","content":[{"type":"image","source":{"type":"base64","media_type":"image/jpeg","data":"/9j/AA=="}},{"type":"text","text":"Hello"}]}]"""
+        assertEquals(
+            """{"model":"claude-opus-5-6","max_tokens":48000,"system":"Be brief","messages":$claude,"fallbacks":"default","stream":true}""",
+            sent(connection(AiProvider.ANTHROPIC, "claude-opus-5-6"), claude("Hi")),
+        )
+        assertTrue(claude in sent(connection(AiProvider.AZURE, endpoint = "https://acme.services.ai.azure.com/anthropic"), claude("Hi")))
+
+        val response = events("""{"type":"response.output_text.delta","delta":"Hi"}""", """{"type":"response.completed"}""")
+        val input = """[{"role":"user","content":[{"type":"input_image","image_url":"data:image/jpeg;base64,/9j/AA=="},{"type":"input_text","text":"Hello"}]}]"""
+        val openAi = """{"model":"some-model","instructions":"Be brief","input":$input,"store":false,"stream":true}"""
+        assertEquals(openAi, sent(connection(AiProvider.OPENAI), response))
+        assertEquals(openAi, sent(connection(AiProvider.CHATGPT, key = session().encode()), response))
+
+        assertEquals(
+            """{"systemInstruction":{"parts":[{"text":"Be brief"}]},"contents":[{"role":"user","parts":[{"inlineData":{"mimeType":"image/jpeg","data":"/9j/AA=="}},{"text":"Hello"}]}]}""",
+            sent(connection(AiProvider.GEMINI), events("""{"candidates":[{"content":{"parts":[{"text":"Hi"}]},"finishReason":"STOP"}]}""")),
+        )
+    }
+
+    @Test fun `a model that cannot look at pictures is recognised, however its provider says so`() {
+        fun messageFor(message: String, status: Int = 400, more: String = "", provider: AiProvider = AiProvider.OPENCODE): String {
+            internet.answer("""{"error":{"message":${JsonPrimitive(message)}$more}}""", status)
+            return failure(connection(provider, key = if (provider == AiProvider.CHATGPT) session().encode() else KEY)).message!!
+        }
+        val cannot = "This model cannot look at pictures. Pick another one in the settings."
+        listOf(
+            "Invalid content type. image_url is only supported by certain models.",
+            "'claude-haiku-3-5' does not support image input.",
+            "Image input modality is not enabled for models/gemma-3",
+            "The model glm-5.3 doesn't support images",
+            "Failed to deserialize the JSON body into the target type: messages[1]: unknown variant `image_url`, expected `text` at line 1 column 9",
+            "Input should be a valid string: messages.1.content must be a string",
+            "At most 0 image(s) may be provided in one request.",
+            "some-model is not a multimodal model",
+            "Invalid value: 'input_image'. Supported values are: 'input_text'.",
+        ).forEach { assertEquals(it, cannot, messageFor(it)) }
+        assertEquals(cannot, messageFor("No endpoints found that support image input", 404))
+        assertEquals(cannot, messageFor("Unsupported capability", more = ""","code":"subscription_sharing_unsupported_capability","param":"input[0].content[0].image_url"""", provider = AiProvider.CHATGPT))
+
+        internet.answer(events("""{"error":{"message":"This model does not support images"}}"""))
+        assertEquals("also in the middle of a stream", cannot, failure(connection(AiProvider.OPENCODE)).message)
+
+        internet.answer("""{"error":{"message":"The model `gpt-image-2` is not supported with this API."}}""", 400)
+        assertTrue("could not answer" in failure(connection(AiProvider.OPENAI, "gpt-image-2")).message!!)
+        assertTrue("other mistakes keep their own words", "could not answer" in messageFor("Unrecognized request argument supplied: fallbacks"))
+        assertTrue("did not accept the key" in messageFor("Images are not supported without a key", 401))
+        assertTrue("no model called" in messageFor("The model `some-model` does not exist", 404))
+    }
+
+    @Test fun `OpenCode says which models take pictures`() = runBlocking {
+        val list = """{"data":[
+            {"id":"words","type":"chat","modalities":{"input":["text"]}},
+            {"id":"pictures","type":"chat","modalities":{"input":["text","image/jpeg"]}},
+            {"id":"unknown","type":"chat"}
+        ]}"""
+        internet.answer(list)
+        assertEquals(
+            listOf(AiModel("words", "words", "Cannot look at pictures", canLook = false), AiModel("pictures", "pictures", canLook = true), AiModel("unknown", "unknown")),
+            client.models(connection(AiProvider.OPENCODE)),
+        )
+        internet.answer(list)
+        assertEquals(false, client.canLook(connection(AiProvider.OPENCODE_GO, "words")))
+        internet.answer("", 500)
+        assertNull("then the request itself has to show it", client.canLook(connection(AiProvider.OPENCODE, "words")))
+        assertNull(client.canLook(connection(AiProvider.GEMINI)))
+        assertEquals("only where the list says it", 3, internet.addresses.size)
     }
 
     @Test fun `redirects are not followed, because the key would go along`() {

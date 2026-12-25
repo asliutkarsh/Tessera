@@ -76,6 +76,40 @@ data class StepsSource(val goal: Double = 8000.0) : Source
 @SerialName("calendar")
 data class CalendarSource(val days: Int = 2) : Source
 
+/**
+ * What is playing now, from whichever app plays it. Read as `{ title, artist, album, app, cover, playing, passed, total }`, in seconds.
+ * While it plays there are also `start` and `end`, in milliseconds as if at normal speed, and `speed` if that is another one.
+ * There is no title while nothing plays. An add-on reads it, because it takes a permission that few people want to give.
+ */
+@Serializable
+@SerialName("music")
+data object MusicSource : Source
+
+/** What a watch, a ring or an app has written into Health Connect. What nobody measured is not there. */
+@Serializable
+sealed interface HealthSource : Source
+
+/**
+ * The last night, in hours. Has the shape of a daily counter without a streak, and
+ * `{ start, end, deep, rem, light, awake, stages: [{ stage, from, to }] }`, where a stage runs from 0 to 1 of the night.
+ */
+@Serializable
+@SerialName("sleep")
+data class SleepSource(val goal: Double = 8.0) : HealthSource
+
+/** Beats per minute, read as `{ value, time, low, high, average, resting, hours: [{ time, low, high, average }] }`. All but the first two are about today. */
+@Serializable
+@SerialName("heart")
+data object HeartSource : HealthSource
+
+/**
+ * Sport, in minutes. `value` and `goal` are about the week, `history` has the last 7 days, and with it come
+ * `{ count, items: [{ title, icon, start, end, minutes, distance, calories }] }`, the last one first.
+ */
+@Serializable
+@SerialName("workouts")
+data class WorkoutsSource(val goal: Double = 150.0) : HealthSource
+
 /** Something that belongs to one widget, because the person says it there or sets it going. See [Own] for the shape of the data. */
 @Serializable
 sealed interface OwnSource : Source

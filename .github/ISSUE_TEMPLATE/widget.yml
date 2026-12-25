@@ -1,0 +1,32 @@
+name: Publish a widget
+description: Give a widget you made to everybody. It goes to the community page
+title: "Widget: "
+labels: [widget]
+body:
+  - type: markdown
+    attributes:
+      value: In Tessera, open your widget, choose Share and then Publish to the community. That fills in this form for you.
+  - type: textarea
+    id: link
+    attributes:
+      label: Link to your widget
+      description: It is long, because the whole widget is in it. If it is not here yet, the app has copied it, so just paste it.
+      placeholder: https://tessera-5hf.pages.dev/w/#…
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: Anything to say about it?
+      description: For whoever looks at it. It is not shown in the community.
+  - type: checkboxes
+    id: agreed
+    attributes:
+      label: Before you send it
+      options:
+        - label: I made this widget, or had an AI draw it for me. It copies nobody else's work.
+          required: true
+        - label: It has nothing private in it, such as names, addresses, phone numbers or keys.
+          required: true
+        - label: Everybody may use, change and pass it on under the [licence of this project](https://github.com/asliutkarsh/Tessera/blob/main/LICENSE), the Apache License 2.0. My GitHub name is shown with it.
+          required: true

@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -29,6 +30,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
@@ -87,7 +89,8 @@ class ScreensTest {
         rule.onNodeWithContentDescription("Create").assertIsNotEnabled()
         rule.onNodeWithText("Sleepy cat battery").performClick()
         rule.onNodeWithContentDescription("Create").assertIsEnabled()
-        rule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Water"))
+        // The list is there a moment later than the rest.
+        rule.waitUntil(30_000) { runCatching { rule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Water")) }.isSuccess }
         capture("home-further")
         rule.onNodeWithText("Water").performClick()
         waitForText("Add to home screen")
@@ -127,6 +130,7 @@ class ScreensTest {
 
     @Test @Config(qualifiers = "w411dp-h891dp-night-xhdpi") fun `a weather widget in the dark`() {
         waitForText("What should your widget show?")
+        waitForText("Ready to use, or to change")
         rule.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("Mumbai harbour"))
         capture("home-dark")
         rule.onNodeWithText("Mumbai harbour").performClick()
@@ -151,6 +155,8 @@ class ScreensTest {
         waitForText("Fish tank clock")
         rule.onAllNodesWithText("Mumbai harbour").assertCountEquals(0)
         capture("gallery-search")
+        rule.onNodeWithContentDescription("Search widgets").performImeAction()
+        rule.onNodeWithContentDescription("Search widgets").assertIsNotFocused()
         rule.onNodeWithContentDescription("Search widgets").performTextInput(" xylophone")
         waitForText("There is no such widget yet", substring = true)
         rule.onNodeWithContentDescription("Close the search").performClick()
@@ -163,7 +169,7 @@ class ScreensTest {
         waitForText("Pick at least two")
         rule.onAllNodesWithText("One pill for all").assertCountEquals(0)
         val list = rule.onAllNodes(hasScrollAction()).onFirst()
-        list.performScrollToNode(hasText("Halftone dial"))
+        rule.waitUntil(30_000) { runCatching { list.performScrollToNode(hasText("Halftone dial")) }.isSuccess }
         rule.onNodeWithText("Two inks").performClick()
         rule.onNodeWithText("Halftone dial").performClick()
         capture("stack")
@@ -245,6 +251,56 @@ class ScreensTest {
         capture("day-mine")
     }
 
+    @Test fun `what a tap opens can be picked`() {
+        val packages = shadowOf(org.robolectric.RuntimeEnvironment.getApplication().packageManager)
+        listOf("Forecast" to "a.weather", "Notes with a rather long name" to "c.notes").forEach { (name, address) ->
+            val activity = android.content.ComponentName(address, "$address.Main")
+            packages.addActivityIfNotPresent(activity).apply { nonLocalizedLabel = name }
+            for (category in listOfNotNull(android.content.Intent.CATEGORY_LAUNCHER, "android.intent.category.APP_WEATHER".takeIf { name == "Forecast" })) {
+                packages.addIntentFilterForActivity(activity, android.content.IntentFilter(android.content.Intent.ACTION_MAIN).apply { addCategory(category); addCategory(android.content.Intent.CATEGORY_DEFAULT) })
+            }
+        }
+        open("Weather frog")
+        rule.onNodeWithText("Tessera").performScrollTo().assertIsSelected()
+        capture("tap-usual")
+        rule.onNodeWithText("Weather app").performClick()
+        rule.waitUntil(30_000) { runCatching { rule.onNodeWithText("Weather app").assertIsSelected() }.isSuccess }
+        rule.onNodeWithText("Other app").performClick()
+        waitForText("Notes with a rather long name")
+        rule.onNodeWithText("Notes with a rather long name").performClick()
+        rule.onNodeWithText("Save").performClick()
+        rule.waitUntil(30_000) { runCatching { rule.onNodeWithText("Notes with a rather long name").assertIsSelected() }.isSuccess }
+        rule.onNodeWithText("Notes with a rather long name").performScrollTo()
+        capture("tap-other")
+        rule.onNodeWithText("Tessera").performClick()
+        rule.waitUntil(30_000) { runCatching { rule.onNodeWithText("Tessera").assertIsSelected() }.isSuccess }
+        rule.onNodeWithText("Other app").assertIsDisplayed()
+    }
+
+    @Test fun `a picture from another app is ready to be described`() {
+        waitForText("What should your widget show?")
+        capture("picture-none")
+        rule.onNodeWithContentDescription("Settings").performClick()
+        waitForText("AI providers")
+        val share = android.content.Intent(android.content.Intent.ACTION_SEND).setType("image/jpeg").putExtra(android.content.Intent.EXTRA_STREAM, OtherApp.photo())
+        rule.runOnUiThread { androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(rule.activity, share) }
+        waitForContent("Your picture")
+        rule.onNodeWithText("What should your widget show?").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Create").assertIsEnabled()
+        rule.onNodeWithContentDescription("Describe your widget").performTextInput("Like this, but with my battery")
+        capture("picture-shared")
+        rule.onNodeWithContentDescription("Remove the picture").performClick()
+        rule.onNodeWithText("Make it look like a picture").assertIsDisplayed()
+
+        open("Halftone dial")
+        capture("picture-change-none")
+        rule.runOnUiThread { model.addPicture(OtherApp.photo()) }
+        waitForContent("Your picture")
+        rule.onNodeWithContentDescription("Your picture").performScrollTo()
+        capture("picture-change")
+        rule.onNodeWithContentDescription("Change").assertIsEnabled()
+    }
+
     @Test fun `without an AI it asks which one to use`() {
         waitForText("What should your widget show?")
         rule.onNodeWithContentDescription("Describe your widget").performTextInput("A sleepy cat")
@@ -260,6 +316,54 @@ class ScreensTest {
         // The sheet has a window of its own, which cannot be captured, so this shows what is in it.
         rule.runOnUiThread { rule.activity.setContent { TesseraTheme { Box(Modifier.fillMaxSize(), Alignment.BottomCenter) { dev.tessera.app.ui.AiChoices(model, onConnect = {}) } } } }
         capture("ai-sheet")
+    }
+
+    @Test fun `a matching set appears one by one`() {
+        val graph = org.robolectric.RuntimeEnvironment.getApplication().graph
+        val gallery = dev.tessera.app.ui.Gallery(rule.activity)
+        val painter = SetPainter { gallery.json(mapOf("clock" to "fish", "weather" to "weather-frog", "battery" to "fox-tail", "calendar" to "meeting").getValue(it))!! }
+        val ai = dev.tessera.core.ai.AiClient(okhttp3.OkHttpClient.Builder().addInterceptor(painter).build(), graph.aiAccounts::saveCredential)
+        val writer = dev.tessera.core.ai.MotionWriter(ai, { dev.tessera.core.FetchResult.Success("{}".encodeToByteArray()) }, graph.stages.ruler) { graph.stages.locale }
+        val sets = dev.tessera.app.ui.SetModel(rule.activity.application, graph.store, dev.tessera.core.ai.SetWriter(ai, writer), graph.aiAccounts, graph.home, androidx.lifecycle.SavedStateHandle())
+        rule.runOnUiThread { rule.activity.setContent { TesseraTheme { dev.tessera.app.ui.Screens(model, sets) } } }
+        waitForText("Make a matching set")
+        rule.onNodeWithText("Make a matching set").performClick()
+        waitForText("What should they look like?")
+        capture("set-empty")
+        waitForText("only one if you copy it", substring = true)
+        kotlinx.coroutines.runBlocking {
+            graph.aiAccounts.save(dev.tessera.core.ai.AiConnection(dev.tessera.core.ai.AiProvider.GEMINI, "not-a-real-key", "gemini-flash-latest"))
+        }
+        rule.onNodeWithText("Misty mountains").performClick()
+        rule.onNodeWithText("Make these 4 widgets").performScrollTo().assertIsNotEnabled()
+        rule.onNodeWithText("City for the weather").performScrollTo().performTextInput("Pune, India")
+        waitForText("5 requests to Gemini", substring = true)
+        capture("set-described")
+        painter.held = "weather"
+        rule.onNodeWithText("Make these 4 widgets").performScrollTo().performClick()
+        waitForText("Stop")
+        val list = { rule.onAllNodes(hasScrollAction()).onFirst() }
+        rule.waitUntil(30_000) { rule.waitForIdle(); sets.set.missing.size == 1 }
+        capture("set-drawing")
+        back()
+        waitForText("3 of 4 widgets are ready", substring = true)
+        capture("set-home")
+        rule.onNodeWithText("Being drawn", substring = true).performClick()
+        painter.goOn()
+        rule.waitUntil(30_000) { rule.waitForIdle(); sets.set.missing.isEmpty() && !sets.isWorking }
+        capture("set-done")
+        list().performScrollToNode(hasText("Make another set"))
+        rule.onNodeWithText("Warmer colours").performClick()
+        capture("set-done-further")
+        list().performScrollToNode(hasContentDescription("Add Fish tank clock to the home screen"))
+        rule.onNodeWithContentDescription("Add Fish tank clock to the home screen").assertIsDisplayed()
+        rule.onAllNodesWithText("Fish tank clock").onFirst().assertIsDisplayed()
+        rule.runOnUiThread { model.open(dev.tessera.app.ui.Subject(id = sets.set.members.first().id)) }
+        waitForText("Add to home screen")
+        back()
+        waitForContent("Add Fish tank clock to the home screen")
+        back()
+        waitForText("What should your widget show?")
     }
 
     @Test fun `it can be watched while it is drawn`() {

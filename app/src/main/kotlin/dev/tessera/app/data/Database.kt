@@ -77,7 +77,11 @@ abstract class WidgetDao {
     abstract suspend fun upsert(widget: SavedWidget)
 
     @Upsert
-    protected abstract suspend fun keep(version: SavedVersion)
+    abstract suspend fun keep(version: SavedVersion)
+
+    /** The oldest first. */
+    @Query("SELECT * FROM versions WHERE widgetId = :widgetId ORDER BY id")
+    abstract suspend fun versions(widgetId: String): List<SavedVersion>
 
     @Query("SELECT * FROM versions WHERE widgetId = :widgetId ORDER BY id DESC LIMIT 1")
     protected abstract suspend fun lastVersion(widgetId: String): SavedVersion?
@@ -131,7 +135,7 @@ abstract class WidgetDao {
         deleteAnswers(id)
     }
 
-    private companion object {
+    companion object {
         const val MAX_VERSIONS = 30
     }
 }
@@ -177,8 +181,15 @@ interface CountDao {
     @Query("SELECT * FROM counts WHERE id LIKE :widgetId || '/%'")
     suspend fun of(widgetId: String): List<StoredCount>
 
+    /** All periods of one of them. */
+    @Query("SELECT * FROM counts WHERE id = :id")
+    suspend fun periods(id: String): List<StoredCount>
+
     @Upsert
     suspend fun upsert(count: StoredCount)
+
+    @Upsert
+    suspend fun upsert(counts: List<StoredCount>)
 }
 
 @Dao
@@ -197,6 +208,9 @@ interface AnswerDao {
 
     @Upsert
     suspend fun upsert(answer: StoredAnswer)
+
+    @Upsert
+    suspend fun upsert(answers: List<StoredAnswer>)
 }
 
 @Dao

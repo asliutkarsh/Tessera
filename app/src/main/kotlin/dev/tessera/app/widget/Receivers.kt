@@ -21,6 +21,8 @@ import dev.tessera.app.graph
 import dev.tessera.app.ui.MainActivity
 import dev.tessera.app.work.RefreshWorker
 import dev.tessera.core.DeviceSource
+import dev.tessera.core.MusicSource
+import dev.tessera.core.motion.Control
 import dev.tessera.core.motion.Tap
 import dev.tessera.core.motion.readTaps
 import dev.tessera.core.motion.writeTaps
@@ -80,8 +82,9 @@ suspend fun perform(context: Context, widgetId: String, taps: List<Tap>): String
     if (controls.isEmpty()) return null
     val refused = controls.mapNotNull { graph.controls.switch(it.control) }.firstOrNull()
     // Other widgets may show the same.
-    graph.store.refresh(listOf(DeviceSource), force = true)
-    graph.store.placed { it is DeviceSource }.forEach { graph.home.updateAll(it) }
+    val changed = listOfNotNull(DeviceSource, MusicSource.takeIf { controls.any { it.control in listOf(Control.PLAY, Control.NEXT, Control.PREVIOUS) } })
+    graph.store.refresh(changed, force = true)
+    graph.store.placed { it in changed }.forEach { graph.home.updateAll(it) }
     return refused
 }
 

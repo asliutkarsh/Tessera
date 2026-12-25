@@ -1,0 +1,34 @@
+{
+  "name": "Cookie cover",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "song": { "type": "music" } },
+  "let": {
+    "panel": "dark ? '@second700' : '@second100'",
+    "ink": "dark ? '@second50' : '@second900'",
+    "rail": "dark ? '@second900' : '@second200'",
+    "key": "dark ? '@third200' : '@third600'",
+    "keyInk": "dark ? '@third900' : '@third50'",
+    "on": "song.playing",
+    "there": "has(song.title)",
+    "share": "song.total > 0 ? clamp(song_passed / max(song.total, 1), 0, 1) : 0",
+    "turn": "song_passed * 10 + (on ? sin(t * pi / 6) * 0.5 : 0)"
+  },
+  "draw": [
+    { "type": "group", "translate": [82, 82], "rotate": "turn", "draw": [
+      { "type": "flower", "cx": 0, "cy": 0, "r": 78, "petals": 9, "depth": 0.12, "fill": "{panel}" },
+      { "type": "group", "if": "has(song.cover)", "clip": { "type": "flower", "cx": 0, "cy": 0, "r": 69, "petals": 9, "depth": 0.12 }, "draw": [
+        { "type": "group", "rotate": "0 - turn", "draw": [ { "type": "image", "src": "song.cover", "x": -70, "y": -70, "width": 140, "height": 140 } ] }
+      ] }
+    ] },
+    { "type": "icon", "if": "!has(song.cover)", "name": "music", "cx": "there ? 82 : 75", "cy": "there ? 40 : 51", "size": "there ? 26 : 40", "fill": "{ink}" },
+    { "type": "text", "if": "there && !has(song.cover)", "x": 78, "y": 70, "anchor": "middle", "text": "{song.title}", "size": 16, "weight": 800, "fill": "{ink}", "maxWidth": 112, "lines": 3 },
+    { "type": "text", "if": "!there", "x": 74, "y": 91, "anchor": "middle", "text": "Nothing playing", "size": 15, "weight": 800, "fill": "{ink}", "maxWidth": 90, "lines": 2 },
+    { "type": "circle", "cx": 133, "cy": 133, "r": 34, "fill": "{panel}" },
+    { "type": "circle", "cx": 133, "cy": 133, "r": 28, "stroke": "{rail}", "strokeWidth": 5 },
+    { "type": "arc", "if": "share > 0", "cx": 133, "cy": 133, "r": 28, "from": 0, "sweep": "360 * share", "stroke": "{key}", "strokeWidth": 5, "cap": "round" },
+    { "type": "circle", "cx": 133, "cy": 133, "r": 21, "fill": "{key}" },
+    { "type": "icon", "name": "{on ? 'pause' : 'play'}", "cx": 133, "cy": 133, "size": 26, "fill": "{keyInk}" }
+  ],
+  "taps": [ { "do": "media:play", "label": "Play or pause" } ]
+}

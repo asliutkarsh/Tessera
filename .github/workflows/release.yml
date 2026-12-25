@@ -51,9 +51,9 @@ jobs:
           # No cache here: what ends up in a release should not depend on what an earlier run left behind.
 
       - name: Test
-        run: ./gradlew :core:test :app:testDebugUnitTest
+        run: ./gradlew :core:test :app:testDebugUnitTest :music:testDebugUnitTest
 
-      - name: Build the signed APK
+      - name: Build the signed APKs
         env:
           SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
@@ -68,21 +68,36 @@ jobs:
           printf '%s\n' "$SIGNING_KEY_BASE64" | sed '/^-----/d' | base64 --decode --ignore-garbage > "$RUNNER_TEMP/release.p12"
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=tessera\nkeyPassword=%s\n' \
             "$RUNNER_TEMP/release.p12" "$SIGNING_PASSWORD" "$SIGNING_PASSWORD" > "$TESSERA_SIGNING"
-          ./gradlew :app:assembleRelease --no-daemon --no-configuration-cache
+          ./gradlew :app:assembleRelease :music:assembleRelease --no-daemon --no-configuration-cache
           mkdir dist
           cp app/build/outputs/apk/release/app-release.apk "dist/tessera-$VERSION.apk"
+          cp music/build/outputs/apk/release/music-release.apk "dist/tessera-now-playing-$VERSION.apk"
 
-      - name: Check the signature
+      - name: Check the signatures
         run: |
-          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$apksigner" verify --print-certs "dist/tessera-$VERSION.apk" | tee certificate.txt
-          grep -q "SHA-256 digest: $(cat .github/signing-certificate.sha256)" certificate.txt \
-            || { echo "::error::This is not the key that earlier versions were signed with, so phones would refuse the update"; exit 1; }
-          cd dist && sha256sum "tessera-$VERSION.apk" > "tessera-$VERSION.apk.sha256"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for name in "tessera-$VERSION" "tessera-now-playing-$VERSION"; do
+            "$tools/apksigner" verify --print-certs "dist/$name.apk" > certificate.txt
+            cat certificate.txt
+            grep -q "SHA-256 digest: $(cat .github/signing-certificate.sha256)" certificate.txt \
+              || { echo "::error::$name has not the key that earlier versions were signed with, so phones would refuse it"; exit 1; }
+            (cd dist && sha256sum "$name.apk" > "$name.apk.sha256")
+          done
+          # Play Protect blocks such an app when it comes from a browser. Only the add-on may be one.
+          "$tools/aapt2" dump xmltree --file AndroidManifest.xml "dist/tessera-$VERSION.apk" > manifest.txt
+          if grep -q BIND_NOTIFICATION_LISTENER_SERVICE manifest.txt; then
+            echo "::error::Tessera itself must not have access to notifications"; exit 1
+          fi
 
       # The very file that people will install.
       - name: Scroll through the app
         run: .github/scroll.sh 37.2 "dist/tessera-$VERSION.apk" "$RUNNER_TEMP/pictures"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: scroll-test
+          path: ${{ runner.temp }}/pictures
+          if-no-files-found: ignore
 
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:

@@ -25,10 +25,10 @@ jobs:
             tasks: :core:test
             cache: core/build.gradle.kts
           - name: App tests
-            tasks: :app:testDebugUnitTest
-            cache: app/build.gradle.kts
+            tasks: :app:testDebugUnitTest :music:testDebugUnitTest
+            cache: "*/build.gradle.kts"
           - name: Lint and build
-            tasks: :app:lintDebug :app:assembleDebug
+            tasks: :app:lintDebug :music:lintDebug :app:assembleDebug :music:assembleDebug
             cache: "*/build.gradle.kts"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,7 +55,9 @@ jobs:
         if: matrix.name == 'Lint and build'
         with:
           name: tessera-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            music/build/outputs/apk/debug/music-debug.apk
           retention-days: 14
   # The app as it is released, shrunk, for the scroll test. Version 0.4.1 broke only there.
   apk:
@@ -124,3 +126,4 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - run: npm ci
       - run: npm run build
+      - run: node --test ../.github/community/community.test.mjs

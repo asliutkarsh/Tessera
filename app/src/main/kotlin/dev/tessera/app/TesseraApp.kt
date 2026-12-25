@@ -6,9 +6,12 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import androidx.room.Room
 import dev.tessera.app.data.AiAccounts
+import dev.tessera.app.data.Backups
 import dev.tessera.app.data.CalendarReader
 import dev.tessera.app.data.DeviceReader
+import dev.tessera.app.data.HealthReader
 import dev.tessera.app.data.KeystoreKey
+import dev.tessera.app.data.MusicReader
 import dev.tessera.app.data.PhotoShelf
 import dev.tessera.app.data.Sealer
 import dev.tessera.app.data.StepReader
@@ -68,10 +71,13 @@ class AppGraph(context: Context) {
         readDevice = device::read,
         readCalendar = CalendarReader(context)::read,
         readSteps = StepReader(context)::read,
+        readMusic = MusicReader(context)::read,
+        readHealth = HealthReader(context)::read,
         isOnline = device::isOnline,
     )
     val home = HomeWidgets(context, store, stages)
     val photos = PhotoShelf(context)
+    val backups = Backups(context, db)
 }
 
 val Context.graph: AppGraph get() = (applicationContext as TesseraApp).graph

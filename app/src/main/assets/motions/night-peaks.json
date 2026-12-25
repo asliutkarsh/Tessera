@@ -1,0 +1,177 @@
+{
+  "name": "Night peaks",
+  "size": [360, 170],
+  "loop": 12,
+  "data": {"night": {"type": "sleep", "goal": 8}},
+  "let": {
+    "on": "has(night.value) && night.value > 0",
+    "mins": "round(night.value * 60)",
+    "H": "floor(mins / 60)",
+    "M": "mins % 60",
+    "slept": "'' + H + ' h' + (M > 0 ? ' ' + M + ' min' : '')",
+    "ed": "365 * (year - 1970) + floor((year - 1969) / 4) - floor((year - 1901) / 100) + floor((year - 1601) / 400) + yearday - 1",
+    "staged": "has(night.stages) && len(night.stages) > 1",
+    "span": "has(night.start) ? (time(night.end, 'H') * 60 + time(night.end, 'm') * 1 - time(night.start, 'H') * 60 - time(night.start, 'm') * 1 + 1440) % 1440 : 0",
+    "first": "has(night.start) ? (60 - time(night.start, 'm')) % 60 : 0",
+    "sky": "dark ? '@primary900' : '@primary100'",
+    "ink": "dark ? '@primary50' : '@primary900'",
+    "deep": "dark ? '@primary300' : '@primary700'",
+    "rem": "dark ? '@third400' : '@third400'",
+    "light": "dark ? '@primary600' : '@primary300'",
+    "awake": "dark ? '@third200' : '@third800'",
+    "snow": "'@primary50'",
+    "ground": "dark ? '@primary800' : '@primary900'",
+    "far": "dark ? '@primary800' : '@primary200'",
+    "onGround": "'@primary50'",
+    "peak": "'M-50 0 L-7 -94 Q0 -106 7 -94 L50 0 Z'",
+    "cap": "'M-20.7 -64 L-7 -94 Q0 -106 7 -94 L20.7 -64 L11 -72 L4 -61 L-4 -71 L-12 -62 Z'"
+  },
+  "draw": [
+    {
+      "type": "group",
+      "draw": [
+        {"type": "rect", "x": -80, "y": -80, "width": 520, "height": 330, "rx": 0, "fill": "{sky}"},
+        {"type": "circle", "cx": "200 + 3 * sin(t * pi / 6)", "cy": 38, "r": 14, "fill": "{awake}", "if": "on"},
+        {"type": "circle", "cx": "206.5 + 3 * sin(t * pi / 6)", "cy": 33, "r": 12.5, "fill": "{sky}", "if": "on"},
+        {"type": "path", "d": "M-80 150 L-10 104 L30 128 L84 92 L140 130 L196 98 L244 126 L300 88 L350 122 L440 90 L440 170 L-80 170 Z", "fill": "{far}"},
+        {
+          "type": "group",
+          "draw": [{"type": "path", "d": "M-22 0 C-30 0 -30 -11 -21 -11 C-20 -20 -6 -21 -3 -13 C4 -18 13 -13 11 -7 C19 -8 20 0 13 0 Z", "fill": "{far}"}],
+          "translate": ["-40 + fract(t / 12) * 440", 90]
+        },
+        {
+          "type": "repeat",
+          "count": 4,
+          "draw": [
+            {
+              "type": "repeat",
+              "over": "night.stages",
+              "as": "s",
+              "count": 40,
+              "draw": [
+                {
+                  "type": "group",
+                  "draw": [
+                    {"type": "path", "d": "{peak}", "fill": "{s.stage == 'deep' ? deep : (s.stage == 'rem' ? rem : light)}"},
+                    {"type": "path", "d": "{cap}", "fill": "{snow}", "if": "s.stage == 'deep'"}
+                  ],
+                  "translate": ["24 + 312 * (s.from + s.to) / 2", 142],
+                  "scale": ["max(312 * (s.to - s.from) * 1.5, 12) / 100", "(s.stage == 'deep' ? 72 : (s.stage == 'rem' ? 52 : (s.stage == 'light' ? 34 : 20))) / 100 * (0.94 + 0.12 * rnd(i))"],
+                  "if": "s.stage != 'awake' && (s.stage == 'deep' ? 0 : (s.stage == 'rem' ? 1 : (s.stage == 'light' ? 2 : 3))) == k"
+                },
+                {
+                  "type": "group",
+                  "draw": [
+                    {"type": "path", "d": "M-9 0 L-1.5 -13 L1.5 -13 L9 0 Z", "fill": "{awake}", "stroke": "{awake}", "strokeWidth": 1.5, "join": "round"},
+                    {"type": "path", "d": "M-3 0.5 L0 -8 L3 0.5 Z", "fill": "{sky}"}
+                  ],
+                  "translate": ["24 + 312 * (s.from + s.to) / 2", 142],
+                  "if": "s.stage == 'awake' && k == 3"
+                }
+              ]
+            }
+          ],
+          "index": "k",
+          "if": "staged"
+        },
+        {
+          "type": "repeat",
+          "over": "night.history",
+          "as": "h",
+          "count": 7,
+          "draw": [
+            {
+              "type": "group",
+              "draw": [{"type": "path", "d": "{peak}", "fill": "{i == len(night.history) - 1 ? deep : light}"}, {"type": "path", "d": "{cap}", "fill": "{snow}", "if": "h >= 7"}],
+              "translate": ["46 + (i + 7 - len(night.history)) * 44.6", 142],
+              "scale": [0.62, "clamp(h, 1, 11) / 10 * 0.74"],
+              "if": "h > 0"
+            }
+          ],
+          "if": "on && !staged"
+        },
+        {"type": "rect", "x": -80, "y": 142, "width": 520, "height": 120, "rx": 0, "fill": "{ground}"},
+        {
+          "type": "repeat",
+          "over": "night.history",
+          "as": "h",
+          "count": 7,
+          "draw": [
+            {
+              "type": "text",
+              "x": "46 + (i + 7 - len(night.history)) * 44.6",
+              "y": 158,
+              "text": "{(ed + i + 1 - len(night.history)) * 86400 + 43200|EEE}",
+              "size": 12,
+              "weight": 600,
+              "fill": "{onGround}",
+              "anchor": "middle"
+            }
+          ],
+          "if": "on && !staged"
+        },
+        {
+          "type": "repeat",
+          "count": 14,
+          "draw": [{"type": "rect", "x": "23.2 + 312 * (first + 60 * i) / max(span, 1)", "y": 142, "width": 1.6, "height": 5, "rx": 0.8, "fill": "{light}", "if": "first + 60 * i < span"}],
+          "if": "staged"
+        },
+        {"type": "text", "x": 24, "y": 51, "text": "{slept}", "size": 31, "weight": 800, "fill": "{ink}", "maxWidth": 152, "if": "on"},
+        {
+          "type": "group",
+          "draw": [
+            {"type": "path", "d": "{peak}", "translate": [252, 30], "scale": [0.13, 0.11], "fill": "{deep}"},
+            {
+              "type": "text",
+              "x": 263,
+              "y": 30,
+              "text": "Deep {((round(night.deep * 60) >= 60 ? '' + floor(round(night.deep * 60) / 60) + ' h' : '') + (round(night.deep * 60) >= 60 && round(night.deep * 60) % 60 > 0 ? ' ' : '') + (round(night.deep * 60) < 60 || round(night.deep * 60) % 60 > 0 ? '' + (round(night.deep * 60) % 60) : '') + (round(night.deep * 60) < 60 ? ' min' : ''))}",
+              "size": 12,
+              "weight": 600,
+              "fill": "{ink}"
+            },
+            {"type": "path", "d": "{peak}", "translate": [252, 46], "scale": [0.13, 0.11], "fill": "{rem}"},
+            {
+              "type": "text",
+              "x": 263,
+              "y": 46,
+              "text": "REM {((round(night.rem * 60) >= 60 ? '' + floor(round(night.rem * 60) / 60) + ' h' : '') + (round(night.rem * 60) >= 60 && round(night.rem * 60) % 60 > 0 ? ' ' : '') + (round(night.rem * 60) < 60 || round(night.rem * 60) % 60 > 0 ? '' + (round(night.rem * 60) % 60) : '') + (round(night.rem * 60) < 60 ? ' min' : ''))}",
+              "size": 12,
+              "weight": 600,
+              "fill": "{ink}"
+            },
+            {"type": "path", "d": "{peak}", "translate": [252, 62], "scale": [0.13, 0.11], "fill": "{light}"},
+            {
+              "type": "text",
+              "x": 263,
+              "y": 62,
+              "text": "Light {((round(night.light * 60) >= 60 ? '' + floor(round(night.light * 60) / 60) + ' h' : '') + (round(night.light * 60) >= 60 && round(night.light * 60) % 60 > 0 ? ' ' : '') + (round(night.light * 60) < 60 || round(night.light * 60) % 60 > 0 ? '' + (round(night.light * 60) % 60) : '') + (round(night.light * 60) < 60 ? ' min' : ''))}",
+              "size": 12,
+              "weight": 600,
+              "fill": "{ink}"
+            }
+          ],
+          "if": "staged"
+        },
+        {"type": "text", "x": 336, "y": 48, "text": "{night.start|time} – {night.end|time}", "size": 14, "weight": 600, "fill": "{ink}", "anchor": "end", "if": "on && !staged"},
+        {"type": "text", "x": 26, "y": 158, "text": "{night.start|time}", "size": 13, "weight": 700, "fill": "{onGround}", "if": "staged"},
+        {"type": "text", "x": 180, "y": 158, "text": "the higher, the deeper", "size": 12, "weight": 500, "fill": "{onGround}", "anchor": "middle", "opacity": 0.8, "if": "staged"},
+        {"type": "text", "x": 334, "y": 158, "text": "{night.end|time}", "size": 13, "weight": 700, "fill": "{onGround}", "anchor": "end", "if": "staged"},
+        {
+          "type": "group",
+          "draw": [
+            {"type": "path", "d": "{peak}", "translate": [250, 142], "scale": [1.5, 0.92], "fill": "{deep}"},
+            {"type": "path", "d": "{cap}", "translate": [250, 142], "scale": [1.5, 0.92], "fill": "{snow}"},
+            {"type": "path", "d": "{peak}", "translate": [186, 142], "scale": [1.1, 0.5], "fill": "{rem}"},
+            {"type": "path", "d": "{peak}", "translate": [306, 142], "scale": [1.2, 0.46], "fill": "{light}"},
+            {"type": "text", "x": 24, "y": 44, "text": "No sleep", "size": 24, "weight": 800, "fill": "{ink}"},
+            {"type": "text", "x": 24, "y": 70, "text": "recorded yet", "size": 24, "weight": 800, "fill": "{ink}"},
+            {"type": "text", "x": 26, "y": 158, "text": "Each night becomes a mountain range", "size": 13, "weight": 600, "fill": "{onGround}"}
+          ],
+          "if": "!on"
+        }
+      ],
+      "clip": {"type": "rect", "x": 4, "y": 4, "width": 352, "height": 162, "rx": 46}
+    }
+  ]
+}

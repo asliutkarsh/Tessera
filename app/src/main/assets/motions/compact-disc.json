@@ -1,0 +1,38 @@
+{
+  "name": "Compact disc",
+  "size": [170, 170],
+  "loop": 12,
+  "data": { "song": { "type": "music" } },
+  "let": {
+    "on": "song.playing",
+    "there": "has(song.title)",
+    "long": "song.total > 0",
+    "share": "long ? clamp(song_passed / max(song.total, 1), 0, 1) : 0",
+    "turn": "song_passed * 30 + (on ? sin(t * pi / 6) * 0.5 : 0)",
+    "disc": "'M85 6 A79 79 0 0 1 85 164 A79 79 0 0 1 85 6 Z M85 76 A9 9 0 0 0 85 94 A9 9 0 0 0 85 76 Z'"
+  },
+  "draw": [
+    { "type": "group", "clip": "{disc}", "draw": [
+      { "type": "circle", "cx": 85, "cy": 85, "r": 80, "fill": "#C9CDD6" },
+      { "type": "group", "translate": [85, 85], "rotate": "turn", "draw": [
+        { "type": "group", "if": "has(song.cover)", "clip": { "type": "circle", "cx": 0, "cy": 0, "r": 72 }, "draw": [ { "type": "image", "src": "song.cover", "x": -73, "y": -73, "width": 146, "height": 146 } ] },
+        { "type": "circle", "if": "!has(song.cover)", "cx": 0, "cy": 0, "r": 72, "fill": "#F4F1EA" },
+        { "type": "circle", "if": "!has(song.cover)", "cx": 0, "cy": 0, "r": 69, "stroke": "#FF6A3D", "strokeWidth": 2 },
+        { "type": "repeat", "if": "!has(song.cover)", "count": 3, "draw": [ { "type": "arc", "cx": 0, "cy": 0, "r": 69, "from": "i * 120 + 45", "sweep": 30, "stroke": "#FF6A3D", "strokeWidth": 5, "cap": "round" } ] }
+      ] },
+      { "type": "circle", "cx": 85, "cy": 85, "r": 80, "fill": { "sweep": [85, 85], "colors": ["#FFFFFF00", "#FF9FD400", "#FFB1E066", "#FFF3A966", "#A6FFE066", "#A9C8FF66", "#FFFFFF00", "#FFFFFF00", "#FFFFFF00", "#A9C8FF00", "#A9C8FF66", "#A6FFE066", "#FFF3A966", "#FFB1E066", "#FFFFFF00", "#FFFFFF00"] } },
+      { "type": "circle", "cx": 85, "cy": 85, "r": 75.5, "stroke": { "sweep": [85, 85], "colors": ["#EEF1F6", "#B9A7E8", "#8FD6E8", "#D8F0C0", "#F6D9A8", "#EEF1F6", "#AEB4C2", "#D7DBE4", "#F3B8CF", "#C9B6F2", "#9FE0EE", "#EEF1F6"] }, "strokeWidth": 7 },
+      { "type": "circle", "cx": 85, "cy": 85, "r": 27, "fill": "#E6E9EF" },
+      { "type": "circle", "cx": 85, "cy": 85, "r": 27, "stroke": "#FFFFFF", "strokeWidth": 1.5 },
+      { "type": "circle", "cx": 85, "cy": 85, "r": 17, "stroke": "#B4BAC8", "strokeWidth": 2 }
+    ] },
+    { "type": "arc", "if": "share > 0", "cx": 85, "cy": 85, "r": 22, "from": 0, "sweep": "360 * share", "stroke": "#FF6A3D", "strokeWidth": 5, "cap": "round" },
+    { "type": "group", "if": "!on", "draw": [
+      { "type": "circle", "cx": 85, "cy": 85, "r": 27, "fill": "#FFFFFF" },
+      { "type": "icon", "name": "play", "cx": 86, "cy": 85, "size": 36, "fill": "#2A2B33" }
+    ] },
+    { "type": "text", "if": "!has(song.cover)", "x": 85, "y": 36, "anchor": "middle", "text": "{there ? song.title : 'Nothing playing'}", "size": "len(song.title) > 19 ? 16 : 14", "weight": 800, "fill": "#2A2B33", "maxWidth": 84, "lines": 2 },
+    { "type": "text", "if": "!has(song.cover)", "x": 85, "y": 134, "anchor": "middle", "text": "{has(song.artist) ? song.artist : there ? song.app : 'Tap to play'}", "size": "len(song.artist) > 11 ? 16 : 14", "weight": 700, "fill": "#2A2B33", "maxWidth": 84 }
+  ],
+  "taps": [ { "do": "media:play", "label": "Play or pause" } ]
+}
