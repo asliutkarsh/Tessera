@@ -154,6 +154,77 @@ val Source.sampleData: JsonElement?
                 put("model", "Pixel 10")
                 put("android", "16")
             }
+            MusicSource -> buildJsonObject {
+                val passed = 83
+                put("title", "Paper Lanterns")
+                put("artist", "The Night Ferries")
+                put("album", "Harbour Lights")
+                put("app", "Music")
+                put("cover", "sample:cover1")
+                put("playing", true)
+                put("passed", passed)
+                put("total", 222)
+                put("left", 222 - passed)
+                put("start", System.currentTimeMillis() - passed * 1000L)
+                put("end", System.currentTimeMillis() + (222 - passed) * 1000L)
+            }
+            is SleepSource -> buildJsonObject {
+                val stages = listOf("light" to 0.5, "deep" to 0.9, "light" to 0.8, "rem" to 0.4, "light" to 1.1, "deep" to 0.6, "awake" to 0.2, "light" to 1.0, "rem" to 0.9, "light" to 0.6, "rem" to 0.6)
+                val night = stages.sumOf { it.second }
+                put("value", 7.4)
+                put("goal", goal)
+                putJsonArray("history") { listOf(6.8, 7.9, 7.1, 5.6, 8.2, 7.7, 7.4).forEach { add(it) } }
+                put("start", at(today.minusDays(1), 23, 12).toIso())
+                put("end", at(today.minusDays(1), 23, 12).plusSeconds((night * 3600).toLong()).toIso())
+                stages.groupBy({ it.first }, { it.second }).forEach { (stage, hours) -> put(stage, (hours.sum() * 10).roundToLong() / 10.0) }
+                putJsonArray("stages") {
+                    stages.fold(0.0) { from, (stage, hours) ->
+                        val to = from + hours / night
+                        add(buildJsonObject { put("stage", stage); put("from", from); put("to", to) })
+                        to
+                    }
+                }
+            }
+            HeartSource -> buildJsonObject {
+                put("value", 72)
+                put("time", OffsetDateTime.now().minusMinutes(4).toIso())
+                put("low", 54)
+                put("high", 128)
+                put("average", 71)
+                put("resting", 58)
+                putJsonArray("hours") {
+                    val averages = listOf(58, 56, 55, 57, 60, 66, 78, 92, 81, 74, 72, 76, 84, 79, 73, 70, 75, 112, 96, 82, 76, 71, 68, 72)
+                    averages.forEachIndexed { i, average ->
+                        add(buildJsonObject {
+                            put("time", OffsetDateTime.now().truncatedTo(ChronoUnit.HOURS).minusHours(23L - i).toIso())
+                            put("low", average - 6 - i % 4)
+                            put("high", average + 9 + i % 5 * 3)
+                            put("average", average)
+                        })
+                    }
+                }
+            }
+            is WorkoutsSource -> buildJsonObject {
+                put("value", 118)
+                put("goal", goal)
+                putJsonArray("history") { listOf(0, 45, 0, 28, 0, 52, 38).forEach { add(it) } }
+                put("count", 3)
+                putJsonArray("items") {
+                    fun workout(title: String, icon: String, days: Long, hour: Int, minutes: Long, distance: Double?, calories: Int) = add(buildJsonObject {
+                        put("title", title)
+                        put("icon", icon)
+                        put("start", at(today.minusDays(days), hour, 10).toIso())
+                        put("end", at(today.minusDays(days), hour, 10).plusMinutes(minutes).toIso())
+                        put("minutes", minutes)
+                        distance?.let { put("distance", it) }
+                        put("calories", calories)
+                    })
+                    workout("Running", "run", 0, 7, 38, 6.2, 412)
+                    workout("Strength", "weight", 1, 18, 52, null, 318)
+                    workout("Cycling", "bike", 3, 17, 28, 9.4, 236)
+                    workout("Yoga", "yoga", 5, 8, 45, null, 142)
+                }
+            }
             is OwnSource -> Own.data(this, Own.sample(this, today), java.time.ZonedDateTime.now())
         }
     }

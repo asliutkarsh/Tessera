@@ -11,6 +11,7 @@ import dev.tessera.core.AskedSource
 import dev.tessera.core.ContactsSource
 import dev.tessera.core.CounterSource
 import dev.tessera.core.ListSource
+import dev.tessera.core.MusicSource
 import dev.tessera.core.Own
 import dev.tessera.core.Source
 import dev.tessera.core.TimerSource
@@ -184,19 +185,21 @@ class MotionPainter private constructor(private val motion: Motion, private val 
         return live(part { writer.floatExpression(code, writer.anim(GLIDE, Rc.Animate.CUBIC_LINEAR)) })
     }
 
-    /** The seconds that a timer has left before its [edge], or has gone since then. */
+    /** The seconds that a timer or a song has left before its [edge], or has gone since then. */
     private fun ticking(timer: String, edge: String): Value? {
-        if (motion.sources[timer] !is TimerSource) return null
+        if (!isTimed(timer)) return null
         val data = stage.data[timer] as? JsonObject
         fun number(key: String) = Maths(names).number(Value.of(data?.get(key)))
         val isDown = edge == "end"
         val stands = number(if (isDown) "left" else "passed")
-        if (number("running") <= 0 || isDown && number("total") <= 0) return Value.Num(stands)
+        if (number("running") + number("playing") <= 0 || isDown && number("total") <= 0) return Value.Num(stands)
         still?.let { return Value.Num(if (isDown) (stands - it).coerceAtLeast(0.0) else stands + it) }
         val moment = part { writer.addLong(number(edge).toLong()) }
         val away = live(part { writer.timeAttribute(moment, TimeAttribute.TIME_FROM_NOW_SEC) })
         return formula(if (isDown) "max(away, 0)" else "max(0 - away, 0)", Names(own).also { it["away"] = away })
     }
+
+    private fun isTimed(source: String) = motion.sources[source].let { it is TimerSource || it is MusicSource }
 
     /** The value of a counter, on its way from what it was before the last tap, or from nothing when the widget appears. */
     private fun shown(counter: String): Value {
@@ -1073,7 +1076,7 @@ class MotionPainter private constructor(private val motion: Motion, private val 
     /** What something else than the drawing can count, if [formula] is no more than the time of a running timer. */
     private fun ticker(formula: String): Ticker? {
         val timer = formula.substringBeforeLast('_')
-        val data = stage.data[timer].takeIf { motion.sources[timer] is TimerSource } as? JsonObject ?: return null
+        val data = stage.data[timer].takeIf { isTimed(timer) } as? JsonObject ?: return null
         fun moment(key: String) = (data[key] as? JsonPrimitive)?.contentOrNull?.toLongOrNull()
         return when (formula.substringAfterLast('_')) {
             "left" -> moment("end")?.let { Ticker(it, down = true) }

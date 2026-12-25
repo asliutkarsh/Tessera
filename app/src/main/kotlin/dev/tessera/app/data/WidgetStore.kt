@@ -7,17 +7,22 @@ import dev.tessera.core.CounterSource
 import dev.tessera.core.Counters
 import dev.tessera.core.DeviceSource
 import dev.tessera.core.FetchResult
+import dev.tessera.core.HealthSource
+import dev.tessera.core.HeartSource
 import dev.tessera.core.ListSource
+import dev.tessera.core.MusicSource
 import dev.tessera.core.NetworkSource
 import dev.tessera.core.Own
 import dev.tessera.core.OwnSource
 import dev.tessera.core.RefreshPlanner
+import dev.tessera.core.SleepSource
 import dev.tessera.core.Source
 import dev.tessera.core.StepReading
 import dev.tessera.core.Steps
 import dev.tessera.core.StepsSource
 import dev.tessera.core.TimerSource
 import dev.tessera.core.WeatherSource
+import dev.tessera.core.WorkoutsSource
 import dev.tessera.core.cacheKey
 import dev.tessera.core.motion.Motion
 import dev.tessera.core.motion.Parsed
@@ -48,6 +53,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import kotlinx.serialization.json.put
@@ -67,6 +73,8 @@ class WidgetStore(
     private val readDevice: () -> JsonObject,
     private val readCalendar: (days: Int, now: ZonedDateTime) -> JsonObject,
     private val readSteps: suspend () -> StepReading?,
+    private val readMusic: suspend () -> JsonObject,
+    private val readHealth: suspend (HealthSource) -> JsonObject,
     private val isOnline: () -> Boolean,
     private val now: () -> ZonedDateTime = ZonedDateTime::now,
 ) {
@@ -134,6 +142,8 @@ class WidgetStore(
                 val known = when (source) {
                     is CounterSource -> if (samples && id == null) null else Counters.data(source.goal, source.resets, count.orEmpty(), today)
                     is StepsSource -> if (rows[name]?.body == null) null else Counters.data(source.goal, CounterReset.DAILY, count.orEmpty(), today)
+                    is SleepSource -> rows[name]?.body?.let { withGoal(it, source.goal) }
+                    is WorkoutsSource -> rows[name]?.body?.let { withGoal(it, source.goal) }
                     is OwnSource -> if (id == null) null else Own.data(source, answers[asked[name]], now())
                     else -> rows[name]?.body?.let(Json::parseToJsonElement)
                 }
@@ -246,6 +256,8 @@ class WidgetStore(
                         is DeviceSource -> read(source.key!!) { readDevice() }
                         is CalendarSource -> read(source.key!!) { readCalendar(source.days, now()) }
                         is StepsSource -> countSteps()
+                        is MusicSource -> read(source.key!!) { readMusic() }
+                        is HealthSource -> read(source.key!!) { readHealth(source) }
                         is CounterSource, is OwnSource -> Outcome.DONE
                     }
                 }
@@ -271,7 +283,7 @@ class WidgetStore(
         }
     }
 
-    private suspend fun read(key: String, read: () -> JsonObject): Outcome {
+    private suspend fun read(key: String, read: suspend () -> JsonObject): Outcome {
         try {
             val data = withContext(Dispatchers.IO) { read() }
             db.responses().upsert(CachedResponse(key, data.toString(), now().toInstant().toEpochMilli(), null))
@@ -327,8 +339,15 @@ class WidgetStore(
             is DeviceSource -> "device"
             is CalendarSource -> "calendar:$days"
             is StepsSource -> STEPS
+            is MusicSource -> "music"
+            // The goal is not part of it, so that widgets with different ones share what was read.
+            is SleepSource -> "sleep"
+            is HeartSource -> "heart"
+            is WorkoutsSource -> "workouts"
             is CounterSource, is OwnSource -> null
         }
+
+    private fun withGoal(body: String, goal: Double) = JsonObject(Json.parseToJsonElement(body).jsonObject + ("goal" to JsonPrimitive(goal)))
 
     private fun countId(widgetId: String?, name: String, source: Source): String? = when (source) {
         is CounterSource -> widgetId?.let { "$it/$name" }

@@ -79,7 +79,7 @@ class MakerTest {
     private val stages = Stages(app)
     private val store = WidgetStore(
         db, fetch = { error("Nothing here needs the network") }, readDevice = { buildJsonObject {} }, readCalendar = { _, _ -> buildJsonObject {} },
-        readSteps = { null }, isOnline = { true },
+        readSteps = { null }, readMusic = { buildJsonObject {} }, readHealth = { buildJsonObject {} }, isOnline = { true },
     )
     private val state = SavedStateHandle()
     private val model by lazy { model(state) }

@@ -13,6 +13,7 @@ import dev.tessera.app.data.PhotoShelf
 import dev.tessera.app.data.Sealer
 import dev.tessera.app.data.StepReader
 import dev.tessera.app.data.TesseraDatabase
+import dev.tessera.app.data.UnavailableException
 import dev.tessera.app.data.WidgetStore
 import dev.tessera.app.widget.Controls
 import dev.tessera.app.widget.HomeWidgets
@@ -68,6 +69,8 @@ class AppGraph(context: Context) {
         readDevice = device::read,
         readCalendar = CalendarReader(context)::read,
         readSteps = StepReader(context)::read,
+        readMusic = { throw UnavailableException("Nothing can be read yet") },
+        readHealth = { throw UnavailableException("Nothing can be read yet") },
         isOnline = device::isOnline,
     )
     val home = HomeWidgets(context, store, stages)

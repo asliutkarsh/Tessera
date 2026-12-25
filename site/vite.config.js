@@ -31,7 +31,7 @@ const widgets = {
     middlewares.use('/icons.json', (_, response) => response.end(JSON.stringify(icons)))
     middlewares.use('/samples/', (request, response, next) => {
       const name = request.url.slice(1)
-      if (!/^photo\d\.webp$/.test(name)) return next()
+      if (!/^(photo|cover)\d\.webp$/.test(name)) return next()
       response.end(readFileSync(`${ASSETS}/samples/${name}`))
     })
     middlewares.use('/widgets/', (request, response, next) => {

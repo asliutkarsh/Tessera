@@ -7,6 +7,7 @@ import dev.tessera.app.data.UnavailableException
 import dev.tessera.app.data.WidgetStore
 import dev.tessera.app.data.motionOf
 import dev.tessera.core.FetchResult
+import dev.tessera.core.HealthSource
 import dev.tessera.core.Own
 import dev.tessera.core.StepReading
 import dev.tessera.core.motion.Tap
@@ -17,6 +18,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -39,11 +41,12 @@ class StoreTest {
     private var respond: () -> FetchResult = { FetchResult.Success("""{"price":10}""".toByteArray()) }
     private var online = true
     private var steps: () -> StepReading? = { throw UnavailableException("No sensor") }
+    private var health: (HealthSource) -> JsonObject = { throw UnavailableException("Allow it in the app") }
     private val store = WidgetStore(
         db, fetch = { calls++; respond() },
         readDevice = { Json.parseToJsonElement("""{"battery":{"level":50}}""").jsonObject },
         readCalendar = { _, _ -> throw UnavailableException("Allow calendar access in the app") },
-        readSteps = { steps() }, isOnline = { online }, now = { now },
+        readSteps = { steps() }, readMusic = { throw UnavailableException("Get the add-on") }, readHealth = { health(it) }, isOnline = { online }, now = { now },
     )
 
     private fun json(data: String, name: String = "W") = """{ "name": "$name", "size": [170, 170], "data": { "a": $data }, "draw": [{ "type": "circle", "r": 5, "fill": "#ffffff" }] }"""
@@ -194,5 +197,15 @@ class StoreTest {
         now = now.plusMinutes(5)
         refresh(walk)
         assertEquals("After a restart the sensor starts again", "540", value(walk, "value"))
+    }
+
+    @Test fun `widgets with different goals share what was read about a night`() = runBlocking {
+        var reads = 0
+        health = { reads++; Json.parseToJsonElement("""{ "value": 7.5 }""").jsonObject }
+        val seven = json("""{ "type": "sleep", "goal": 7 }""")
+        val nine = json("""{ "type": "sleep", "goal": 9 }""")
+        store.refresh(motionOf(seven)!!.sources.values, force = false)
+        assertEquals(listOf("7.5", "7.0", "7.5", "9.0"), listOf(value(seven, "value"), value(seven, "goal"), value(nine, "value"), value(nine, "goal")))
+        assertEquals(1, reads)
     }
 }

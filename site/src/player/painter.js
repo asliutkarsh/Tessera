@@ -142,10 +142,10 @@ export class Painter {
       const from = before[name] ?? (entering ? 0 : to)
       names[`${name}_shown`] = from === to ? to : live(() => from + (to - from) * easeOut(frame.age / (name in before ? 0.7 : 1.4)))
       names[`${name}_age`] = name in before ? live(() => frame.age) : 1000
-      if (type === 'timer') {
+      if (type === 'timer' || type === 'music') {
         const { start, end, left, passed } = data[name] ?? {}
-        names[`${name}_left`] = end ? live(() => Math.max((end - Date.now()) / 1000, 0)) : (left ?? 0)
-        names[`${name}_passed`] = start ? live(() => Math.max((Date.now() - start) / 1000, 0)) : (passed ?? 0)
+        names[`${name}_left`] = end && data[name].playing !== 0 ? live(() => Math.max((end - Date.now()) / 1000, 0)) : (left ?? 0)
+        names[`${name}_passed`] = start && data[name].playing !== 0 ? live(() => Math.max((Date.now() - start) / 1000, 0)) : (passed ?? 0)
       }
     }
     return names
