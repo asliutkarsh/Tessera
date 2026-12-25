@@ -33,10 +33,6 @@ done
 echo "Android $android started within $SECONDS seconds"
 # A slow emulator makes other apps stop answering, and their messages would cover this one.
 adb shell settings put global hide_error_dialogs 1
-# Nothing is typed on Android 8, but a swipe can be taken for a tap on the description, and the next ones then write on the keyboard.
-if [ "$android" = 26 ]; then
-  for keyboard in $(adb shell ime list -s | tr -d '\r'); do adb shell ime disable "$keyboard" < /dev/null; done
-fi
 adb install "$apk"
 
 fail() {
@@ -83,13 +79,14 @@ press() {
   adb shell dumpsys appwidget | grep -A60 '^Widgets' || true
   fail "There is no \"$1\" on the screen"
 }
-swipe() { for _ in $(seq "$3"); do adb shell input swipe 540 "$1" 540 "$2" 150; done; }
-# Swipes on the first page. A slow emulator can take one for a tap, which opens a widget.
+swipe() { for _ in $(seq "$3"); do adb shell input swipe 540 "$1" 540 "$2" 250; done; }
+# Swipes on the first page. When the emulator is slow, the finger is only down at the start and up at the end, with nothing between.
+# That is a tap, which opens a widget. Every page but the first has a way back.
 scroll() {
   for _ in 1 2 3; do
     swipe "$@"
     sleep 1
-    if [ -z "$(place '^Add to home screen$')" ]; then return; fi
+    if [ -z "$(place '^Back$')" ]; then return; fi
     adb shell input keyevent KEYCODE_BACK
     sleep 4
   done
@@ -122,8 +119,10 @@ adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
 # From the heading, because the field below it would open the keyboard.
 scroll 340 1900 45
 check "scrolling up" 5-back-up
-# From the top again and without the keyboard, which a swipe may have opened.
+# From the top again and without the keyboard, which such a tap may have opened.
 adb shell am start -W -n "$app/.ui.MainActivity" --activity-clear-task > /dev/null
+# Swipes down on the home screen, which is there for a moment when an app is slow to open, pull down the quick settings.
+adb shell cmd statusbar collapse || true
 sleep 4
 
 # What the launcher takes is stricter than what the app itself shows.

@@ -149,7 +149,7 @@ fun CommunityScreen(onBack: () -> Unit, onOpen: (Shared) -> Unit, model: Communi
                     SearchField(search, onChange = { model.search = it; state.requestScrollToItem(0) }, onClose = { model.search = null })
                 }
             }
-            WidgetGrid(Modifier.fillMaxSize(), PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = padding.calculateBottomPadding() + 24.dp), state) {
+            WidgetGrid(Modifier.fillMaxSize(), PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = padding.calculateBottomPadding() + 24.dp), state, isReady = widgets != null || model.hasFailed) {
                 if (model.search == null) wide("about") { Hint("Widgets that other people made. They are loaded from GitHub only when you open this screen, and nothing about you is sent.") }
                 when {
                     widgets == null && model.hasFailed -> wide("failed") {
