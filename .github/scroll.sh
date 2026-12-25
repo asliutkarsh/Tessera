@@ -91,19 +91,9 @@ press() {
   adb shell dumpsys appwidget | grep -A60 '^Widgets' || true
   fail "There is no \"$1\" on the screen"
 }
-swipe() { for _ in $(seq "$3"); do adb shell input swipe 540 "$1" 540 "$2" 250; done; }
-# Swipes on the first page. When the emulator is slow, the finger is only down at the start and up at the end, with nothing between.
-# That is a tap, which opens a widget. Every page but the first has a way back.
-scroll() {
-  for _ in 1 2 3; do
-    swipe "$@"
-    # Until such a widget is open.
-    sleep 4
-    if [ -z "$(place '^Back$')" ]; then return; fi
-    adb shell input keyevent KEYCODE_BACK
-    sleep 4
-  done
-}
+# In the empty margin beside the widgets. When the emulator is slow, the finger is only down at the start and up at the end, with nothing
+# between. That is a tap, and elsewhere it would open a widget.
+scroll() { for _ in $(seq "$3"); do adb shell input swipe 30 "$1" 30 "$2" 150; done; }
 check() {
   sleep 2
   [ "$(process)" = "$started" ] || fail "The app closed while $1"
@@ -129,10 +119,9 @@ for y in 900 1300; do
 done
 # Going back from the first screen leaves the app, which is no crash.
 adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
-# From the heading, because the field below it would open the keyboard.
-scroll 340 1900 45
+scroll 700 1900 45
 check "scrolling up" 5-back-up
-# From the top again and without the keyboard, which such a tap may have opened.
+# From the top again.
 adb shell am start -W -n "$app/.ui.MainActivity" --activity-clear-task > /dev/null
 # Swipes down on the home screen, which is there for a moment when an app is slow to open, pull down the quick settings.
 adb shell cmd statusbar collapse || true
