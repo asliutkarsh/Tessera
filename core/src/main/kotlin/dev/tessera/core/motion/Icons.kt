@@ -6,7 +6,7 @@ object Icons {
     const val GRID = 24f
 
     private val paths: Map<String, String> by lazy {
-        checkNotNull(Icons::class.java.getResourceAsStream("icons.txt")).bufferedReader().useLines { lines ->
+        checkNotNull(Icons::class.java.getResourceAsStream("/dev/tessera/core/motion/icons.txt")).bufferedReader().useLines { lines ->
             lines.filter(String::isNotBlank).associate { it.substringBefore(' ') to it.substringAfter(' ') }
         }
     }
