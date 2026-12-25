@@ -24,6 +24,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
@@ -52,6 +53,7 @@ import dev.tessera.app.ui.MakerModel
 import dev.tessera.app.ui.ReceivedWidget
 import dev.tessera.app.ui.ShareChoices
 import dev.tessera.app.ui.Shared
+import dev.tessera.app.ui.Subject
 import dev.tessera.app.ui.TesseraTheme
 import dev.tessera.app.ui.settings.FilesSection
 import dev.tessera.core.share.ShareLink
@@ -69,6 +71,7 @@ import okhttp3.Protocol
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -149,6 +152,25 @@ class SharingTest {
         back()
         waitForText("Yours")
         rule.onAllNodesWithText("AI providers").assertCountEquals(0)
+    }
+
+    @Test fun `a widget of somebody else shows nothing of this phone before it is kept`() {
+        val phone = """{ "name": "Phone", "size": [170, 170], "data": { "phone": { "type": "device" }, "note": { "type": "text" } }, "draw": [{ "type": "circle", "cx": 85, "cy": 85, "r": 40, "fill": "#FFCC00" }],
+            "taps": [{ "do": "refresh", "label": "Its name is {phone.model}" }] }"""
+        val names = hasContentDescription("Its name is", substring = true)
+        fun name(): String = rule.onAllNodes(names).also { all -> waitFor { all.fetchSemanticsNodes().isNotEmpty() } }.onFirst().fetchSemanticsNode().config[SemanticsProperties.ContentDescription].first()
+        waitForText("What should your widget show?")
+        // The app knows the answer already, from a widget of its own.
+        val own = runBlocking { graph.store.add(phone) }
+        rule.runOnUiThread { model.open(Subject(own)) }
+        val real = "Its name is ${android.os.Build.MODEL}"
+        waitFor { name() == real }
+        send(Intent(Intent.ACTION_VIEW, Uri.parse(ShareLink.address(ShareLink.pack(phone)))))
+        waitForText("Keep it")
+        repeat(5) { Thread.sleep(100); rule.waitForIdle() }
+        assertNotEquals(real, name())
+        rule.onNodeWithText("Keep it").performScrollTo().performClick()
+        waitFor { name() == real }
     }
 
     @Test fun `links and files that cannot be opened say why`() {
