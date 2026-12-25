@@ -148,6 +148,8 @@ else
     adb shell input swipe 950 1200 100 1200 200
     sleep 2
   done
+  echo "ALL OF IT"
+  adb exec-out cat /sdcard/screen.xml 2> /dev/null | grep -o '<node [^>]*' | sed -E 's/.* text="([^"]*)".* class="([^"]*)" package="([^"]*)" content-desc="([^"]*)".* clickable="([^"]*)".* bounds="([^"]*)".*/\3 \2 "\1" "\4" \5 \6/' || true
   # Android 16.0 does not tell what can be tapped inside a widget, but it can be tapped.
   if [ "$android" = 36 ]; then press '^Table Tennis$' all 23 45; else press '^Add a win$' all; fi
   sleep 4
