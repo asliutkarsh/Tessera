@@ -15,7 +15,7 @@ mkdir -p "$pictures" "$ANDROID_AVD_HOME"
 [ -w /dev/kvm ] || sudo chmod 666 /dev/kvm
 (yes 2> /dev/null || true) | "$tools/sdkmanager" --install "$image" emulator platform-tools > /dev/null
 echo no | "$tools/avdmanager" create avd --force --name scroll --package "$image" --device pixel_6 > /dev/null
-emulator -avd scroll -no-window -no-audio -no-boot-anim -no-snapshot -gpu "${GPU:-swiftshader_indirect}" -memory 4096 > "$pictures/emulator.txt" 2>&1 &
+emulator -avd scroll -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$pictures/emulator.txt" 2>&1 &
 emulator=$!
 finish() {
   local code=$? attempt=${ATTEMPT:-1}
@@ -43,7 +43,6 @@ until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 
   fi
   sleep 2
 done
-grep -i "gpu\|vulkan\|gles\|opengl\|render" "$pictures/emulator.txt" | cut -c1-200 | head -20 || true
 echo "Android $android started within $SECONDS seconds"
 # A slow emulator makes other apps stop answering, and their messages would cover this one.
 adb shell settings put global hide_error_dialogs 1
