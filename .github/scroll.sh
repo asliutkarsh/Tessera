@@ -102,7 +102,8 @@ for y in 900 1300; do
 done
 # Going back from the first screen leaves the app, which is no crash.
 adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
-swipe 500 1900 45
+# From the heading, because the field below it would open the keyboard.
+swipe 340 1900 45
 check "scrolling up" 5-back-up
 
 # What the launcher takes is stricter than what the app itself shows.
