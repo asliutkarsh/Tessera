@@ -95,9 +95,9 @@ press() {
   adb shell dumpsys appwidget | grep -A60 '^Widgets' || true
   fail "There is no \"$1\" on the screen"
 }
-# In the empty margin beside the widgets. When the emulator is slow, the finger is only down at the start and up at the end, with nothing
-# between. That is a tap, and elsewhere it would open a widget.
-scroll() { for _ in $(seq "$3"); do adb shell input swipe 30 "$1" 30 "$2" 150; done; }
+# In the empty margin beside the widgets. When the emulator is slower than the swipe, the finger is only down at the start and up at the
+# end, with nothing between. That is a tap, and elsewhere it would open a widget.
+scroll() { for _ in $(seq "$3"); do adb shell input swipe 30 "$1" 30 "$2" 400; done; }
 check() {
   sleep 2
   [ "$(process)" = "$started" ] || fail "The app closed while $1"
@@ -120,11 +120,12 @@ for y in 900 1300; do
   adb shell input keyevent KEYCODE_BACK
   # A slow emulator still shows the widget for a while, and the next tap would be one on that.
   sleep 4
+  # When the tap was between two widgets, going back has left the app, which is no crash.
+  adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
 done
-# Going back from the first screen leaves the app, which is no crash.
-adb shell am start -W -n "$app/.ui.MainActivity" > /dev/null
 scroll 700 1900 45
 check "scrolling up" 5-back-up
+if [ "$android" != 26 ] && [ -z "$(place '^What should your widget show')" ]; then fail "The list did not scroll back to the top"; fi
 # From the top again.
 adb shell am start -W -n "$app/.ui.MainActivity" --activity-clear-task > /dev/null
 # Swipes down on the home screen, which is there for a moment when an app is slow to open, pull down the quick settings.
@@ -133,10 +134,17 @@ sleep 4
 
 # What the launcher takes is stricter than what the app itself shows.
 if [ "$android" = 26 ]; then
-  # Here the tool that reads the screen runs in circles on the first page of the app, but not on that of a widget.
-  scroll 1800 600 3
-  sleep 2
-  adb shell input tap 300 900
+  # Here the tool that reads the screen runs in circles on the first page of the app, and on the page of some widgets. And some widgets
+  # first ask what to show.
+  for further in 3 4 5 6 7 8; do
+    scroll 1800 600 "$further"
+    sleep 2
+    adb shell input tap 300 900
+    sleep 4
+    if [ -n "$(place '^Add to home screen$')" ]; then break; fi
+    adb shell am start -W -n "$app/.ui.MainActivity" --activity-clear-task > /dev/null
+    sleep 4
+  done
 else
   for _ in 1 2 3; do
     press '^Search$'
@@ -158,12 +166,6 @@ else
   press '^Table Tennis$'
 fi
 sleep 4
-# Some widgets first ask what to show.
-if [ -n "$(place '^Save$')" ]; then
-  adb shell input text Milk
-  press '^Save$'
-  sleep 3
-fi
 press '^Add to home screen$'
 sleep 8
 [ "$(process)" = "$started" ] || fail "The app closed while a widget was put on the home screen"
