@@ -50,7 +50,7 @@ jobs:
         run: |
           command -v convert > /dev/null || sudo apt-get install -y -qq imagemagick > /dev/null
           ls -l pictures
-          for p in pictures/*failed.png pictures/26-[1-5]-*.png pictures/*-[6-9]-*.png; do
+          for p in pictures/*failed.png pictures/*-[1-9]-*.png; do
             [ -f "$p" ] || continue
             echo "PICTURE $(basename "$p")"
             convert "$p" -resize 360x -quality 60 jpg:- | base64 -w 4000
